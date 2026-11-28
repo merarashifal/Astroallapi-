@@ -24,12 +24,16 @@ import os
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
 from core.portal_catalog import PORTAL_DATA
+from core.portal_builder import build_full_portal_catalog
 
 reports_dir = os.path.join(os.path.dirname(__file__), "static", "reports")
 os.makedirs(reports_dir, exist_ok=True)
 app.mount("/reports", StaticFiles(directory=reports_dir), name="reports")
 
+_CACHED_CATALOG = None
+
 # Developer Interactive Documentation Portal (Matches Postman Documenter UI)
+@app.get("/", response_class=HTMLResponse, tags=["Documentation"])
 @app.get("/portal", response_class=HTMLResponse, tags=["Documentation"])
 @app.get("/developer", response_class=HTMLResponse, include_in_schema=False)
 @app.get("/docs/portal", response_class=HTMLResponse, include_in_schema=False)
@@ -40,7 +44,10 @@ def get_developer_portal():
 
 @app.get("/api/portal-catalog", tags=["Documentation"])
 def get_portal_catalog():
-    return PORTAL_DATA
+    global _CACHED_CATALOG
+    if _CACHED_CATALOG is None:
+        _CACHED_CATALOG = build_full_portal_catalog(app, PORTAL_DATA)
+    return _CACHED_CATALOG
 
 # Mount on /v3-json, /v1 and on root for 100% drop-in backward compatibility
 app.include_router(v1_router, prefix="/v3-json", include_in_schema=False)
@@ -54,14 +61,6 @@ def health_check():
         "engine": "Swiss Ephemeris 2.10 (NASA JPL)",
         "ayanamsha": "Lahiri (Chitra Paksha)",
         "mode": "standalone_microservice"
-    }
-
-@app.get("/", tags=["System"])
-def root():
-    return {
-        "message": "Welcome to MeraRashifal Universal Vedic Astrology API Engine",
-        "documentation": "/docs",
-        "version": "1.0.0"
     }
 
 if __name__ == "__main__":
