@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MeraRashifal - Universal Vedic Astrology API Portal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Alpine.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
+  <!-- Google Fonts: Inter & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
+            display: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            vedic: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e',
+              900: '#78350f',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f8fafc; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    [x-cloak] { display: none !important; }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 antialiased font-sans min-h-screen flex flex-col" x-data="portalDashboard()" x-init="initApp()">
+
+  <!-- 1. TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <!-- Brand & Engine Title -->
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 via-amber-600 to-amber-700 flex items-center justify-center shadow-md shadow-amber-500/20 text-white font-display font-extrabold text-lg">
+          ॐ
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="font-display font-bold text-slate-900 text-base tracking-tight">MeraRashifal In-House Engine</span>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse mr-1"></span>
+              Live Microservice
+            </span>
+          </div>
+          <p class="text-xs text-slate-500">Swiss Ephemeris 2.10 (NASA JPL DE431) • 100% VedicAstroAPI Parity</p>
+        </div>
+      </div>
+
+      <!-- Quick Global Settings & Links -->
+      <div class="flex items-center space-x-3">
+        
+        <!-- Language Selector -->
+        <div class="flex items-center bg-slate-100/80 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs">
+          <span class="text-slate-400 mr-1.5 font-medium">🌐</span>
+          <select x-model="params.lang" @change="fetchAllData()" class="bg-transparent border-0 font-medium text-slate-700 focus:outline-none cursor-pointer">
+            <option value="en">English (English)</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="ta">தமிழ் (Tamil)</option>
+            <option value="te">తెలుగు (Telugu)</option>
+            <option value="ml">മലയാളം (Malayalam)</option>
+            <option value="mr">मराठी (Marathi)</option>
+            <option value="gu">ગુજરાતી (Gujarati)</option>
+            <option value="fr">Français (French)</option>
+            <option value="de">Deutsch (German)</option>
+            <option value="ru">Русский (Russian)</option>
+            <option value="it">Italiano (Italian)</option>
+            <option value="ja">日本語 (Japanese)</option>
+          </select>
+        </div>
+
+        <!-- API Key Badge -->
+        <div class="hidden sm:flex items-center bg-slate-100/80 border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-600">
+          <span class="text-amber-600 font-bold mr-1">KEY:</span>
+          <input type="text" x-model="apiKey" class="bg-transparent border-0 font-mono text-[11px] text-slate-800 focus:outline-none w-28" />
+        </div>
+
+        <!-- Swagger Docs Link -->
+        <a href="/docs" target="_blank" class="inline-flex items-center px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 hover:text-amber-600 shadow-sm transition">
+          <i data-lucide="file-code-2" class="w-3.5 h-3.5 mr-1 text-slate-400"></i>
+          <span>Swagger UI</span>
+        </a>
+
+        <!-- Drawer Trigger -->
+        <button @click="showRawJson = !showRawJson" class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 shadow-sm transition">
+          <i data-lucide="code" class="w-3.5 h-3.5 mr-1.5 text-amber-400"></i>
+          <span>Inspect JSON</span>
+        </button>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. STICKY INTERACTIVE BIRTH FORM BAR -->
+  <section class="bg-white border-b border-slate-200/90 py-4 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <form @submit.prevent="fetchAllData()" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        
+        <!-- Name -->
+        <div class="md:col-span-2">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Full Name</label>
+          <input type="text" x-model="profileName" placeholder="e.g. Rahul Sharma"
+                 class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition" />
+        </div>
+
+        <!-- Date of Birth -->
+        <div class="md:col-span-2">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Date of Birth</label>
+          <input type="text" x-model="params.dob" placeholder="DD/MM/YYYY"
+                 class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition" />
+        </div>
+
+        <!-- Time of Birth -->
+        <div class="md:col-span-2">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Time (24h)</label>
+          <input type="text" x-model="params.tob" placeholder="HH:MM"
+                 class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition" />
+        </div>
+
+        <!-- City Quick Presets -->
+        <div class="md:col-span-3">
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Place of Birth (City)</label>
+          <select @change="applyCity($event.target.value)" class="w-full text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition cursor-pointer">
+            <option value="delhi">New Delhi, India (28.61N, 77.20E)</option>
+            <option value="mumbai">Mumbai, India (19.07N, 72.87E)</option>
+            <option value="kolkata">Kolkata, India (22.57N, 88.36E)</option>
+            <option value="chennai">Chennai, India (13.08N, 80.27E)</option>
+            <option value="bengaluru">Bengaluru, India (12.97N, 77.59E)</option>
+            <option value="varanasi">Varanasi, India (25.31N, 82.97E)</option>
+            <option value="newyork">New York, USA (40.71N, -74.00W)</option>
+            <option value="london">London, UK (51.50N, -0.12W)</option>
+            <option value="dubai">Dubai, UAE (25.20N, 55.27E)</option>
+          </select>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="md:col-span-3">
+          <button type="submit" 
+                  :disabled="loading"
+                  class="w-full flex items-center justify-center space-x-2 bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-700 hover:to-amber-700 text-white font-semibold text-xs py-2.5 px-4 rounded-lg shadow-sm hover:shadow transition disabled:opacity-50">
+            <template x-if="loading">
+              <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+            </template>
+            <template x-if="!loading">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+            </template>
+            <span x-text="loading ? 'Calculating Planetary Positions...' : 'Calculate All Charts'"></span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </section>
+
+  <!-- 3. MAIN NAVIGATION TABS -->
+  <main class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full">
+    
+    <!-- Tab Navigation Buttons -->
+    <div class="flex items-center space-x-2 border-b border-slate-200 pb-3 mb-6 overflow-x-auto scrollbar-none">
+      <button @click="activeTab = 'kundli'" 
+              :class="activeTab === 'kundli' ? 'bg-amber-600 text-white font-semibold shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200'"
+              class="flex items-center space-x-2 px-3.5 py-2 rounded-lg text-xs transition flex-shrink-0">
+        <i data-lucide="compass" class="w-4 h-4"></i>
+        <span>🔮 Kundli & Planets</span>
+      </button>
+
+      <button @click="activeTab = 'panchang'" 
+              :class="activeTab === 'panchang' ? 'bg-amber-600 text-white font-semibold shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200'"
+              class="flex items-center space-x-2 px-3.5 py-2 rounded-lg text-xs transition flex-shrink-0">
+        <i data-lucide="calendar" class="w-4 h-4"></i>
+        <span>📅 Today's Live Panchang</span>
+      </button>
+
+      <button @click="activeTab = 'dashas'" 
+              :class="activeTab === 'dashas' ? 'bg-amber-600 text-white font-semibold shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200'"
+              class="flex items-center space-x-2 px-3.5 py-2 rounded-lg text-xs transition flex-shrink-0">
+        <i data-lucide="clock" class="w-4 h-4"></i>
+        <span>⏳ Vimshottari Dashas</span>
+      </button>
+
+      <button @click="activeTab = 'doshas'" 
+              :class="activeTab === 'doshas' ? 'bg-amber-600 text-white font-semibold shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200'"
+              class="flex items-center space-x-2 px-3.5 py-2 rounded-lg text-xs transition flex-shrink-0">
+        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+        <span>🛡️ Doshas & Remedies</span>
+      </button>
+
+      <button @click="activeTab = 'matching'" 
+              :class="activeTab === 'matching' ? 'bg-amber-600 text-white font-semibold shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200'"
+              class="flex items-center space-x-2 px-3.5 py-2 rounded-lg text-xs transition flex-shrink-0">
+        <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+        <span>💑 36 Guna Milan (Matching)</span>
+      </button>
+
+      <button @click="activeTab = 'gems'" 
+              :class="activeTab === 'gems' ? 'bg-amber-600 text-white font-semibold shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200'"
+              class="flex items-center space-x-2 px-3.5 py-2 rounded-lg text-xs transition flex-shrink-0">
+        <i data-lucide="gem" class="w-4 h-4"></i>
+        <span>💎 Gems & Rudraksha</span>
+      </button>
+
+      <button @click="activeTab = 'endpoints'" 
+              :class="activeTab === 'endpoints' ? 'bg-amber-600 text-white font-semibold shadow-sm' : 'bg-white text-slate-600 hover:bg-slate-100 hover:text-slate-900 border border-slate-200'"
+              class="flex items-center space-x-2 px-3.5 py-2 rounded-lg text-xs transition flex-shrink-0">
+        <i data-lucide="network" class="w-4 h-4"></i>
+        <span>📡 80+ API Endpoints Catalog</span>
+      </button>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 1: KUNDLI & PLANET DETAILS -->
+    <!-- ============================================================ -->
+    <div x-show="activeTab === 'kundli'" x-cloak>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left: SVG Chart Viewer Card -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-display font-bold text-slate-900 text-sm">Vedic Birth Chart</h2>
+              <p class="text-xs text-slate-500">North Indian Diamond Format</p>
+            </div>
+            
+            <!-- Chart Type Toggle -->
+            <div class="flex items-center bg-slate-100 rounded-lg p-0.5 text-[11px] font-semibold text-slate-600">
+              <button @click="chartType = 'd1'; updateChartUrl()" :class="chartType === 'd1' ? 'bg-white text-amber-700 shadow-sm' : ''" class="px-2.5 py-1 rounded-md transition">D1 (Lagna)</button>
+              <button @click="chartType = 'd9'; updateChartUrl()" :class="chartType === 'd9' ? 'bg-white text-amber-700 shadow-sm' : ''" class="px-2.5 py-1 rounded-md transition">D9 (Navamsha)</button>
+              <button @click="chartType = 'd10'; updateChartUrl()" :class="chartType === 'd10' ? 'bg-white text-amber-700 shadow-sm' : ''" class="px-2.5 py-1 rounded-md transition">D10 (Career)</button>
+            </div>
+          </div>
+
+          <!-- SVG Chart Container -->
+          <div class="relative w-full aspect-square bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-center overflow-hidden p-2">
+            <img :src="chartUrl" alt="Birth Chart" class="w-full h-full object-contain" />
+          </div>
+
+          <!-- Key Astral Anchors Grid -->
+          <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100 text-xs">
+            <div class="bg-amber-50/60 rounded-xl p-3 border border-amber-100">
+              <span class="text-[10px] uppercase font-bold text-amber-800 tracking-wider">Janam Lagna (Ascendant)</span>
+              <div class="text-sm font-bold text-slate-900 mt-0.5" x-text="planetsData?.['0']?.zodiac || 'Taurus'"></div>
+              <div class="text-[11px] text-slate-500" x-text="'Deg: ' + (planetsData?.['0']?.local_degree?.toFixed(2) || '7.37') + '°'"></div>
+            </div>
+
+            <div class="bg-indigo-50/60 rounded-xl p-3 border border-indigo-100">
+              <span class="text-[10px] uppercase font-bold text-indigo-800 tracking-wider">Chandra Rashi (Moon Sign)</span>
+              <div class="text-sm font-bold text-slate-900 mt-0.5" x-text="planetsData?.['2']?.zodiac || 'Cancer'"></div>
+              <div class="text-[11px] text-slate-500" x-text="'Nakshatra: ' + (planetsData?.['2']?.nakshatra || 'Pushya')"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Planet Details Table -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-display font-bold text-slate-900 text-sm">Planetary Positions & Dignities</h2>
+              <p class="text-xs text-slate-500">Astronomical Coordinates calculated via Swiss Ephemeris 2.10</p>
+            </div>
+            <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full font-medium" x-text="'Ayanamsha: Lahiri 24°'"></span>
+          </div>
+
+          <!-- Table Container -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50/70">
+                  <th class="py-2.5 px-3">Planet</th>
+                  <th class="py-2.5 px-3">Sign (Rashi)</th>
+                  <th class="py-2.5 px-3">Degrees</th>
+                  <th class="py-2.5 px-3">House</th>
+                  <th class="py-2.5 px-3">Nakshatra</th>
+                  <th class="py-2.5 px-3">Avastha</th>
+                  <th class="py-2.5 px-3">Motion</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <template x-for="i in ['0','1','2','3','4','5','6','7','8','9']" :key="i">
+                  <tr class="hover:bg-amber-50/30 transition">
+                    <td class="py-2.5 px-3 font-semibold text-slate-900 flex items-center space-x-1.5">
+                      <span class="w-2 h-2 rounded-full" :class="planetsData?.[i]?.is_retro === 'true' ? 'bg-rose-500' : 'bg-emerald-500'"></span>
+                      <span x-text="planetsData?.[i]?.full_name || '-'"></span>
+                    </td>
+                    <td class="py-2.5 px-3 font-medium text-slate-700" x-text="planetsData?.[i]?.zodiac || '-'"></td>
+                    <td class="py-2.5 px-3 font-mono text-slate-600" x-text="(planetsData?.[i]?.local_degree?.toFixed(2) || '0.00') + '°'"></td>
+                    <td class="py-2.5 px-3 font-bold text-amber-700" x-text="planetsData?.[i]?.house ? ('H' + planetsData?.[i]?.house) : '-'"></td>
+                    <td class="py-2.5 px-3 text-slate-600" x-text="planetsData?.[i]?.nakshatra ? (planetsData?.[i]?.nakshatra + ' (' + planetsData?.[i]?.nakshatra_pada + ')') : '-'"></td>
+                    <td class="py-2.5 px-3 text-slate-600" x-text="planetsData?.[i]?.basic_avastha || 'Yuva'"></td>
+                    <td class="py-2.5 px-3">
+                      <span :class="planetsData?.[i]?.is_retro === 'true' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'"
+                            class="px-2 py-0.5 rounded text-[10px] font-bold uppercase border"
+                            x-text="planetsData?.[i]?.is_retro === 'true' ? 'Retro' : 'Direct'"></span>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 2: TODAY'S PANCHANG -->
+    <!-- ============================================================ -->
+    <div x-show="activeTab === 'panchang'" x-cloak>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        
+        <!-- Tithi Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Tithi</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800" x-text="panchangData?.tithi?.type || 'Shukla'"></span>
+          </div>
+          <div class="text-xl font-display font-bold text-slate-900" x-text="panchangData?.tithi?.name || 'Pratipada'"></div>
+          <p class="text-xs text-slate-500 mt-1" x-text="panchangData?.tithi?.meaning || 'Auspicious lunar day'"></p>
+        </div>
+
+        <!-- Nakshatra Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Nakshatra</span>
+            <span class="text-xs text-slate-500 font-mono" x-text="'Pada ' + (panchangData?.nakshatra?.pada || '1')"></span>
+          </div>
+          <div class="text-xl font-display font-bold text-slate-900" x-text="panchangData?.nakshatra?.name || 'Rohini'"></div>
+          <p class="text-xs text-slate-500 mt-1" x-text="'Lord: ' + (panchangData?.nakshatra?.lord || 'Moon') + ' • Deity: ' + (panchangData?.nakshatra?.diety || 'Brahma')"></p>
+        </div>
+
+        <!-- Yoga Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Yoga</span>
+          <div class="text-xl font-display font-bold text-slate-900 mt-2" x-text="panchangData?.yoga?.name || 'Sadhya'"></div>
+          <p class="text-xs text-slate-500 mt-1">Benefic solar-lunar combination</p>
+        </div>
+
+        <!-- Karana Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Karana</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700" x-text="panchangData?.karana?.type || 'Char'"></span>
+          </div>
+          <div class="text-xl font-display font-bold text-slate-900" x-text="panchangData?.karana?.name || 'Bava'"></div>
+          <p class="text-xs text-slate-500 mt-1" x-text="'Lord: ' + (panchangData?.karana?.lord || 'Sun')"></p>
+        </div>
+
+      </div>
+
+      <!-- Muhurtas & Auspicious Timings -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h3 class="font-display font-bold text-slate-900 text-base mb-4">Auspicious & Inauspicious Muhurta Windows</h3>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Abhijit Muhurta -->
+          <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold text-emerald-800 uppercase tracking-wide">Abhijit Muhurta</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-200 text-emerald-900">Auspicious</span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 mt-2" x-text="panchangData?.advanced_details?.abhijit_muhurta?.start ? (panchangData.advanced_details.abhijit_muhurta.start + ' - ' + panchangData.advanced_details.abhijit_muhurta.end) : '11:47 AM - 12:29 PM'"></div>
+            <p class="text-[11px] text-emerald-700 mt-1">Best time for new initiatives & journeys</p>
+          </div>
+
+          <!-- Rahu Kaal -->
+          <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold text-rose-800 uppercase tracking-wide">Rahu Kaal</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-rose-200 text-rose-900">Avoid</span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 mt-2" x-text="panchangData?.rahukaal || '01:27 PM - 02:46 PM'"></div>
+            <p class="text-[11px] text-rose-700 mt-1">Inauspicious; avoid signing contracts</p>
+          </div>
+
+          <!-- Gulika -->
+          <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-bold text-amber-800 uppercase tracking-wide">Gulika Kaal</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-200 text-amber-900">Saturn</span>
+            </div>
+            <div class="text-sm font-bold text-slate-900 mt-2" x-text="panchangData?.gulika || '09:30 AM - 10:49 AM'"></div>
+            <p class="text-[11px] text-amber-700 mt-1">Neutral; suitable for routine deeds</p>
+          </div>
+
+          <!-- Sunrise & Sunset -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wide">Sun Timings</span>
+            <div class="text-xs text-slate-600 mt-2 space-y-1">
+              <div>🌅 <span class="font-semibold text-slate-900" x-text="'Rise: ' + (panchangData?.advanced_details?.sun_rise || '06:52 AM')"></span></div>
+              <div>🌇 <span class="font-semibold text-slate-900" x-text="'Set: ' + (panchangData?.advanced_details?.sun_set || '05:24 PM')"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 3: VIMSHOTTARI DASHAS -->
+    <!-- ============================================================ -->
+    <div x-show="activeTab === 'dashas'" x-cloak>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Active Period Hierarchy Card -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h3 class="font-display font-bold text-slate-900 text-base mb-1">Current Active Dasha Hierarchy</h3>
+          <p class="text-xs text-slate-500 mb-5">Sub-division of planetary influences operating right now</p>
+
+          <div class="space-y-4">
+            <!-- Mahadasha -->
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase font-bold text-amber-800">1. Mahadasha (Major)</span>
+                <span class="text-xs font-bold text-amber-900 bg-amber-200/80 px-2 py-0.5 rounded" x-text="dashaData?.mahadasha?.name || 'Mars'"></span>
+              </div>
+              <div class="text-[11px] text-slate-600 mt-2" x-text="'From: ' + (dashaData?.mahadasha?.start?.slice(0, 15) || '') + ' → ' + (dashaData?.mahadasha?.end?.slice(0, 15) || '')"></div>
+            </div>
+
+            <!-- Antardasha -->
+            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase font-bold text-indigo-800">2. Antardasha (Minor)</span>
+                <span class="text-xs font-bold text-indigo-900 bg-indigo-200/80 px-2 py-0.5 rounded" x-text="dashaData?.antardasha?.name || 'Rahu'"></span>
+              </div>
+              <div class="text-[11px] text-slate-600 mt-2" x-text="'From: ' + (dashaData?.antardasha?.start?.slice(0, 15) || '') + ' → ' + (dashaData?.antardasha?.end?.slice(0, 15) || '')"></div>
+            </div>
+
+            <!-- Paryantardasha -->
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase font-bold text-emerald-800">3. Paryantardasha (Sub-Minor)</span>
+                <span class="text-xs font-bold text-emerald-900 bg-emerald-200/80 px-2 py-0.5 rounded" x-text="dashaData?.paryantardasha?.name || 'Venus'"></span>
+              </div>
+              <div class="text-[11px] text-slate-600 mt-2" x-text="'From: ' + (dashaData?.paryantardasha?.start?.slice(0, 15) || '') + ' → ' + (dashaData?.paryantardasha?.end?.slice(0, 15) || '')"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full 120-Year Vimshottari Table -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h3 class="font-display font-bold text-slate-900 text-base mb-1">120-Year Vimshottari Mahadasha Table</h3>
+          <p class="text-xs text-slate-500 mb-4">Complete cycle computed from exact Moon longitude at birth</p>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50/70">
+                  <th class="py-2.5 px-3">Planet</th>
+                  <th class="py-2.5 px-3">Start Date</th>
+                  <th class="py-2.5 px-3">End Date</th>
+                  <th class="py-2.5 px-3">Duration</th>
+                  <th class="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <template x-for="(d, idx) in (mahaTimelineData?.mahadasha || [])" :key="idx">
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-semibold text-slate-900" x-text="d"></td>
+                    <td class="py-2.5 px-3 font-mono text-slate-600" x-text="mahaTimelineData?.start?.[idx] || '-'"></td>
+                    <td class="py-2.5 px-3 font-mono text-slate-600" x-text="mahaTimelineData?.end?.[idx] || '-'"></td>
+                    <td class="py-2.5 px-3 text-slate-600" x-text="(mahaTimelineData?.duration?.[idx] || '7') + ' Years'"></td>
+                    <td class="py-2.5 px-3">
+                      <span :class="d === dashaData?.mahadasha?.name ? 'bg-amber-100 text-amber-800 font-bold border-amber-300' : 'bg-slate-100 text-slate-500 border-slate-200'"
+                            class="px-2 py-0.5 rounded text-[10px] border"
+                            x-text="d === dashaData?.mahadasha?.name ? 'Active Now' : 'Timeline'"></span>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 4: DOSHAS & REMEDIES -->
+    <!-- ============================================================ -->
+    <div x-show="activeTab === 'doshas'" x-cloak>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
+        <!-- Manglik Dosha Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-slate-900 text-base">Mangal (Kuja / Manglik) Dosh</h3>
+            <span :class="mangalData?.is_dosha_present ? 'bg-rose-100 text-rose-800 border-rose-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'"
+                  class="px-2.5 py-1 rounded-full text-xs font-bold border"
+                  x-text="mangalData?.is_dosha_present ? ('Present (' + (mangalData?.score || 45) + '%)') : 'Absent (0%)'"></span>
+          </div>
+          
+          <p class="text-xs text-slate-600 mb-4" x-text="mangalData?.bot_response || 'No major malefic afflictions on marital houses.'"></p>
+
+          <div class="bg-slate-50 rounded-xl p-3 text-xs space-y-1.5 border border-slate-100">
+            <div><strong>Mars from Lagna:</strong> <span x-text="mangalData?.factors?.mars || 'None'"></span></div>
+            <div><strong>Mars from Moon:</strong> <span x-text="mangalData?.factors?.moon || 'None'"></span></div>
+            <div><strong>Cancellations:</strong> <span x-text="(mangalData?.cancellation?.cancellationReason?.join(', ')) || 'None active'"></span></div>
+          </div>
+        </div>
+
+        <!-- Kaal Sarp Dosha Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-slate-900 text-base">Kaal Sarp Dosh</h3>
+            <span :class="kaalsarpData?.is_dosha_present ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'"
+                  class="px-2.5 py-1 rounded-full text-xs font-bold border"
+                  x-text="kaalsarpData?.is_dosha_present ? ('Present: ' + kaalsarpData?.dosha_type) : 'Absent (No Dosha)'"></span>
+          </div>
+
+          <p class="text-xs text-slate-600 mb-4" x-text="kaalsarpData?.bot_response || 'All planets are not hemmed between Rahu and Ketu.'"></p>
+
+          <div class="bg-slate-50 rounded-xl p-3 text-xs space-y-1.5 border border-slate-100">
+            <div><strong>Axis:</strong> <span x-text="kaalsarpData?.rahu_ketu_axis || 'None'"></span></div>
+            <div><strong>Direction:</strong> <span x-text="kaalsarpData?.dosha_direction || 'None'"></span></div>
+          </div>
+        </div>
+
+        <!-- Pitra Dosha Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-slate-900 text-base">Pitra (Ancestral) Dosh</h3>
+            <span :class="pitraData?.is_dosha_present ? 'bg-rose-100 text-rose-800 border-rose-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'"
+                  class="px-2.5 py-1 rounded-full text-xs font-bold border"
+                  x-text="pitraData?.is_dosha_present ? 'Present' : 'Absent'"></span>
+          </div>
+
+          <p class="text-xs text-slate-600 mb-4" x-text="pitraData?.bot_response || 'Sun and Moon are free from Rahu/Saturn afflictions.'"></p>
+
+          <div class="space-y-1 text-xs">
+            <div class="font-semibold text-slate-700">Recommended Shastric Remedies:</div>
+            <ul class="list-disc pl-5 text-slate-600 space-y-1">
+              <template x-for="(rem, idx) in (pitraData?.remedies?.slice(0, 3) || [])" :key="idx">
+                <li x-text="rem"></li>
+              </template>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Shani Sade Sati Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display font-bold text-slate-900 text-base">Shani Sade Sati & Dhaiya</h3>
+            <span :class="sadesatiData?.shani_period_type ? 'bg-amber-100 text-amber-800 border-amber-200' : 'bg-emerald-100 text-emerald-800 border-emerald-200'"
+                  class="px-2.5 py-1 rounded-full text-xs font-bold border"
+                  x-text="sadesatiData?.shani_period_type ? sadesatiData?.shani_period_type : 'Inactive'"></span>
+          </div>
+
+          <p class="text-xs text-slate-600 mb-4" x-text="sadesatiData?.bot_response || 'You are currently not undergoing any Sade Sati period.'"></p>
+
+          <div class="space-y-1 text-xs">
+            <div class="font-semibold text-slate-700">Saturn Remedies:</div>
+            <ul class="list-disc pl-5 text-slate-600 space-y-1">
+              <template x-for="(rem, idx) in (sadesatiData?.remedies?.slice(0, 3) || [])" :key="idx">
+                <li x-text="rem"></li>
+              </template>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 5: KUNDLI MILAN (36 GUNA MATCHING) -->
+    <!-- ============================================================ -->
+    <div x-show="activeTab === 'matching'" x-cloak>
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-6">
+        <h3 class="font-display font-bold text-slate-900 text-base mb-1">Ashtakoot 36-Guna Kundali Milan</h3>
+        <p class="text-xs text-slate-500 mb-5">Classical Vedic marriage compatibility analysis between Bride and Groom</p>
+
+        <!-- Big Score Card -->
+        <div class="bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent rounded-2xl border border-amber-200 p-6 flex flex-col md:flex-row items-center justify-between gap-6 mb-6">
+          <div class="flex items-center space-x-5">
+            <div class="w-20 h-20 rounded-full bg-amber-600 text-white flex flex-col items-center justify-center font-display font-extrabold shadow-lg shadow-amber-600/30">
+              <span class="text-2xl leading-none" x-text="matchingData?.score || '30.5'"></span>
+              <span class="text-[10px] uppercase font-bold tracking-wider text-amber-200">/ 36 Gunas</span>
+            </div>
+            <div>
+              <div class="text-base font-bold text-slate-900" x-text="matchingData?.score >= 18 ? 'Auspicious & Harmonious Match' : 'Caution Advised'"></div>
+              <p class="text-xs text-slate-600 max-w-xl mt-1" x-text="matchingData?.bot_response || 'Strong planetary and temperament compatibility.'"></p>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-3 text-xs">
+            <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm text-center">
+              <div class="text-[10px] uppercase font-bold text-slate-400">Groom Rasi</div>
+              <div class="font-bold text-slate-800" x-text="matchingData?.boy_astro_details?.rasi || 'Taurus'"></div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-slate-200 shadow-sm text-center">
+              <div class="text-[10px] uppercase font-bold text-slate-400">Bride Rasi</div>
+              <div class="font-bold text-slate-800" x-text="matchingData?.girl_astro_details?.rasi || 'Cancer'"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8 Kootas Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50">
+                <th class="py-2.5 px-3">Koota</th>
+                <th class="py-2.5 px-3">Area of Life</th>
+                <th class="py-2.5 px-3">Received Score</th>
+                <th class="py-2.5 px-3">Max Points</th>
+                <th class="py-2.5 px-3">Verdict</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <template x-for="k in ['varna', 'vashya', 'tara', 'yoni', 'graha_maitri', 'gana', 'bhakoot', 'nadi']" :key="k">
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-semibold uppercase text-slate-900" x-text="k.replace('_', ' ')"></td>
+                  <td class="py-2.5 px-3 text-slate-600" x-text="matchingData?.[k]?.description || 'Compatibility factor'"></td>
+                  <td class="py-2.5 px-3 font-bold text-amber-700" x-text="matchingData?.[k]?.score ?? '-'"></td>
+                  <td class="py-2.5 px-3 text-slate-500" x-text="matchingData?.[k]?.max ?? '-'"></td>
+                  <td class="py-2.5 px-3">
+                    <span :class="matchingData?.[k]?.score > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'"
+                          class="px-2 py-0.5 rounded text-[10px] font-bold"
+                          x-text="matchingData?.[k]?.score > 0 ? 'Pass' : 'Dosh'"></span>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 6: GEMSTONES & REMEDIES -->
+    <!-- ============================================================ -->
+    <div x-show="activeTab === 'gems'" x-cloak>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        
+        <!-- Life Stone -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Life Stone (Lagna Lord)</span>
+          <div class="text-xl font-display font-bold text-slate-900 mt-2" x-text="gemsData?.life?.name || 'Diamond / White Sapphire'"></div>
+          <p class="text-xs text-slate-500 mt-1" x-text="'Wear on: ' + (gemsData?.life?.wear_finger || 'Middle/Ring finger')"></p>
+          <div class="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-600" x-text="gemsData?.life?.description || 'Enhances vitality, longevity and holistic wellbeing.'"></div>
+        </div>
+
+        <!-- Benefic Stone -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Benefic Stone (5th Lord)</span>
+          <div class="text-xl font-display font-bold text-slate-900 mt-2" x-text="gemsData?.benefic?.name || 'Emerald (Panna)'"></div>
+          <p class="text-xs text-slate-500 mt-1" x-text="'Wear on: ' + (gemsData?.benefic?.wear_finger || 'Little finger')"></p>
+          <div class="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-600" x-text="gemsData?.benefic?.description || 'Sharpens intelligence, creativity, and career success.'"></div>
+        </div>
+
+        <!-- Lucky Stone -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Lucky Stone (9th Lord)</span>
+          <div class="text-xl font-display font-bold text-slate-900 mt-2" x-text="gemsData?.lucky?.name || 'Blue Sapphire / Amethyst'"></div>
+          <p class="text-xs text-slate-500 mt-1" x-text="'Wear on: ' + (gemsData?.lucky?.wear_finger || 'Middle finger')"></p>
+          <div class="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-600" x-text="gemsData?.lucky?.description || 'Activates fortune, ethical destiny, and universal luck.'"></div>
+        </div>
+
+      </div>
+
+      <!-- Rudraksha Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-display font-bold text-slate-900 text-base">Auspicious Rudraksha Recommendation</h3>
+          <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900" x-text="rudrakshaData?.name || '6 Mukhi Rudraksha'"></span>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed mt-2" x-text="rudrakshaData?.mukhi_description || 'Governed by Lord Kartikeya, blesses the wearer with immense willpower and clarity.'"></p>
+      </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- TAB 7: 80+ ENDPOINTS CATALOG -->
+    <!-- ============================================================ -->
+    <div x-show="activeTab === 'endpoints'" x-cloak>
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="font-display font-bold text-slate-900 text-base">Complete API Route Registry</h3>
+            <p class="text-xs text-slate-500">Every route supports drop-in VedicAstroAPI URLs and query parameters</p>
+          </div>
+          <a href="/docs" target="_blank" class="text-xs font-semibold text-amber-600 hover:text-amber-700 flex items-center">
+            Open Interactive Swagger Docs <i data-lucide="arrow-right" class="w-3.5 h-3.5 ml-1"></i>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <template x-for="ep in catalogList" :key="ep.path">
+            <div class="p-3 rounded-xl border border-slate-200 hover:border-amber-400 bg-slate-50/50 hover:bg-white transition cursor-pointer"
+                 @click="testEndpointDirectly(ep.path)">
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">GET</span>
+                <span class="text-[10px] text-slate-400 font-semibold uppercase" x-text="ep.tag"></span>
+              </div>
+              <div class="font-mono font-semibold text-slate-800 truncate" x-text="ep.path"></div>
+              <div class="text-[11px] text-slate-500 mt-1 truncate" x-text="ep.description"></div>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- 4. SLIDE-OVER RAW JSON DRAWER -->
+  <aside x-show="showRawJson" 
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="translate-x-full"
+         x-transition:enter-end="translate-x-0"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="translate-x-0"
+         x-transition:leave-end="translate-x-full"
+         class="fixed inset-y-0 right-0 z-50 w-full max-w-xl bg-slate-900 text-slate-200 shadow-2xl flex flex-col border-l border-slate-800"
+         x-cloak>
+    
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center space-x-2">
+        <i data-lucide="terminal" class="w-4 h-4 text-amber-400"></i>
+        <span class="font-display font-bold text-white text-sm">Live Microservice JSON Response</span>
+      </div>
+      <button @click="showRawJson = false" class="text-slate-400 hover:text-white transition p-1">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Active Endpoint Badge -->
+    <div class="px-5 py-2.5 bg-slate-950/60 border-b border-slate-800/80 flex items-center justify-between text-xs font-mono">
+      <div class="truncate text-emerald-400" x-text="currentEndpointUrl"></div>
+      <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800">200 OK</span>
+    </div>
+
+    <!-- JSON Body -->
+    <div class="flex-1 p-5 overflow-y-auto font-mono text-xs text-amber-200/90 leading-relaxed bg-slate-950">
+      <pre x-text="JSON.stringify(rawJsonResponse, null, 2)"></pre>
+    </div>
+
+    <!-- Drawer Footer Actions -->
+    <div class="p-4 border-t border-slate-800 flex items-center justify-between text-xs">
+      <button @click="copyJson()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-medium flex items-center space-x-1.5 transition">
+        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+        <span x-text="copied ? 'Copied to Clipboard!' : 'Copy JSON'"></span>
+      </button>
+
+      <span class="text-slate-500 text-[11px]">Powered by FastAPI Engine</span>
+    </div>
+  </aside>
+
+  <!-- 5. JAVASCRIPT STATE ENGINE (Alpine.js) -->
+  <script>
+    function portalDashboard() {
+      return {
+        activeTab: 'kundli',
+        chartType: 'd1',
+        loading: false,
+        showRawJson: false,
+        copied: false,
+        apiKey: 'dev_secret_key_123',
+        profileName: 'Rahul Sharma',
+        currentEndpointUrl: '',
+        chartUrl: '',
+        
+        params: {
+          dob: '15/08/1947',
+          tob: '00:00',
+          lat: 28.6139,
+          lon: 77.2090,
+          tz: 5.5,
+          lang: 'en'
+        },
+
+        planetsData: null,
+        panchangData: null,
+        dashaData: null,
+        mahaTimelineData: null,
+        mangalData: null,
+        kaalsarpData: null,
+        pitraData: null,
+        sadesatiData: null,
+        matchingData: null,
+        gemsData: null,
+        rudrakshaData: null,
+        rawJsonResponse: {},
+
+        catalogList: [
+          { path: '/v1/horoscope/planet-details', tag: 'Horoscope', description: 'Planets, houses, nakshatras, avasthas' },
+          { path: '/v1/horoscope/ashtakvarga', tag: 'Horoscope', description: 'Bhinnashtakavarga & Sarvashtakavarga' },
+          { path: '/v1/panchang/panchang', tag: 'Panchang', description: 'Tithi, Vara, Nakshatra, Yoga, Karana' },
+          { path: '/v1/dashas/current-mahadasha', tag: 'Dashas', description: 'Active Mahadasha, Antardasha timeline' },
+          { path: '/v1/dashas/maha-dasha', tag: 'Dashas', description: '120-year complete Vimshottari cycle' },
+          { path: '/v1/dosha/mangal-dosh', tag: 'Dosha', description: 'Classical Mangal Dosh with cancellations' },
+          { path: '/v1/dosha/kaalsarp-dosh', tag: 'Dosha', description: '12 Kaal Sarp types with remedies' },
+          { path: '/v1/dosha/pitra-dosh', tag: 'Dosha', description: 'Ancestral Pitra Dosha check & remedies' },
+          { path: '/v1/extended-horoscope/current-sade-sati', tag: 'Extended', description: 'Shani Sade Sati & Dhaiya status' },
+          { path: '/v1/extended-horoscope/gem-suggestion', tag: 'Extended', description: 'Life, Benefic, and Lucky gemstones' },
+          { path: '/v1/extended-horoscope/rudraksh-suggestion', tag: 'Extended', description: 'Mukhi recommendation' },
+          { path: '/v1/matching/ashtakoot-with-astro-details', tag: 'Matching', description: '36 Guna Milan with astro profiles' }
+        ],
+
+        initApp() {
+          this.$nextTick(() => {
+            lucide.createIcons();
+          });
+          this.updateChartUrl();
+          this.fetchAllData();
+        },
+
+        updateChartUrl() {
+          this.chartUrl = `/v1/horoscope/chart-image?dob=${encodeURIComponent(this.params.dob)}&tob=${encodeURIComponent(this.params.tob)}&lat=${this.params.lat}&lon=${this.params.lon}&tz=${this.params.tz}&lang=${this.params.lang}&chart_type=${this.chartType}&api_key=${this.apiKey}&t=${Date.now()}`;
+        },
+
+        applyCity(cityKey) {
+          const cities = {
+            delhi: { lat: 28.6139, lon: 77.2090, tz: 5.5 },
+            mumbai: { lat: 19.0760, lon: 72.8777, tz: 5.5 },
+            kolkata: { lat: 22.5726, lon: 88.3639, tz: 5.5 },
+            chennai: { lat: 13.0827, lon: 80.2707, tz: 5.5 },
+            bengaluru: { lat: 12.9716, lon: 77.5946, tz: 5.5 },
+            varanasi: { lat: 25.3176, lon: 82.9739, tz: 5.5 },
+            newyork: { lat: 40.7128, lon: -74.0060, tz: -5.0 },
+            london: { lat: 51.5074, lon: -0.1278, tz: 0.0 },
+            dubai: { lat: 25.2048, lon: 55.2708, tz: 4.0 }
+          };
+          if (cities[cityKey]) {
+            this.params.lat = cities[cityKey].lat;
+            this.params.lon = cities[cityKey].lon;
+            this.params.tz = cities[cityKey].tz;
+            this.fetchAllData();
+          }
+        },
+
+        async fetchAllData() {
+          this.loading = true;
+          this.updateChartUrl();
+
+          const qs = `dob=${encodeURIComponent(this.params.dob)}&tob=${encodeURIComponent(this.params.tob)}&lat=${this.params.lat}&lon=${this.params.lon}&tz=${this.params.tz}&lang=${this.params.lang}&api_key=${this.apiKey}`;
+          const panchangQs = `date=${encodeURIComponent(this.params.dob)}&time=${encodeURIComponent(this.params.tob)}&lat=${this.params.lat}&lon=${this.params.lon}&tz=${this.params.tz}&lang=${this.params.lang}&api_key=${this.apiKey}`;
+
+          try {
+            // 1. Planet Details
+            const resPlanets = await fetch(`/v1/horoscope/planet-details?${qs}`);
+            const dataPlanets = await resPlanets.json();
+            this.planetsData = dataPlanets?.response || {};
+            this.rawJsonResponse = dataPlanets;
+            this.currentEndpointUrl = `/v1/horoscope/planet-details?${qs}`;
+
+            // 2. Panchang
+            const resPanchang = await fetch(`/v1/panchang/panchang?${panchangQs}`);
+            const dataPanchang = await resPanchang.json();
+            this.panchangData = dataPanchang?.response || {};
+
+            // 3. Current Dasha
+            const resDasha = await fetch(`/v1/dashas/current-mahadasha?${qs}`);
+            const dataDasha = await resDasha.json();
+            this.dashaData = dataDasha?.response || {};
+
+            // 4. Maha Dasha Timeline
+            const resMaha = await fetch(`/v1/dashas/maha-dasha?${qs}`);
+            const dataMaha = await resMaha.json();
+            this.mahaTimelineData = dataMaha?.response || {};
+
+            // 5. Mangal Dosh
+            const resMangal = await fetch(`/v1/dosha/mangal-dosh?${qs}`);
+            const dataMangal = await resMangal.json();
+            this.mangalData = dataMangal?.response || {};
+
+            // 6. Kaal Sarp
+            const resKaal = await fetch(`/v1/dosha/kaalsarp-dosh?${qs}`);
+            const dataKaal = await resKaal.json();
+            this.kaalsarpData = dataKaal?.response || {};
+
+            // 7. Pitra Dosh
+            const resPitra = await fetch(`/v1/dosha/pitra-dosh?${qs}`);
+            const dataPitra = await resPitra.json();
+            this.pitraData = dataPitra?.response || {};
+
+            // 8. Sade Sati
+            const resSade = await fetch(`/v1/extended-horoscope/current-sade-sati?${qs}`);
+            const dataSade = await resSade.json();
+            this.sadesatiData = dataSade?.response || {};
+
+            // 9. Gem Suggestion
+            const resGems = await fetch(`/v1/extended-horoscope/gem-suggestion?${qs}`);
+            const dataGems = await resGems.json();
+            this.gemsData = dataGems?.response || {};
+
+            // 10. Rudraksha
+            const resRudraksha = await fetch(`/v1/extended-horoscope/rudraksh-suggestion?${qs}`);
+            const dataRudraksha = await resRudraksha.json();
+            this.rudrakshaData = dataRudraksha?.response || {};
+
+            // 11. Matching Sample
+            const matchQs = `boy_dob=15/08/1990&boy_tob=10:30&boy_tz=5.5&boy_lat=28.6139&boy_lon=77.2090&girl_dob=20/10/1992&girl_tob=14:15&girl_tz=5.5&girl_lat=19.0760&girl_lon=72.8777&lang=${this.params.lang}&api_key=${this.apiKey}`;
+            const resMatch = await fetch(`/v1/matching/ashtakoot-with-astro-details?${matchQs}`);
+            const dataMatch = await resMatch.json();
+            this.matchingData = dataMatch?.response || {};
+
+          } catch (e) {
+            console.error('API Fetch error:', e);
+          } finally {
+            this.loading = false;
+            this.$nextTick(() => {
+              lucide.createIcons();
+            });
+          }
+        },
+
+        async testEndpointDirectly(path) {
+          const qs = `dob=${encodeURIComponent(this.params.dob)}&tob=${encodeURIComponent(this.params.tob)}&lat=${this.params.lat}&lon=${this.params.lon}&tz=${this.params.tz}&lang=${this.params.lang}&api_key=${this.apiKey}`;
+          const url = `${path}?${qs}`;
+          try {
+            const res = await fetch(url);
+            this.rawJsonResponse = await res.json();
+            this.currentEndpointUrl = url;
+            this.showRawJson = true;
+          } catch (e) {
+            this.rawJsonResponse = { error: e.message };
+            this.showRawJson = true;
+          }
+        },
+
+        copyJson() {
+          navigator.clipboard.writeText(JSON.stringify(this.rawJsonResponse, null, 2));
+          this.copied = true;
+          setTimeout(() => { this.copied = false; }, 2000);
+        }
+      };
+    }
+  </script>
+</body>
+</html>

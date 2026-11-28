@@ -1,0 +1,1070 @@
+{
+    "plans": {
+        "limited_vedic": [
+            {
+                "title": "weekly sun",
+                "description": "Get weekly sun sign predictions, offering insights for each week to help guide your decisions and plans.",
+                "endpoint": "/prediction/weekly-sun",
+                "level1": "/prediction",
+                "level2": "/weekly-sun"
+            },
+            {
+                "title": "weekly moon",
+                "description": "Receive weekly moon sign predictions, providing guidance based on lunar influences for the week ahead.",
+                "endpoint": "/prediction/weekly-moon",
+                "level1": "/prediction",
+                "level2": "/weekly-moon"
+            },
+            {
+                "title": "yearly",
+                "description": "Access yearly sun sign predictions, offering a comprehensive overview of the year for your zodiac sign.",
+                "endpoint": "/prediction/yearly",
+                "level1": "/prediction",
+                "level2": "/yearly"
+            },
+            {
+                "title": "maha dasha",
+                "description": "Explore major planetary periods (Maha Dasha) to understand long-term astrological influences in your life.",
+                "endpoint": "/dashas/maha-dasha",
+                "level1": "/dashas",
+                "level2": "/maha-dasha"
+            },
+            {
+                "title": "current mahadasha",
+                "description": "Find out the current running Maha Dasha period and its impact on your present circumstances.",
+                "endpoint": "/dashas/current-mahadasha",
+                "level1": "/dashas",
+                "level2": "/current-mahadasha"
+            },
+            {
+                "title": "mangal dosh",
+                "description": "Analyze Mars affliction (Mangal Dosh) in your chart to assess its effects on relationships and life events.",
+                "endpoint": "/dosha/mangal-dosh",
+                "level1": "/dosha",
+                "level2": "/mangal-dosh"
+            },
+            {
+                "title": "find moon sign",
+                "description": "Calculate your moon sign to gain deeper understanding of your emotional nature and instincts.",
+                "endpoint": "/extended-horoscope/find-moon-sign",
+                "level1": "/extended-horoscope",
+                "level2": "/find-moon-sign"
+            },
+            {
+                "title": "find ascendant",
+                "description": "Determine your ascendant (rising sign) for insights into your outward personality and life path.",
+                "endpoint": "/extended-horoscope/find-ascendant",
+                "level1": "/extended-horoscope",
+                "level2": "/find-ascendant"
+            },
+            {
+                "title": "find sun sign",
+                "description": "Identify your sun sign to understand your core identity and essential characteristics.",
+                "endpoint": "/extended-horoscope/find-sun-sign",
+                "level1": "/extended-horoscope",
+                "level2": "/find-sun-sign"
+            },
+            {
+                "title": "current sade sati",
+                "description": "Check if you are undergoing the Saturn transit period (Sade Sati) and learn about its possible effects.",
+                "endpoint": "/extended-horoscope/current-sade-sati",
+                "level1": "/extended-horoscope",
+                "level2": "/current-sade-sati"
+            },
+            {
+                "title": "gem suggestion",
+                "description": "Get personalized astrological gemstone recommendations to enhance positive energies in your life.",
+                "endpoint": "/extended-horoscope/gem-suggestion",
+                "level1": "/extended-horoscope",
+                "level2": "/gem-suggestion"
+            },
+            {
+                "title": "planet details",
+                "description": "View detailed planetary positions and their significance in your birth chart for deeper analysis.",
+                "endpoint": "/horoscope/planet-details",
+                "level1": "/horoscope",
+                "level2": "/planet-details"
+            },
+            {
+                "title": "ashtakvarga",
+                "description": "Discover planetary strength analysis (Ashtakvarga) to evaluate the power of planets in your chart.",
+                "endpoint": "/horoscope/ashtakvarga",
+                "level1": "/horoscope",
+                "level2": "/ashtakvarga"
+            },
+            {
+                "title": "dashakoot",
+                "description": "Perform marriage compatibility analysis using the Dashakoot system for relationship insights.",
+                "endpoint": "/matching/dashakoot",
+                "level1": "/matching",
+                "level2": "/dashakoot"
+            },
+            {
+                "title": "ashtakoot",
+                "description": "Analyze marriage compatibility with the Ashtakoot method, considering multiple astrological factors.",
+                "endpoint": "/matching/ashtakoot",
+                "level1": "/matching",
+                "level2": "/ashtakoot"
+            },
+            {
+                "title": "nakshatra match",
+                "description": "Check nakshatra compatibility matching to assess harmony between partners based on lunar constellations.",
+                "endpoint": "/matching/nakshatra-match",
+                "level1": "/matching",
+                "level2": "/nakshatra-match"
+            },
+            {
+                "title": "panchang",
+                "description": "Get daily Panchang calculations, including tithi, nakshatra, yoga, and other Hindu calendar details.",
+                "endpoint": "/panchang/panchang",
+                "level1": "/panchang",
+                "level2": "/panchang"
+            },
+            {
+                "title": "sunrise",
+                "description": "Find the exact sunrise time for your location, useful for planning rituals and daily activities.",
+                "endpoint": "/panchang/sunrise",
+                "level1": "/panchang",
+                "level2": "/sunrise"
+            },
+            {
+                "title": "sunset",
+                "description": "Get the sunset time for your area, important for various religious and personal purposes.",
+                "endpoint": "/panchang/sunset",
+                "level1": "/panchang",
+                "level2": "/sunset"
+            },
+            {
+                "title": "moonrise",
+                "description": "Check the moonrise time for your location to align with lunar rituals and events.",
+                "endpoint": "/panchang/moonrise",
+                "level1": "/panchang",
+                "level2": "/moonrise"
+            },
+            {
+                "title": "moonset",
+                "description": "Find out the moonset time, which is useful for planning activities based on lunar phases.",
+                "endpoint": "/panchang/moonset",
+                "level1": "/panchang",
+                "level2": "/moonset"
+            },
+            {
+                "title": "solarnoon",
+                "description": "Discover the solar noon time, the moment when the sun is at its highest point in the sky.",
+                "endpoint": "/panchang/solarnoon",
+                "level1": "/panchang",
+                "level2": "/solarnoon"
+            },
+            {
+                "title": "divisional charts",
+                "description": "Access divisional charts (D1-D60) for advanced Vedic astrology analysis and deeper chart interpretation.",
+                "endpoint": "/horoscope/divisional-charts",
+                "level1": "/horoscope",
+                "level2": "/divisional-charts"
+            }
+        ],
+        "complete_vedic": [
+            {
+                "title": "biorhythm",
+                "description": "Get your biorhythm chart to understand the influence of biological cycles on your life and activities.",
+                "endpoint": "/prediction/biorhythm",
+                "level1": "/prediction",
+                "level2": "/biorhythm"
+            },
+            {
+                "title": "daily moon",
+                "description": "Receive daily moon predictions to stay informed about the lunar influences on your emotions and activities.",
+                "endpoint": "/prediction/daily-moon",
+                "level1": "/prediction",
+                "level2": "/daily-moon"
+            },
+            {
+                "title": "daily nakshatra",
+                "description": "Get daily nakshatra predictions to understand the impact of lunar constellations on your day-to-day life.",
+                "endpoint": "/prediction/daily-nakshatra",
+                "level1": "/prediction",
+                "level2": "/daily-nakshatra"
+            },
+            {
+                "title": "daily sun",
+                "description": "Receive daily sun predictions to gain insights into the solar influences on your personality and life events.",
+                "endpoint": "/prediction/daily-sun",
+                "level1": "/prediction",
+                "level2": "/daily-sun"
+            },
+            {
+                "title": "day number",
+                "description": "Find out the day number in the year to understand its significance in numerology and astrology.",
+                "endpoint": "/prediction/day-number",
+                "level1": "/prediction",
+                "level2": "/day-number"
+            },
+            {
+                "title": "monthly",
+                "description": "Access monthly predictions to get an overview of the astrological influences and events for the month.",
+                "endpoint": "/prediction/monthly",
+                "level1": "/prediction",
+                "level2": "/monthly"
+            },
+            {
+                "title": "numerology",
+                "description": "Explore numerology insights based on your birth date and name for a deeper understanding of your life path.",
+                "endpoint": "/prediction/numerology",
+                "level1": "/prediction",
+                "level2": "/numerology"
+            },
+            {
+                "title": "weekly moon",
+                "description": "Get weekly moon sign predictions, offering insights for each week to help guide your decisions and plans.",
+                "endpoint": "/prediction/weekly-moon",
+                "level1": "/prediction",
+                "level2": "/weekly-moon"
+            },
+            {
+                "title": "weekly sun",
+                "description": "Receive weekly sun sign predictions, providing guidance based on solar influences for the week ahead.",
+                "endpoint": "/prediction/weekly-sun",
+                "level1": "/prediction",
+                "level2": "/weekly-sun"
+            },
+            {
+                "title": "yearly",
+                "description": "Access yearly sun sign predictions, offering a comprehensive overview of the year for your zodiac sign.",
+                "endpoint": "/prediction/yearly",
+                "level1": "/prediction",
+                "level2": "/yearly"
+            },
+
+
+
+              {
+                "title": "planet details",
+                "description": "View detailed planetary positions and their significance in your birth chart for deeper analysis.",
+                "endpoint": "/horoscope/planet-details",
+                "level1": "/horoscope",
+                "level2": "/planet-details"
+            },
+            {
+                "title": "planet report",
+                "description": "Get a comprehensive report on the planets in your chart and their influence on your life.",
+                "endpoint": "/horoscope/planet-report",
+                "level1": "/horoscope",
+                "level2": "/planet-report"
+            },
+            {
+                "title": "aspects",
+                "description": "Explore the aspects between planets in your chart to understand the dynamics of their interactions.",
+                "endpoint": "/horoscope/planetary-aspects",
+                "level1": "/horoscope",
+                "level2": "/planetary-aspects"
+            },
+            {
+                "title": "planets by houses",
+                "description": "Get a list of planets detailed by their house location to analyze their specific influences in your life.",
+                "endpoint": "/horoscope/planets-in-houses",
+                "level1": "/horoscope",
+                "level2": "/planets-in-houses"
+            },
+            {
+                "title": "divisional charts",
+                "description": "Access divisional charts (D1-D60) for advanced Vedic astrology analysis and deeper chart interpretation.",
+                "endpoint": "/horoscope/divisional-charts",
+                "level1": "/horoscope",
+                "level2": "/divisional-charts"
+            },
+            {
+                "title": "personal characteristics",
+                "description": "Receive insights into your personal characteristics based on your astrological profile for self-awareness and growth.",
+                "endpoint": "/horoscope/personal-characteristics",
+                "level1": "/horoscope",
+                "level2": "/personal-characteristics"
+            },
+
+
+
+            {
+                "title": "12 month prediction",
+                "description": "Get predictions for the next 12 months to plan ahead and make informed decisions.",
+                "endpoint": "/horoscope/ai-12-month-prediction",
+                "level1": "/horoscope",
+                "level2": "/ai-12-month-prediction"
+            },
+         
+        
+            {
+                "title": "ascendant report",
+                "description": "Get a detailed report on your ascendant sign and its impact on your personality and life events.",
+                "endpoint": "/horoscope/ascendant-report",
+                "level1": "/horoscope",
+                "level2": "/ascendant-report"
+            },
+            {
+                "title": "ashtakvarga",
+                "description": "Discover planetary strength analysis (Ashtakvarga) to evaluate the power of planets in your chart.",
+                "endpoint": "/horoscope/ashtakvarga",
+                "level1": "/horoscope",
+                "level2": "/ashtakvarga"
+            },
+            {
+                "title": "binnashtakvarga",
+                "description": "Access detailed insights from the binnashtakvarga analysis for a nuanced understanding of planetary strengths.",
+                "endpoint": "/horoscope/binnashtakvarga",
+                "level1": "/horoscope",
+                "level2": "/binnashtakvarga"
+            },
+            {
+                "title": "chart image",
+                "description": "Obtain your astrological chart image (north and south indian) for a visual representation of planetary positions at your birth.",
+                "endpoint": "/horoscope/chart-image",
+                "level1": "/horoscope",
+                "level2": "/chart-image"
+            },
+            {
+                "title": "ashtakvarga chart image",
+                "description": "Get the ashtakvarga chart image (north and south indian) to visualize the strength of planets in your birth chart.",
+                "endpoint": "/horoscope/ashtakvarga-chart-image",
+                "level1": "/horoscope",
+                "level2": "/ashtakvarga-chart-image"
+            },
+
+           
+           
+            {
+                "title": "western planets",
+                "description": "Access details of western planets in your chart for a comprehensive astrological analysis.",
+                "endpoint": "/horoscope/western-planets",
+                "level1": "/horoscope",
+                "level2": "/western-planets"
+            },
+            {
+                "title": "aggregate match",
+                "description": "Receive an aggregate match report considering ashtakoot, nakshatra, dashakoot, and doshas for compatibility analysis.",
+                "endpoint": "/matching/aggregate-match",
+                "level1": "/matching",
+                "level2": "/aggregate-match"
+            },
+            {
+                "title": "ashtakoot",
+                "description": "Analyze marriage compatibility with the Ashtakoot method, considering multiple astrological factors.",
+                "endpoint": "/matching/ashtakoot",
+                "level1": "/matching",
+                "level2": "/ashtakoot"
+            },
+            {
+                "title": "ashtakoot with astro details",
+                "description": "Get detailed ashtakoot compatibility analysis with additional astrological details for deeper insights.",
+                "endpoint": "/matching/ashtakoot-with-astro-details",
+                "level1": "/matching",
+                "level2": "/ashtakoot-with-astro-details"
+            },
+            {
+                "title": "bulk Nakshatra match",
+                "description": "Perform bulk nakshatra matching for multiple profiles to find potential compatibility at once.",
+                "endpoint": "/matching/bulk-matcher",
+                "level1": "/matching",
+                "level2": "/bulk-matcher"
+            },
+            {
+                "title": "bulk ashtakoot",
+                "description": "Conduct bulk ashtakoot matching for several profiles to evaluate marriage compatibility en masse.",
+                "endpoint": "/matching/bulk-north-match",
+                "level1": "/matching",
+                "level2": "/bulk-north-match"
+            },
+            {
+                "title": "bulk dashakoot",
+                "description": "Execute bulk dashakoot matching for multiple profiles to analyze compatibility based on dashakoot system.",
+                "endpoint": "/matching/bulk-south-match",
+                "level1": "/matching",
+                "level2": "/bulk-south-match"
+            },
+            {
+                "title": "bulk western match",
+                "description": "Perform bulk western match analysis for several profiles to assess compatibility in western astrology.",
+                "endpoint": "/matching/bulk-west-match",
+                "level1": "/matching",
+                "level2": "/bulk-west-match"
+            },
+            {
+                "title": "dashakoot",
+                "description": "Perform marriage compatibility analysis using the Dashakoot system for relationship insights.",
+                "endpoint": "/matching/dashakoot",
+                "level1": "/matching",
+                "level2": "/dashakoot"
+            },
+            {
+                "title": "dashakoot with astro details",
+                "description": "Receive dashakoot compatibility analysis with additional astrological details for a comprehensive understanding.",
+                "endpoint": "/matching/dashakoot-with-astro-details",
+                "level1": "/matching",
+                "level2": "/dashakoot-with-astro-details"
+            },
+            {
+                "title": "get south match",
+                "description": "Access south Indian match making analysis based on your birth details for culturally relevant compatibility insights.",
+                "endpoint": "/matching/get-south-match",
+                "level1": "/matching",
+                "level2": "/get-south-match"
+            },
+            {
+                "title": "nakshatra match",
+                "description": "Check nakshatra compatibility matching to assess harmony between partners based on lunar constellations.",
+                "endpoint": "/matching/nakshatra-match",
+                "level1": "/matching",
+                "level2": "/nakshatra-match"
+            },
+            {
+                "title": "papasamaya",
+                "description": "Analyze papasamaya in your chart to understand its implications on your life and relationships.",
+                "endpoint": "/matching/papasamaya",
+                "level1": "/matching",
+                "level2": "/papasamaya"
+            },
+            {
+                "title": "papasamaya match",
+                "description": "Evaluate papasamaya match to determine compatibility and potential challenges in relationships.",
+                "endpoint": "/matching/papasamaya-match",
+                "level1": "/matching",
+                "level2": "/papasamaya-match"
+            },
+            {
+                "title": "quick matcher",
+                "description": "Utilize the quick matcher for a fast compatibility analysis based on key astrological factors.",
+                "endpoint": "/matching/quick-matcher",
+                "level1": "/matching",
+                "level2": "/quick-matcher"
+            },
+            {
+                "title": "rajju vedha details",
+                "description": "Access detailed insights from the rajju vedha analysis to understand compatibility and relationship dynamics.",
+                "endpoint": "/matching/rajju-vedha-details",
+                "level1": "/matching",
+                "level2": "/rajju-vedha-details"
+            },
+            {
+                "title": "western match",
+                "description": "Analyze western match compatibility based on detailed astrological calculations and interpretations.",
+                "endpoint": "/matching/western-match",
+                "level1": "/matching",
+                "level2": "/western-match"
+            },
+            {
+                "title": "choghadiya muhurta",
+                "description": "Determine the auspicious choghadiya muhurta for important activities and decisions.",
+                "endpoint": "/panchang/choghadiya-muhurta",
+                "level1": "/panchang",
+                "level2": "/choghadiya-muhurta"
+            },
+            {
+                "title": "hora muhurta",
+                "description": "Find the best hora muhurta for undertaking significant tasks and ventures.",
+                "endpoint": "/panchang/hora-muhurta",
+                "level1": "/panchang",
+                "level2": "/hora-muhurta"
+            },
+            {
+                "title": "monthly panchang",
+                "description": "Receive the monthly panchang to stay updated on important dates and astrological events.",
+                "endpoint": "/panchang/monthly-panchang",
+                "level1": "/panchang",
+                "level2": "/monthly-panchang"
+            },
+            {
+                "title": "moon calendar",
+                "description": "Access the moon calendar to track lunar phases and their significance for rituals and personal planning.",
+                "endpoint": "/panchang/moon-calendar",
+                "level1": "/panchang",
+                "level2": "/moon-calendar"
+            },
+            {
+                "title": "moon phase",
+                "description": "Get detailed insights into the moon phase on your birth date and its impact on your personality and life events.",
+                "endpoint": "/panchang/moon-phase",
+                "level1": "/panchang",
+                "level2": "/moon-phase"
+            },
+            {
+                "title": "moonrise",
+                "description": "Receive moonrise timings for your location to align your activities with lunar cycles.",
+                "endpoint": "/panchang/moonrise",
+                "level1": "/panchang",
+                "level2": "/moonrise"
+            },
+            {
+                "title": "moonset",
+                "description": "Get moonset timings to plan your schedule according to the lunar day.",
+                "endpoint": "/panchang/moonset",
+                "level1": "/panchang",
+                "level2": "/moonset"
+            },
+            {
+                "title": "panchang",
+                "description": "Get daily Panchang calculations, including tithi, nakshatra, yoga, and other Hindu calendar details.",
+                "endpoint": "/panchang/panchang",
+                "level1": "/panchang",
+                "level2": "/panchang"
+            },
+            {
+                "title": "retrogrades",
+                "description": "Stay informed about planetary retrogrades and their potential impacts on your life and decisions.",
+                "endpoint": "/panchang/retrogrades",
+                "level1": "/panchang",
+                "level2": "/retrogrades"
+            },
+            {
+                "title": "solarnoon",
+                "description": "Discover the solar noon time, the moment when the sun is at its highest point in the sky.",
+                "endpoint": "/panchang/solarnoon",
+                "level1": "/panchang",
+                "level2": "/solarnoon"
+            },
+            {
+                "title": "sunrise",
+                "description": "Find the exact sunrise time for your location, useful for planning rituals and daily activities.",
+                "endpoint": "/panchang/sunrise",
+                "level1": "/panchang",
+                "level2": "/sunrise"
+            },
+            {
+                "title": "sunset",
+                "description": "Get the sunset time for your area, important for various religious and personal purposes.",
+                "endpoint": "/panchang/sunset",
+                "level1": "/panchang",
+                "level2": "/sunset"
+            },
+            {
+                "title": "transit",
+                "description": "Receive updates on planetary transits and their significance in Vedic astrology.",
+                "endpoint": "/panchang/transit-dates",
+                "level1": "/panchang",
+                "level2": "/transit-dates"
+            },
+            {
+                "title": "festivals",
+                "description": "Stay updated on the festivals calendar and their astrological significance.",
+                "endpoint": "/panchang/festivals",
+                "level1": "/panchang",
+                "level2": "/festivals"
+            },
+            {
+                "title": "kaalsarp dosh",
+                "description": "Analyze Kaalsarp Dosh in your chart to understand its implications and how to mitigate its effects.",
+                "endpoint": "/dosha/kaalsarp-dosh",
+                "level1": "/dosha",
+                "level2": "/kaalsarp-dosh"
+            },
+            {
+                "title": "mangal dosh",
+                "description": "Evaluate Mangal Dosh in your horoscope to understand its impact on your life and relationships.",
+                "endpoint": "/dosha/mangal-dosh",
+                "level1": "/dosha",
+                "level2": "/mangal-dosh"
+            },
+            {
+                "title": "manglik dosh",
+                "description": "Assess Manglik Dosh in your chart to understand its effects and how to address them.",
+                "endpoint": "/dosha/manglik-dosh",
+                "level1": "/dosha",
+                "level2": "/manglik-dosh"
+            },
+            {
+                "title": "pitra dosh",
+                "description": "Analyze Pitra Dosh in your horoscope to understand its impact and how to seek remedies.",
+                "endpoint": "/dosha/pitra-dosh",
+                "level1": "/dosha",
+                "level2": "/pitra-dosh"
+            },
+            {
+                "title": "antar dasha",
+                "description": "Explore the Antar Dasha periods in your chart to understand their specific influences and timings.",
+                "endpoint": "/dashas/antar-dasha",
+                "level1": "/dashas",
+                "level2": "/antar-dasha"
+            },
+            {
+                "title": "char dasha current",
+                "description": "Get insights into the current Char Dasha you are undergoing and its significance.",
+                "endpoint": "/dashas/char-dasha-current",
+                "level1": "/dashas",
+                "level2": "/char-dasha-current"
+            },
+            {
+                "title": "char dasha main",
+                "description": "Explore the main periods of Char Dasha in your chart for understanding long-term influences.",
+                "endpoint": "/dashas/char-dasha-main",
+                "level1": "/dashas",
+                "level2": "/char-dasha-main"
+            },
+            {
+                "title": "char dasha sub",
+                "description": "Understand the sub-periods of Char Dasha for detailed analysis of planetary influences.",
+                "endpoint": "/dashas/char-dasha-sub",
+                "level1": "/dashas",
+                "level2": "/char-dasha-sub"
+            },
+            {
+                "title": "current mahadasha",
+                "description": "Find out the current running Maha Dasha period and its impact on your present circumstances.",
+                "endpoint": "/dashas/current-mahadasha",
+                "level1": "/dashas",
+                "level2": "/current-mahadasha"
+            },
+            {
+                "title": "current mahadasha full",
+                "description": "Get a detailed view of the current Maha Dasha, including its sub-periods and effects.",
+                "endpoint": "/dashas/current-mahadasha-full",
+                "level1": "/dashas",
+                "level2": "/current-mahadasha-full"
+            },
+            {
+                "title": "maha dasha",
+                "description": "Explore major planetary periods (Maha Dasha) to understand long-term astrological influences in your life.",
+                "endpoint": "/dashas/maha-dasha",
+                "level1": "/dashas",
+                "level2": "/maha-dasha"
+            },
+            {
+                "title": "maha dasha predictions",
+                "description": "Receive predictions based on your Maha Dasha to understand its impact on various aspects of your life.",
+                "endpoint": "/dashas/maha-dasha-predictions",
+                "level1": "/dashas",
+                "level2": "/maha-dasha-predictions"
+            },
+            {
+                "title": "paryantar dasha",
+                "description": "Explore the Paryantar Dasha periods to understand their specific influences and how they interact with your main dasha.",
+                "endpoint": "/dashas/paryantar-dasha",
+                "level1": "/dashas",
+                "level2": "/paryantar-dasha"
+            },
+            {
+                "title": "specific sub dasha",
+                "description": "Get details about specific sub-dasha periods in your chart for precise astrological analysis.",
+                "endpoint": "/dashas/specific-sub-dasha",
+                "level1": "/dashas",
+                "level2": "/specific-sub-dasha"
+            },
+            {
+                "title": "yogini dasha main",
+                "description": "Explore the main periods of Yogini Dasha in your chart for understanding unique planetary influences.",
+                "endpoint": "/dashas/yogini-dasha-main",
+                "level1": "/dashas",
+                "level2": "/yogini-dasha-main"
+            },
+            {
+                "title": "yogini dasha sub",
+                "description": "Understand the sub-periods of Yogini Dasha for detailed analysis of its specific influences.",
+                "endpoint": "/dashas/yogini-dasha-sub",
+                "level1": "/dashas",
+                "level2": "/yogini-dasha-sub"
+            },
+            {
+                "title": "arutha lagnas",
+                "description": "Get insights into your Arutha Lagnas for understanding important life themes and challenges.",
+                "endpoint": "/extended-horoscope/arutha-padas",
+                "level1": "/extended-horoscope",
+                "level2": "/arutha-padas"
+            },
+            {
+                "title": "current sade sati",
+                "description": "Check if you are undergoing the Saturn transit period (Sade Sati) and learn about its possible effects.",
+                "endpoint": "/extended-horoscope/current-sade-sati",
+                "level1": "/extended-horoscope",
+                "level2": "/current-sade-sati"
+            },
+            {
+                "title": "extended kundli details",
+                "description": "Access extended kundli details for a comprehensive analysis of your astrological profile.",
+                "endpoint": "/extended-horoscope/extended-kundli-details",
+                "level1": "/extended-horoscope",
+                "level2": "/extended-kundli-details"
+            },
+            {
+                "title": "find ascendant",
+                "description": "Determine your ascendant (rising sign) for insights into your outward personality and life path.",
+                "endpoint": "/extended-horoscope/find-ascendant",
+                "level1": "/extended-horoscope",
+                "level2": "/find-ascendant"
+            },
+            {
+                "title": "find moon sign",
+                "description": "Calculate your moon sign to gain deeper understanding of your emotional nature and instincts.",
+                "endpoint": "/extended-horoscope/find-moon-sign",
+                "level1": "/extended-horoscope",
+                "level2": "/find-moon-sign"
+            },
+            {
+                "title": "find sun sign",
+                "description": "Identify your sun sign to understand your core identity and essential characteristics.",
+                "endpoint": "/extended-horoscope/find-sun-sign",
+                "level1": "/extended-horoscope",
+                "level2": "/find-sun-sign"
+            },
+            {
+                "title": "friendship",
+                "description": "Explore the concept of planetary friendship in Vedic astrology to understand relationship dynamics.",
+                "endpoint": "/extended-horoscope/friendship",
+                "level1": "/extended-horoscope",
+                "level2": "/friendship"
+            },
+            {
+                "title": "gem suggestion",
+                "description": "Get personalized astrological gemstone recommendations to enhance positive energies in your life.",
+                "endpoint": "/extended-horoscope/gem-suggestion",
+                "level1": "/extended-horoscope",
+                "level2": "/gem-suggestion"
+            },
+            {
+                "title": "jaimini karakas",
+                "description": "Explore the Jaimini Karakas in your chart for insights into specific life areas and events.",
+                "endpoint": "/extended-horoscope/jaimini-karakas",
+                "level1": "/extended-horoscope",
+                "level2": "/jaimini-karakas"
+            },
+            {
+                "title": "kp houses",
+                "description": "Access details of KP houses in your chart for a nuanced understanding of planetary influences.",
+                "endpoint": "/extended-horoscope/kp-houses",
+                "level1": "/extended-horoscope",
+                "level2": "/kp-houses"
+            },
+            {
+                "title": "kp planets",
+                "description": "Get insights into KP planets in your horoscope for detailed astrological analysis.",
+                "endpoint": "/extended-horoscope/kp-planets",
+                "level1": "/extended-horoscope",
+                "level2": "/kp-planets"
+            },
+            {
+                "title": "numero table",
+                "description": "Explore the numerology table based on your birth details for a deeper understanding of your life path.",
+                "endpoint": "/extended-horoscope/numero-table",
+                "level1": "/extended-horoscope",
+                "level2": "/numero-table"
+            },
+            {
+                "title": "rudraksh suggestion",
+                "description": "Receive suggestions for rudraksh beads that can enhance your spiritual and astrological well-being.",
+                "endpoint": "/extended-horoscope/rudraksh-suggestion",
+                "level1": "/extended-horoscope",
+                "level2": "/rudraksh-suggestion"
+            },
+            {
+                "title": "sade sati table",
+                "description": "Get a detailed table of Sade Sati periods to understand their timing and significance.",
+                "endpoint": "/extended-horoscope/sade-sati-table",
+                "level1": "/extended-horoscope",
+                "level2": "/sade-sati-table"
+            },
+            {
+                "title": "shad bala",
+                "description": "Explore the Shad Bala analysis in your chart to assess the strength and weaknesses of planetary influences.",
+                "endpoint": "/extended-horoscope/shad-bala",
+                "level1": "/extended-horoscope",
+                "level2": "/shad-bala"
+            },
+            {
+                "title": "varshapal details",
+                "description": "Access detailed insights from the varshapal analysis for understanding yearly influences on your life.",
+                "endpoint": "/extended-horoscope/varshapal-details",
+                "level1": "/extended-horoscope",
+                "level2": "/varshapal-details"
+            },
+            {
+                "title": "varshapal month chart",
+                "description": "Get the varshapal monthly chart to track monthly changes and influences in your life.",
+                "endpoint": "/extended-horoscope/varshapal-month-chart",
+                "level1": "/extended-horoscope",
+                "level2": "/varshapal-month-chart"
+            },
+            {
+                "title": "varshapal year chart",
+                "description": "Access the varshapal yearly chart to understand annual trends and their impact on your life.",
+                "endpoint": "/extended-horoscope/varshapal-year-chart",
+                "level1": "/extended-horoscope",
+                "level2": "/varshapal-year-chart"
+            },
+            {
+                "title": "yoga calculator",
+                "description": "Calculate your yoga positions based on your birth details to understand their significance.",
+                "endpoint": "/extended-horoscope/yoga-list",
+                "level1": "/extended-horoscope",
+                "level2": "/yoga-list"
+            },
+             {
+                "title": "gem details",
+                "description": "Get detailed information about gemstones, including their astrological significance and usage.",
+                "endpoint": "/utilities/gem-details",
+                "level1": "/utilities",
+                "level2": "/gem-details"
+            },
+           
+            {
+                "title": "geo search",
+                "description": "Search API for cities to get Latitude, longitude and timezone detiails",
+                "endpoint": "/utilities/geo-search",
+                "level1": "/utilities",
+                "level2": "/geo-search"
+            },
+            {
+                "title": "geo search advanced",
+                "description": "Search API for region, area and cities to get Latitude, longitude and timezone detiails",
+                "endpoint": "/utilities/geo-search-advanced",
+                "level1": "/utilities",
+                "level2": "/geo-search-advanced"
+            },
+            {
+                "title": "nakshatra vastu details",
+                "description": "Get vastu details based on nakshatra for personalized astrological guidance.",
+                "endpoint": "/utilities/nakshatra-vastu-details",
+                "level1": "/utilities",
+                "level2": "/nakshatra-vastu-details"
+            },
+            {
+                "title": "radical number details",
+                "description": "Retrieve radical number details for numerological analysis and insights.",
+                "endpoint": "/utilities/radical-number-details",
+                "level1": "/utilities",
+                "level2": "/radical-number-details"
+            }
+        ],
+        "western": [
+            {
+                "title": "west aspects",
+                "description": "Western astrology aspects details, providing insights into the angular relationships between planets in your chart.",
+                "endpoint": "/western/west-aspects",
+                "level1": "/western",
+                "level2": "/west-aspects"
+            },
+            {
+                "title": "west planet details",
+                "description": "Details of western planets in your chart, including their positions, aspects, and significances.",
+                "endpoint": "/western/west-planet-details",
+                "level1": "/western",
+                "level2": "/west-planet-details"
+            },
+            {
+                "title": "cusps details",
+                "description": "House cusp details for western chart, explaining the significance of each house in your astrological profile.",
+                "endpoint": "/western/cusps-details",
+                "level1": "/western",
+                "level2": "/cusps-details"
+            },
+            {
+                "title": "natal chart",
+                "description": "Western natal chart image, visually representing the positions of planets at the time of your birth.",
+                "endpoint": "/western/natal-chart",
+                "level1": "/western",
+                "level2": "/natal-chart"
+            },
+            {
+                "title": "transit chart",
+                "description": "Transit chart image in western astrology, showing the current positions of planets in relation to your natal chart.",
+                "endpoint": "/western/transit-chart",
+                "level1": "/western",
+                "level2": "/transit-chart"
+            },
+            {
+                "title": "synastry chart",
+                "description": "Synastry chart image for compatibility analysis, comparing the planetary positions of two individuals.",
+                "endpoint": "/western/synastry-chart",
+                "level1": "/western",
+                "level2": "/synastry-chart"
+            },
+            {
+                "title": "synastry aspects",
+                "description": "Aspects in synastry chart, detailing the angular relationships between planets of two individuals.",
+                "endpoint": "/western/synastry-aspects",
+                "level1": "/western",
+                "level2": "/synastry-aspects"
+            },
+            {
+                "title": "synastry predictions",
+                "description": "Compatibility predictions using synastry, offering insights into the potential dynamics of a relationship.",
+                "endpoint": "/western/synastry-predictions",
+                "level1": "/western",
+                "level2": "/synastry-predictions"
+            },
+            {
+                "title": "transit planets",
+                "description": "Current transit planets in western astrology, showing the planets that are currently affecting your chart.",
+                "endpoint": "/western/transit-planets",
+                "level1": "/western",
+                "level2": "/transit-planets"
+            },
+            {
+                "title": "daily transit prediction",
+                "description": "Daily transit predictions in western astrology, providing insights into the daily movements of planets.",
+                "endpoint": "/western/daily-transit-prediction",
+                "level1": "/western",
+                "level2": "/daily-transit-prediction"
+            },
+            {
+                "title": "daily transits",
+                "description": "Daily transits in western astrology, offering a summary of the planetary movements each day.",
+                "endpoint": "/western/daily-transits",
+                "level1": "/western",
+                "level2": "/daily-transits"
+            },
+            {
+                "title": "weekly transits",
+                "description": "Weekly transits in western astrology, giving an overview of the planetary movements for the week.",
+                "endpoint": "/western/weekly-transits",
+                "level1": "/western",
+                "level2": "/weekly-transits"
+            },
+            {
+                "title": "monthly transits",
+                "description": "Monthly transits in western astrology, detailing the planetary movements and their potential impacts for the month.",
+                "endpoint": "/western/monthly-transits",
+                "level1": "/western",
+                "level2": "/monthly-transits"
+            },
+            {
+                "title": "daily sun",
+                "description": "Daily western sun sign predictions, offering insights into the solar influences on your personality and life events.",
+                "endpoint": "/western/daily-sun",
+                "level1": "/western",
+                "level2": "/daily-sun"
+            },
+            {
+                "title": "weekly sun",
+                "description": "Weekly western sun sign predictions, providing guidance based on solar influences for the week ahead.",
+                "endpoint": "/western/weekly-sun",
+                "level1": "/western",
+                "level2": "/weekly-sun"
+            },
+            {
+                "title": "yearly",
+                "description": "Yearly western sun sign predictions, offering a comprehensive overview of the year for your zodiac sign.",
+                "endpoint": "/western/yearly",
+                "level1": "/western",
+                "level2": "/yearly"
+            },
+            {
+                "title": "planet transit dates",
+                "description": "Dates of planetary transits in western astrology, helping you to track important astrological events.",
+                "endpoint": "/western/planet-transit-dates",
+                "level1": "/western",
+                "level2": "/planet-transit-dates"
+            },
+            {
+                "title": "simple compatibility",
+                "description": "Simple compatibility analysis (western), offering a quick overview of potential relationship dynamics.",
+                "endpoint": "/western/simple-compatibility",
+                "level1": "/western",
+                "level2": "/simple-compatibility"
+            },
+            {
+                "title": "detailed planet report",
+                "description": "Detailed planet-wise report (western), providing in-depth analysis of each planet's influence in your chart.",
+                "endpoint": "/western/detailed-planet-report",
+                "level1": "/western",
+                "level2": "/detailed-planet-report"
+            },
+         
+            {
+                "title": "geo search",
+                "description": "Search API for cities to get Latitude, longitude and timezone detiails",
+                "endpoint": "/utilities/geo-search",
+                "level1": "/utilities",
+                "level2": "/geo-search"
+            },
+            {
+                "title": "geo search advanced",
+                "description": "Search API for region, area and cities to get Latitude, longitude and timezone detiails",
+                "endpoint": "/utilities/geo-search-advanced",
+                "level1": "/utilities",
+                "level2": "/geo-search-advanced"
+            }
+          
+        ],
+        "tarot": [
+            {
+                "title": "shuffle Deck",
+                "description": "Shuffle the tarot deck to prepare for a new reading, ensuring the cards are mixed and energies are reset.",
+                "endpoint": "/tarot/shuffle",
+                "level1": "/tarot",
+                "level2": "/shuffle"
+              },
+              {
+                "title": "yes no",
+                "description": "Yes or No tarot reading, providing straightforward answers to your yes or no questions.",
+                "endpoint": "/tarot/yes-no",
+                "level1": "/tarot",
+                "level2": "/yes-no"
+              },
+              {
+                "title": "career select",
+                "description": "Career selection tarot reading, helping you to choose between different career options or paths.",
+                "endpoint": "/tarot/career-select",
+                "level1": "/tarot",
+                "level2": "/career-select"
+              },
+              {
+                "title": "love triangle",
+                "description": "Love triangle tarot reading, offering insights and guidance on romantic dilemmas involving three people.",
+                "endpoint": "/tarot/love-triangle",
+                "level1": "/tarot",
+                "level2": "/love-triangle"
+              },
+              {
+                "title": "daily",
+                "description": "Daily tarot reading, providing you with guidance and insights for the day ahead.",
+                "endpoint": "/tarot/daily",
+                "level1": "/tarot",
+                "level2": "/daily"
+              },
+              {
+                "title": "in depth love",
+                "description": "In-depth love tarot reading, exploring the complexities of your romantic relationships and emotions.",
+                "endpoint": "/tarot/in-depth-love",
+                "level1": "/tarot",
+                "level2": "/in-depth-love"
+              },
+              {
+                "title": "erotic love",
+                "description": "Erotic love tarot reading, delving into the passionate and intimate aspects of your relationships.",
+                "endpoint": "/tarot/erotic-love",
+                "level1": "/tarot",
+                "level2": "/erotic-love"
+              },
+              {
+                "title": "made for each other or not",
+                "description": "Are you made for each other tarot reading, assessing the compatibility and potential of your relationship.",
+                "endpoint": "/tarot/made-for-each-other-or-not",
+                "level1": "/tarot",
+                "level2": "/made-for-each-other-or-not"
+              },
+              {
+                "title": "flirt reading",
+                "description": "Flirt tarot reading, providing insights into the playful and flirtatious aspects of your romantic life.",
+                "endpoint": "/tarot/flirt-reading",
+                "level1": "/tarot",
+                "level2": "/flirt-reading"
+              },
+              {
+                "title": "romantic breakup",
+                "description": "Romantic breakup tarot reading, offering guidance and healing insights for overcoming a breakup.",
+                "endpoint": "/tarot/romantic-breakup",
+                "level1": "/tarot",
+                "level2": "/romantic-breakup"
+              },
+              {
+                "title": "business breakup",
+                "description": "Business breakup tarot reading, helping you to navigate and heal from professional relationship challenges.",
+                "endpoint": "/tarot/business-breakup",
+                "level1": "/tarot",
+                "level2": "/business-breakup"
+              },
+              {
+                "title": "fortune cookie",
+                "description": "Fortune cookie tarot message, providing a random message or prediction for fun and insight.",
+                "endpoint": "/tarot/fortune-cookie",
+                "level1": "/tarot",
+                "level2": "/fortune-cookie"
+              }
+        ]
+        
+    }
+}

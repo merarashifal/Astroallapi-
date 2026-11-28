@@ -1,0 +1,570 @@
+[
+  {
+    "name": "maha-dasha",
+    "path": "dashas/maha-dasha",
+    "va": {
+      "status": 200,
+      "response": {
+        "mahadasha": [
+          "Saturn",
+          "Mercury",
+          "Ketu",
+          "Venus",
+          "Sun",
+          "Moon",
+          "Mars",
+          "Rahu",
+          "Jupiter"
+        ],
+        "mahadasha_order": [
+          "Wed Sep 08 1965",
+          "Wed Sep 08 1982",
+          "Fri Sep 08 1989",
+          "Tue Sep 08 2009",
+          "Tue Sep 08 2015",
+          "Sun Sep 07 2025",
+          "Tue Sep 07 2032",
+          "Wed Sep 07 2050",
+          "Tue Sep 07 2066"
+        ],
+        "start_year": 1946,
+        "dasha_start_date": "Sun Sep 08 1946",
+        "dasha_remaining_at_birth": "18 years 0 months 24 days 8 hours 47 minutes 44 seconds"
+      },
+      "remaining_api_calls": 73066,
+      "developer_note": "Date array given is the end date of the dasha"
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "mahadasha": [
+          "Saturn",
+          "Mercury",
+          "Ketu",
+          "Venus",
+          "Sun",
+          "Moon",
+          "Mars",
+          "Rahu",
+          "Jupiter",
+          "Saturn"
+        ],
+        "mahadasha_order": [
+          "Fri Sep 10 1965",
+          "Fri Sep 10 1982",
+          "Sun Sep 10 1989",
+          "Thu Sep 10 2009",
+          "Thu Sep 10 2015",
+          "Wed Sep 10 2025",
+          "Fri Sep 10 2032",
+          "Sat Sep 10 2050",
+          "Fri Sep 10 2066",
+          "Mon Sep 10 2085"
+        ],
+        "start_year": 1946,
+        "dasha_start_date": "Tue Sep 10 1946",
+        "dasha_remaining_at_birth": "18 years 0 months 26 days",
+        "timeline": [
+          {
+            "planet": "Saturn",
+            "planet_name": "Saturn",
+            "start": "15/08/1947",
+            "end": "10/09/1965",
+            "duration_years": 18.07
+          },
+          {
+            "planet": "Mercury",
+            "planet_name": "Mercury",
+            "start": "10/09/1965",
+            "end": "10/09/1982",
+            "duration_years": 17
+          },
+          {
+            "planet": "Ketu",
+            "planet_name": "Ketu",
+            "start": "10/09/1982",
+            "end": "10/09/1989",
+            "duration_years": 7
+          },
+          {
+            "planet": "Venus",
+            "planet_name": "Venus",
+            "start": "10/09/1989",
+            "end": "10/09/2009",
+            "duration_years": 20
+          },
+          {
+            "planet": "Sun",
+            "planet_name": "Sun",
+            "start": "10/09/2009",
+            "end": "10/09/2015",
+            "duration_years": 6
+          },
+          {
+            "planet": "Moon",
+            "planet_name": "Moon",
+            "start": "10/09/2015",
+            "end": "10/09/2025",
+            "duration_years": 10
+          },
+          {
+            "planet": "Mars",
+            "planet_name": "Mars",
+            "start": "10/09/2025",
+            "end": "10/09/2032",
+            "duration_years": 7
+          },
+          {
+            "planet": "Rahu",
+            "planet_name": "Rahu",
+            "start": "10/09/2032",
+            "end": "10/09/2050",
+            "duration_years": 18
+          },
+          {
+            "planet": "Jupiter",
+            "planet_name": "Jupiter",
+            "start": "10/09/2050",
+            "end": "10/09/2066",
+            "duration_years": 16
+          },
+          {
+            "planet": "Saturn",
+            "planet_name": "Saturn",
+            "start": "10/09/2066",
+            "end": "10/09/2085",
+            "duration_years": 19
+          }
+        ]
+      }
+    }
+  },
+  {
+    "name": "current-mahadasha",
+    "path": "dashas/current-mahadasha",
+    "va": {
+      "status": 200,
+      "response": {
+        "mahadasha": {
+          "name": "Mars",
+          "start": "Sun Sep 07 2025 21:33:39 GMT+0000 (Coordinated Universal Time)",
+          "end": "Tue Sep 07 2032 14:15:00 GMT+0000 (Coordinated Universal Time)",
+          "key": "Mars"
+        },
+        "antardasha": {
+          "name": "Rahu",
+          "start": "Wed Feb 04 2026 00:56:03 GMT+0000 (Coordinated Universal Time)",
+          "end": "Mon Feb 22 2027 13:02:15 GMT+0000 (Coordinated Universal Time)",
+          "key": "Rahu"
+        },
+        "paryantardasha": {
+          "name": "Venus",
+          "start": "Thu Oct 08 2026 02:54:01 GMT+0000 (Coordinated Universal Time)",
+          "end": "Fri Dec 11 2026 00:55:03 GMT+0000 (Coordinated Universal Time)",
+          "key": "Venus"
+        },
+        "Shookshamadasha": {
+          "name": "Jupiter",
+          "start": "Mon Nov 09 2026 14:41:32 GMT+0000 (Coordinated Universal Time)",
+          "end": "Wed Nov 18 2026 03:13:40 GMT+0000 (Coordinated Universal Time)",
+          "key": "Jupiter"
+        },
+        "Pranadasha": {
+          "name": "Rahu",
+          "start": "Mon Nov 16 2026 20:32:50 GMT+0000 (Coordinated Universal Time)",
+          "end": "Wed Nov 18 2026 03:13:39 GMT+0000 (Coordinated Universal Time)",
+          "key": "Rahu"
+        },
+        "order_names": [
+          "mahadasha",
+          "antardasha",
+          "paryantardasha",
+          "Shookshamadasha",
+          "Pranadasha"
+        ],
+        "order_of_dashas": {
+          "major": {
+            "name": "Mars",
+            "start": "Sun Sep 07 2025 21:33:39 GMT+0000 (Coordinated Universal Time)",
+            "end": "Tue Sep 07 2032 14:15:00 GMT+0000 (Coordinated Universal Time)",
+            "key": "Mars"
+          },
+          "minor": {
+            "name": "Rahu",
+            "start": "Wed Feb 04 2026 00:56:03 GMT+0000 (Coordinated Universal Time)",
+            "end": "Mon Feb 22 2027 13:02:15 GMT+0000 (Coordinated Universal Time)",
+            "key": "Rahu"
+          },
+          "sub_minor": {
+            "name": "Venus",
+            "start": "Thu Oct 08 2026 02:54:01 GMT+0000 (Coordinated Universal Time)",
+            "end": "Fri Dec 11 2026 00:55:03 GMT+0000 (Coordinated Universal Time)",
+            "key": "Venus"
+          },
+          "sub_sub_minor": {
+            "name": "Rahu",
+            "start": "Mon Nov 16 2026 20:32:50 GMT+0000 (Coordinated Universal Time)",
+            "end": "Wed Nov 18 2026 03:13:39 GMT+0000 (Coordinated Universal Time)",
+            "key": "Rahu"
+          }
+        }
+      },
+      "remaining_api_calls": 73065
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "mahadasha": {
+          "name": "Mars",
+          "start": "Wed Sep 10 2025 00:00:00 GMT+0000 (Coordinated Universal Time)",
+          "end": "Fri Sep 10 2032 00:00:00 GMT+0000 (Coordinated Universal Time)",
+          "key": "Mars"
+        },
+        "antardasha": {
+          "name": "Rahu",
+          "start": "Fri Feb 06 2026 03:27:00 GMT+0000 (Coordinated Universal Time)",
+          "end": "Wed Feb 24 2027 15:45:00 GMT+0000 (Coordinated Universal Time)",
+          "key": "Rahu"
+        },
+        "paryantardasha": {
+          "name": "Venus",
+          "start": "Sat Oct 10 2026 05:32:33 GMT+0000 (Coordinated Universal Time)",
+          "end": "Sun Dec 13 2026 03:35:33 GMT+0000 (Coordinated Universal Time)",
+          "key": "Venus"
+        },
+        "Shookshamadasha": {
+          "name": "Venus",
+          "start": "Sat Oct 10 2026 05:32:33 GMT+0000 (Coordinated Universal Time)",
+          "end": "Sun Dec 13 2026 03:35:33 GMT+0000 (Coordinated Universal Time)",
+          "key": "Venus"
+        },
+        "Pranadasha": {
+          "name": "Venus",
+          "start": "Sat Oct 10 2026 05:32:33 GMT+0000 (Coordinated Universal Time)",
+          "end": "Sun Dec 13 2026 03:35:33 GMT+0000 (Coordinated Universal Time)",
+          "key": "Venus"
+        },
+        "order_names": [
+          "mahadasha",
+          "antardasha",
+          "paryantardasha",
+          "Shookshamadasha",
+          "Pranadasha"
+        ],
+        "order_of_dashas": {
+          "major": {
+            "name": "Mars",
+            "start": "Wed Sep 10 2025 00:00:00 GMT+0000 (Coordinated Universal Time)",
+            "end": "Fri Sep 10 2032 00:00:00 GMT+0000 (Coordinated Universal Time)",
+            "key": "Mars"
+          },
+          "minor": {
+            "name": "Rahu",
+            "start": "Fri Feb 06 2026 03:27:00 GMT+0000 (Coordinated Universal Time)",
+            "end": "Wed Feb 24 2027 15:45:00 GMT+0000 (Coordinated Universal Time)",
+            "key": "Rahu"
+          },
+          "sub_minor": {
+            "name": "Venus",
+            "start": "Sat Oct 10 2026 05:32:33 GMT+0000 (Coordinated Universal Time)",
+            "end": "Sun Dec 13 2026 03:35:33 GMT+0000 (Coordinated Universal Time)",
+            "key": "Venus"
+          },
+          "sub_sub_minor": {
+            "name": "Venus",
+            "start": "Sat Oct 10 2026 05:32:33 GMT+0000 (Coordinated Universal Time)",
+            "end": "Sun Dec 13 2026 03:35:33 GMT+0000 (Coordinated Universal Time)",
+            "key": "Venus"
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "maha-dasha-predictions",
+    "path": "dashas/maha-dasha-predictions",
+    "va": {
+      "status": 200,
+      "response": {
+        "dashas": [
+          {
+            "prediction": " Since the 9th lord, Saturn, is in the 3rd house of Cancer, Your religious views and beliefs will not be developed until your mid ages. You shall not receive the right education early on in life. You shall not have good relations with your younger siblings. You shall have your own work sometimes or the other. Saturn's dasha in the 3rd house and in Cancer rasi will bring mixed results. Your communication skills will improve and you may be involved in important negotiations. Your mental strength could boost your career in housing, healing, Human resources, and hospitality. Saturn's lessons instilling a sense of responsibility and discipline may yield a strong foundation for future growth. You may find yourself inclined towards public speaking, writing or other forms of expression. Being in the nurturing sign of Cancer, you may also find yourself more emotionally connected with your younger siblings. Your workplace may feel like a second home. Businesswise, you may have the mindset and courage to initiate new projects, especially those related to agriculture.",
+            "dasha": "Saturn",
+            "dasha_end_year": "Wed Sep 08 1965",
+            "dasha_start_year": "Wed Sep 08 1946",
+            "planet_in_zodiac": "Cancer is a sign ruled by Moon, which relates to mind and emotions. Saturn is inimical towards Moon so it gives some mental distress to the native having Saturn in Cancer. People with this placement have great depths of character. Their thoughts run deep. Saturn gives them a reflective mind but it fills the mind with negative and depressing thoughts. Such people expect a lot from others and get hurt quite easily when their expectations are not met. These natives majorly struggle to enjoy peace of mind. Quite often, people with Saturn in Cancer feel a sense of loneliness in their life. Their exterior is calm and collected but they have a lot hidden, just like still waters run deep. With Saturn in Cancer, you have a strong fondness for children and friends but you do not like to show your love and emotions to them. You are very attached to your family, which comes as both a boon as a burden. While you love your near and dear ones, there is a lack of warmth among you all. Saturn in Cancer also gives a stubborn and slow-moving character. It makes the native prone to dental problems and selfishness too."
+          },
+          {
+            "prediction": " Since the 2nd lord, Mercury, is in the 3rd house of Cancer, Skillfulness and charisma make you a natural in sales and storytelling. Leveraging these talents, you can elevate family wealth to new heights. Mercury in 3rd house Cancer promises an impressive coming period. Your mental strength, communication, and creativity will skyrocket, making you a powerful orator able to convince others with your compassionate nature. The lean towards creativity might open up new avenues in journalism and media. With an increase in confidence, you may travel extensively and enjoy pleasant times with your younger siblings. The influence of Mercury, known for intellect and learning, ensures success in education field. Your emotional tendencies would help in understanding and tending to the needs of your family, strengthening relationships further.",
+            "dasha": "Mercury",
+            "dasha_end_year": "Wed Sep 08 1982",
+            "dasha_start_year": "Wed Sep 08 1965",
+            "planet_in_zodiac": "Cancer is a movable water sign ruled by Moon, which relates to unbridled emotions and mind. Influence of the lord planet gives Cancer a moodiness and directionless emotions but when Mercury, which is a neutral Earth sign, is placed in Cancer, it brings stability to the waves of emotions. It affords the person with the wisdom to channelize emotions and mind in the right direction. Mercury in Cancer makes the person a deep thinker. Such a person is emotional but has a strong mental power and memory. They acquire a lot of knowledge and learn from their practical experiences in life. These people can easily memorize information such as names, dates and historic events. They tend to be quite sympathetic towards others and are good listeners. Their imagination is vivid and fertile. They also have a strong intuition that helps them connect to people on a psychological level too. These natives tend to be quite sentimental concerning their lover or spouse. They often remain loyal and faithful to their partner. They can be patriotic too. They are quite fluent in their speaking and are articulate communicators, always ready with an answer. "
+          },
+          {
+            "prediction": "8th house is the house of transformations, mystery, magic, wealth, accidents, gains, health, setbacks and so on. And when Ketu occupies this house, the native is strongly inclines towards metaphysical realms. It is positive for the mystical side of your life. There is a strong chance that the native may adopt occultism as a profession. Such a person has a very strong intuition and psychic abilities. They are natural healers. On a challenging note, your relationships might take a tough turn. It's possible you might experience detachment in your marriage or partnership. This manifestation could lead to a sense of solitude and isolation. The secretive nature of Scorpio might cause mistrust amongst you and your partner. Despite being in the seventh house, which signifies partnership and marriage, Ketu's inherent illusory nature might create concerns and misunderstandings in your relationships. This might also affect your business partnerships, causing confusion and ambiguity. In terms of career, you may experience unexpected changes, which can cause sudden disruptions.",
+            "dasha": "Ketu",
+            "dasha_end_year": "Fri Sep 08 1989",
+            "dasha_start_year": "Wed Sep 08 1982",
+            "planet_in_zodiac": "Many believe that ketu is exalted in this sign. Scorpio sign is strongly associated with mystery, depth and complexity and so is Ketu. Ketu is a shadow planet and when it is placed in Scorpio, it helps the person excel in research. Such people like to do things on their own. Scorpio sign is ruled by Mars, which shares a good relationship with Ketu. In fact, Ketu resonates with Mars the most. Ketu in Scorpio gives a mysterious nature to the person. Such people have a lot of layers in their personality. No one knows what they have in their mind. Ketu in Scorpio makes one sharp minded and courageous. It also gives a strong determination and a tendency to work hard to achieve goals. This position of Ketu also makes the person talkative. Such people however are prone to cheating others. They can be quite harsh at times. Ketu makes the native a deep researcher too. Such people study any subject to its depth. They have good knowledge of occult subjects and sciences. Ketu in Scorpio also affords the native with good esoteric knowledge. These natives can do well in medical field, especially surgery. "
+          },
+          {
+            "prediction": " Since the 1st lord, Venus, is in the 3rd house of Cancer, You will be endowed with great sexuality which will prove to be an asset for you. You can be flirtatious and will be afraid of commitment. However, with the right person, you will have a good relationship. You will be specially gifted in writing. The Mahadasha of Venus in the 3rd house for a Cancer ascendant brings about a pleasurable and harmonious period. Venus, the planet of love and beauty coupled with the nurturing nature of Cancer and the creative drive in the 3rd house augments your artistic flair amplifying success in fields such as painting, music or writing. Your communication skills are heightened, inspiring those around you. Your career might take you on many short, enjoyable trips. Relationships with siblings and neighbors will be particularly good. Venus ensures a bountiful financial period. As for health, you can expect good vitality and physical strength.",
+            "dasha": "Venus",
+            "dasha_end_year": "Tue Sep 08 2009",
+            "dasha_start_year": "Fri Sep 08 1989",
+            "planet_in_zodiac": "Cancer is a water sign, ruled by Moon, which is a watery planet. Moon shares an inimical relationship with Venus, which again is a feminine watery planet. People born with this placement are under the strong influence of the water element and have a quick ‘flow‘ of feelings. They are sensitive and quickly get attached to people. They are especially vulnerable in love because they can be easily sweet-talked and can get hurt. They trust others easily and are quite optimistic in love matters. They get attracted to the opposite sex and their own personality is also magnetic. They are nonetheless quite sympathetic to others. Venus in Cancer makes the person wise, learned, strong, virtuous and powerful in terms of social and professional success. It also gives a strong penchant for creative and artistic pursuits. These people do well in creative fields such as arts and beauty. They desire a lot of wealth and happiness in life. They usually face troubles due to their strong linkage with women and wine.  They can be quite moody and unpredictable too. People with Venus in Cancer should try to be emotionally strong. They should avoid the tendency to sulk and blame it all on themselves. "
+          },
+          {
+            "prediction": " Since the 4th lord, Sun, is in the 3rd house of Cancer, You will have to deal with the absence of your father early on in life due to various reasons. Your mother shall take the role of your father and provide you with basic needs. You can do well in the field of health, politics, and government. The Sun in the 3rd house in Cancer places a significant emphasis on communication and relationships. The positive aspect of this mahadasha brings out your emotional intelligence, helping you nurture personal and professional relationships. Your loyalty and emotional depth will earn you admiration. Your career may take an upward turn due to your enhanced communication skills and an innate ability to understand people's needs. Family ties will strengthen and your sincere contributions to household matters will not go unnoticed. Travelling, especially to places surrounded by water, could bring joy and personal growth.",
+            "dasha": "Sun",
+            "dasha_end_year": "Tue Sep 08 2015",
+            "dasha_start_year": "Tue Sep 08 2009",
+            "planet_in_zodiac": "Cancer is a movable water sign, and its lord is Moon, which is a feminine watery planet. Sun is fiery masculine planet but it shares a friendly relationship with Moon. Despite contradictory energies, these planets balance each other, quite like how our mother and father work together. With Moon’s influence in this placement, the native is usually of a wavering mind. This indecisiveness hampers their undertakings. While the person is endowed with qualities of a king and earns a lot of fame, he or she struggles to enjoy the comfort associated with having a partner. Natives with Sun in Cancer are virtuous beings, follow a pious path in life and abide by the moral principles. Such people tend to be good-looking and have a magnetic personality. Activities related to space and atmosphere interest them a lot, so they tend to do well as scientist too. They can also become artists depending upon the placement of other planets in the chart. These natives however have to work harder than usual to fulfill their goals and that keeps them distressed at times. Overall, this is a positive placement."
+          },
+          {
+            "prediction": " Since the 3rd lord, Moon, is in the 3rd house of Cancer, You will have a very emotional and caring way of communicating with others. Relationship with your siblings is based on emotions. You can be good authors on emotional topics. You will be concerned about your mother and siblings. In the not-so-favourable side of this Moon Mahadasha, you may face some emotional instability and mood swings. You might struggle with expressing your feelings and ideas effectively, causing miscommunications and disagreements, possibly with younger siblings. Overindulgence in emotional matters could lead to indecisiveness and lack of focus, causing delays in travel or vehicle expenses. Involvement in the healing or housing industry might face temporary setbacks. Health issues related to the heart or breast may arise, considering Cancer involvement. Monitor your expenditures carefully to avoid financial strain.",
+            "dasha": "Moon",
+            "dasha_end_year": "Sun Sep 07 2025",
+            "dasha_start_year": "Tue Sep 08 2015",
+            "planet_in_zodiac": "Cancer is Moon’s own sign so naturally, Moon feels at home here. This is a positive placement for Moon. You are an emotional being, receptive to others’ feelings. You have a fertile imagination and a sense of creativity. But since you are a sentimental being, it affects your decision-making ability when you need to make rational and unbiased choices. Emotions influence you more than logic. While you are a good listener to others’ problems, you like to hide your own feelings. People with Moon in Cancer are deeply attached to their home and family. A sense of security is very important for your peace of mind. You flourish in a place where you feel secure and loved. Moon in Cancer person is a peace-loving and gentle soul but sometimes you become too moody due to Moon’s constant motion.  Moreover, you also tend to be suspicious and mistrusting at times."
+          },
+          {
+            "prediction": " Since the 7th lord, Mars, is in the 2nd house of Gemini, Your spouse shall be a dominant figure in your family and will be strict with the children. You shall have frequent fights but will stay together. Your spouse may be working in an MNC and may be destructive. The negativity of Mars in the 2nd house in Gemini could manifest in the form of impulsiveness in your speech, causing misunderstandings or hurt feelings among family members. There could be disputes over wealth/assets. In terms of health, you may need to be watchful against injuries, especially to the face, mouth, or throat. Mars' assertive and hasty nature could lead to impulsive financial decisions, negatively impacting your wealth and assets. Obstacles in your career growth might be experienced due to overbearing tendencies. Travelling plans may turn out to be stressful and less beneficial. In relationships, lack of diplomacy may strain your partnerships.",
+            "dasha": "Mars",
+            "dasha_end_year": "Tue Sep 07 2032",
+            "dasha_start_year": "Sun Sep 07 2025",
+            "planet_in_zodiac": "Gemini is an air sign governed by Mercury, which is an earthy neutral planet. Mercury and Mars are inimical towards each other so this placement has quite a lot of contradictory energies working together. When the intellect of Mercury meets the energy of Mars, the native is often a logical and intelligent being, skilled at many arts. Such a person is quite active and involved. Mercury also gives the native a strong foothold in poetry and passion.  These people are highly intelligent and quick learners. They also have a strong desire to go abroad. Gemini is a dual sign and when Mars is placed in it, the native is likely to have good sense of judgment and laws. Such a person often indulges in superficial romantic encounters and relationships. These natives have a habit of pursuing new experiences in romance and love matters. However, they are constantly restless, like on a high-strung mode. They do quite well in sports, especially cricket. There is a lot of nervous energy in their temperament, which keep them stressed and mentally drained all the time. Their mind is always occupied by something, which keeps them agitated and distressed. These natives should practice calming activities such as meditation to quiet their over active mind."
+          },
+          {
+            "prediction": "People with Rahu in 2nd house are always hungry for accumulation of treasures, and these treasures could be historic possessions, wealth and even storage of knowledge. There is a strong desire to collect, food, knowledge, money and valuables. Such people want to be associated with a noble lineage and history. These natives use their descent to give their life an edge, but soon move away from their family values. Whatever ancestry they are born with, these natives try to make themselves appear from a privileged social prestige than what their financial position actually shows. The presence of Rahu in your 1st House promises an enhanced physical appearance and strength. The energy associated with Rahu may also help bestow success and fame. You may enjoy good health with stable accumulation of wealth and assets. Luxury, enjoyment of food, and an increased focus on family matters can also be expected. A sense of stability and loyalty, traits dominant in Taurus, will take birth in your nature which might deepen your relationships. There's also chance of you entering into a new profitable business that might aid your growth and fame. Travel to places of luxury can be expected.",
+            "dasha": "Rahu",
+            "dasha_end_year": "Wed Sep 07 2050",
+            "dasha_start_year": "Tue Sep 07 2032",
+            "planet_in_zodiac": "Rahu is said to be exalted in Taurus so it brings positive results most of the time. Taurus is an earth sign and when Rahu is placed in it, it brings stability and a sense of permanence in the native’s life. Taurus is ruled by Venus, which represents love, passion and partner. Rahu is associated with foreign, out of caste, so people with Rahu in Taurus often get married to someone of an opposite caste. Such people get a lot of recognition and respect from the government. These people are also respected and admired among their social circle. Rahu in Taurus affords the native with property and land ownership. These people however are emotional and a little short-tempered too. They tend to face issues with spouse due to their harsh language. They often indulge in unnecessary arguments. Rahu in Taurus makes the person a spendthrift too so these natives spend a lot on luxury items. However, this position of Rahu can also make the native prone to addictions. The native may also choose some shady mean of earning. "
+          },
+          {
+            "prediction": " Since the 8th lord, Jupiter, is in the 6th house of Libra, You will probably work as a divorce attorney. You may have a dispute with your in-laws and other relatives. Disputes may arise due to joint assets gains after marriage. You shall also have an analytical mind and will be interested in religion. Jupiter in the 6th house and in Libra rasi may invite potential challenges. Despite being in the trade and finance sector, the abundance may not always be as expected. You may face obstacles in career growth and financial status might fluctuate, bringing unexpected expenditure. Health issues can persist, resulting in mental affliction. You may face disputes within the family which may result in strained relationships. Chances of accidents are likely, increasing your concern for safety. Frequent travels may cause exhaustion and can affect your day-to-day life. Arrogant behavior may affect business partnerships.",
+            "dasha": "Jupiter",
+            "dasha_end_year": "Tue Sep 07 2066",
+            "dasha_start_year": "Wed Sep 07 2050",
+            "planet_in_zodiac": "Libra is a movable air sign, ruled by Venus, which is a feminine watery planet. Jupiter is inimical towards Venus, which in turn is neutral towards it. Despite this inimical relationship, this position of Jupiter turns out positive, as both the planets are benefic in nature. People with Jupiter in Libra tend to have a pleasing appearance because Venus is beauty and Jupiter expands it. These natives have a strong interest in ornaments, luxuries and wealth generation. They tend to be very polite and mannered and they respect their guests a lot. They also have faith in God. These natives are open-minded and have a strong sense of justice and of the right & wrong. They abide by strong moral principles and they get attracted to people who share similar idealistic views about life as they do. These people also have association with or assignments in foreign places. They do well in life and make the most of opportunities that come along, especially concerning the material aspect of life. These natives share a cordial relationship with people around them. They are also generous in nature, help those around them and also indulge in social service at times. "
+          }
+        ],
+        "translated_mahadasha": "Mahadasha"
+      },
+      "remaining_api_calls": 73064
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "dashas": [
+          {
+            "name": "Ketu",
+            "prediction": "Since Ketu is placed in the 7th house of Scorpio, this Mahadasha period activates the significations of the 7th house, bringing notable developments in your status, endeavors, and life path. As Ketu carries intense karmic lessons, persistence and disciplined actions will yield substantial long-term success."
+          },
+          {
+            "name": "Venus",
+            "prediction": "Since Venus is placed in the 3th house of Cancer, this Mahadasha period activates the significations of the 3th house, bringing notable developments in your status, endeavors, and life path. Being a natural benefic, Venus's influence promotes auspicious growth, learning, and overall prosperity."
+          },
+          {
+            "name": "Sun",
+            "prediction": "Since Sun is placed in the 3th house of Cancer, this Mahadasha period activates the significations of the 3th house, bringing notable developments in your status, endeavors, and life path. As Sun carries intense karmic lessons, persistence and disciplined actions will yield substantial long-term success."
+          },
+          {
+            "name": "Moon",
+            "prediction": "Since Moon is placed in the 3th house of Cancer, this Mahadasha period activates the significations of the 3th house, bringing notable developments in your status, endeavors, and life path. Being a natural benefic, Moon's influence promotes auspicious growth, learning, and overall prosperity."
+          },
+          {
+            "name": "Mars",
+            "prediction": "Since Mars is placed in the 2th house of Gemini, this Mahadasha period activates the significations of the 2th house, bringing notable developments in your status, endeavors, and life path. As Mars carries intense karmic lessons, persistence and disciplined actions will yield substantial long-term success."
+          },
+          {
+            "name": "Rahu",
+            "prediction": "Since Rahu is placed in the 1th house of Taurus, this Mahadasha period activates the significations of the 1th house, bringing notable developments in your status, endeavors, and life path. As Rahu carries intense karmic lessons, persistence and disciplined actions will yield substantial long-term success."
+          },
+          {
+            "name": "Jupiter",
+            "prediction": "Since Jupiter is placed in the 6th house of Libra, this Mahadasha period activates the significations of the 6th house, bringing notable developments in your status, endeavors, and life path. Being a natural benefic, Jupiter's influence promotes auspicious growth, learning, and overall prosperity."
+          },
+          {
+            "name": "Saturn",
+            "prediction": "Since Saturn is placed in the 3th house of Cancer, this Mahadasha period activates the significations of the 3th house, bringing notable developments in your status, endeavors, and life path. As Saturn carries intense karmic lessons, persistence and disciplined actions will yield substantial long-term success."
+          },
+          {
+            "name": "Mercury",
+            "prediction": "Since Mercury is placed in the 3th house of Cancer, this Mahadasha period activates the significations of the 3th house, bringing notable developments in your status, endeavors, and life path. Being a natural benefic, Mercury's influence promotes auspicious growth, learning, and overall prosperity."
+          }
+        ],
+        "translated_mahadasha": "Mahadasha"
+      }
+    }
+  },
+  {
+    "name": "char-dasha",
+    "path": "dashas/char-dasha",
+    "va": null,
+    "local": null
+  },
+  {
+    "name": "yogini-dasha",
+    "path": "dashas/yogini-dasha",
+    "va": null,
+    "local": null
+  },
+  {
+    "name": "jaimini-karakas",
+    "path": "extended-horoscope/jaimini-karakas",
+    "va": {
+      "status": 200,
+      "response": {
+        "Atma": {
+          "name": "Atmakaraka",
+          "planet": "Moon",
+          "siginfier": "Self",
+          "house": 3,
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "local_degree": 3.987040948916544,
+          "global_degree": 93.98704094891654
+        },
+        "Amatya": {
+          "name": "Amatyakaraka",
+          "planet": "Mars",
+          "siginfier": "Wealth",
+          "house": 2,
+          "zodiac": "Gemini",
+          "rasi_no": 3,
+          "local_degree": 7.456683666305537,
+          "global_degree": 67.45668366630554
+        },
+        "Bhratru": {
+          "name": "Bhratrukaraka",
+          "planet": "Mercury",
+          "siginfier": "Siblings",
+          "house": 3,
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "local_degree": 13.68031930987857,
+          "global_degree": 103.68031930987857
+        },
+        "Matri": {
+          "name": "Matrikaraka",
+          "planet": "Saturn",
+          "siginfier": "Mother",
+          "house": 3,
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "local_degree": 20.473345614560955,
+          "global_degree": 110.47334561456096
+        },
+        "Putra": {
+          "name": "Putrakaraka",
+          "planet": "Venus",
+          "siginfier": "Children",
+          "house": 3,
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "local_degree": 22.56702915956288,
+          "global_degree": 112.56702915956288
+        },
+        "Gnati": {
+          "name": "Gnatikaraka",
+          "planet": "Jupiter",
+          "siginfier": "Relatives",
+          "house": 6,
+          "zodiac": "Libra",
+          "rasi_no": 7,
+          "local_degree": 25.8730886535609,
+          "global_degree": 205.8730886535609
+        },
+        "Dara": {
+          "name": "Darakaraka",
+          "planet": "Sun",
+          "siginfier": "Spouse",
+          "house": 3,
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "local_degree": 27.98800407008619,
+          "global_degree": 117.98800407008619
+        }
+      },
+      "remaining_api_calls": 73063
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "Atma": {
+          "name": "Atmakaraka",
+          "planet": "Moon",
+          "siginfier": "Self",
+          "house": 3,
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "local_degree": 3.9835379917483067,
+          "global_degree": 93.9835379917483
+        },
+        "Amatya": {
+          "name": "Amatyakaraka",
+          "planet": "Mars",
+          "siginfier": "Wealth",
+          "house": 2,
+          "zodiac": "Gemini",
+          "rasi_no": 3,
+          "local_degree": 7.4562286819933945,
+          "global_degree": 67.4562286819934
+        },
+        "Bhratru": {
+          "name": "Bhratrukaraka",
+          "planet": "Mercury",
+          "siginfier": "Siblings",
+          "house": 3,
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "local_degree": 13.67427729022451,
+          "global_degree": 103.67427729022451
+        },
+        "Matri": {
+          "name": "Matrikaraka",
+          "planet": "Saturn",
+          "siginfier": "Mother",
+          "house": 3,
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "local_degree": 20.473014952822936,
+          "global_degree": 110.47301495282294
+        },
+        "Putra": {
+          "name": "Putrakaraka",
+          "planet": "Venus",
+          "siginfier": "Children",
+          "house": 3,
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "local_degree": 22.561206040380497,
+          "global_degree": 112.5612060403805
+        },
+        "Gnati": {
+          "name": "Gnatikaraka",
+          "planet": "Jupiter",
+          "siginfier": "Relations",
+          "house": 6,
+          "zodiac": "Libra",
+          "rasi_no": 7,
+          "local_degree": 25.877703055110146,
+          "global_degree": 205.87770305511015
+        },
+        "Dara": {
+          "name": "Darakaraka",
+          "planet": "Sun",
+          "siginfier": "Spouse",
+          "house": 3,
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "local_degree": 27.989021130923447,
+          "global_degree": 117.98902113092345
+        }
+      }
+    }
+  }
+]

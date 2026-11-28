@@ -1,0 +1,1211 @@
+{
+  "dosha/manglik-dosh": {
+    "en": {
+      "manglik_by_mars": true,
+      "factors": [
+        "Manglik dosha is created by Mars in the 2nd house in Lagna chart, Mars in the 6th house in Moon chart, and Mars-Saturn association.",
+        "manglik dosha is created by saturn in house 8."
+      ],
+      "bot_response": "You are 58.5% manglik. ",
+      "manglik_by_saturn": true,
+      "manglik_by_rahuketu": false,
+      "aspects": [
+        "Rahu in the 4th is aspecting the 8th and 12th",
+        "Ketu in the 10th is aspecting the 4th",
+        "Mars in the 2nd is aspecting the 8th"
+      ],
+      "score": 58.5
+    },
+    "hi": {
+      "manglik_by_mars": true,
+      "factors": [
+        "मंगल 2 लग्ना चार्ट गृह में ,मंगल चन्द्रमा गृह चार्ट में  6, मंगल-शनी की संगति के कारण,उपरोक्त कारकों के कारण मांगलिक दोष बनता है",
+        "शनि 8 पहलू 10, 2, 5 क्योंकि घरों को देख रहे हैं, क्षेत्र दोष विकसित होता है"
+      ],
+      "bot_response": "आप 58.5% मांगलिक है ",
+      "manglik_by_saturn": true,
+      "manglik_by_rahuketu": false,
+      "aspects": [
+        "भाव 4 से राहु 8,12 वें भाव को देखता है",
+        "भाव 10 से केतु 4 वें भाव को देखता है",
+        "भाव 2 से मंगल 8 वें भाव को देखता है"
+      ],
+      "score": 58.5
+    }
+  },
+  "dosha/kaalsarp-dosh": {
+    "en": {
+      "is_dosha_present": false,
+      "bot_response": "You do not have Kaal-Sarp dosha",
+      "remedies": [
+        "Kaal Sarpa Dosh Nivaran Puja is recommended. A person having Kaal Sarpa Yoga in his/her kundli should worship Lord Shiva regularly and for better results, one can also chant the Moola Mantra of Lord Shiva. “Om Namah Shivaya”(ॐ नमः शिवाय). This mantra acts as a Kaal Sarpa Dosha Nivaran mantra. The students who are affected by the malefic effects of Kaal Sarpa Yoga should chant the Moola Mantra of Goddess Sarasvati. Chanting the Moola mantra will enhance the concentration power of the students and as a result, they will be able to perform better. ‘Om SaraswatiMayaa Drishtwa, VeenaPustak Dharnim| HansVahini Samayuktaa MaaVidya DaanKarotu Me Om’",
+        "Kaal Sarpa Dosh Nivaran Puja is recommended. In an auspicious Muhurat, offer three pieces of coal in flowing water, one at a time. It is one of the best Kaal Sarpa Dosh remedies. This will nullify the effect of Kaal Sarpa Dosh from the native’s horoscope and he/she would be able to lead a more peaceful and happy life.Chanting Hanuman Chalisa 108 times regularly is highly beneficial for the natives who are suffering from Kaal Sarpa Yoga. The people who are affected by this yoga can also visit Lord Hanuman’s Mandir and can apply a Tilak of Sindhoor from the idol of Lord Hanuman.",
+        "Kaal Sarpa Dosh Nivaran Puja is recommended. Chanting Maha Mrityunjaya Mantra 108 times on a Rudraksha Rosary will help the native in getting rid of the Kaal Sarpa Yoga.'Om Tayambakam Yajamahe Sugandhim Pustivardhanam. Urvarukamiva Bandhanan Mrtyor Muksiya Mamratat’.",
+        "Keeping a peacock’s feather in the home will reduce the effects of Kaal Sarpa Yoga. Children can also keep it in their books for enhancing their concentration level.",
+        "On every Saturday, worshipping Lord Shani and chanting the Moola Mantra of Lord Shani will reduce the effects of Kaal Sarpa Yoga. People can also offer sesame and black gram to Lord Shani.‘Om Shani Charaya Namaha’",
+        "Kaal Sarpa Dosh Nivaran Puja is recommended. Place the Kaal Sarpa Yoga Yantra in your home in an auspicious Mahurat to get rid of the Kaal sarpa Yoga. You can also chant this Moola mantra for energizing the yantra. “Bramha Muri Tripurantkari Bhanuh Shashih BhumiSuto Budhashch”",
+        "Do pooja on Naag Panchami and after the pooja, make sure that the snake charmer frees the snake in an open ground. ",
+        "General Shiva Pooja. Even a general Shiva Pooja where one would chant a certain Stotra of Lord Shiva will also reduce the impact of Kaal Sarpaa Dosha. This will please Lord Shiva who can remove all the problems from a natives life. This canting of the mantras in the pooja should be done religiously and with an outbreak.",
+        "Do Kaal Sarpa Dosh Nivaran Puja. On every Monday, on the same place and time, offer a handful of wheat, shrivel and a coin of 1, 2, 5, or 10. Chant the name of Lord Rama while offering all these things. Make sure that you take the same value of the coin on every Monday. Perform this cycle of activities for 21 Mondays and get rid of this Yoga."
+      ]
+    },
+    "hi": {
+      "is_dosha_present": false,
+      "bot_response": "इस व्यक्ति के लिए कोई कालसर्प दोष नहीं है ",
+      "remedies": [
+        "जिस व्यक्ति की कुंडली में काल सर्प योग होता है, उसे नियमित रूप से भगवान शिव की पूजा करनी चाहिए और बेहतर परिणाम के लिए भगवान शिव के मूल मंत्र का जाप भी किया जा सकता है। 'O नमः शिवाय' (ॐ नमः शिवाय)। यह मंत्र काल सर्प दोष निवारण मंत्र के रूप में कार्य करता है।",
+        "जो छात्र काल सर्प योग के अशुभ प्रभावों से प्रभावित हैं, उन्हें देवी सरस्वती के मूल मंत्र का जाप करना चाहिए। मूल मंत्र के जाप से छात्रों की एकाग्रता शक्ति में वृद्धि होगी और परिणामस्वरूप वे बेहतर प्रदर्शन कर पाएंगे।",
+        "ॐ सरस्वतीमया दृष्ट्वा, वीणापस्तक धारणीम् । हंसवाहिनी समायुक्ता मां विद्या दान करोतु में ॐ",
+        "किसी शुभ मुहूर्त में बहते जल में एक-एक करके कोयले के तीन टुकड़े करें। यह सबसे अच्छे काल सर्प दोष उपचारों में से एक है। यह जातक की कुंडली से काल सर्प दोष के प्रभाव को समाप्त कर देगा और वह अधिक शांतिपूर्ण और सुखी जीवन व्यतीत करने में सक्षम होगा।",
+        "जो लोग काल सर्प योग से पीड़ित हैं, उनके लिए हनुमान चालीसा का नियमित रूप से 108 बार जाप करना बेहद फायदेमंद होता है। जो लोग इस योग से प्रभावित हैं वे भी भगवान हनुमान के मंदिर में जा सकते हैं और भगवान हनुमान की मूर्ति से सिंदूर का तिलक लगा सकते हैं।",
+        "रुद्राक्ष की माला में महामृत्युंजय मंत्र का 108 बार जाप करने से जातक को काल सर्प योग से मुक्ति मिलती है।",
+        "ॐ त्र्यं॑बकं यजामहे सु॒गन्धिं॑ पुष्टि॒वर्ध॑नम् । उ॒र्वा॒रु॒कमि॑व॒ बन्ध॑नान् मृ॒त्योर् मुक्षीय॒ माऽमृता॑त् ।",
+        "घर में मोर का पंख रखने से काल सर्प योग का प्रभाव कम होगा। बच्चे अपनी एकाग्रता के स्तर को बढ़ाने के लिए इसे अपनी किताबों में भी रख सकते हैं। यह जानने के लिए कि आपकी कुंडली में यह योग है या नहीं, आप हमारे प्रसिद्ध ज्योतिषियों से काल सर्प दोष रिपोर्ट भी ले सकते हैं।",
+        "प्रत्येक शनिवार को शनिदेव की पूजा और शनिदेव के मूल मंत्र का जाप करने से काल सर्प योग का प्रभाव कम होता है। लोग शनिदेव को तिल और काले चने भी चढ़ा सकते हैं। ॐ शनी चराय नमः).",
+        "काल सर्प योग यंत्र को अपने घर में किसी शुभ मुहूर्त में स्थापित करने से काल सर्प योग से मुक्ति मिलती है। यंत्र को ऊर्जा प्रदान करने के लिए आप इस मूल मंत्र का जाप भी कर सकते हैं (ब्रम्ह मुरी त्रिपुरान्तकारी भानु शाहि भूमिसुतो बुधश्च)",
+        "नाग पंचमी पर पूजा के बाद यह सुनिश्चित करें कि सपेरा खुले मैदान में सांप को मुक्त करे। यह जानने के लिए कि आपकी कुंडली में यह योग है या नहीं, आप हमारे प्रसिद्ध ज्योतिषियों से काल सर्प दोष रिपोर्ट भी ले सकते हैं।",
+        "जनरल शिव पूजा यहां तक ​​कि एक सामान्य शिव पूजा जहां कोई भगवान शिव के एक निश्चित स्तोत्र का जाप करेगा, वह भी काल सर्प दोष के प्रभाव को कम करेगा। इससे भगवान शिव प्रसन्न होंगे जो जातक के जीवन से सभी समस्याओं को दूर कर सकते हैं। पूजा में मंत्रों का उच्चारण धार्मिक और प्रकोप के साथ किया जाना चाहिए।",
+        "काल सर्प दोष निवारण पूजा प्रत्येक सोमवार को एक ही स्थान और समय पर मुट्ठी भर गेहूं, मुरब्बा और एक सिक्का 1, 2, 5 या 10 का चढ़ाएं। इन सभी चीजों को चढ़ाते हुए भगवान राम का नाम जपें। सुनिश्चित करें कि आप प्रत्येक सोमवार को सिक्के का समान मूल्य लें। इस चक्र को 21 सोमवार तक करें और इस योग से छुटकारा पाएं।"
+      ],
+      "dosha_direction": "उत्तरण"
+    }
+  },
+  "dosha/pitra-dosh": {
+    "en": {
+      "is_dosha_present": false,
+      "bot_response": "Pitra dosha happens when Saturn / Rahu is conjunct or aspects sun or moon.  This is not occuring in your horoscope. Thus, pitra dosha is not present in your horoscope "
+    },
+    "hi": {
+      "is_dosha_present": false,
+      "bot_response": "पितृ दोष तब होता है जब शनि/राहु युति हो या सूर्य या चंद्रमा की दृष्टि हो। आपकी कुंडली में ऐसा नहीं हो रहा है। इस प्रकार, आपकी कुंडली में पितृ दोष मौजूद नहीं है"
+    }
+  },
+  "dosha/papasamaya": {
+    "en": {
+      "rahu_papa": 7.25,
+      "sun_papa": 1.5,
+      "saturn_papa": 4.875,
+      "mars_papa": 12
+    },
+    "hi": {
+      "rahu_papa": 7.25,
+      "sun_papa": 1.5,
+      "saturn_papa": 4.875,
+      "mars_papa": 12
+    }
+  },
+  "dosha/gandmool-dosh": {
+    "en": "HTTP Error 404: Not Found",
+    "hi": "HTTP Error 404: Not Found"
+  },
+  "dosha/kemdrum-dosh": {
+    "en": "HTTP Error 404: Not Found",
+    "hi": "HTTP Error 404: Not Found"
+  },
+  "dosha/guru-chandal-dosh": {
+    "en": "HTTP Error 404: Not Found",
+    "hi": "HTTP Error 404: Not Found"
+  },
+  "extended-horoscope/current-sade-sati": {
+    "en": {
+      "date_considered": "Nov 17 2026",
+      "is_sade_sati_period": true,
+      "shani_period_type": "second",
+      "bot_response": "This is your second Sade Sati period, In this period you will rise to fame if you put the right amount of work. If you are careless or irresponsible even in the slightest way, you will end up with disrespect and humiliation amongst your peers",
+      "description": "Sadhe Sati refers to the seven-and-a-half year period in which Saturn moves through three signs, the moon sign, one before the moon and the one after it. Sadhe Sati starts when Saturn (Shani) enters the 12th sign from the birth Moon sign and ends when Saturn leaves 2nd sign from the birth Moon sign. Since Saturn approximately takes around two and half years to transit a sign which is called Shanis dhaiya it takes around seven and half year to transit three signs and that is why it is known as Sadhe Sati. Generally Sade-Sati comes thrice in a horoscope in the life time - first in childhood, second in youth & third in old-age. First Sade-Sati has effect on education & parents. Second Sade-Sati has effect on profession, finance & family. The last one affects health more than anything else.",
+      "saturn_retrograde": false,
+      "age": 31,
+      "remedies": [
+        "Chant the Shani Mool Mantra daily 108 times, 'Aum Shan Shanishcharay Namah'",
+        "Chant the Shani Mantra from navagraha stotra 108 times on saturdays, 'Neelanjansamabhaasam Raviputram Yamaagrajam. Chhaya Maartandsambhootam Tam Namami Shanaishcharam'",
+        "Do fasting, eating only urad dal and chant Shani Chalisa on Saturdays",
+        "Donate Urad dal and black clothes to the poor and physically challenged on a Saturday",
+        "Shanidev can also be worshipped by performing havan on Hanuman Jayanti or Shani Amavasya"
+      ]
+    },
+    "hi": {
+      "date_considered": "मंगल नवंबर 17 2026 ",
+      "is_sade_sati_period": true,
+      "shani_period_type": "चौथा",
+      "bot_response": "यह आपकी चौथी और अंतिम साढ़े साती की अवधि है, चौथी साढ़ेसाती को देखने के लिए बहुत कम लोग रहते हैं, इसका मतलब है कि इस जन्म में आपको पूरा करने के लिए कर्म लंबित थे। तपस्या तक पहुंचने के लिए आपको अपनी पसंद-नापसंद का त्याग करना होगा",
+      "description": "साढ़े साती का तात्पर्य साढ़े सात वर्ष की अवधि से है जिसमें शनि तीन राशियों से होकर गुजरता है, चंद्र राशि, एक चंद्रमा से पहले और एक उसके बाद। साढ़े साती तब शुरू होती है जब शनि (शनि) जन्म चंद्र राशि से बारहवीं राशि में प्रवेश करता है और तब समाप्त होता है जब शनि जन्म चंद्र राशि से दूसरी राशि छोड़ता है। चूँकि शनि एक राशि को पार करने में लगभग ढाई साल का समय लेता है जिसे शनि ढैया कहा जाता है, इसलिए तीन राशियों को पार करने में लगभग साढ़े सात साल लगते हैं और इसीलिए इसे साढ़े साती के नाम से जाना जाता है। सामान्यत: किसी कुंडली में साढ़े तीन बार साढ़ेसाती आती है-पहली बाल्यावस्था में, दूसरी यौवन में और तीसरी वृद्धावस्था में। प्रथम साढ़ेसाती का प्रभाव शिक्षा और माता-पिता पर पड़ता है। दूसरी साढ़ेसाती का प्रभाव व्यवसाय, वित्त और परिवार पर पड़ता है। आखिरी वाला स्वास्थ्य को किसी और चीज से ज्यादा प्रभावित करता है।",
+      "saturn_retrograde": false,
+      "age": 31,
+      "remedies": [
+        "शनि मूल मंत्र का प्रतिदिन 108 बार जाप करें, 'ॐ शन शानिचार्याय नमः'",
+        "शनिवार को नवग्रह स्तोत्र से शनि मंत्र का 108 बार जाप करें, 'नीलंजनसंभासं रविपुत्रम यमाग्रजं। छाया मार्तंडसम्भूतम तम नमामि शनैश्चराम'",
+        "उपवास करें, केवल उड़द की दाल खाएं और शनिवार को शनि चालीसा का जाप करें",
+        "शनिवार के दिन गरीबों और शारीरिक रूप से अक्षम लोगों को उड़द की दाल और काले कपड़े दान करें",
+        "हनुमान जयंती या शनि अमावस्या पर हवन करके भी शनिदेव की पूजा की जा सकती है"
+      ]
+    }
+  },
+  "extended-horoscope/sade-sati-table": {
+    "en": [
+      {
+        "retro": false,
+        "start_date": "Tue Mar 09 1993",
+        "zodiac": "Aquarius",
+        "type": "Sade Sati",
+        "dhaiya": "1st Dhaiya",
+        "direction": "Rising",
+        "end_date": "Tue Oct 05 1993"
+      },
+      {
+        "retro": false,
+        "start_date": "Sun Nov 21 1993",
+        "zodiac": "Aquarius",
+        "type": "Sade Sati",
+        "dhaiya": "1st Dhaiya",
+        "direction": "Rising",
+        "end_date": "Fri Jun 09 1995"
+      },
+      {
+        "retro": false,
+        "start_date": "Fri Jun 09 1995",
+        "zodiac": "Pisces",
+        "type": "Sade Sati",
+        "dhaiya": "2nd Dhaiya",
+        "direction": "Peak",
+        "end_date": "Fri Aug 04 1995"
+      },
+      {
+        "retro": true,
+        "start_date": "Fri Aug 04 1995",
+        "zodiac": "Aquarius",
+        "type": "Sade Sati",
+        "dhaiya": "1st Dhaiya",
+        "direction": "Rising",
+        "end_date": "Tue Feb 20 1996"
+      },
+      {
+        "retro": false,
+        "start_date": "Tue Feb 20 1996",
+        "zodiac": "Pisces",
+        "type": "Sade Sati",
+        "dhaiya": "2nd Dhaiya",
+        "direction": "Peak",
+        "end_date": "Mon Apr 20 1998"
+      },
+      {
+        "retro": true,
+        "start_date": "Mon Apr 20 1998",
+        "zodiac": "Aries",
+        "type": "Sade Sati",
+        "dhaiya": "3rd Dhaiya",
+        "direction": "Setting",
+        "end_date": "Fri Jun 09 2000"
+      },
+      {
+        "retro": true,
+        "start_date": "Fri Jan 19 2001",
+        "zodiac": "Aries",
+        "type": "Sade Sati",
+        "dhaiya": "3rd Dhaiya",
+        "direction": "Setting",
+        "end_date": "Thu Feb 01 2001"
+      },
+      {
+        "retro": false,
+        "start_date": "Thu Jul 25 2002",
+        "zodiac": "Gemini",
+        "type": "Ardhastama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Mon Jan 06 2003"
+      },
+      {
+        "retro": false,
+        "start_date": "Fri Apr 11 2003",
+        "zodiac": "Gemini",
+        "type": "Ardhastama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Wed Sep 08 2004"
+      },
+      {
+        "retro": true,
+        "start_date": "Wed Jan 12 2005",
+        "zodiac": "Gemini",
+        "type": "Ardhastama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Sat May 28 2005"
+      },
+      {
+        "retro": false,
+        "start_date": "Fri Sep 11 2009",
+        "zodiac": "Virgo",
+        "type": "Kantaka Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Wed Nov 16 2011"
+      },
+      {
+        "retro": false,
+        "start_date": "Wed Nov 16 2011",
+        "zodiac": "Libra",
+        "type": "Ashtama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Tue May 15 2012"
+      },
+      {
+        "retro": true,
+        "start_date": "Tue May 15 2012",
+        "zodiac": "Virgo",
+        "type": "Kantaka Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Mon Aug 06 2012"
+      },
+      {
+        "retro": false,
+        "start_date": "Mon Aug 06 2012",
+        "zodiac": "Libra",
+        "type": "Ashtama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Mon Nov 03 2014"
+      },
+      {
+        "retro": false,
+        "start_date": "Thu Apr 28 2022",
+        "zodiac": "Aquarius",
+        "type": "Sade Sati",
+        "dhaiya": "1st Dhaiya",
+        "direction": "Rising",
+        "end_date": "Thu Jul 14 2022"
+      },
+      {
+        "retro": false,
+        "start_date": "Tue Jan 17 2023",
+        "zodiac": "Aquarius",
+        "type": "Sade Sati",
+        "dhaiya": "1st Dhaiya",
+        "direction": "Rising",
+        "end_date": "Sat Mar 29 2025"
+      },
+      {
+        "retro": false,
+        "start_date": "Sat Mar 29 2025",
+        "zodiac": "Pisces",
+        "type": "Sade Sati",
+        "dhaiya": "2nd Dhaiya",
+        "direction": "Peak",
+        "end_date": "Wed Jun 02 2027"
+      },
+      {
+        "retro": true,
+        "start_date": "Wed Jun 02 2027",
+        "zodiac": "Aries",
+        "type": "Sade Sati",
+        "dhaiya": "3rd Dhaiya",
+        "direction": "Setting",
+        "end_date": "Fri Oct 22 2027"
+      },
+      {
+        "retro": false,
+        "start_date": "Fri Oct 22 2027",
+        "zodiac": "Pisces",
+        "type": "Sade Sati",
+        "dhaiya": "2nd Dhaiya",
+        "direction": "Peak",
+        "end_date": "Tue Feb 22 2028"
+      },
+      {
+        "retro": true,
+        "start_date": "Tue Feb 22 2028",
+        "zodiac": "Aries",
+        "type": "Sade Sati",
+        "dhaiya": "3rd Dhaiya",
+        "direction": "Setting",
+        "end_date": "Sun Aug 05 2029"
+      },
+      {
+        "retro": true,
+        "start_date": "Tue Oct 09 2029",
+        "zodiac": "Aries",
+        "type": "Sade Sati",
+        "dhaiya": "3rd Dhaiya",
+        "direction": "Setting",
+        "end_date": "Tue Apr 16 2030"
+      },
+      {
+        "retro": false,
+        "start_date": "Sun May 30 2032",
+        "zodiac": "Gemini",
+        "type": "Ardhastama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Wed Jul 12 2034"
+      },
+      {
+        "retro": false,
+        "start_date": "Wed Oct 20 2038",
+        "zodiac": "Virgo",
+        "type": "Kantaka Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Mon Apr 11 2039"
+      },
+      {
+        "retro": false,
+        "start_date": "Sat Jul 09 2039",
+        "zodiac": "Virgo",
+        "type": "Kantaka Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Sun Jan 13 2041"
+      },
+      {
+        "retro": false,
+        "start_date": "Sun Jan 13 2041",
+        "zodiac": "Libra",
+        "type": "Ashtama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Fri Feb 22 2041"
+      },
+      {
+        "retro": true,
+        "start_date": "Fri Feb 22 2041",
+        "zodiac": "Virgo",
+        "type": "Kantaka Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Tue Sep 24 2041"
+      },
+      {
+        "retro": false,
+        "start_date": "Tue Sep 24 2041",
+        "zodiac": "Libra",
+        "type": "Ashtama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Wed Dec 09 2043"
+      },
+      {
+        "retro": true,
+        "start_date": "Sat Jul 02 2044",
+        "zodiac": "Libra",
+        "type": "Ashtama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Mon Aug 22 2044"
+      },
+      {
+        "retro": false,
+        "start_date": "Wed Feb 21 2052",
+        "zodiac": "Aquarius",
+        "type": "Sade Sati",
+        "dhaiya": "1st Dhaiya",
+        "direction": "Rising",
+        "end_date": "Sat May 09 2054"
+      },
+      {
+        "retro": false,
+        "start_date": "Sat May 09 2054",
+        "zodiac": "Pisces",
+        "type": "Sade Sati",
+        "dhaiya": "2nd Dhaiya",
+        "direction": "Peak",
+        "end_date": "Wed Sep 09 2054"
+      },
+      {
+        "retro": true,
+        "start_date": "Wed Sep 09 2054",
+        "zodiac": "Aquarius",
+        "type": "Sade Sati",
+        "dhaiya": "1st Dhaiya",
+        "direction": "Rising",
+        "end_date": "Mon Feb 01 2055"
+      },
+      {
+        "retro": false,
+        "start_date": "Mon Feb 01 2055",
+        "zodiac": "Pisces",
+        "type": "Sade Sati",
+        "dhaiya": "2nd Dhaiya",
+        "direction": "Peak",
+        "end_date": "Tue Apr 03 2057"
+      },
+      {
+        "retro": true,
+        "start_date": "Tue Apr 03 2057",
+        "zodiac": "Aries",
+        "type": "Sade Sati",
+        "dhaiya": "3rd Dhaiya",
+        "direction": "Setting",
+        "end_date": "Sat May 24 2059"
+      },
+      {
+        "retro": false,
+        "start_date": "Wed Jul 06 2061",
+        "zodiac": "Gemini",
+        "type": "Ardhastama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Sun Aug 19 2063"
+      },
+      {
+        "retro": true,
+        "start_date": "Sat Feb 16 2064",
+        "zodiac": "Gemini",
+        "type": "Ardhastama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Thu May 01 2064"
+      },
+      {
+        "retro": false,
+        "start_date": "Fri Dec 30 2067",
+        "zodiac": "Virgo",
+        "type": "Kantaka Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Mon Jan 09 2068"
+      },
+      {
+        "retro": false,
+        "start_date": "Sat Aug 25 2068",
+        "zodiac": "Virgo",
+        "type": "Kantaka Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Thu Oct 30 2070"
+      },
+      {
+        "retro": false,
+        "start_date": "Thu Oct 30 2070",
+        "zodiac": "Libra",
+        "type": "Ashtama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Mon Jan 23 2073"
+      },
+      {
+        "retro": true,
+        "start_date": "Sat Apr 15 2073",
+        "zodiac": "Libra",
+        "type": "Ashtama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Tue Oct 17 2073"
+      },
+      {
+        "retro": false,
+        "start_date": "Wed Apr 02 2081",
+        "zodiac": "Aquarius",
+        "type": "Sade Sati",
+        "dhaiya": "1st Dhaiya",
+        "direction": "Rising",
+        "end_date": "Sat Aug 16 2081"
+      },
+      {
+        "retro": false,
+        "start_date": "Mon Dec 29 2081",
+        "zodiac": "Aquarius",
+        "type": "Sade Sati",
+        "dhaiya": "1st Dhaiya",
+        "direction": "Rising",
+        "end_date": "Mon Mar 13 2084"
+      },
+      {
+        "retro": false,
+        "start_date": "Mon Mar 13 2084",
+        "zodiac": "Pisces",
+        "type": "Sade Sati",
+        "dhaiya": "2nd Dhaiya",
+        "direction": "Peak",
+        "end_date": "Tue May 14 2086"
+      },
+      {
+        "retro": true,
+        "start_date": "Tue May 14 2086",
+        "zodiac": "Aries",
+        "type": "Sade Sati",
+        "dhaiya": "3rd Dhaiya",
+        "direction": "Setting",
+        "end_date": "Wed Nov 27 2086"
+      },
+      {
+        "retro": false,
+        "start_date": "Wed Nov 27 2086",
+        "zodiac": "Pisces",
+        "type": "Sade Sati",
+        "dhaiya": "2nd Dhaiya",
+        "direction": "Peak",
+        "end_date": "Fri Jan 24 2087"
+      },
+      {
+        "retro": true,
+        "start_date": "Fri Jan 24 2087",
+        "zodiac": "Aries",
+        "type": "Sade Sati",
+        "dhaiya": "3rd Dhaiya",
+        "direction": "Setting",
+        "end_date": "Wed Jul 07 2088"
+      },
+      {
+        "retro": true,
+        "start_date": "Sat Nov 13 2088",
+        "zodiac": "Aries",
+        "type": "Sade Sati",
+        "dhaiya": "3rd Dhaiya",
+        "direction": "Setting",
+        "end_date": "Mon Mar 28 2089"
+      },
+      {
+        "retro": false,
+        "start_date": "Wed Aug 30 2090",
+        "zodiac": "Gemini",
+        "type": "Ardhastama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Wed Nov 15 2090"
+      },
+      {
+        "retro": false,
+        "start_date": "Sun May 13 2091",
+        "zodiac": "Gemini",
+        "type": "Ardhastama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Thu Jun 25 2093"
+      },
+      {
+        "retro": false,
+        "start_date": "Thu Oct 03 2097",
+        "zodiac": "Virgo",
+        "type": "Kantaka Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Fri Dec 11 2099"
+      },
+      {
+        "retro": false,
+        "start_date": "Fri Dec 11 2099",
+        "zodiac": "Libra",
+        "type": "Ashtama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Sat Apr 03 2100"
+      },
+      {
+        "retro": true,
+        "start_date": "Sat Apr 03 2100",
+        "zodiac": "Virgo",
+        "type": "Kantaka Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Mon Sep 06 2100"
+      },
+      {
+        "retro": false,
+        "start_date": "Mon Sep 06 2100",
+        "zodiac": "Libra",
+        "type": "Ashtama Shani",
+        "dhaiya": "Small Panoti",
+        "direction": "N/A",
+        "end_date": "Thu Nov 23 2102"
+      },
+      {
+        "retro": false,
+        "start_date": "Fri Feb 06 2111",
+        "zodiac": "Aquarius",
+        "type": "Sade Sati",
+        "dhaiya": "1st Dhaiya",
+        "direction": "Rising",
+        "end_date": "Thu Apr 20 2113"
+      },
+      {
+        "retro": false,
+        "start_date": "Thu Apr 20 2113",
+        "zodiac": "Pisces",
+        "type": "Sade Sati",
+        "dhaiya": "2nd Dhaiya",
+        "direction": "Peak",
+        "end_date": "Wed Oct 11 2113"
+      },
+      {
+        "retro": true,
+        "start_date": "Wed Oct 11 2113",
+        "zodiac": "Aquarius",
+        "type": "Sade Sati",
+        "dhaiya": "1st Dhaiya",
+        "direction": "Rising",
+        "end_date": "Wed Jan 10 2114"
+      },
+      {
+        "retro": false,
+        "start_date": "Wed Jan 10 2114",
+        "zodiac": "Pisces",
+        "type": "Sade Sati",
+        "dhaiya": "2nd Dhaiya",
+        "direction": "Peak",
+        "end_date": "Mon Jul 08 2115"
+      },
+      {
+        "retro": true,
+        "start_date": "Mon Jul 08 2115",
+        "zodiac": "Aries",
+        "type": "Sade Sati",
+        "dhaiya": "3rd Dhaiya",
+        "direction": "Setting",
+        "end_date": "Sat Sep 07 2115"
+      },
+      {
+        "retro": false,
+        "start_date": "Sat Sep 07 2115",
+        "zodiac": "Pisces",
+        "type": "Sade Sati",
+        "dhaiya": "2nd Dhaiya",
+        "direction": "Peak",
+        "end_date": "Wed Mar 18 2116"
+      },
+      {
+        "retro": true,
+        "start_date": "Wed Mar 18 2116",
+        "zodiac": "Aries",
+        "type": "Sade Sati",
+        "dhaiya": "3rd Dhaiya",
+        "direction": "Setting",
+        "end_date": "Sun May 08 2118"
+      }
+    ],
+    "hi": [
+      {
+        "retro": false,
+        "start_date": "मंगल मार्च 09 1993 ",
+        "zodiac": "कुंभ",
+        "type": "साड़े साती",
+        "dhaiya": "पहला ढैय्या",
+        "direction": "बढ़ रहा है",
+        "end_date": "मंगल अक्टूबर 05 1993 "
+      },
+      {
+        "retro": false,
+        "start_date": "रवि नवंबर 21 1993 ",
+        "zodiac": "कुंभ",
+        "type": "साड़े साती",
+        "dhaiya": "पहला ढैय्या",
+        "direction": "बढ़ रहा है",
+        "end_date": "शुक्र जून 09 1995 "
+      },
+      {
+        "retro": false,
+        "start_date": "शुक्र जून 09 1995 ",
+        "zodiac": "मीन",
+        "type": "साड़े साती",
+        "dhaiya": "दूसरा ढैय्या",
+        "direction": "शिखर",
+        "end_date": "शुक्र अगस्त 04 1995 "
+      },
+      {
+        "retro": true,
+        "start_date": "शुक्र अगस्त 04 1995 ",
+        "zodiac": "कुंभ",
+        "type": "साड़े साती",
+        "dhaiya": "पहला ढैय्या",
+        "direction": "बढ़ रहा है",
+        "end_date": "मंगल फरवरी 20 1996 "
+      },
+      {
+        "retro": false,
+        "start_date": "मंगल फरवरी 20 1996 ",
+        "zodiac": "मीन",
+        "type": "साड़े साती",
+        "dhaiya": "दूसरा ढैय्या",
+        "direction": "शिखर",
+        "end_date": "सोम अप्रैल 20 1998 "
+      },
+      {
+        "retro": true,
+        "start_date": "सोम अप्रैल 20 1998 ",
+        "zodiac": "मेष",
+        "type": "साड़े साती",
+        "dhaiya": "तीसरा ढैय्या",
+        "direction": "घट रहा है",
+        "end_date": "शुक्र जून 09 2000 "
+      },
+      {
+        "retro": true,
+        "start_date": "शुक्र जनवरी 19 2001 ",
+        "zodiac": "मेष",
+        "type": "साड़े साती",
+        "dhaiya": "तीसरा ढैय्या",
+        "direction": "घट रहा है",
+        "end_date": "गुरु फरवरी 01 2001 "
+      },
+      {
+        "retro": false,
+        "start_date": "गुरु जुलाई 25 2002 ",
+        "zodiac": "मिथुन",
+        "type": "अर्धाष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "सोम जनवरी 06 2003 "
+      },
+      {
+        "retro": false,
+        "start_date": "शुक्र अप्रैल 11 2003 ",
+        "zodiac": "मिथुन",
+        "type": "अर्धाष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "बुद्ध सितंबर 08 2004 "
+      },
+      {
+        "retro": true,
+        "start_date": "बुद्ध जनवरी 12 2005 ",
+        "zodiac": "मिथुन",
+        "type": "अर्धाष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "शनि मई 28 2005 "
+      },
+      {
+        "retro": false,
+        "start_date": "शुक्र सितंबर 11 2009 ",
+        "zodiac": "कन्या",
+        "type": "कंटक शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "बुद्ध नवंबर 16 2011 "
+      },
+      {
+        "retro": false,
+        "start_date": "बुद्ध नवंबर 16 2011 ",
+        "zodiac": "तुला",
+        "type": "अष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "मंगल मई 15 2012 "
+      },
+      {
+        "retro": true,
+        "start_date": "मंगल मई 15 2012 ",
+        "zodiac": "कन्या",
+        "type": "कंटक शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "सोम अगस्त 06 2012 "
+      },
+      {
+        "retro": false,
+        "start_date": "सोम अगस्त 06 2012 ",
+        "zodiac": "तुला",
+        "type": "अष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "सोम नवंबर 03 2014 "
+      },
+      {
+        "retro": false,
+        "start_date": "गुरु अप्रैल 28 2022 ",
+        "zodiac": "कुंभ",
+        "type": "साड़े साती",
+        "dhaiya": "पहला ढैय्या",
+        "direction": "बढ़ रहा है",
+        "end_date": "गुरु जुलाई 14 2022 "
+      },
+      {
+        "retro": false,
+        "start_date": "मंगल जनवरी 17 2023 ",
+        "zodiac": "कुंभ",
+        "type": "साड़े साती",
+        "dhaiya": "पहला ढैय्या",
+        "direction": "बढ़ रहा है",
+        "end_date": "शनि मार्च 29 2025 "
+      },
+      {
+        "retro": false,
+        "start_date": "शनि मार्च 29 2025 ",
+        "zodiac": "मीन",
+        "type": "साड़े साती",
+        "dhaiya": "दूसरा ढैय्या",
+        "direction": "शिखर",
+        "end_date": "बुद्ध जून 02 2027 "
+      },
+      {
+        "retro": true,
+        "start_date": "बुद्ध जून 02 2027 ",
+        "zodiac": "मेष",
+        "type": "साड़े साती",
+        "dhaiya": "तीसरा ढैय्या",
+        "direction": "घट रहा है",
+        "end_date": "शुक्र अक्टूबर 22 2027 "
+      },
+      {
+        "retro": false,
+        "start_date": "शुक्र अक्टूबर 22 2027 ",
+        "zodiac": "मीन",
+        "type": "साड़े साती",
+        "dhaiya": "दूसरा ढैय्या",
+        "direction": "शिखर",
+        "end_date": "मंगल फरवरी 22 2028 "
+      },
+      {
+        "retro": true,
+        "start_date": "मंगल फरवरी 22 2028 ",
+        "zodiac": "मेष",
+        "type": "साड़े साती",
+        "dhaiya": "तीसरा ढैय्या",
+        "direction": "घट रहा है",
+        "end_date": "रवि अगस्त 05 2029 "
+      },
+      {
+        "retro": true,
+        "start_date": "मंगल अक्टूबर 09 2029 ",
+        "zodiac": "मेष",
+        "type": "साड़े साती",
+        "dhaiya": "तीसरा ढैय्या",
+        "direction": "घट रहा है",
+        "end_date": "मंगल अप्रैल 16 2030 "
+      },
+      {
+        "retro": false,
+        "start_date": "रवि मई 30 2032 ",
+        "zodiac": "मिथुन",
+        "type": "अर्धाष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "बुद्ध जुलाई 12 2034 "
+      },
+      {
+        "retro": false,
+        "start_date": "बुद्ध अक्टूबर 20 2038 ",
+        "zodiac": "कन्या",
+        "type": "कंटक शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "सोम अप्रैल 11 2039 "
+      },
+      {
+        "retro": false,
+        "start_date": "शनि जुलाई 09 2039 ",
+        "zodiac": "कन्या",
+        "type": "कंटक शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "रवि जनवरी 13 2041 "
+      },
+      {
+        "retro": false,
+        "start_date": "रवि जनवरी 13 2041 ",
+        "zodiac": "तुला",
+        "type": "अष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "शुक्र फरवरी 22 2041 "
+      },
+      {
+        "retro": true,
+        "start_date": "शुक्र फरवरी 22 2041 ",
+        "zodiac": "कन्या",
+        "type": "कंटक शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "मंगल सितंबर 24 2041 "
+      },
+      {
+        "retro": false,
+        "start_date": "मंगल सितंबर 24 2041 ",
+        "zodiac": "तुला",
+        "type": "अष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "बुद्ध दिसंबर 09 2043 "
+      },
+      {
+        "retro": true,
+        "start_date": "शनि जुलाई 02 2044 ",
+        "zodiac": "तुला",
+        "type": "अष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "सोम अगस्त 22 2044 "
+      },
+      {
+        "retro": false,
+        "start_date": "बुद्ध फरवरी 21 2052 ",
+        "zodiac": "कुंभ",
+        "type": "साड़े साती",
+        "dhaiya": "पहला ढैय्या",
+        "direction": "बढ़ रहा है",
+        "end_date": "शनि मई 09 2054 "
+      },
+      {
+        "retro": false,
+        "start_date": "शनि मई 09 2054 ",
+        "zodiac": "मीन",
+        "type": "साड़े साती",
+        "dhaiya": "दूसरा ढैय्या",
+        "direction": "शिखर",
+        "end_date": "बुद्ध सितंबर 09 2054 "
+      },
+      {
+        "retro": true,
+        "start_date": "बुद्ध सितंबर 09 2054 ",
+        "zodiac": "कुंभ",
+        "type": "साड़े साती",
+        "dhaiya": "पहला ढैय्या",
+        "direction": "बढ़ रहा है",
+        "end_date": "सोम फरवरी 01 2055 "
+      },
+      {
+        "retro": false,
+        "start_date": "सोम फरवरी 01 2055 ",
+        "zodiac": "मीन",
+        "type": "साड़े साती",
+        "dhaiya": "दूसरा ढैय्या",
+        "direction": "शिखर",
+        "end_date": "मंगल अप्रैल 03 2057 "
+      },
+      {
+        "retro": true,
+        "start_date": "मंगल अप्रैल 03 2057 ",
+        "zodiac": "मेष",
+        "type": "साड़े साती",
+        "dhaiya": "तीसरा ढैय्या",
+        "direction": "घट रहा है",
+        "end_date": "शनि मई 24 2059 "
+      },
+      {
+        "retro": false,
+        "start_date": "बुद्ध जुलाई 06 2061 ",
+        "zodiac": "मिथुन",
+        "type": "अर्धाष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "रवि अगस्त 19 2063 "
+      },
+      {
+        "retro": true,
+        "start_date": "शनि फरवरी 16 2064 ",
+        "zodiac": "मिथुन",
+        "type": "अर्धाष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "गुरु मई 01 2064 "
+      },
+      {
+        "retro": false,
+        "start_date": "शुक्र दिसंबर 30 2067 ",
+        "zodiac": "कन्या",
+        "type": "कंटक शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "सोम जनवरी 09 2068 "
+      },
+      {
+        "retro": false,
+        "start_date": "शनि अगस्त 25 2068 ",
+        "zodiac": "कन्या",
+        "type": "कंटक शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "गुरु अक्टूबर 30 2070 "
+      },
+      {
+        "retro": false,
+        "start_date": "गुरु अक्टूबर 30 2070 ",
+        "zodiac": "तुला",
+        "type": "अष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "सोम जनवरी 23 2073 "
+      },
+      {
+        "retro": true,
+        "start_date": "शनि अप्रैल 15 2073 ",
+        "zodiac": "तुला",
+        "type": "अष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "मंगल अक्टूबर 17 2073 "
+      },
+      {
+        "retro": false,
+        "start_date": "बुद्ध अप्रैल 02 2081 ",
+        "zodiac": "कुंभ",
+        "type": "साड़े साती",
+        "dhaiya": "पहला ढैय्या",
+        "direction": "बढ़ रहा है",
+        "end_date": "शनि अगस्त 16 2081 "
+      },
+      {
+        "retro": false,
+        "start_date": "सोम दिसंबर 29 2081 ",
+        "zodiac": "कुंभ",
+        "type": "साड़े साती",
+        "dhaiya": "पहला ढैय्या",
+        "direction": "बढ़ रहा है",
+        "end_date": "सोम मार्च 13 2084 "
+      },
+      {
+        "retro": false,
+        "start_date": "सोम मार्च 13 2084 ",
+        "zodiac": "मीन",
+        "type": "साड़े साती",
+        "dhaiya": "दूसरा ढैय्या",
+        "direction": "शिखर",
+        "end_date": "मंगल मई 14 2086 "
+      },
+      {
+        "retro": true,
+        "start_date": "मंगल मई 14 2086 ",
+        "zodiac": "मेष",
+        "type": "साड़े साती",
+        "dhaiya": "तीसरा ढैय्या",
+        "direction": "घट रहा है",
+        "end_date": "बुद्ध नवंबर 27 2086 "
+      },
+      {
+        "retro": false,
+        "start_date": "बुद्ध नवंबर 27 2086 ",
+        "zodiac": "मीन",
+        "type": "साड़े साती",
+        "dhaiya": "दूसरा ढैय्या",
+        "direction": "शिखर",
+        "end_date": "शुक्र जनवरी 24 2087 "
+      },
+      {
+        "retro": true,
+        "start_date": "शुक्र जनवरी 24 2087 ",
+        "zodiac": "मेष",
+        "type": "साड़े साती",
+        "dhaiya": "तीसरा ढैय्या",
+        "direction": "घट रहा है",
+        "end_date": "बुद्ध जुलाई 07 2088 "
+      },
+      {
+        "retro": true,
+        "start_date": "शनि नवंबर 13 2088 ",
+        "zodiac": "मेष",
+        "type": "साड़े साती",
+        "dhaiya": "तीसरा ढैय्या",
+        "direction": "घट रहा है",
+        "end_date": "सोम मार्च 28 2089 "
+      },
+      {
+        "retro": false,
+        "start_date": "बुद्ध अगस्त 30 2090 ",
+        "zodiac": "मिथुन",
+        "type": "अर्धाष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "बुद्ध नवंबर 15 2090 "
+      },
+      {
+        "retro": false,
+        "start_date": "रवि मई 13 2091 ",
+        "zodiac": "मिथुन",
+        "type": "अर्धाष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "गुरु जून 25 2093 "
+      },
+      {
+        "retro": false,
+        "start_date": "गुरु अक्टूबर 03 2097 ",
+        "zodiac": "कन्या",
+        "type": "कंटक शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "शुक्र दिसंबर 11 2099 "
+      },
+      {
+        "retro": false,
+        "start_date": "शुक्र दिसंबर 11 2099 ",
+        "zodiac": "तुला",
+        "type": "अष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "शनि अप्रैल 03 2100 "
+      },
+      {
+        "retro": true,
+        "start_date": "शनि अप्रैल 03 2100 ",
+        "zodiac": "कन्या",
+        "type": "कंटक शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "सोम सितंबर 06 2100 "
+      },
+      {
+        "retro": false,
+        "start_date": "सोम सितंबर 06 2100 ",
+        "zodiac": "तुला",
+        "type": "अष्टम शनि",
+        "dhaiya": "छोटी पनोती",
+        "direction": "-",
+        "end_date": "गुरु नवंबर 23 2102 "
+      },
+      {
+        "retro": false,
+        "start_date": "शुक्र फरवरी 06 2111 ",
+        "zodiac": "कुंभ",
+        "type": "साड़े साती",
+        "dhaiya": "पहला ढैय्या",
+        "direction": "बढ़ रहा है",
+        "end_date": "गुरु अप्रैल 20 2113 "
+      },
+      {
+        "retro": false,
+        "start_date": "गुरु अप्रैल 20 2113 ",
+        "zodiac": "मीन",
+        "type": "साड़े साती",
+        "dhaiya": "दूसरा ढैय्या",
+        "direction": "शिखर",
+        "end_date": "बुद्ध अक्टूबर 11 2113 "
+      },
+      {
+        "retro": true,
+        "start_date": "बुद्ध अक्टूबर 11 2113 ",
+        "zodiac": "कुंभ",
+        "type": "साड़े साती",
+        "dhaiya": "पहला ढैय्या",
+        "direction": "बढ़ रहा है",
+        "end_date": "बुद्ध जनवरी 10 2114 "
+      },
+      {
+        "retro": false,
+        "start_date": "बुद्ध जनवरी 10 2114 ",
+        "zodiac": "मीन",
+        "type": "साड़े साती",
+        "dhaiya": "दूसरा ढैय्या",
+        "direction": "शिखर",
+        "end_date": "सोम जुलाई 08 2115 "
+      },
+      {
+        "retro": true,
+        "start_date": "सोम जुलाई 08 2115 ",
+        "zodiac": "मेष",
+        "type": "साड़े साती",
+        "dhaiya": "तीसरा ढैय्या",
+        "direction": "घट रहा है",
+        "end_date": "शनि सितंबर 07 2115 "
+      },
+      {
+        "retro": false,
+        "start_date": "शनि सितंबर 07 2115 ",
+        "zodiac": "मीन",
+        "type": "साड़े साती",
+        "dhaiya": "दूसरा ढैय्या",
+        "direction": "शिखर",
+        "end_date": "बुद्ध मार्च 18 2116 "
+      },
+      {
+        "retro": true,
+        "start_date": "बुद्ध मार्च 18 2116 ",
+        "zodiac": "मेष",
+        "type": "साड़े साती",
+        "dhaiya": "तीसरा ढैय्या",
+        "direction": "घट रहा है",
+        "end_date": "रवि मई 08 2118 "
+      }
+    ]
+  }
+}

@@ -1,0 +1,4247 @@
+[
+  {
+    "name": "planet-details",
+    "path": "horoscope/planet-details",
+    "va": {
+      "status": 200,
+      "response": {
+        "0": {
+          "name": "As",
+          "full_name": "Ascendant",
+          "local_degree": 7.992841930381957,
+          "global_degree": 37.99284193038196,
+          "progress_in_percentage": 26.64280643460652,
+          "rasi_no": 2,
+          "zodiac": "Taurus",
+          "house": 1,
+          "nakshatra": "Krittika",
+          "nakshatra_lord": "Sun",
+          "nakshatra_pada": 4,
+          "nakshatra_no": 3,
+          "zodiac_lord": "Venus",
+          "is_planet_set": false,
+          "lord_status": "-",
+          "basic_avastha": "-",
+          "is_combust": false
+        },
+        "1": {
+          "name": "Su",
+          "full_name": "Sun",
+          "local_degree": 27.98800407008619,
+          "global_degree": 117.98800407008619,
+          "progress_in_percentage": 93.2933469002873,
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "house": 3,
+          "speed_radians_per_day": 1.1130401234567975e-08,
+          "retro": false,
+          "nakshatra": "Ashlesha",
+          "nakshatra_lord": "Mercury",
+          "nakshatra_pada": 4,
+          "nakshatra_no": 9,
+          "zodiac_lord": "Moon",
+          "is_planet_set": true,
+          "basic_avastha": "Mritya",
+          "lord_status": "Benefic"
+        },
+        "2": {
+          "name": "Mo",
+          "full_name": "Moon",
+          "local_degree": 3.987040948916544,
+          "global_degree": 93.98704094891654,
+          "progress_in_percentage": 13.29013649638848,
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "house": 3,
+          "speed_radians_per_day": 1.7415766460905344e-07,
+          "retro": false,
+          "nakshatra": "Pushya",
+          "nakshatra_lord": "Saturn",
+          "nakshatra_pada": 1,
+          "nakshatra_no": 8,
+          "zodiac_lord": "Moon",
+          "is_planet_set": true,
+          "basic_avastha": "Bala",
+          "lord_status": "Malefic",
+          "is_combust": false
+        },
+        "3": {
+          "name": "Ma",
+          "full_name": "Mars",
+          "local_degree": 7.456683666305537,
+          "global_degree": 67.45668366630554,
+          "progress_in_percentage": 24.855612221018454,
+          "rasi_no": 3,
+          "zodiac": "Gemini",
+          "house": 2,
+          "speed_radians_per_day": 7.584233539094715e-09,
+          "retro": false,
+          "nakshatra": "Ardra",
+          "nakshatra_lord": "Rahu",
+          "nakshatra_pada": 1,
+          "nakshatra_no": 6,
+          "zodiac_lord": "Mercury",
+          "is_planet_set": true,
+          "basic_avastha": "Kumara",
+          "lord_status": "Maraka",
+          "is_combust": false
+        },
+        "4": {
+          "name": "Me",
+          "full_name": "Mercury",
+          "local_degree": 13.68031930987857,
+          "global_degree": 103.68031930987857,
+          "progress_in_percentage": 45.6010643662619,
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "house": 3,
+          "speed_radians_per_day": 2.1791409465020715e-08,
+          "retro": false,
+          "nakshatra": "Pushya",
+          "nakshatra_lord": "Saturn",
+          "nakshatra_pada": 4,
+          "nakshatra_no": 8,
+          "zodiac_lord": "Moon",
+          "is_planet_set": true,
+          "basic_avastha": "Yuva",
+          "lord_status": "Benefic",
+          "is_combust": false
+        },
+        "5": {
+          "name": "Ju",
+          "full_name": "Jupiter",
+          "local_degree": 25.8730886535609,
+          "global_degree": 205.8730886535609,
+          "progress_in_percentage": 86.24362884520299,
+          "rasi_no": 7,
+          "zodiac": "Libra",
+          "house": 6,
+          "speed_radians_per_day": 1.0416666666667062e-09,
+          "retro": false,
+          "nakshatra": "Vishakha",
+          "nakshatra_lord": "Jupiter",
+          "nakshatra_pada": 2,
+          "nakshatra_no": 16,
+          "zodiac_lord": "Venus",
+          "is_planet_set": true,
+          "basic_avastha": "Mritya",
+          "lord_status": "Highly Malefic",
+          "is_combust": false
+        },
+        "6": {
+          "name": "Ve",
+          "full_name": "Venus",
+          "local_degree": 22.56702915956288,
+          "global_degree": 112.56702915956288,
+          "progress_in_percentage": 75.22343053187626,
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "house": 3,
+          "speed_radians_per_day": 1.4303626543210026e-08,
+          "retro": false,
+          "nakshatra": "Ashlesha",
+          "nakshatra_lord": "Mercury",
+          "nakshatra_pada": 2,
+          "nakshatra_no": 9,
+          "zodiac_lord": "Moon",
+          "is_planet_set": true,
+          "basic_avastha": "Vriddha",
+          "lord_status": "Benefic",
+          "is_combust": true
+        },
+        "7": {
+          "name": "Sa",
+          "full_name": "Saturn",
+          "local_degree": 20.473345614560955,
+          "global_degree": 110.47334561456096,
+          "progress_in_percentage": 68.24448538186985,
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "house": 3,
+          "speed_radians_per_day": 1.475694444444418e-09,
+          "retro": false,
+          "nakshatra": "Ashlesha",
+          "nakshatra_lord": "Mercury",
+          "nakshatra_pada": 2,
+          "nakshatra_no": 9,
+          "zodiac_lord": "Moon",
+          "is_planet_set": true,
+          "basic_avastha": "Vriddha",
+          "lord_status": "Yogakaraka",
+          "is_combust": true
+        },
+        "8": {
+          "name": "Ra",
+          "full_name": "Rahu",
+          "local_degree": 5.088479298379426,
+          "global_degree": 35.088479298379426,
+          "progress_in_percentage": 16.96159766126475,
+          "rasi_no": 2,
+          "zodiac": "Taurus",
+          "house": 1,
+          "retro": true,
+          "nakshatra": "Krittika",
+          "nakshatra_lord": "Sun",
+          "nakshatra_pada": 3,
+          "nakshatra_no": 3,
+          "zodiac_lord": "Venus",
+          "is_planet_set": false,
+          "basic_avastha": "Bala",
+          "lord_status": "Benefic",
+          "is_combust": false
+        },
+        "9": {
+          "name": "Ke",
+          "full_name": "Ketu",
+          "local_degree": 5.088479298379411,
+          "global_degree": 215.0884792983794,
+          "progress_in_percentage": 16.961597661264705,
+          "rasi_no": 8,
+          "zodiac": "Scorpio",
+          "house": 7,
+          "retro": true,
+          "nakshatra": "Anuradha",
+          "nakshatra_lord": "Saturn",
+          "nakshatra_pada": 1,
+          "nakshatra_no": 17,
+          "zodiac_lord": "Mars",
+          "is_planet_set": true,
+          "basic_avastha": "Bala",
+          "lord_status": "Maraka",
+          "is_combust": false
+        },
+        "birth_dasa": "Saturn>Sa>Ke",
+        "current_dasa": "Ma>Ra>Ve",
+        "birth_dasa_time": "10/07/1946",
+        "current_dasa_time": " 17/11/2026",
+        "lucky_gem": [
+          "blue sapphire"
+        ],
+        "lucky_num": [
+          8
+        ],
+        "lucky_colors": [
+          "red"
+        ],
+        "lucky_letters": [
+          "H",
+          "D"
+        ],
+        "lucky_name_start": [
+          "Hoo",
+          "He",
+          "Ho",
+          "Dah"
+        ],
+        "rasi": "Cancer",
+        "nakshatra": "Pushya",
+        "nakshatra_pada": 1,
+        "panchang": {
+          "ayanamsa": 23.132733389761004,
+          "ayanamsa_name": "Lahiri",
+          "day_of_birth": "Friday",
+          "day_lord": "Venus",
+          "hora_lord": "Moon",
+          "sunrise_at_birth": "05:52:59",
+          "sunset_at_birth": "20:03:00",
+          "karana": "Vishti",
+          "yoga": "Variyan",
+          "tithi": "Chaturdasi"
+        },
+        "ghatka_chakra": {
+          "rasi": "Leo",
+          "tithi": [
+            "2 (dvitiya)",
+            "7 (saptami)",
+            "12 (dwadasi)"
+          ],
+          "day": "Wednesday",
+          "nakshatra": "Anuradha",
+          "tatva": "Prithvi (Earth)",
+          "lord": "Mercury",
+          "same_sex_lagna": "Libra",
+          "opposite_sex_lagna": "Aries"
+        }
+      },
+      "remaining_api_calls": 73078
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "0": {
+          "name": "As",
+          "full_name": "Ascendant",
+          "local_degree": 7.7322700231144665,
+          "global_degree": 37.73227002311447,
+          "progress_in_percentage": 25.77423341038155,
+          "rasi_no": 2,
+          "zodiac": "Taurus",
+          "house": 1,
+          "nakshatra": "Krittika",
+          "nakshatra_lord": "Sun",
+          "nakshatra_pada": 4,
+          "nakshatra_no": 3,
+          "zodiac_lord": "Venus",
+          "is_planet_set": false,
+          "lord_status": "-",
+          "basic_avastha": "-",
+          "is_combust": false
+        },
+        "1": {
+          "name": "Su",
+          "full_name": "Sun",
+          "local_degree": 27.989021130923447,
+          "global_degree": 117.98902113092345,
+          "progress_in_percentage": 93.29673710307816,
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "house": 3,
+          "speed_radians_per_day": 1.1121479988073354e-08,
+          "retro": false,
+          "nakshatra": "Ashlesha",
+          "nakshatra_lord": "Mercury",
+          "nakshatra_pada": 4,
+          "nakshatra_no": 9,
+          "zodiac_lord": "Moon",
+          "is_planet_set": false,
+          "basic_avastha": "Mritya",
+          "lord_status": "Benefic"
+        },
+        "2": {
+          "name": "Mo",
+          "full_name": "Moon",
+          "local_degree": 3.9835379917483067,
+          "global_degree": 93.9835379917483,
+          "progress_in_percentage": 13.278459972494355,
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "house": 3,
+          "speed_radians_per_day": 1.7461321347635344e-07,
+          "retro": false,
+          "nakshatra": "Pushya",
+          "nakshatra_lord": "Saturn",
+          "nakshatra_pada": 1,
+          "nakshatra_no": 8,
+          "zodiac_lord": "Moon",
+          "is_planet_set": true,
+          "basic_avastha": "Bala",
+          "lord_status": "Malefic",
+          "is_combust": false
+        },
+        "3": {
+          "name": "Ma",
+          "full_name": "Mars",
+          "local_degree": 7.4562286819933945,
+          "global_degree": 67.4562286819934,
+          "progress_in_percentage": 24.85409560664465,
+          "rasi_no": 3,
+          "zodiac": "Gemini",
+          "house": 2,
+          "speed_radians_per_day": 7.612623328917524e-09,
+          "retro": false,
+          "nakshatra": "Ardra",
+          "nakshatra_lord": "Rahu",
+          "nakshatra_pada": 1,
+          "nakshatra_no": 6,
+          "zodiac_lord": "Mercury",
+          "is_planet_set": true,
+          "basic_avastha": "Kumara",
+          "lord_status": "Maraka",
+          "is_combust": false
+        },
+        "4": {
+          "name": "Me",
+          "full_name": "Mercury",
+          "local_degree": 13.67427729022451,
+          "global_degree": 103.67427729022451,
+          "progress_in_percentage": 45.580924300748364,
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "house": 3,
+          "speed_radians_per_day": 2.0888460629026584e-08,
+          "retro": false,
+          "nakshatra": "Pushya",
+          "nakshatra_lord": "Saturn",
+          "nakshatra_pada": 4,
+          "nakshatra_no": 8,
+          "zodiac_lord": "Moon",
+          "is_planet_set": true,
+          "basic_avastha": "Yuva",
+          "lord_status": "Benefic",
+          "is_combust": false
+        },
+        "5": {
+          "name": "Ju",
+          "full_name": "Jupiter",
+          "local_degree": 25.877703055110146,
+          "global_degree": 205.87770305511015,
+          "progress_in_percentage": 86.2590101837005,
+          "rasi_no": 7,
+          "zodiac": "Libra",
+          "house": 6,
+          "speed_radians_per_day": 9.878479673703652e-10,
+          "retro": false,
+          "nakshatra": "Vishakha",
+          "nakshatra_lord": "Jupiter",
+          "nakshatra_pada": 2,
+          "nakshatra_no": 16,
+          "zodiac_lord": "Venus",
+          "is_planet_set": true,
+          "basic_avastha": "Mritya",
+          "lord_status": "Highly Malefic",
+          "is_combust": false
+        },
+        "6": {
+          "name": "Ve",
+          "full_name": "Venus",
+          "local_degree": 22.561206040380497,
+          "global_degree": 112.5612060403805,
+          "progress_in_percentage": 75.20402013460166,
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "house": 3,
+          "speed_radians_per_day": 1.4294405160443198e-08,
+          "retro": false,
+          "nakshatra": "Ashlesha",
+          "nakshatra_lord": "Mercury",
+          "nakshatra_pada": 2,
+          "nakshatra_no": 9,
+          "zodiac_lord": "Moon",
+          "is_planet_set": true,
+          "basic_avastha": "Vriddha",
+          "lord_status": "Benefic",
+          "is_combust": true
+        },
+        "7": {
+          "name": "Sa",
+          "full_name": "Saturn",
+          "local_degree": 20.473014952822936,
+          "global_degree": 110.47301495282294,
+          "progress_in_percentage": 68.24338317607645,
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "house": 3,
+          "speed_radians_per_day": 1.479259920859152e-09,
+          "retro": false,
+          "nakshatra": "Ashlesha",
+          "nakshatra_lord": "Mercury",
+          "nakshatra_pada": 2,
+          "nakshatra_no": 9,
+          "zodiac_lord": "Moon",
+          "is_planet_set": true,
+          "basic_avastha": "Vriddha",
+          "lord_status": "Yogakaraka",
+          "is_combust": true
+        },
+        "8": {
+          "name": "Ra",
+          "full_name": "Rahu",
+          "local_degree": 5.069724726021967,
+          "global_degree": 35.06972472602197,
+          "progress_in_percentage": 16.89908242007322,
+          "rasi_no": 2,
+          "zodiac": "Taurus",
+          "house": 1,
+          "retro": true,
+          "nakshatra": "Krittika",
+          "nakshatra_lord": "Sun",
+          "nakshatra_pada": 3,
+          "nakshatra_no": 3,
+          "zodiac_lord": "Venus",
+          "is_planet_set": true,
+          "basic_avastha": "Bala",
+          "lord_status": "Benefic",
+          "is_combust": false
+        },
+        "9": {
+          "name": "Ke",
+          "full_name": "Ketu",
+          "local_degree": 5.069724726021974,
+          "global_degree": 215.06972472602197,
+          "progress_in_percentage": 16.899082420073245,
+          "rasi_no": 8,
+          "zodiac": "Scorpio",
+          "house": 7,
+          "retro": true,
+          "nakshatra": "Anuradha",
+          "nakshatra_lord": "Saturn",
+          "nakshatra_pada": 1,
+          "nakshatra_no": 17,
+          "zodiac_lord": "Mars",
+          "is_planet_set": true,
+          "basic_avastha": "Bala",
+          "lord_status": "Maraka",
+          "is_combust": false
+        },
+        "birth_dasa": "Saturn>Sa>Ke",
+        "current_dasa": "Ma>Ra>Ve",
+        "birth_dasa_time": "10/07/1946",
+        "current_dasa_time": " 18/11/2026",
+        "lucky_gem": [
+          "blue sapphire"
+        ],
+        "lucky_num": [
+          8
+        ],
+        "lucky_colors": [
+          "red"
+        ],
+        "lucky_letters": [
+          "H",
+          "D"
+        ],
+        "lucky_name_start": [
+          "Hoo",
+          "He",
+          "Ho",
+          "Dah"
+        ],
+        "rasi": "Cancer",
+        "nakshatra": "Pushya",
+        "nakshatra_pada": 1,
+        "panchang": {
+          "ayanamsa": 23.125450974713242,
+          "ayanamsa_name": "Lahiri",
+          "day_of_birth": "Friday",
+          "day_lord": "Venus",
+          "hora_lord": "Moon",
+          "sunrise_at_birth": "05:49:26 AM",
+          "sunset_at_birth": "07:01:37 PM",
+          "karana": "Vishti",
+          "yoga": "Variyan",
+          "tithi": "Chaturdasi"
+        },
+        "ghatka_chakra": {
+          "rasi": "Leo",
+          "tithi": [
+            "2 (dvitiya)",
+            "7 (saptami)",
+            "12 (dwadasi)"
+          ],
+          "day": "Wednesday",
+          "nakshatra": "Anuradha",
+          "tatva": "Prithvi (Earth)",
+          "lord": "Mercury",
+          "same_sex_lagna": "Libra",
+          "opposite_sex_lagna": "Aries"
+        }
+      }
+    }
+  },
+  {
+    "name": "divisional-charts (D1)",
+    "path": "horoscope/divisional-charts",
+    "va": {
+      "status": 200,
+      "response": {
+        "0": {
+          "name": "As",
+          "zodiac": "Taurus",
+          "rasi_no": 2,
+          "house": 1,
+          "retro": false,
+          "full_name": "Ascendant",
+          "local_degree": 7.992841930381957
+        },
+        "1": {
+          "name": "Su",
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "house": 3,
+          "retro": false,
+          "full_name": "Sun",
+          "local_degree": 27.98800407008619
+        },
+        "2": {
+          "name": "Mo",
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "house": 3,
+          "retro": false,
+          "full_name": "Moon",
+          "local_degree": 3.987040948916544
+        },
+        "3": {
+          "name": "Ma",
+          "zodiac": "Gemini",
+          "rasi_no": 3,
+          "house": 2,
+          "retro": false,
+          "full_name": "Mars",
+          "local_degree": 7.456683666305537
+        },
+        "4": {
+          "name": "Me",
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "house": 3,
+          "retro": false,
+          "full_name": "Mercury",
+          "local_degree": 13.68031930987857
+        },
+        "5": {
+          "name": "Ju",
+          "zodiac": "Libra",
+          "rasi_no": 7,
+          "house": 6,
+          "retro": false,
+          "full_name": "Jupiter",
+          "local_degree": 25.8730886535609
+        },
+        "6": {
+          "name": "Ve",
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "house": 3,
+          "retro": false,
+          "full_name": "Venus",
+          "local_degree": 22.56702915956288
+        },
+        "7": {
+          "name": "Sa",
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "house": 3,
+          "retro": false,
+          "full_name": "Saturn",
+          "local_degree": 20.473345614560955
+        },
+        "8": {
+          "name": "Ra",
+          "zodiac": "Taurus",
+          "rasi_no": 2,
+          "house": 1,
+          "retro": true,
+          "full_name": "Rahu",
+          "local_degree": 5.088479298379426
+        },
+        "9": {
+          "name": "Ke",
+          "zodiac": "Scorpio",
+          "rasi_no": 8,
+          "house": 7,
+          "retro": true,
+          "full_name": "Ketu",
+          "local_degree": 5.088479298379411
+        },
+        "chart": "D1",
+        "chart_name": "Lagna"
+      },
+      "remaining_api_calls": 73077
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "0": {
+          "name": "As",
+          "zodiac": "Taurus",
+          "rasi_no": 2,
+          "house": 1,
+          "retro": false,
+          "full_name": "Ascendant",
+          "local_degree": 7.7322700231144665
+        },
+        "1": {
+          "name": "Su",
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "house": 3,
+          "retro": false,
+          "full_name": "Sun",
+          "local_degree": 27.989021130923447
+        },
+        "2": {
+          "name": "Mo",
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "house": 3,
+          "retro": false,
+          "full_name": "Moon",
+          "local_degree": 3.9835379917483067
+        },
+        "3": {
+          "name": "Ma",
+          "zodiac": "Gemini",
+          "rasi_no": 3,
+          "house": 2,
+          "retro": false,
+          "full_name": "Mars",
+          "local_degree": 7.4562286819933945
+        },
+        "4": {
+          "name": "Me",
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "house": 3,
+          "retro": false,
+          "full_name": "Mercury",
+          "local_degree": 13.67427729022451
+        },
+        "5": {
+          "name": "Ju",
+          "zodiac": "Libra",
+          "rasi_no": 7,
+          "house": 6,
+          "retro": false,
+          "full_name": "Jupiter",
+          "local_degree": 25.877703055110146
+        },
+        "6": {
+          "name": "Ve",
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "house": 3,
+          "retro": false,
+          "full_name": "Venus",
+          "local_degree": 22.561206040380497
+        },
+        "7": {
+          "name": "Sa",
+          "zodiac": "Cancer",
+          "rasi_no": 4,
+          "house": 3,
+          "retro": false,
+          "full_name": "Saturn",
+          "local_degree": 20.473014952822936
+        },
+        "8": {
+          "name": "Ra",
+          "zodiac": "Taurus",
+          "rasi_no": 2,
+          "house": 1,
+          "retro": true,
+          "full_name": "Rahu",
+          "local_degree": 5.069724726021967
+        },
+        "9": {
+          "name": "Ke",
+          "zodiac": "Scorpio",
+          "rasi_no": 8,
+          "house": 7,
+          "retro": true,
+          "full_name": "Ketu",
+          "local_degree": 5.069724726021974
+        },
+        "chart": "D1",
+        "chart_name": "Rasi"
+      }
+    }
+  },
+  {
+    "name": "divisional-charts (D9)",
+    "path": "horoscope/divisional-charts",
+    "va": {
+      "status": 200,
+      "response": {
+        "0": {
+          "name": "As",
+          "zodiac": "Pisces",
+          "rasi_no": 12,
+          "house": 1,
+          "retro": false,
+          "full_name": "Ascendant",
+          "local_degree": 11.935577373437638
+        },
+        "1": {
+          "name": "Su",
+          "zodiac": "Pisces",
+          "rasi_no": 12,
+          "house": 1,
+          "retro": false,
+          "full_name": "Sun",
+          "local_degree": 11.89203663077592
+        },
+        "2": {
+          "name": "Mo",
+          "zodiac": "Leo",
+          "rasi_no": 5,
+          "house": 6,
+          "retro": false,
+          "full_name": "Moon",
+          "local_degree": 5.883368540248966
+        },
+        "3": {
+          "name": "Ma",
+          "zodiac": "Sagittarius",
+          "rasi_no": 9,
+          "house": 10,
+          "retro": false,
+          "full_name": "Mars",
+          "local_degree": 7.110152996749889
+        },
+        "4": {
+          "name": "Me",
+          "zodiac": "Scorpio",
+          "rasi_no": 8,
+          "house": 9,
+          "retro": false,
+          "full_name": "Mercury",
+          "local_degree": 3.1228737889072136
+        },
+        "5": {
+          "name": "Ju",
+          "zodiac": "Taurus",
+          "rasi_no": 2,
+          "house": 3,
+          "retro": false,
+          "full_name": "Jupiter",
+          "local_degree": 22.857797882048317
+        },
+        "6": {
+          "name": "Ve",
+          "zodiac": "Capricorn",
+          "rasi_no": 10,
+          "house": 11,
+          "retro": false,
+          "full_name": "Venus",
+          "local_degree": 23.103262436066075
+        },
+        "7": {
+          "name": "Sa",
+          "zodiac": "Capricorn",
+          "rasi_no": 10,
+          "house": 11,
+          "retro": false,
+          "full_name": "Saturn",
+          "local_degree": 4.260110531048667
+        },
+        "8": {
+          "name": "Ra",
+          "zodiac": "Aquarius",
+          "rasi_no": 11,
+          "house": 12,
+          "retro": true,
+          "full_name": "Rahu",
+          "local_degree": 15.796313685414873
+        },
+        "9": {
+          "name": "Ke",
+          "zodiac": "Leo",
+          "rasi_no": 5,
+          "house": 6,
+          "retro": true,
+          "full_name": "Ketu",
+          "local_degree": 15.796313685414589
+        },
+        "chart": "D9",
+        "chart_name": "Navamsa"
+      },
+      "remaining_api_calls": 73076
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "0": {
+          "name": "As",
+          "zodiac": "Pisces",
+          "rasi_no": 12,
+          "house": 1,
+          "retro": false,
+          "full_name": "Ascendant",
+          "local_degree": 9.590430208030195
+        },
+        "1": {
+          "name": "Su",
+          "zodiac": "Pisces",
+          "rasi_no": 12,
+          "house": 1,
+          "retro": false,
+          "full_name": "Sun",
+          "local_degree": 11.901190178311015
+        },
+        "2": {
+          "name": "Mo",
+          "zodiac": "Leo",
+          "rasi_no": 5,
+          "house": 6,
+          "retro": false,
+          "full_name": "Moon",
+          "local_degree": 5.8518419257347585
+        },
+        "3": {
+          "name": "Ma",
+          "zodiac": "Sagittarius",
+          "rasi_no": 9,
+          "house": 10,
+          "retro": false,
+          "full_name": "Mars",
+          "local_degree": 7.106058137940548
+        },
+        "4": {
+          "name": "Me",
+          "zodiac": "Scorpio",
+          "rasi_no": 8,
+          "house": 9,
+          "retro": false,
+          "full_name": "Mercury",
+          "local_degree": 3.0684956120205786
+        },
+        "5": {
+          "name": "Ju",
+          "zodiac": "Taurus",
+          "rasi_no": 2,
+          "house": 3,
+          "retro": false,
+          "full_name": "Jupiter",
+          "local_degree": 22.899327495991304
+        },
+        "6": {
+          "name": "Ve",
+          "zodiac": "Capricorn",
+          "rasi_no": 10,
+          "house": 11,
+          "retro": false,
+          "full_name": "Venus",
+          "local_degree": 23.05085436342447
+        },
+        "7": {
+          "name": "Sa",
+          "zodiac": "Capricorn",
+          "rasi_no": 10,
+          "house": 11,
+          "retro": false,
+          "full_name": "Saturn",
+          "local_degree": 4.257134575406417
+        },
+        "8": {
+          "name": "Ra",
+          "zodiac": "Aquarius",
+          "rasi_no": 11,
+          "house": 12,
+          "retro": true,
+          "full_name": "Rahu",
+          "local_degree": 15.6275225341977
+        },
+        "9": {
+          "name": "Ke",
+          "zodiac": "Leo",
+          "rasi_no": 5,
+          "house": 6,
+          "retro": true,
+          "full_name": "Ketu",
+          "local_degree": 15.627522534197764
+        },
+        "chart": "D9",
+        "chart_name": "Navamsa"
+      }
+    }
+  },
+  {
+    "name": "ashtakvarga",
+    "path": "horoscope/ashtakvarga",
+    "va": {
+      "status": 200,
+      "response": {
+        "ashtakvarga_order": [
+          "Sun",
+          "Moon",
+          "Mars",
+          "Mercury",
+          "Jupiter",
+          "Venus",
+          "Saturn",
+          "Ascendant"
+        ],
+        "ashtakvarga_points": [
+          [
+            6,
+            4,
+            4,
+            4,
+            4,
+            3,
+            3,
+            1,
+            4,
+            4,
+            5,
+            6
+          ],
+          [
+            6,
+            6,
+            0,
+            5,
+            2,
+            6,
+            5,
+            4,
+            3,
+            5,
+            4,
+            3
+          ],
+          [
+            3,
+            6,
+            2,
+            4,
+            1,
+            5,
+            2,
+            2,
+            5,
+            2,
+            3,
+            4
+          ],
+          [
+            4,
+            7,
+            4,
+            4,
+            5,
+            4,
+            4,
+            3,
+            5,
+            2,
+            5,
+            7
+          ],
+          [
+            5,
+            6,
+            3,
+            4,
+            6,
+            4,
+            4,
+            6,
+            5,
+            5,
+            2,
+            6
+          ],
+          [
+            3,
+            8,
+            4,
+            4,
+            5,
+            5,
+            4,
+            5,
+            2,
+            1,
+            6,
+            5
+          ],
+          [
+            3,
+            7,
+            2,
+            2,
+            4,
+            3,
+            3,
+            2,
+            4,
+            1,
+            4,
+            4
+          ],
+          [
+            6,
+            5,
+            4,
+            5,
+            4,
+            4,
+            6,
+            3,
+            4,
+            1,
+            4,
+            4
+          ]
+        ],
+        "ashtakvarga_total": [
+          30,
+          44,
+          19,
+          27,
+          27,
+          30,
+          25,
+          23,
+          28,
+          20,
+          29,
+          35
+        ]
+      },
+      "remaining_api_calls": 73075
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "ashtakvarga_order": [
+          "Sun",
+          "Moon",
+          "Mars",
+          "Mercury",
+          "Jupiter",
+          "Venus",
+          "Saturn",
+          "Ascendant"
+        ],
+        "ashtakvarga_points": [
+          [
+            6,
+            4,
+            4,
+            4,
+            4,
+            3,
+            3,
+            1,
+            4,
+            4,
+            5,
+            6
+          ],
+          [
+            6,
+            6,
+            0,
+            5,
+            2,
+            6,
+            5,
+            4,
+            3,
+            5,
+            4,
+            3
+          ],
+          [
+            3,
+            6,
+            2,
+            4,
+            1,
+            5,
+            2,
+            2,
+            5,
+            2,
+            3,
+            4
+          ],
+          [
+            4,
+            7,
+            4,
+            4,
+            5,
+            4,
+            4,
+            3,
+            5,
+            2,
+            5,
+            7
+          ],
+          [
+            5,
+            6,
+            3,
+            4,
+            6,
+            4,
+            4,
+            6,
+            5,
+            5,
+            2,
+            6
+          ],
+          [
+            3,
+            8,
+            4,
+            4,
+            5,
+            5,
+            4,
+            5,
+            2,
+            1,
+            6,
+            5
+          ],
+          [
+            3,
+            7,
+            2,
+            2,
+            4,
+            3,
+            3,
+            2,
+            4,
+            1,
+            4,
+            4
+          ],
+          [
+            6,
+            5,
+            4,
+            5,
+            4,
+            4,
+            6,
+            3,
+            4,
+            1,
+            4,
+            4
+          ]
+        ],
+        "ashtakvarga_total": [
+          30,
+          44,
+          19,
+          27,
+          27,
+          30,
+          25,
+          23,
+          28,
+          20,
+          29,
+          35
+        ]
+      }
+    }
+  },
+  {
+    "name": "binnashtakvarga",
+    "path": "horoscope/binnashtakvarga",
+    "va": {
+      "status": 400,
+      "response": "Invalid parameter - planet",
+      "remaining_api_calls": 73074
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "Ascendant": [
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "Sun": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "Moon": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "Mars": [
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1
+        ],
+        "Mercury": [
+          1,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1
+        ],
+        "Jupiter": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "Saturn": [
+          1,
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "Venus": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  {
+    "name": "planetary-aspects",
+    "path": "horoscope/planetary-aspects",
+    "va": {
+      "status": 400,
+      "response": "Invalid parameter - type"
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "1": {
+          "house": "1",
+          "rasi_no": 2,
+          "zodiac": "Taurus",
+          "aspected_by_planet": [
+            "Ketu"
+          ],
+          "aspected_by_planet_index": [
+            9
+          ]
+        },
+        "2": {
+          "house": "2",
+          "rasi_no": 3,
+          "zodiac": "Gemini",
+          "aspected_by_planet": [
+            "Jupiter"
+          ],
+          "aspected_by_planet_index": [
+            5
+          ]
+        },
+        "3": {
+          "house": "3",
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "aspected_by_planet": [
+            "Ketu"
+          ],
+          "aspected_by_planet_index": [
+            9
+          ]
+        },
+        "4": {
+          "house": "4",
+          "rasi_no": 5,
+          "zodiac": "Leo",
+          "aspected_by_planet": [],
+          "aspected_by_planet_index": []
+        },
+        "5": {
+          "house": "5",
+          "rasi_no": 6,
+          "zodiac": "Virgo",
+          "aspected_by_planet": [
+            "Mars",
+            "Saturn",
+            "Rahu"
+          ],
+          "aspected_by_planet_index": [
+            3,
+            7,
+            8
+          ]
+        },
+        "6": {
+          "house": "6",
+          "rasi_no": 7,
+          "zodiac": "Libra",
+          "aspected_by_planet": [],
+          "aspected_by_planet_index": []
+        },
+        "7": {
+          "house": "7",
+          "rasi_no": 8,
+          "zodiac": "Scorpio",
+          "aspected_by_planet": [
+            "Rahu"
+          ],
+          "aspected_by_planet_index": [
+            8
+          ]
+        },
+        "8": {
+          "house": "8",
+          "rasi_no": 9,
+          "zodiac": "Sagittarius",
+          "aspected_by_planet": [
+            "Mars"
+          ],
+          "aspected_by_planet_index": [
+            3
+          ]
+        },
+        "9": {
+          "house": "9",
+          "rasi_no": 10,
+          "zodiac": "Capricorn",
+          "aspected_by_planet": [
+            "Sun",
+            "Moon",
+            "Mars",
+            "Mercury",
+            "Venus",
+            "Saturn",
+            "Rahu"
+          ],
+          "aspected_by_planet_index": [
+            1,
+            2,
+            3,
+            4,
+            6,
+            7,
+            8
+          ]
+        },
+        "10": {
+          "house": "10",
+          "rasi_no": 11,
+          "zodiac": "Aquarius",
+          "aspected_by_planet": [
+            "Jupiter"
+          ],
+          "aspected_by_planet_index": [
+            5
+          ]
+        },
+        "11": {
+          "house": "11",
+          "rasi_no": 12,
+          "zodiac": "Pisces",
+          "aspected_by_planet": [
+            "Ketu"
+          ],
+          "aspected_by_planet_index": [
+            9
+          ]
+        },
+        "12": {
+          "house": "12",
+          "rasi_no": 1,
+          "zodiac": "Aries",
+          "aspected_by_planet": [
+            "Jupiter",
+            "Saturn"
+          ],
+          "aspected_by_planet_index": [
+            5,
+            7
+          ]
+        }
+      }
+    }
+  },
+  {
+    "name": "planets-in-houses",
+    "path": "horoscope/planets-in-houses",
+    "va": {
+      "status": 200,
+      "response": {
+        "1": {
+          "house": "1",
+          "rasi_no": 2,
+          "zodiac": "Taurus",
+          "planets": [
+            "Ascendant",
+            "Rahu"
+          ],
+          "planet_index": [
+            0,
+            8
+          ],
+          "signification": "Self,Physique, Ego, Confidence, Sport"
+        },
+        "2": {
+          "house": "2",
+          "rasi_no": 3,
+          "zodiac": "Gemini",
+          "planets": [
+            "Mars"
+          ],
+          "planet_index": [
+            3
+          ],
+          "signification": "Wealth, Family, Speech, Food, Values"
+        },
+        "3": {
+          "house": "3",
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "planets": [
+            "Sun",
+            "Moon",
+            "Mercury",
+            "Venus",
+            "Saturn"
+          ],
+          "planet_index": [
+            1,
+            2,
+            4,
+            6,
+            7
+          ],
+          "signification": "Siblings, Communication, Short Journeys, Courage"
+        },
+        "4": {
+          "house": "4",
+          "rasi_no": 5,
+          "zodiac": "Leo",
+          "planets": [],
+          "planet_index": [],
+          "signification": "Mother, Home, Comfort, Vehicles, Property"
+        },
+        "5": {
+          "house": "5",
+          "rasi_no": 6,
+          "zodiac": "Virgo",
+          "planets": [],
+          "planet_index": [],
+          "signification": "Children, Creativity, Romance, Speculation, Intelligence"
+        },
+        "6": {
+          "house": "6",
+          "rasi_no": 7,
+          "zodiac": "Libra",
+          "planets": [
+            "Jupiter"
+          ],
+          "planet_index": [
+            5
+          ],
+          "signification": "Health, Enemies, Obstacles, Service, Pets"
+        },
+        "7": {
+          "house": "7",
+          "rasi_no": 8,
+          "zodiac": "Scorpio",
+          "planets": [
+            "Ketu"
+          ],
+          "planet_index": [
+            9
+          ],
+          "signification": "Marriage, Partnerships, Business, Contracts, Open Enemies"
+        },
+        "8": {
+          "house": "8",
+          "rasi_no": 9,
+          "zodiac": "Sagittarius",
+          "planets": [],
+          "planet_index": [],
+          "signification": "Longevity, Inheritance, Occult, Transformation, Mysteries"
+        },
+        "9": {
+          "house": "9",
+          "rasi_no": 10,
+          "zodiac": "Capricorn",
+          "planets": [],
+          "planet_index": [],
+          "signification": "Higher Education, Philosophy, Religion, Guru, Foreign Travel"
+        },
+        "10": {
+          "house": "10",
+          "rasi_no": 11,
+          "zodiac": "Aquarius",
+          "planets": [],
+          "planet_index": [],
+          "signification": "Career, Status, Fame, Father, Authority, Government"
+        },
+        "11": {
+          "house": "11",
+          "rasi_no": 12,
+          "zodiac": "Pisces",
+          "planets": [],
+          "planet_index": [],
+          "signification": "Friends, Hopes, Wishes, Gains, Income, Social Groups"
+        },
+        "12": {
+          "house": "12",
+          "rasi_no": 1,
+          "zodiac": "Aries",
+          "planets": [],
+          "planet_index": [],
+          "signification": "Losses, Expenses, Charity, Isolation, Foreign Lands, Spirituality"
+        }
+      },
+      "remaining_api_calls": 73072
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "1": {
+          "house": "1",
+          "rasi_no": 2,
+          "zodiac": "Taurus",
+          "planets": [
+            "Ascendant",
+            "Rahu"
+          ],
+          "planet_index": [
+            0,
+            8
+          ],
+          "signification": "Self, Physical Body, General Well-being, Character"
+        },
+        "2": {
+          "house": "2",
+          "rasi_no": 3,
+          "zodiac": "Gemini",
+          "planets": [
+            "Mars"
+          ],
+          "planet_index": [
+            3
+          ],
+          "signification": "Wealth, Family, Speech, Assets, Financial Foundation"
+        },
+        "3": {
+          "house": "3",
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "planets": [
+            "Sun",
+            "Moon",
+            "Mercury",
+            "Venus",
+            "Saturn"
+          ],
+          "planet_index": [
+            1,
+            2,
+            4,
+            6,
+            7
+          ],
+          "signification": "Courage, Siblings, Communication, Short Journeys, Initiatives"
+        },
+        "4": {
+          "house": "4",
+          "rasi_no": 5,
+          "zodiac": "Leo",
+          "planets": [],
+          "planet_index": [],
+          "signification": "Mother, Vehicles, Real Estate, Domestic Peace, Inner Happiness"
+        },
+        "5": {
+          "house": "5",
+          "rasi_no": 6,
+          "zodiac": "Virgo",
+          "planets": [],
+          "planet_index": [],
+          "signification": "Children, Intelligence, Creativity, Speculation, Past Merits"
+        },
+        "6": {
+          "house": "6",
+          "rasi_no": 7,
+          "zodiac": "Libra",
+          "planets": [
+            "Jupiter"
+          ],
+          "planet_index": [
+            5
+          ],
+          "signification": "Enemies, Debts, Diseases, Competitive Success, Daily Routine"
+        },
+        "7": {
+          "house": "7",
+          "rasi_no": 8,
+          "zodiac": "Scorpio",
+          "planets": [
+            "Ketu"
+          ],
+          "planet_index": [
+            9
+          ],
+          "signification": "Spouse, Business Partnerships, Public Relations, Contracts"
+        },
+        "8": {
+          "house": "8",
+          "rasi_no": 9,
+          "zodiac": "Sagittarius",
+          "planets": [],
+          "planet_index": [],
+          "signification": "Longevity, Transformation, Occult, Sudden Gains, Research"
+        },
+        "9": {
+          "house": "9",
+          "rasi_no": 10,
+          "zodiac": "Capricorn",
+          "planets": [],
+          "planet_index": [],
+          "signification": "Fortune, Dharma, Higher Learning, Father, Spiritual Progress"
+        },
+        "10": {
+          "house": "10",
+          "rasi_no": 11,
+          "zodiac": "Aquarius",
+          "planets": [],
+          "planet_index": [],
+          "signification": "Career, Profession, Social Status, Fame, Public Achievements"
+        },
+        "11": {
+          "house": "11",
+          "rasi_no": 12,
+          "zodiac": "Pisces",
+          "planets": [],
+          "planet_index": [],
+          "signification": "Gains, Desires, Aspirations, Elder Siblings, Expansive Networks"
+        },
+        "12": {
+          "house": "12",
+          "rasi_no": 1,
+          "zodiac": "Aries",
+          "planets": [],
+          "planet_index": [],
+          "signification": "Expenditure, Foreign Lands, Moksha, Solitude, Subconscious Mind"
+        }
+      }
+    }
+  },
+  {
+    "name": "shad-bala",
+    "path": "extended-horoscope/shad-bala",
+    "va": {
+      "status": 200,
+      "response": {
+        "uccha_bala": {
+          "Sun": 24.0039986433046,
+          "Moon": 39.670986350361154,
+          "Mars": 16.84777211123149,
+          "Mercury": 39.56010643662618,
+          "Jupiter": 23.042303782146366,
+          "Venus": 21.477656946812374,
+          "Saturn": 30.157781871520324,
+          "Rahu": 59.30384023387353,
+          "Ketu": 54.970506900540194
+        },
+        "saptavargaja_bala": {
+          "Sun": 48.75,
+          "Moon": 45,
+          "Mars": 97.5,
+          "Mercury": 56.25,
+          "Jupiter": 82.5,
+          "Venus": 48.75,
+          "Saturn": 41.25,
+          "Rahu": 78.75,
+          "Ketu": 37.5
+        },
+        "ojayugma_bala": {
+          "Sun": 0,
+          "Moon": 15,
+          "Mars": 30,
+          "Mercury": 0,
+          "Jupiter": 15,
+          "Venus": 30,
+          "Saturn": 0,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "kendra_bala": {
+          "Sun": 15,
+          "Moon": 15,
+          "Mars": 30,
+          "Mercury": 15,
+          "Jupiter": 15,
+          "Venus": 15,
+          "Saturn": 15,
+          "Rahu": 60,
+          "Ketu": 60
+        },
+        "drekkna_bala": {
+          "Sun": 0,
+          "Moon": 0,
+          "Mars": 15,
+          "Mercury": 15,
+          "Jupiter": 0,
+          "Venus": 15,
+          "Saturn": 0,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "total_sthana_bala": {
+          "Sun": 87.7539986433046,
+          "Moon": 114.67098635036115,
+          "Mars": 204.34777211123148,
+          "Mercury": 125.81010643662617,
+          "Jupiter": 135.54230378214635,
+          "Venus": 130.22765694681237,
+          "Saturn": 101.40778187152033,
+          "Rahu": 198.05384023387353,
+          "Ketu": 152.4705069005402
+        },
+        "nathonnatha_bala": {
+          "Sun": 0,
+          "Moon": 60,
+          "Mars": 60,
+          "Mercury": 60,
+          "Jupiter": 0,
+          "Venus": 0,
+          "Saturn": 60,
+          "Rahu": 60,
+          "Ketu": 60
+        },
+        "dig_bala": {
+          "Sun": 5.670665309971279,
+          "Moon": 36.32901364963885,
+          "Mars": 22.514438777898153,
+          "Mercury": 40.43989356337381,
+          "Jupiter": 6.375637115479701,
+          "Venus": 42.522343053187626,
+          "Saturn": 11.82444853818699,
+          "Rahu": 13.30384023387353,
+          "Ketu": 6.6961597661264705
+        },
+        "paksha_bala": {
+          "Sun": 52.79999999999999,
+          "Moon": 7.200000000000007,
+          "Mars": 52.79999999999999,
+          "Mercury": 7.200000000000007,
+          "Jupiter": 7.200000000000007,
+          "Venus": 7.200000000000007,
+          "Saturn": 52.79999999999999,
+          "Rahu": 52.79999999999999,
+          "Ketu": 52.79999999999999
+        },
+        "thribhaga_bala": {
+          "Sun": 0,
+          "Moon": 0,
+          "Mars": 0,
+          "Mercury": 0,
+          "Jupiter": 60,
+          "Venus": 0,
+          "Saturn": 0,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "abda_bala": {
+          "Sun": 15,
+          "Moon": 0,
+          "Mars": 0,
+          "Mercury": 0,
+          "Jupiter": 0,
+          "Venus": 0,
+          "Saturn": 0,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "masa_bala": {
+          "Sun": 0,
+          "Moon": 0,
+          "Mars": 0,
+          "Mercury": 0,
+          "Jupiter": 0,
+          "Venus": 30,
+          "Saturn": 0,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "vara_bala": {
+          "Sun": 0,
+          "Moon": 0,
+          "Mars": 0,
+          "Mercury": 0,
+          "Jupiter": 0,
+          "Venus": 45,
+          "Saturn": 0,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "hora_bala": {
+          "Sun": 0,
+          "Moon": 60,
+          "Mars": 0,
+          "Mercury": 0,
+          "Jupiter": 0,
+          "Venus": 0,
+          "Saturn": 0,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "total_balas": {
+          "Sun": 360.69203898176335,
+          "Moon": 328.6575698339139,
+          "Mars": 449.11717272875467,
+          "Mercury": 328.0178748126537,
+          "Jupiter": 291.6593793400826,
+          "Venus": 383.44762871998506,
+          "Saturn": 275.00752159095765,
+          "Rahu": null,
+          "Ketu": null
+        },
+        "ayana_bala": {
+          "Sun": 97.61580942252832,
+          "Moon": 3.2940895244380823,
+          "Mars": 59.96565557558523,
+          "Mercury": 53.99151406295882,
+          "Jupiter": 7.356202884863229,
+          "Venus": 50.92851524078944,
+          "Saturn": 8.268819647014737,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "chesta_Bala": {
+          "Sun": 48.80790471126416,
+          "Moon": 7.200000000000007,
+          "Mars": 17.626230328929353,
+          "Mercury": 24.475390747538842,
+          "Jupiter": 40.92523555759333,
+          "Venus": 42.701885380223764,
+          "Saturn": 40.49180909995156,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "naisargeka_balas": {
+          "Sun": 60,
+          "Moon": 51.42,
+          "Mars": 17.16,
+          "Mercury": 25.74,
+          "Jupiter": 34.26,
+          "Venus": 42.84,
+          "Saturn": 8.58
+        },
+        "drik_bala": {
+          "Sun": -6.956339105304984,
+          "Moon": -11.456519690524285,
+          "Mars": 14.70307593511038,
+          "Mercury": -9.639029997843913,
+          "Jupiter": 0,
+          "Venus": -7.9727719010281,
+          "Saturn": -8.365337565715958,
+          "Rahu": -22.5,
+          "Ketu": -9.375
+        },
+        "ratio": {
+          "Sun": 0.9248513820045214,
+          "Moon": 0.9129376939830942,
+          "Mars": 1.4970572424291821,
+          "Mercury": 0.7809949400301278,
+          "Jupiter": 0.7478445624104681,
+          "Venus": 1.161962511272682,
+          "Saturn": 0.9166917386365255,
+          "Rahu": null,
+          "Ketu": null
+        }
+      },
+      "remaining_api_calls": 73071
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "uccha_bala": {
+          "Sun": 24.0037,
+          "Moon": 39.6722,
+          "Mars": 16.8479,
+          "Mercury": 39.5581,
+          "Jupiter": 23.0408,
+          "Venus": 21.4796,
+          "Saturn": 30.1577,
+          "Rahu": 55.0232,
+          "Ketu": 55.0232
+        },
+        "saptavargaja_bala": {
+          "Sun": 48.75,
+          "Moon": 45.0,
+          "Mars": 97.5,
+          "Mercury": 56.25,
+          "Jupiter": 82.5,
+          "Venus": 48.75,
+          "Saturn": 41.25,
+          "Rahu": 78.75,
+          "Ketu": 37.5
+        },
+        "ojayugma_bala": {
+          "Sun": 0,
+          "Moon": 15,
+          "Mars": 30,
+          "Mercury": 0,
+          "Jupiter": 15,
+          "Venus": 30,
+          "Saturn": 0,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "kendra_bala": {
+          "Sun": 15,
+          "Moon": 15,
+          "Mars": 30,
+          "Mercury": 15,
+          "Jupiter": 15,
+          "Venus": 15,
+          "Saturn": 15,
+          "Rahu": 60,
+          "Ketu": 60
+        },
+        "drekkna_bala": {
+          "Sun": 0,
+          "Moon": 0,
+          "Mars": 15,
+          "Mercury": 15,
+          "Jupiter": 0,
+          "Venus": 15,
+          "Saturn": 0,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "total_sthana_bala": {
+          "Sun": 87.7537,
+          "Moon": 114.6722,
+          "Mars": 189.3479,
+          "Mercury": 125.8081,
+          "Jupiter": 135.5408,
+          "Venus": 130.2296,
+          "Saturn": 86.4077,
+          "Rahu": 193.7732,
+          "Ketu": 152.5232
+        },
+        "nathonnatha_bala": {
+          "Sun": 0,
+          "Moon": 60,
+          "Mars": 60,
+          "Mercury": 60,
+          "Jupiter": 0,
+          "Venus": 0,
+          "Saturn": 60,
+          "Rahu": 60,
+          "Ketu": 60
+        },
+        "dig_bala": {
+          "Sun": 5.6703,
+          "Moon": 36.3278,
+          "Mars": 22.5146,
+          "Mercury": 40.4419,
+          "Jupiter": 6.3741,
+          "Venus": 42.5204,
+          "Saturn": 11.8243,
+          "Rahu": 16.6899,
+          "Ketu": 26.6899
+        },
+        "paksha_bala": {
+          "Sun": 52.8,
+          "Moon": 7.2,
+          "Mars": 52.8,
+          "Mercury": 7.2,
+          "Jupiter": 7.2,
+          "Venus": 7.2,
+          "Saturn": 52.8,
+          "Rahu": 52.8,
+          "Ketu": 52.8
+        },
+        "thribhaga_bala": {
+          "Sun": 0,
+          "Moon": 0,
+          "Mars": 0,
+          "Mercury": 0,
+          "Jupiter": 60,
+          "Venus": 0,
+          "Saturn": 0,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "abda_bala": {
+          "Sun": 15,
+          "Moon": 0,
+          "Mars": 0,
+          "Mercury": 0,
+          "Jupiter": 0,
+          "Venus": 0,
+          "Saturn": 0,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "masa_bala": {
+          "Sun": 0,
+          "Moon": 0,
+          "Mars": 0,
+          "Mercury": 0,
+          "Jupiter": 0,
+          "Venus": 30,
+          "Saturn": 0,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "vara_bala": {
+          "Sun": 0,
+          "Moon": 0,
+          "Mars": 0,
+          "Mercury": 0,
+          "Jupiter": 0,
+          "Venus": 45,
+          "Saturn": 0,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "hora_bala": {
+          "Sun": 0,
+          "Moon": 60,
+          "Mars": 0,
+          "Mercury": 0,
+          "Jupiter": 0,
+          "Venus": 0,
+          "Saturn": 0,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "total_balas": {
+          "Sun": 360.69,
+          "Moon": 328.65,
+          "Mars": 434.12,
+          "Mercury": 328.02,
+          "Jupiter": 291.66,
+          "Venus": 383.45,
+          "Saturn": 260.0,
+          "Rahu": null,
+          "Ketu": null
+        },
+        "ayana_bala": {
+          "Sun": 97.62,
+          "Moon": 3.29,
+          "Mars": 59.97,
+          "Mercury": 53.99,
+          "Jupiter": 7.36,
+          "Venus": 50.93,
+          "Saturn": 8.27,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "chesta_Bala": {
+          "Sun": 48.81,
+          "Moon": 7.2,
+          "Mars": 17.63,
+          "Mercury": 24.48,
+          "Jupiter": 40.93,
+          "Venus": 42.7,
+          "Saturn": 40.49,
+          "Rahu": 0,
+          "Ketu": 0
+        },
+        "naisargeka_balas": {
+          "Sun": 60,
+          "Moon": 51.42,
+          "Mars": 17.16,
+          "Mercury": 25.74,
+          "Jupiter": 34.26,
+          "Venus": 42.84,
+          "Saturn": 8.58
+        },
+        "drik_bala": {
+          "Sun": -6.96,
+          "Moon": -11.46,
+          "Mars": 14.7,
+          "Mercury": -9.64,
+          "Jupiter": 0.0,
+          "Venus": -7.97,
+          "Saturn": -8.37,
+          "Rahu": -22.5,
+          "Ketu": -9.38
+        },
+        "ratio": {
+          "Sun": 0.9248,
+          "Moon": 0.9129,
+          "Mars": 1.4471,
+          "Mercury": 0.781,
+          "Jupiter": 0.7478,
+          "Venus": 1.162,
+          "Saturn": 0.8667,
+          "Rahu": null,
+          "Ketu": null
+        }
+      }
+    }
+  },
+  {
+    "name": "kp-planets",
+    "path": "extended-horoscope/kp-planets",
+    "va": {
+      "status": 200,
+      "response": {
+        "0": {
+          "rasi_no": 2,
+          "zodiac": "Taurus",
+          "retro": false,
+          "name": "As",
+          "house": 1,
+          "global_degree": 38.09629999192193,
+          "local_degree": 8.096299991921931,
+          "pseudo_rasi_no": 2,
+          "pseudo_rasi": "Taurus",
+          "pseudo_rasi_lord": "Venus",
+          "pseudo_nakshatra": "Krittika",
+          "pseudo_nakshatra_no": 3,
+          "pseudo_nakshatra_pada": 4,
+          "pseudo_nakshatra_lord": "Sun",
+          "sub_lord": "Venus",
+          "sub_sub_lord": "Venus",
+          "full_name": "Ascendant"
+        },
+        "1": {
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "retro": false,
+          "name": "Su",
+          "house": 4,
+          "global_degree": 118.09146213162617,
+          "local_degree": 28.091462131626166,
+          "pseudo_rasi_no": 4,
+          "pseudo_rasi": "Cancer",
+          "pseudo_rasi_lord": "Moon",
+          "pseudo_nakshatra": "Ashlesha",
+          "pseudo_nakshatra_no": 9,
+          "pseudo_nakshatra_pada": 4,
+          "pseudo_nakshatra_lord": "Mercury",
+          "sub_lord": "Saturn",
+          "sub_sub_lord": "Saturn",
+          "full_name": "Sun"
+        },
+        "2": {
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "retro": false,
+          "name": "Mo",
+          "house": 3,
+          "global_degree": 94.09049901045653,
+          "local_degree": 4.090499010456519,
+          "pseudo_rasi_no": 4,
+          "pseudo_rasi": "Cancer",
+          "pseudo_rasi_lord": "Moon",
+          "pseudo_nakshatra": "Pushya",
+          "pseudo_nakshatra_no": 8,
+          "pseudo_nakshatra_pada": 1,
+          "pseudo_nakshatra_lord": "Saturn",
+          "sub_lord": "Saturn",
+          "sub_sub_lord": "Ketu",
+          "full_name": "Moon"
+        },
+        "3": {
+          "rasi_no": 3,
+          "zodiac": "Gemini",
+          "retro": false,
+          "name": "Ma",
+          "house": 2,
+          "global_degree": 67.56014172784552,
+          "local_degree": 7.560141727845512,
+          "pseudo_rasi_no": 3,
+          "pseudo_rasi": "Gemini",
+          "pseudo_rasi_lord": "Mercury",
+          "pseudo_nakshatra": "Ardra",
+          "pseudo_nakshatra_no": 6,
+          "pseudo_nakshatra_pada": 1,
+          "pseudo_nakshatra_lord": "Rahu",
+          "sub_lord": "Rahu",
+          "sub_sub_lord": "Saturn",
+          "full_name": "Mars"
+        },
+        "4": {
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "retro": false,
+          "name": "Me",
+          "house": 3,
+          "global_degree": 103.78377737141855,
+          "local_degree": 13.783777371418545,
+          "pseudo_rasi_no": 4,
+          "pseudo_rasi": "Cancer",
+          "pseudo_rasi_lord": "Moon",
+          "pseudo_nakshatra": "Pushya",
+          "pseudo_nakshatra_no": 8,
+          "pseudo_nakshatra_pada": 4,
+          "pseudo_nakshatra_lord": "Saturn",
+          "sub_lord": "Rahu",
+          "sub_sub_lord": "Saturn",
+          "full_name": "Mercury"
+        },
+        "5": {
+          "rasi_no": 7,
+          "zodiac": "Libra",
+          "retro": false,
+          "name": "Ju",
+          "house": 6,
+          "global_degree": 205.97654671510088,
+          "local_degree": 25.976546715100874,
+          "pseudo_rasi_no": 7,
+          "pseudo_rasi": "Libra",
+          "pseudo_rasi_lord": "Venus",
+          "pseudo_nakshatra": "Vishakha",
+          "pseudo_nakshatra_no": 16,
+          "pseudo_nakshatra_pada": 2,
+          "pseudo_nakshatra_lord": "Jupiter",
+          "sub_lord": "Ketu",
+          "sub_sub_lord": "Venus",
+          "full_name": "Jupiter"
+        },
+        "6": {
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "retro": false,
+          "name": "Ve",
+          "house": 4,
+          "global_degree": 112.67048722110286,
+          "local_degree": 22.670487221102853,
+          "pseudo_rasi_no": 4,
+          "pseudo_rasi": "Cancer",
+          "pseudo_rasi_lord": "Moon",
+          "pseudo_nakshatra": "Ashlesha",
+          "pseudo_nakshatra_no": 9,
+          "pseudo_nakshatra_pada": 2,
+          "pseudo_nakshatra_lord": "Mercury",
+          "sub_lord": "Moon",
+          "sub_sub_lord": "Jupiter",
+          "full_name": "Venus"
+        },
+        "7": {
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "retro": false,
+          "name": "Sa",
+          "house": 4,
+          "global_degree": 110.57680367610094,
+          "local_degree": 20.57680367610093,
+          "pseudo_rasi_no": 4,
+          "pseudo_rasi": "Cancer",
+          "pseudo_rasi_lord": "Moon",
+          "pseudo_nakshatra": "Ashlesha",
+          "pseudo_nakshatra_no": 9,
+          "pseudo_nakshatra_pada": 2,
+          "pseudo_nakshatra_lord": "Mercury",
+          "sub_lord": "Venus",
+          "sub_sub_lord": "Jupiter",
+          "full_name": "Saturn"
+        },
+        "8": {
+          "rasi_no": 2,
+          "zodiac": "Taurus",
+          "retro": true,
+          "name": "Ra",
+          "house": 12,
+          "global_degree": 35.1919373599194,
+          "local_degree": 5.1919373599194,
+          "pseudo_rasi_no": 2,
+          "pseudo_rasi": "Taurus",
+          "pseudo_rasi_lord": "Venus",
+          "pseudo_nakshatra": "Krittika",
+          "pseudo_nakshatra_no": 3,
+          "pseudo_nakshatra_pada": 3,
+          "pseudo_nakshatra_lord": "Sun",
+          "sub_lord": "Saturn",
+          "sub_sub_lord": "Jupiter",
+          "full_name": "Rahu"
+        },
+        "9": {
+          "rasi_no": 8,
+          "zodiac": "Scorpio",
+          "retro": true,
+          "name": "Ke",
+          "house": 6,
+          "global_degree": 215.1919373599194,
+          "local_degree": 5.191937359919386,
+          "pseudo_rasi_no": 8,
+          "pseudo_rasi": "Scorpio",
+          "pseudo_rasi_lord": "Mars",
+          "pseudo_nakshatra": "Anuradha",
+          "pseudo_nakshatra_no": 17,
+          "pseudo_nakshatra_pada": 1,
+          "pseudo_nakshatra_lord": "Saturn",
+          "sub_lord": "Saturn",
+          "sub_sub_lord": "Rahu",
+          "full_name": "Ketu"
+        },
+        "midheaven": 21.724541930381953,
+        "ascendant": 7.992841930381957
+      },
+      "remaining_api_calls": 73070
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "0": {
+          "rasi_no": 2,
+          "zodiac": "Taurus",
+          "retro": false,
+          "name": "As",
+          "house": 1,
+          "global_degree": 37.73227002311447,
+          "local_degree": 7.7322700231144665,
+          "pseudo_rasi_no": 2,
+          "pseudo_rasi": "Taurus",
+          "pseudo_rasi_lord": "Venus",
+          "pseudo_nakshatra": "Krittika",
+          "pseudo_nakshatra_no": 3,
+          "pseudo_nakshatra_pada": 4,
+          "pseudo_nakshatra_lord": "Sun",
+          "sub_lord": "Ketu",
+          "sub_sub_lord": "Mercury",
+          "full_name": "Ascendant"
+        },
+        "1": {
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "retro": false,
+          "name": "Su",
+          "house": 3,
+          "global_degree": 117.98902113092345,
+          "local_degree": 27.989021130923447,
+          "pseudo_rasi_no": 4,
+          "pseudo_rasi": "Cancer",
+          "pseudo_rasi_lord": "Moon",
+          "pseudo_nakshatra": "Ashlesha",
+          "pseudo_nakshatra_no": 9,
+          "pseudo_nakshatra_pada": 4,
+          "pseudo_nakshatra_lord": "Mercury",
+          "sub_lord": "Saturn",
+          "sub_sub_lord": "Saturn",
+          "full_name": "Sun"
+        },
+        "2": {
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "retro": false,
+          "name": "Mo",
+          "house": 3,
+          "global_degree": 93.9835379917483,
+          "local_degree": 3.9835379917483067,
+          "pseudo_rasi_no": 4,
+          "pseudo_rasi": "Cancer",
+          "pseudo_rasi_lord": "Moon",
+          "pseudo_nakshatra": "Pushya",
+          "pseudo_nakshatra_no": 8,
+          "pseudo_nakshatra_pada": 1,
+          "pseudo_nakshatra_lord": "Saturn",
+          "sub_lord": "Saturn",
+          "sub_sub_lord": "Ketu",
+          "full_name": "Moon"
+        },
+        "3": {
+          "rasi_no": 3,
+          "zodiac": "Gemini",
+          "retro": false,
+          "name": "Ma",
+          "house": 2,
+          "global_degree": 67.4562286819934,
+          "local_degree": 7.4562286819933945,
+          "pseudo_rasi_no": 3,
+          "pseudo_rasi": "Gemini",
+          "pseudo_rasi_lord": "Mercury",
+          "pseudo_nakshatra": "Ardra",
+          "pseudo_nakshatra_no": 6,
+          "pseudo_nakshatra_pada": 1,
+          "pseudo_nakshatra_lord": "Rahu",
+          "sub_lord": "Rahu",
+          "sub_sub_lord": "Saturn",
+          "full_name": "Mars"
+        },
+        "4": {
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "retro": false,
+          "name": "Me",
+          "house": 3,
+          "global_degree": 103.67427729022451,
+          "local_degree": 13.67427729022451,
+          "pseudo_rasi_no": 4,
+          "pseudo_rasi": "Cancer",
+          "pseudo_rasi_lord": "Moon",
+          "pseudo_nakshatra": "Pushya",
+          "pseudo_nakshatra_no": 8,
+          "pseudo_nakshatra_pada": 4,
+          "pseudo_nakshatra_lord": "Saturn",
+          "sub_lord": "Rahu",
+          "sub_sub_lord": "Saturn",
+          "full_name": "Mercury"
+        },
+        "5": {
+          "rasi_no": 7,
+          "zodiac": "Libra",
+          "retro": false,
+          "name": "Ju",
+          "house": 6,
+          "global_degree": 205.87770305511015,
+          "local_degree": 25.877703055110146,
+          "pseudo_rasi_no": 7,
+          "pseudo_rasi": "Libra",
+          "pseudo_rasi_lord": "Venus",
+          "pseudo_nakshatra": "Vishakha",
+          "pseudo_nakshatra_no": 16,
+          "pseudo_nakshatra_pada": 2,
+          "pseudo_nakshatra_lord": "Jupiter",
+          "sub_lord": "Ketu",
+          "sub_sub_lord": "Venus",
+          "full_name": "Jupiter"
+        },
+        "6": {
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "retro": false,
+          "name": "Ve",
+          "house": 3,
+          "global_degree": 112.5612060403805,
+          "local_degree": 22.561206040380497,
+          "pseudo_rasi_no": 4,
+          "pseudo_rasi": "Cancer",
+          "pseudo_rasi_lord": "Moon",
+          "pseudo_nakshatra": "Ashlesha",
+          "pseudo_nakshatra_no": 9,
+          "pseudo_nakshatra_pada": 2,
+          "pseudo_nakshatra_lord": "Mercury",
+          "sub_lord": "Moon",
+          "sub_sub_lord": "Jupiter",
+          "full_name": "Venus"
+        },
+        "7": {
+          "rasi_no": 4,
+          "zodiac": "Cancer",
+          "retro": false,
+          "name": "Sa",
+          "house": 3,
+          "global_degree": 110.47301495282294,
+          "local_degree": 20.473014952822936,
+          "pseudo_rasi_no": 4,
+          "pseudo_rasi": "Cancer",
+          "pseudo_rasi_lord": "Moon",
+          "pseudo_nakshatra": "Ashlesha",
+          "pseudo_nakshatra_no": 9,
+          "pseudo_nakshatra_pada": 2,
+          "pseudo_nakshatra_lord": "Mercury",
+          "sub_lord": "Venus",
+          "sub_sub_lord": "Jupiter",
+          "full_name": "Saturn"
+        },
+        "8": {
+          "rasi_no": 2,
+          "zodiac": "Taurus",
+          "retro": true,
+          "name": "Ra",
+          "house": 1,
+          "global_degree": 35.06972472602197,
+          "local_degree": 5.069724726021967,
+          "pseudo_rasi_no": 2,
+          "pseudo_rasi": "Taurus",
+          "pseudo_rasi_lord": "Venus",
+          "pseudo_nakshatra": "Krittika",
+          "pseudo_nakshatra_no": 3,
+          "pseudo_nakshatra_pada": 3,
+          "pseudo_nakshatra_lord": "Sun",
+          "sub_lord": "Saturn",
+          "sub_sub_lord": "Jupiter",
+          "full_name": "Rahu"
+        },
+        "9": {
+          "rasi_no": 8,
+          "zodiac": "Scorpio",
+          "retro": true,
+          "name": "Ke",
+          "house": 7,
+          "global_degree": 215.06972472602197,
+          "local_degree": 5.069724726021974,
+          "pseudo_rasi_no": 8,
+          "pseudo_rasi": "Scorpio",
+          "pseudo_rasi_lord": "Mars",
+          "pseudo_nakshatra": "Anuradha",
+          "pseudo_nakshatra_no": 17,
+          "pseudo_nakshatra_pada": 1,
+          "pseudo_nakshatra_lord": "Saturn",
+          "sub_lord": "Saturn",
+          "sub_sub_lord": "Rahu",
+          "full_name": "Ketu"
+        }
+      }
+    }
+  },
+  {
+    "name": "kp-houses",
+    "path": "extended-horoscope/kp-houses",
+    "va": {
+      "status": 200,
+      "response": [
+        {
+          "start_rasi": "Taurus",
+          "end_rasi": "Gemini",
+          "end_rasi_lord": "Mercury",
+          "local_start_degree": 5.087808069618042,
+          "local_end_degree": 1.249108069618039,
+          "length": 26.161299999999997,
+          "house": 1,
+          "bhavmadhya": 7.992841930381957,
+          "global_start_degree": 36.749,
+          "global_end_degree": 62.9103,
+          "start_nakshatra": "Krittika",
+          "end_nakshatra": "Mrigashira",
+          "start_nakshatra_lord": "Sun",
+          "end_nakshatra_lord": "Mars",
+          "planets": [
+            {
+              "planetId": "0",
+              "full_name": "Ascendant",
+              "name": "As",
+              "nakshatra": "Krittika",
+              "nakshatra_no": 3,
+              "nakshatra_pada": 4,
+              "retro": false
+            }
+          ],
+          "cusp_sub_lord": "Mercury",
+          "cusp_sub_sub_lord": "Saturn"
+        },
+        {
+          "start_rasi": "Gemini",
+          "end_rasi": "Gemini",
+          "end_rasi_lord": "Mercury",
+          "local_start_degree": 8.226508069618045,
+          "local_end_degree": 2.9878080696180405,
+          "length": 24.7613,
+          "house": 2,
+          "bhavmadhya": 4.154141930381954,
+          "global_start_degree": 62.9103,
+          "global_end_degree": 87.6716,
+          "start_nakshatra": "Mrigashira",
+          "end_nakshatra": "Punarvasu",
+          "start_nakshatra_lord": "Mars",
+          "end_nakshatra_lord": "Jupiter",
+          "planets": [
+            {
+              "planetId": "3",
+              "full_name": "Mars",
+              "name": "Ma",
+              "nakshatra": "Ardra",
+              "nakshatra_no": 6,
+              "nakshatra_pada": 1,
+              "retro": false
+            }
+          ],
+          "cusp_sub_lord": "Venus",
+          "cusp_sub_sub_lord": "Venus"
+        },
+        {
+          "start_rasi": "Gemini",
+          "end_rasi": "Cancer",
+          "end_rasi_lord": "Moon",
+          "local_start_degree": 12.489108069618048,
+          "local_end_degree": 5.298208069618049,
+          "length": 22.8091,
+          "house": 3,
+          "bhavmadhya": 28.915441930381952,
+          "global_start_degree": 87.6716,
+          "global_end_degree": 110.4807,
+          "start_nakshatra": "Punarvasu",
+          "end_nakshatra": "Ashlesha",
+          "start_nakshatra_lord": "Jupiter",
+          "end_nakshatra_lord": "Mercury",
+          "planets": [
+            {
+              "planetId": "2",
+              "full_name": "Moon",
+              "name": "Mo",
+              "nakshatra": "Pushya",
+              "nakshatra_no": 8,
+              "nakshatra_pada": 1,
+              "retro": false
+            },
+            {
+              "planetId": "4",
+              "full_name": "Mercury",
+              "name": "Me",
+              "nakshatra": "Pushya",
+              "nakshatra_no": 8,
+              "nakshatra_pada": 4,
+              "retro": false
+            }
+          ],
+          "cusp_sub_lord": "Venus",
+          "cusp_sub_sub_lord": "Rahu"
+        },
+        {
+          "start_rasi": "Cancer",
+          "end_rasi": "Leo",
+          "end_rasi_lord": "Sun",
+          "local_start_degree": 8.164991930381959,
+          "local_end_degree": 5.284091930381948,
+          "length": 27.11909999999999,
+          "house": 4,
+          "bhavmadhya": 21.724541930381953,
+          "global_start_degree": 110.4807,
+          "global_end_degree": 137.5998,
+          "start_nakshatra": "Ashlesha",
+          "end_nakshatra": "PurvaPhalguni",
+          "start_nakshatra_lord": "Mercury",
+          "end_nakshatra_lord": "Venus",
+          "planets": [
+            {
+              "planetId": "1",
+              "full_name": "Sun",
+              "name": "Su",
+              "nakshatra": "Ashlesha",
+              "nakshatra_no": 9,
+              "nakshatra_pada": 4,
+              "retro": false
+            },
+            {
+              "planetId": "6",
+              "full_name": "Venus",
+              "name": "Ve",
+              "nakshatra": "Ashlesha",
+              "nakshatra_no": 9,
+              "nakshatra_pada": 2,
+              "retro": false
+            },
+            {
+              "planetId": "7",
+              "full_name": "Saturn",
+              "name": "Sa",
+              "nakshatra": "Ashlesha",
+              "nakshatra_no": 9,
+              "nakshatra_pada": 2,
+              "retro": false
+            }
+          ],
+          "cusp_sub_lord": "Venus",
+          "cusp_sub_sub_lord": "Jupiter"
+        },
+        {
+          "start_rasi": "Leo",
+          "end_rasi": "Virgo",
+          "end_rasi_lord": "Mercury",
+          "local_start_degree": 2.1984419303819394,
+          "local_end_degree": 5.488841930381945,
+          "length": 33.290400000000005,
+          "house": 5,
+          "bhavmadhya": 18.843641930381942,
+          "global_start_degree": 137.5998,
+          "global_end_degree": 170.8902,
+          "start_nakshatra": "PurvaPhalguni",
+          "end_nakshatra": "Hasta",
+          "start_nakshatra_lord": "Venus",
+          "end_nakshatra_lord": "Moon",
+          "planets": [],
+          "cusp_sub_lord": "Mars",
+          "cusp_sub_sub_lord": "Saturn"
+        },
+        {
+          "start_rasi": "Virgo",
+          "end_rasi": "Scorpio",
+          "end_rasi_lord": "Mars",
+          "local_start_degree": 0.7953580696180538,
+          "local_end_degree": 16.654158069618056,
+          "length": 45.8588,
+          "house": 6,
+          "bhavmadhya": 22.134041930381947,
+          "global_start_degree": 170.8902,
+          "global_end_degree": 216.749,
+          "start_nakshatra": "Hasta",
+          "end_nakshatra": "Anuradha",
+          "start_nakshatra_lord": "Moon",
+          "end_nakshatra_lord": "Saturn",
+          "planets": [
+            {
+              "planetId": "5",
+              "full_name": "Jupiter",
+              "name": "Ju",
+              "nakshatra": "Vishakha",
+              "nakshatra_no": 16,
+              "nakshatra_pada": 2,
+              "retro": false
+            },
+            {
+              "planetId": "9",
+              "full_name": "Ketu",
+              "name": "Ke",
+              "nakshatra": "Anuradha",
+              "nakshatra_no": 17,
+              "nakshatra_pada": 1,
+              "retro": true
+            }
+          ],
+          "cusp_sub_lord": "Venus",
+          "cusp_sub_sub_lord": "Sun"
+        },
+        {
+          "start_rasi": "Scorpio",
+          "end_rasi": "Sagittarius",
+          "end_rasi_lord": "Jupiter",
+          "local_start_degree": 5.087808069618049,
+          "local_end_degree": 1.2491080696180603,
+          "length": 26.16130000000001,
+          "house": 7,
+          "bhavmadhya": 7.992841930381957,
+          "global_start_degree": 216.749,
+          "global_end_degree": 242.9103,
+          "start_nakshatra": "Anuradha",
+          "end_nakshatra": "Mula",
+          "start_nakshatra_lord": "Saturn",
+          "end_nakshatra_lord": "Ketu",
+          "planets": [],
+          "cusp_sub_lord": "Mercury",
+          "cusp_sub_sub_lord": "Rahu"
+        },
+        {
+          "start_rasi": "Sagittarius",
+          "end_rasi": "Sagittarius",
+          "end_rasi_lord": "Jupiter",
+          "local_start_degree": 8.226508069618035,
+          "local_end_degree": 2.9878080696180405,
+          "length": 24.761300000000006,
+          "house": 8,
+          "bhavmadhya": 4.154141930381968,
+          "global_start_degree": 242.9103,
+          "global_end_degree": 267.6716,
+          "start_nakshatra": "Mula",
+          "end_nakshatra": "UttraShadha",
+          "start_nakshatra_lord": "Ketu",
+          "end_nakshatra_lord": "Sun",
+          "planets": [],
+          "cusp_sub_lord": "Venus",
+          "cusp_sub_sub_lord": "Ketu"
+        },
+        {
+          "start_rasi": "Sagittarius",
+          "end_rasi": "Capricorn",
+          "end_rasi_lord": "Saturn",
+          "local_start_degree": 12.489108069618027,
+          "local_end_degree": 5.298208069618028,
+          "length": 22.8091,
+          "house": 9,
+          "bhavmadhya": 28.915441930381974,
+          "global_start_degree": 267.6716,
+          "global_end_degree": 290.4807,
+          "start_nakshatra": "UttraShadha",
+          "end_nakshatra": "Sravana",
+          "start_nakshatra_lord": "Sun",
+          "end_nakshatra_lord": "Moon",
+          "planets": [],
+          "cusp_sub_lord": "Moon",
+          "cusp_sub_sub_lord": "Jupiter"
+        },
+        {
+          "start_rasi": "Capricorn",
+          "end_rasi": "Aquarius",
+          "end_rasi_lord": "Saturn",
+          "local_start_degree": 8.164991930381973,
+          "local_end_degree": 5.284091930381976,
+          "length": 27.119100000000003,
+          "house": 10,
+          "bhavmadhya": 21.724541930381974,
+          "global_start_degree": 290.4807,
+          "global_end_degree": 317.5998,
+          "start_nakshatra": "Sravana",
+          "end_nakshatra": "Shatabhisha",
+          "start_nakshatra_lord": "Moon",
+          "end_nakshatra_lord": "Rahu",
+          "planets": [],
+          "cusp_sub_lord": "Venus",
+          "cusp_sub_sub_lord": "Venus"
+        },
+        {
+          "start_rasi": "Aquarius",
+          "end_rasi": "Pisces",
+          "end_rasi_lord": "Jupiter",
+          "local_start_degree": 2.198441930381989,
+          "local_end_degree": 5.488841930381966,
+          "length": 33.29039999999998,
+          "house": 11,
+          "bhavmadhya": 18.843641930381978,
+          "global_start_degree": 317.5998,
+          "global_end_degree": 350.8902,
+          "start_nakshatra": "Shatabhisha",
+          "end_nakshatra": "Revati",
+          "start_nakshatra_lord": "Rahu",
+          "end_nakshatra_lord": "Mercury",
+          "planets": [],
+          "cusp_sub_lord": "Sun",
+          "cusp_sub_sub_lord": "Rahu"
+        },
+        {
+          "start_rasi": "Pisces",
+          "end_rasi": "Taurus",
+          "end_rasi_lord": "Venus",
+          "local_start_degree": 0.7953580696180609,
+          "local_end_degree": 16.65415806961809,
+          "length": 45.85880000000003,
+          "house": 12,
+          "bhavmadhya": 22.134041930381954,
+          "global_start_degree": 350.8902,
+          "global_end_degree": 36.749,
+          "start_nakshatra": "Revati",
+          "end_nakshatra": "Krittika",
+          "start_nakshatra_lord": "Mercury",
+          "end_nakshatra_lord": "Sun",
+          "planets": [
+            {
+              "planetId": "8",
+              "full_name": "Rahu",
+              "name": "Ra",
+              "nakshatra": "Krittika",
+              "nakshatra_no": 3,
+              "nakshatra_pada": 3,
+              "retro": true
+            }
+          ],
+          "cusp_sub_lord": "Venus",
+          "cusp_sub_sub_lord": "Saturn"
+        }
+      ],
+      "remaining_api_calls": 73069
+    },
+    "local": {
+      "status": 200,
+      "response": [
+        {
+          "start_rasi": "Taurus",
+          "end_rasi": "Gemini",
+          "end_rasi_lord": "Mercury",
+          "local_start_degree": 7.7322700231144665,
+          "local_end_degree": 3.3412481150523803,
+          "length": 25.609,
+          "house": 1,
+          "bhavmadhya": 50.5368,
+          "global_start_degree": 37.7323,
+          "global_end_degree": 63.3412,
+          "start_nakshatra": "Krittika",
+          "end_nakshatra": "Mrigashira",
+          "start_nakshatra_lord": "Sun",
+          "end_nakshatra_lord": "Mars",
+          "planets": [
+            {
+              "planetId": "0",
+              "full_name": "Ascendant",
+              "name": "As",
+              "nakshatra": "Krittika",
+              "nakshatra_no": 3,
+              "nakshatra_pada": 4,
+              "retro": false
+            }
+          ],
+          "cusp_sub_lord": "Ketu",
+          "cusp_sub_sub_lord": "Mercury"
+        },
+        {
+          "start_rasi": "Gemini",
+          "end_rasi": "Gemini",
+          "end_rasi_lord": "Mercury",
+          "local_start_degree": 3.3412481150523803,
+          "local_end_degree": 26.54831395719779,
+          "length": 23.2071,
+          "house": 2,
+          "bhavmadhya": 74.9448,
+          "global_start_degree": 63.3412,
+          "global_end_degree": 86.5483,
+          "start_nakshatra": "Mrigashira",
+          "end_nakshatra": "Punarvasu",
+          "start_nakshatra_lord": "Mars",
+          "end_nakshatra_lord": "Jupiter",
+          "planets": [
+            {
+              "planetId": "3",
+              "full_name": "Mars",
+              "name": "Ma",
+              "nakshatra": "Ardra",
+              "nakshatra_no": 6,
+              "nakshatra_pada": 1,
+              "retro": false
+            }
+          ],
+          "cusp_sub_lord": "Venus",
+          "cusp_sub_sub_lord": "Mars"
+        },
+        {
+          "start_rasi": "Gemini",
+          "end_rasi": "Cancer",
+          "end_rasi_lord": "Moon",
+          "local_start_degree": 26.54831395719779,
+          "local_end_degree": 21.453259885192836,
+          "length": 24.9049,
+          "house": 3,
+          "bhavmadhya": 99.0008,
+          "global_start_degree": 86.5483,
+          "global_end_degree": 111.4533,
+          "start_nakshatra": "Punarvasu",
+          "end_nakshatra": "Ashlesha",
+          "start_nakshatra_lord": "Jupiter",
+          "end_nakshatra_lord": "Mercury",
+          "planets": [
+            {
+              "planetId": "2",
+              "full_name": "Moon",
+              "name": "Mo",
+              "nakshatra": "Pushya",
+              "nakshatra_no": 8,
+              "nakshatra_pada": 1,
+              "retro": false
+            },
+            {
+              "planetId": "4",
+              "full_name": "Mercury",
+              "name": "Me",
+              "nakshatra": "Pushya",
+              "nakshatra_no": 8,
+              "nakshatra_pada": 4,
+              "retro": false
+            },
+            {
+              "planetId": "7",
+              "full_name": "Saturn",
+              "name": "Sa",
+              "nakshatra": "Ashlesha",
+              "nakshatra_no": 9,
+              "nakshatra_pada": 2,
+              "retro": false
+            }
+          ],
+          "cusp_sub_lord": "Ketu",
+          "cusp_sub_sub_lord": "Mercury"
+        },
+        {
+          "start_rasi": "Cancer",
+          "end_rasi": "Leo",
+          "end_rasi_lord": "Sun",
+          "local_start_degree": 21.453259885192836,
+          "local_end_degree": 21.61403701955976,
+          "length": 30.1608,
+          "house": 4,
+          "bhavmadhya": 126.5336,
+          "global_start_degree": 111.4533,
+          "global_end_degree": 141.614,
+          "start_nakshatra": "Ashlesha",
+          "end_nakshatra": "Purva Phalguni",
+          "start_nakshatra_lord": "Mercury",
+          "end_nakshatra_lord": "Venus",
+          "planets": [
+            {
+              "planetId": "1",
+              "full_name": "Sun",
+              "name": "Su",
+              "nakshatra": "Ashlesha",
+              "nakshatra_no": 9,
+              "nakshatra_pada": 4,
+              "retro": false
+            },
+            {
+              "planetId": "6",
+              "full_name": "Venus",
+              "name": "Ve",
+              "nakshatra": "Ashlesha",
+              "nakshatra_no": 9,
+              "nakshatra_pada": 2,
+              "retro": false
+            }
+          ],
+          "cusp_sub_lord": "Venus",
+          "cusp_sub_sub_lord": "Ketu"
+        },
+        {
+          "start_rasi": "Leo",
+          "end_rasi": "Virgo",
+          "end_rasi_lord": "Mercury",
+          "local_start_degree": 21.61403701955976,
+          "local_end_degree": 28.689279972495882,
+          "length": 37.0752,
+          "house": 5,
+          "bhavmadhya": 160.1517,
+          "global_start_degree": 141.614,
+          "global_end_degree": 178.6893,
+          "start_nakshatra": "Purva Phalguni",
+          "end_nakshatra": "Chitra",
+          "start_nakshatra_lord": "Venus",
+          "end_nakshatra_lord": "Mars",
+          "planets": [],
+          "cusp_sub_lord": "Jupiter",
+          "cusp_sub_sub_lord": "Mars"
+        },
+        {
+          "start_rasi": "Virgo",
+          "end_rasi": "Scorpio",
+          "end_rasi_lord": "Mars",
+          "local_start_degree": 28.689279972495882,
+          "local_end_degree": 7.7322700231144665,
+          "length": 39.043,
+          "house": 6,
+          "bhavmadhya": 198.2108,
+          "global_start_degree": 178.6893,
+          "global_end_degree": 217.7323,
+          "start_nakshatra": "Chitra",
+          "end_nakshatra": "Anuradha",
+          "start_nakshatra_lord": "Mars",
+          "end_nakshatra_lord": "Saturn",
+          "planets": [
+            {
+              "planetId": "5",
+              "full_name": "Jupiter",
+              "name": "Ju",
+              "nakshatra": "Vishakha",
+              "nakshatra_no": 16,
+              "nakshatra_pada": 2,
+              "retro": false
+            },
+            {
+              "planetId": "9",
+              "full_name": "Ketu",
+              "name": "Ke",
+              "nakshatra": "Anuradha",
+              "nakshatra_no": 17,
+              "nakshatra_pada": 1,
+              "retro": true
+            }
+          ],
+          "cusp_sub_lord": "Saturn",
+          "cusp_sub_sub_lord": "Venus"
+        },
+        {
+          "start_rasi": "Scorpio",
+          "end_rasi": "Sagittarius",
+          "end_rasi_lord": "Jupiter",
+          "local_start_degree": 7.7322700231144665,
+          "local_end_degree": 3.3412481150523945,
+          "length": 25.609,
+          "house": 7,
+          "bhavmadhya": 230.5368,
+          "global_start_degree": 217.7323,
+          "global_end_degree": 243.3412,
+          "start_nakshatra": "Anuradha",
+          "end_nakshatra": "Mula",
+          "start_nakshatra_lord": "Saturn",
+          "end_nakshatra_lord": "Ketu",
+          "planets": [],
+          "cusp_sub_lord": "Ketu",
+          "cusp_sub_sub_lord": "Rahu"
+        },
+        {
+          "start_rasi": "Sagittarius",
+          "end_rasi": "Sagittarius",
+          "end_rasi_lord": "Jupiter",
+          "local_start_degree": 3.3412481150523945,
+          "local_end_degree": 26.54831395719782,
+          "length": 23.2071,
+          "house": 8,
+          "bhavmadhya": 254.9448,
+          "global_start_degree": 243.3412,
+          "global_end_degree": 266.5483,
+          "start_nakshatra": "Mula",
+          "end_nakshatra": "Purva Ashadha",
+          "start_nakshatra_lord": "Ketu",
+          "end_nakshatra_lord": "Venus",
+          "planets": [],
+          "cusp_sub_lord": "Sun",
+          "cusp_sub_sub_lord": "Saturn"
+        },
+        {
+          "start_rasi": "Sagittarius",
+          "end_rasi": "Capricorn",
+          "end_rasi_lord": "Saturn",
+          "local_start_degree": 26.54831395719782,
+          "local_end_degree": 21.453259885192836,
+          "length": 24.9049,
+          "house": 9,
+          "bhavmadhya": 279.0008,
+          "global_start_degree": 266.5483,
+          "global_end_degree": 291.4533,
+          "start_nakshatra": "Purva Ashadha",
+          "end_nakshatra": "Shravana",
+          "start_nakshatra_lord": "Venus",
+          "end_nakshatra_lord": "Moon",
+          "planets": [],
+          "cusp_sub_lord": "Ketu",
+          "cusp_sub_sub_lord": "Saturn"
+        },
+        {
+          "start_rasi": "Capricorn",
+          "end_rasi": "Aquarius",
+          "end_rasi_lord": "Saturn",
+          "local_start_degree": 21.453259885192836,
+          "local_end_degree": 21.61403701955976,
+          "length": 30.1608,
+          "house": 10,
+          "bhavmadhya": 306.5336,
+          "global_start_degree": 291.4533,
+          "global_end_degree": 321.614,
+          "start_nakshatra": "Shravana",
+          "end_nakshatra": "Purva Bhadrapada",
+          "start_nakshatra_lord": "Moon",
+          "end_nakshatra_lord": "Jupiter",
+          "planets": [],
+          "cusp_sub_lord": "Venus",
+          "cusp_sub_sub_lord": "Rahu"
+        },
+        {
+          "start_rasi": "Aquarius",
+          "end_rasi": "Pisces",
+          "end_rasi_lord": "Jupiter",
+          "local_start_degree": 21.61403701955976,
+          "local_end_degree": 28.689279972495854,
+          "length": 37.0752,
+          "house": 11,
+          "bhavmadhya": 340.1517,
+          "global_start_degree": 321.614,
+          "global_end_degree": 358.6893,
+          "start_nakshatra": "Purva Bhadrapada",
+          "end_nakshatra": "Revati",
+          "start_nakshatra_lord": "Jupiter",
+          "end_nakshatra_lord": "Mercury",
+          "planets": [],
+          "cusp_sub_lord": "Jupiter",
+          "cusp_sub_sub_lord": "Rahu"
+        },
+        {
+          "start_rasi": "Pisces",
+          "end_rasi": "Taurus",
+          "end_rasi_lord": "Venus",
+          "local_start_degree": 28.689279972495854,
+          "local_end_degree": 7.7322700231144665,
+          "length": 39.043,
+          "house": 12,
+          "bhavmadhya": 18.2108,
+          "global_start_degree": 358.6893,
+          "global_end_degree": 37.7323,
+          "start_nakshatra": "Revati",
+          "end_nakshatra": "Krittika",
+          "start_nakshatra_lord": "Mercury",
+          "end_nakshatra_lord": "Sun",
+          "planets": [
+            {
+              "planetId": "8",
+              "full_name": "Rahu",
+              "name": "Ra",
+              "nakshatra": "Krittika",
+              "nakshatra_no": 3,
+              "nakshatra_pada": 3,
+              "retro": true
+            }
+          ],
+          "cusp_sub_lord": "Saturn",
+          "cusp_sub_sub_lord": "Venus"
+        }
+      ]
+    }
+  },
+  {
+    "name": "friendship",
+    "path": "extended-horoscope/friendship",
+    "va": {
+      "status": 200,
+      "response": {
+        "permanent_table": {
+          "Sun": {
+            "Friends": [
+              "Moon",
+              "Mars",
+              "Jupiter"
+            ],
+            "Neutral": [
+              "Mercury",
+              "Ketu"
+            ],
+            "Enemies": [
+              "Venus",
+              "Saturn",
+              "Rahu"
+            ]
+          },
+          "Moon": {
+            "Friends": [
+              "Sun",
+              "Mercury"
+            ],
+            "Neutral": [
+              "Mars",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "Enemies": []
+          },
+          "Mars": {
+            "Friends": [
+              "Sun",
+              "Moon",
+              "Jupiter"
+            ],
+            "Neutral": [
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "Enemies": [
+              "Mercury"
+            ]
+          },
+          "Mercury": {
+            "Friends": [
+              "Venus",
+              "Sun"
+            ],
+            "Neutral": [
+              "Saturn",
+              "Jupiter",
+              "Rahu",
+              "Mars"
+            ],
+            "Enemies": [
+              "Moon",
+              "Ketu"
+            ]
+          },
+          "Jupiter": {
+            "Friends": [
+              "Sun",
+              "Moon",
+              "Mars"
+            ],
+            "Neutral": [
+              "Saturn",
+              "Ketu"
+            ],
+            "Enemies": [
+              "Venus",
+              "Mercury",
+              "Rahu"
+            ]
+          },
+          "Venus": {
+            "Friends": [
+              "Mercury",
+              "Rahu",
+              "Saturn"
+            ],
+            "Neutral": [
+              "Mars",
+              "Jupiter",
+              "Ketu"
+            ],
+            "Enemies": [
+              "Sun",
+              "Moon"
+            ]
+          },
+          "Saturn": {
+            "Friends": [
+              "Mercury",
+              "Venus",
+              "Rahu"
+            ],
+            "Neutral": [
+              "Jupiter"
+            ],
+            "Enemies": [
+              "Sun",
+              "Mars",
+              "Moon",
+              "Ketu"
+            ]
+          },
+          "Rahu": {
+            "Friends": [
+              "Venus",
+              "Saturn"
+            ],
+            "Neutral": [
+              "Mercury",
+              "Jupiter",
+              "Ketu"
+            ],
+            "Enemies": [
+              "Sun",
+              "Moon",
+              "Mars"
+            ]
+          },
+          "Ketu": {
+            "Friends": [
+              "Sun",
+              "Mars"
+            ],
+            "Neutral": [
+              "Venus",
+              "Saturn"
+            ],
+            "Enemies": [
+              "Moon",
+              "Jupiter",
+              "Mercury",
+              "Rahu"
+            ]
+          }
+        },
+        "temporary_friendship": {
+          "Sun": {
+            "Friends": [
+              "Mars",
+              "Jupiter",
+              "Rahu"
+            ],
+            "Enemies": [
+              "Moon",
+              "Mercury",
+              "Venus",
+              "Saturn",
+              "Ketu"
+            ]
+          },
+          "Moon": {
+            "Friends": [
+              "Mars",
+              "Jupiter",
+              "Rahu"
+            ],
+            "Enemies": [
+              "Sun",
+              "Mercury",
+              "Venus",
+              "Saturn",
+              "Ketu"
+            ]
+          },
+          "Mars": {
+            "Friends": [
+              "Sun",
+              "Moon",
+              "Mercury",
+              "Venus",
+              "Saturn",
+              "Rahu"
+            ],
+            "Enemies": [
+              "Jupiter",
+              "Ketu"
+            ]
+          },
+          "Mercury": {
+            "Friends": [
+              "Mars",
+              "Jupiter",
+              "Rahu"
+            ],
+            "Enemies": [
+              "Sun",
+              "Moon",
+              "Venus",
+              "Saturn",
+              "Ketu"
+            ]
+          },
+          "Jupiter": {
+            "Friends": [
+              "Sun",
+              "Moon",
+              "Mercury",
+              "Venus",
+              "Saturn",
+              "Ketu"
+            ],
+            "Enemies": [
+              "Mars",
+              "Rahu"
+            ]
+          },
+          "Venus": {
+            "Friends": [
+              "Mars",
+              "Jupiter",
+              "Rahu"
+            ],
+            "Enemies": [
+              "Sun",
+              "Moon",
+              "Mercury",
+              "Saturn",
+              "Ketu"
+            ]
+          },
+          "Saturn": {
+            "Friends": [
+              "Mars",
+              "Jupiter",
+              "Rahu"
+            ],
+            "Enemies": [
+              "Sun",
+              "Moon",
+              "Mercury",
+              "Venus",
+              "Ketu"
+            ]
+          },
+          "Rahu": {
+            "Friends": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Venus",
+              "Saturn"
+            ],
+            "Enemies": [
+              "Jupiter",
+              "Ketu"
+            ]
+          },
+          "Ketu": {
+            "Friends": [
+              "Jupiter"
+            ],
+            "Enemies": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Venus",
+              "Saturn",
+              "Rahu"
+            ]
+          }
+        },
+        "five_fold_friendship": {
+          "Sun": {
+            "IntimateFriend": [
+              "Mars",
+              "Jupiter"
+            ],
+            "Friends": [],
+            "Neutral": [
+              "Moon",
+              "Rahu"
+            ],
+            "BitterEnemy": [
+              "Venus",
+              "Saturn"
+            ],
+            "Enemies": [
+              "Mercury",
+              "Ketu"
+            ]
+          },
+          "Moon": {
+            "IntimateFriend": [],
+            "Friends": [
+              "Mars",
+              "Jupiter",
+              "Rahu"
+            ],
+            "Neutral": [
+              "Sun",
+              "Mercury"
+            ],
+            "BitterEnemy": [],
+            "Enemies": [
+              "Venus",
+              "Saturn",
+              "Ketu"
+            ]
+          },
+          "Mars": {
+            "IntimateFriend": [
+              "Sun",
+              "Moon"
+            ],
+            "Friends": [
+              "Venus",
+              "Saturn",
+              "Rahu"
+            ],
+            "Neutral": [
+              "Mercury",
+              "Jupiter"
+            ],
+            "BitterEnemy": [],
+            "Enemies": [
+              "Ketu"
+            ]
+          },
+          "Mercury": {
+            "IntimateFriend": [],
+            "Friends": [
+              "Mars",
+              "Jupiter",
+              "Rahu"
+            ],
+            "Neutral": [
+              "Sun",
+              "Venus"
+            ],
+            "BitterEnemy": [
+              "Moon",
+              "Ketu"
+            ],
+            "Enemies": [
+              "Saturn"
+            ]
+          },
+          "Jupiter": {
+            "IntimateFriend": [
+              "Sun",
+              "Moon"
+            ],
+            "Friends": [
+              "Saturn",
+              "Ketu"
+            ],
+            "Neutral": [
+              "Mars",
+              "Mercury",
+              "Venus"
+            ],
+            "BitterEnemy": [
+              "Rahu"
+            ],
+            "Enemies": []
+          },
+          "Venus": {
+            "IntimateFriend": [
+              "Rahu"
+            ],
+            "Friends": [
+              "Mars",
+              "Jupiter"
+            ],
+            "Neutral": [
+              "Mercury",
+              "Saturn"
+            ],
+            "BitterEnemy": [
+              "Sun",
+              "Moon"
+            ],
+            "Enemies": [
+              "Ketu"
+            ]
+          },
+          "Saturn": {
+            "IntimateFriend": [
+              "Rahu"
+            ],
+            "Friends": [
+              "Jupiter"
+            ],
+            "Neutral": [
+              "Mars",
+              "Mercury",
+              "Venus"
+            ],
+            "BitterEnemy": [
+              "Sun",
+              "Moon",
+              "Ketu"
+            ],
+            "Enemies": []
+          },
+          "Rahu": {
+            "IntimateFriend": [
+              "Venus",
+              "Saturn"
+            ],
+            "Friends": [
+              "Mercury"
+            ],
+            "Neutral": [
+              "Sun",
+              "Moon",
+              "Mars"
+            ],
+            "BitterEnemy": [],
+            "Enemies": [
+              "Jupiter",
+              "Ketu"
+            ]
+          },
+          "Ketu": {
+            "IntimateFriend": [],
+            "Friends": [],
+            "Neutral": [
+              "Sun",
+              "Mars",
+              "Jupiter"
+            ],
+            "BitterEnemy": [
+              "Moon",
+              "Mercury",
+              "Rahu"
+            ],
+            "Enemies": [
+              "Venus",
+              "Saturn"
+            ]
+          }
+        }
+      },
+      "remaining_api_calls": 73068
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "permanent_table": {
+          "Sun": {
+            "Friends": [
+              "Moon",
+              "Mars",
+              "Jupiter"
+            ],
+            "Neutral": [
+              "Mercury",
+              "Ketu"
+            ],
+            "Enemies": [
+              "Venus",
+              "Saturn",
+              "Rahu"
+            ]
+          },
+          "Moon": {
+            "Friends": [
+              "Sun",
+              "Mercury"
+            ],
+            "Neutral": [
+              "Mars",
+              "Jupiter",
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "Enemies": []
+          },
+          "Mars": {
+            "Friends": [
+              "Sun",
+              "Moon",
+              "Jupiter"
+            ],
+            "Neutral": [
+              "Venus",
+              "Saturn",
+              "Rahu",
+              "Ketu"
+            ],
+            "Enemies": [
+              "Mercury"
+            ]
+          },
+          "Mercury": {
+            "Friends": [
+              "Venus",
+              "Sun"
+            ],
+            "Neutral": [
+              "Saturn",
+              "Jupiter",
+              "Rahu",
+              "Mars"
+            ],
+            "Enemies": [
+              "Moon",
+              "Ketu"
+            ]
+          },
+          "Jupiter": {
+            "Friends": [
+              "Sun",
+              "Moon",
+              "Mars"
+            ],
+            "Neutral": [
+              "Saturn",
+              "Ketu"
+            ],
+            "Enemies": [
+              "Venus",
+              "Mercury",
+              "Rahu"
+            ]
+          },
+          "Venus": {
+            "Friends": [
+              "Mercury",
+              "Rahu",
+              "Saturn"
+            ],
+            "Neutral": [
+              "Mars",
+              "Jupiter",
+              "Ketu"
+            ],
+            "Enemies": [
+              "Sun",
+              "Moon"
+            ]
+          },
+          "Saturn": {
+            "Friends": [
+              "Mercury",
+              "Venus",
+              "Rahu"
+            ],
+            "Neutral": [
+              "Jupiter"
+            ],
+            "Enemies": [
+              "Sun",
+              "Mars",
+              "Moon",
+              "Ketu"
+            ]
+          },
+          "Rahu": {
+            "Friends": [
+              "Venus",
+              "Saturn"
+            ],
+            "Neutral": [
+              "Mercury",
+              "Jupiter",
+              "Ketu"
+            ],
+            "Enemies": [
+              "Sun",
+              "Moon",
+              "Mars"
+            ]
+          },
+          "Ketu": {
+            "Friends": [
+              "Sun",
+              "Mars"
+            ],
+            "Neutral": [
+              "Venus",
+              "Saturn"
+            ],
+            "Enemies": [
+              "Moon",
+              "Jupiter",
+              "Mercury",
+              "Rahu"
+            ]
+          }
+        },
+        "temporary_friendship": {
+          "Sun": {
+            "Friends": [
+              "Mars",
+              "Jupiter",
+              "Rahu"
+            ],
+            "Enemies": [
+              "Moon",
+              "Mercury",
+              "Venus",
+              "Saturn",
+              "Ketu"
+            ]
+          },
+          "Moon": {
+            "Friends": [
+              "Mars",
+              "Jupiter",
+              "Rahu"
+            ],
+            "Enemies": [
+              "Sun",
+              "Mercury",
+              "Venus",
+              "Saturn",
+              "Ketu"
+            ]
+          },
+          "Mars": {
+            "Friends": [
+              "Sun",
+              "Moon",
+              "Mercury",
+              "Venus",
+              "Saturn",
+              "Rahu"
+            ],
+            "Enemies": [
+              "Jupiter",
+              "Ketu"
+            ]
+          },
+          "Mercury": {
+            "Friends": [
+              "Mars",
+              "Jupiter",
+              "Rahu"
+            ],
+            "Enemies": [
+              "Sun",
+              "Moon",
+              "Venus",
+              "Saturn",
+              "Ketu"
+            ]
+          },
+          "Jupiter": {
+            "Friends": [
+              "Sun",
+              "Moon",
+              "Mercury",
+              "Venus",
+              "Saturn",
+              "Ketu"
+            ],
+            "Enemies": [
+              "Mars",
+              "Rahu"
+            ]
+          },
+          "Venus": {
+            "Friends": [
+              "Mars",
+              "Jupiter",
+              "Rahu"
+            ],
+            "Enemies": [
+              "Sun",
+              "Moon",
+              "Mercury",
+              "Saturn",
+              "Ketu"
+            ]
+          },
+          "Saturn": {
+            "Friends": [
+              "Mars",
+              "Jupiter",
+              "Rahu"
+            ],
+            "Enemies": [
+              "Sun",
+              "Moon",
+              "Mercury",
+              "Venus",
+              "Ketu"
+            ]
+          },
+          "Rahu": {
+            "Friends": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Venus",
+              "Saturn"
+            ],
+            "Enemies": [
+              "Jupiter",
+              "Ketu"
+            ]
+          },
+          "Ketu": {
+            "Friends": [
+              "Jupiter"
+            ],
+            "Enemies": [
+              "Sun",
+              "Moon",
+              "Mars",
+              "Mercury",
+              "Venus",
+              "Saturn",
+              "Rahu"
+            ]
+          }
+        },
+        "five_fold_friendship": {
+          "Sun": {
+            "IntimateFriend": [
+              "Mars",
+              "Jupiter"
+            ],
+            "Friends": [],
+            "Neutral": [
+              "Moon",
+              "Rahu"
+            ],
+            "BitterEnemy": [
+              "Venus",
+              "Saturn"
+            ],
+            "Enemies": [
+              "Mercury",
+              "Ketu"
+            ]
+          },
+          "Moon": {
+            "IntimateFriend": [],
+            "Friends": [
+              "Mars",
+              "Jupiter",
+              "Rahu"
+            ],
+            "Neutral": [
+              "Sun",
+              "Mercury"
+            ],
+            "BitterEnemy": [],
+            "Enemies": [
+              "Venus",
+              "Saturn",
+              "Ketu"
+            ]
+          },
+          "Mars": {
+            "IntimateFriend": [
+              "Sun",
+              "Moon"
+            ],
+            "Friends": [
+              "Venus",
+              "Saturn",
+              "Rahu"
+            ],
+            "Neutral": [
+              "Mercury",
+              "Jupiter"
+            ],
+            "BitterEnemy": [],
+            "Enemies": [
+              "Ketu"
+            ]
+          },
+          "Mercury": {
+            "IntimateFriend": [],
+            "Friends": [
+              "Mars",
+              "Jupiter",
+              "Rahu"
+            ],
+            "Neutral": [
+              "Sun",
+              "Venus"
+            ],
+            "BitterEnemy": [
+              "Moon",
+              "Ketu"
+            ],
+            "Enemies": [
+              "Saturn"
+            ]
+          },
+          "Jupiter": {
+            "IntimateFriend": [
+              "Sun",
+              "Moon"
+            ],
+            "Friends": [
+              "Saturn",
+              "Ketu"
+            ],
+            "Neutral": [
+              "Mars",
+              "Mercury",
+              "Venus"
+            ],
+            "BitterEnemy": [
+              "Rahu"
+            ],
+            "Enemies": []
+          },
+          "Venus": {
+            "IntimateFriend": [
+              "Rahu"
+            ],
+            "Friends": [
+              "Mars",
+              "Jupiter"
+            ],
+            "Neutral": [
+              "Mercury",
+              "Saturn"
+            ],
+            "BitterEnemy": [
+              "Sun",
+              "Moon"
+            ],
+            "Enemies": [
+              "Ketu"
+            ]
+          },
+          "Saturn": {
+            "IntimateFriend": [
+              "Rahu"
+            ],
+            "Friends": [
+              "Jupiter"
+            ],
+            "Neutral": [
+              "Mars",
+              "Mercury",
+              "Venus"
+            ],
+            "BitterEnemy": [
+              "Sun",
+              "Moon",
+              "Ketu"
+            ],
+            "Enemies": []
+          },
+          "Rahu": {
+            "IntimateFriend": [
+              "Venus",
+              "Saturn"
+            ],
+            "Friends": [
+              "Mercury"
+            ],
+            "Neutral": [
+              "Sun",
+              "Moon",
+              "Mars"
+            ],
+            "BitterEnemy": [],
+            "Enemies": [
+              "Jupiter",
+              "Ketu"
+            ]
+          },
+          "Ketu": {
+            "IntimateFriend": [],
+            "Friends": [],
+            "Neutral": [
+              "Sun",
+              "Mars",
+              "Jupiter"
+            ],
+            "BitterEnemy": [
+              "Moon",
+              "Mercury",
+              "Rahu"
+            ],
+            "Enemies": [
+              "Venus",
+              "Saturn"
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "extended-kundli-details",
+    "path": "extended-horoscope/extended-kundli-details",
+    "va": {
+      "status": 200,
+      "response": {
+        "gana": "deva",
+        "yoni": "goat",
+        "vasya": "Jalachara",
+        "nadi": "Madhya",
+        "varna": "Brahmin",
+        "paya": "Copper",
+        "paya_by_nakshatra": "Silver",
+        "tatva": "Jal (Water)",
+        "life_stone": "diamond",
+        "lucky_stone": "emerald",
+        "fortune_stone": "blue sapphire",
+        "name_start": "Hoo",
+        "ascendant_sign": "Taurus",
+        "ascendant_nakshatra": "Krittika",
+        "rasi": "Cancer",
+        "rasi_lord": "Moon",
+        "nakshatra": "Pushya",
+        "nakshatra_lord": "Saturn",
+        "nakshatra_pada": 1,
+        "sun_sign": "Cancer",
+        "tithi": "K.Panchami",
+        "karana": "Sakuna",
+        "yoga": "Vyatipata",
+        "ayanamsa": 23.132733389761004
+      },
+      "remaining_api_calls": 73067
+    },
+    "local": {
+      "status": 200,
+      "response": {
+        "gana": "deva",
+        "yoni": "goat",
+        "vasya": "Jalachara",
+        "nadi": "Madhya",
+        "varna": "Brahmin",
+        "paya": "Copper",
+        "paya_by_nakshatra": "Silver",
+        "tatva": "Jal (Water)",
+        "life_stone": "diamond",
+        "lucky_stone": "blue_sapphire",
+        "fortune_stone": "emerald",
+        "name_start": "Hu",
+        "ascendant_sign": "Taurus",
+        "ascendant_nakshatra": "Krittika",
+        "rasi": "Cancer",
+        "rasi_lord": "Moon",
+        "nakshatra": "Pushya",
+        "nakshatra_lord": "Ketu",
+        "nakshatra_pada": 1,
+        "sun_sign": "Cancer",
+        "tithi": "K.Trayodashi",
+        "karana": "Vanija",
+        "yoga": "Siddhi",
+        "ayanamsa": 23.125450974713242
+      }
+    }
+  }
+]

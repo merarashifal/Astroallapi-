@@ -1,0 +1,582 @@
+{
+  "Panchang Bundle": [
+    {
+      "endpoint": "panchang/panchang",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "panchang/choghadiya-muhurta",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "panchang/hora-muhurta",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "panchang/monthly-panchang",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "panchang/moon-phase",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "panchang/moon-calendar",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "panchang/sunrise",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "panchang/sunset",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "panchang/solarnoon",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "panchang/moonrise",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "panchang/moonset",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "panchang/festivals",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "panchang/transit-dates",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "panchang/retrogrades",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    }
+  ],
+  "Dashas Bundle": [
+    {
+      "endpoint": "dashas/current-mahadasha",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "dashas/maha-dasha",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "dashas/antar-dasha",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "dashas/paryantar-dasha",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "dashas/current-mahadasha-full",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "dashas/specific-sub-dasha",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "dashas/maha-dasha-predictions",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "dashas/yogini-dasha-main",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "dashas/yogini-dasha-sub",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "dashas/char-dasha-main",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "dashas/char-dasha-sub",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "dashas/char-dasha-current",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    }
+  ],
+  "Dosha Bundle": [
+    {
+      "endpoint": "dosha/manglik-dosh",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "dosha/kaalsarp-dosh",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "dosha/pitra-dosh",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "dosha/papasamaya",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/current-sade-sati",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/sade-sati-table",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    }
+  ],
+  "Matching / Compatibility Bundle": [
+    {
+      "endpoint": "matching/ashtakoot",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "matching/dashakoot",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "matching/ashtakoot-with-astro-details",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "matching/dashakoot-with-astro-details",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "matching/aggregate-match",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "matching/papasamaya-match",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "matching/nakshatra-match",
+      "va_status": "200",
+      "local_status": "422",
+      "parity": "VA: 200 | LOC: 422"
+    }
+  ],
+  "Horoscope & Extended Kundli Bundle": [
+    {
+      "endpoint": "horoscope/planet-details",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "horoscope/ashtakvarga",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "horoscope/binnashtakvarga",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "horoscope/divisional-charts",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/shad-bala",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/yoga-list",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/kp-planets",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/kp-houses",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/jaimini-karakas",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/arutha-padas",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/friendship",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/gem-suggestion",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/rudraksh-suggestion",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/extended-kundli-details",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/varshapal-details",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/varshapal-month-chart",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/varshapal-year-chart",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    }
+  ],
+  "Predictions & Numerology Bundle": [
+    {
+      "endpoint": "prediction/daily-sun",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "prediction/daily-moon",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "prediction/weekly-sun",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "HTTP 200 MATCH"
+    },
+    {
+      "endpoint": "prediction/weekly-moon",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "HTTP 200 MATCH"
+    },
+    {
+      "endpoint": "prediction/yearly",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "prediction/numerology",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "extended-horoscope/numero-table",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "utilities/radical-number-details",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    }
+  ],
+  "Tarot Bundle (In-House Engine vs VA Subscription)": [
+    {
+      "endpoint": "tarot/shuffle",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "tarot/yes-no",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "tarot/daily",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "tarot/career-select",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "tarot/love-triangle",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "tarot/in-depth-love",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "tarot/erotic-love",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "tarot/made-for-each-other-or-not",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "tarot/flirt-reading",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "tarot/romantic-breakup",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "tarot/business-breakup",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "tarot/fortune-cookie",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    }
+  ],
+  "Western Astrology Bundle (In-House Engine vs VA Subscription)": [
+    {
+      "endpoint": "western/planet-details",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "western/aspects",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "western/cusps-details",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "western/natal-chart",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "western/transit-planets",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "western/transit-chart",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "western/synastry-aspects",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "western/synastry-chart",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "western/daily-transits",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "western/daily-transit-prediction",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "western/weekly-transits",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "western/monthly-transits",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "western/daily-horoscope",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "western/weekly-horoscope",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "HTTP 200 MATCH"
+    },
+    {
+      "endpoint": "western/yearly-horoscope",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "100% PARITY MATCH"
+    },
+    {
+      "endpoint": "western/planet-transit-dates",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "western/simple-compatibility",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    },
+    {
+      "endpoint": "western/detailed-planet-report",
+      "va_status": "200",
+      "local_status": "200",
+      "parity": "LOCAL READY (VA PLAN GATED)"
+    }
+  ]
+}

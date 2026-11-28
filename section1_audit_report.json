@@ -1,0 +1,647 @@
+[
+  {
+    "name": "Planet Details",
+    "path": "horoscope/planet-details",
+    "va_keys": [
+      "basic_avastha",
+      "full_name",
+      "global_degree",
+      "house",
+      "is_planet_set",
+      "local_degree",
+      "lord_status",
+      "nakshatra",
+      "nakshatra_lord",
+      "nakshatra_no",
+      "nakshatra_pada",
+      "name",
+      "progress_in_percentage",
+      "rasi_no",
+      "retro",
+      "speed_radians_per_day",
+      "zodiac",
+      "zodiac_lord"
+    ],
+    "local_keys": [
+      "degrees",
+      "full_name",
+      "global_degree",
+      "house",
+      "id",
+      "isRetro",
+      "is_combust",
+      "is_planet_set",
+      "local_degree",
+      "minutes",
+      "nakshatra",
+      "nakshatra_id",
+      "nakshatra_lord",
+      "nakshatra_no",
+      "nakshatra_pada",
+      "name",
+      "normDegree",
+      "rasi_no",
+      "retro",
+      "seconds",
+      "sign",
+      "sign_id",
+      "sign_lord",
+      "speed",
+      "zodiac",
+      "zodiac_lord"
+    ],
+    "missing_in_local": [
+      "basic_avastha",
+      "lord_status",
+      "progress_in_percentage",
+      "speed_radians_per_day"
+    ],
+    "extra_in_local": [
+      "degrees",
+      "id",
+      "isRetro",
+      "is_combust",
+      "minutes",
+      "nakshatra_id",
+      "normDegree",
+      "seconds",
+      "sign",
+      "sign_id",
+      "sign_lord",
+      "speed"
+    ],
+    "va_sample": {
+      "name": "Su",
+      "full_name": "Sun",
+      "local_degree": 27.98800407008619,
+      "global_degree": 117.98800407008619,
+      "progress_in_percentage": 93.2933469002873,
+      "rasi_no": 4,
+      "zodiac": "Cancer",
+      "house": 3,
+      "speed_radians_per_day": 1.1130401234567975e-08,
+      "retro": false,
+      "nakshatra": "Ashlesha",
+      "nakshatra_lord": "Mercury",
+      "nakshatra_pada": 4,
+      "nakshatra_no": 9,
+      "zodiac_lord": "Moon",
+      "is_planet_set": true,
+      "basic_avastha": "Mritya",
+      "lord_status": "Benefic"
+    },
+    "loc_sample": {
+      "id": 1,
+      "name": "Sun",
+      "full_name": "Sun",
+      "local_degree": 27.989,
+      "global_degree": 117.989,
+      "normDegree": 27.989021130923447,
+      "speed": 0.9608958709695378,
+      "retro": false,
+      "isRetro": false,
+      "zodiac": "Cancer",
+      "sign": "Cancer",
+      "rasi_no": 4,
+      "sign_id": 4,
+      "zodiac_lord": "Moon",
+      "sign_lord": "Moon",
+      "nakshatra": "Ashlesha",
+      "nakshatra_no": 9,
+      "nakshatra_id": 9,
+      "nakshatra_lord": "Mercury",
+      "nakshatra_pada": 4,
+      "house": 3,
+      "is_combust": false,
+      "is_planet_set": false,
+      "degrees": 27,
+      "minutes": 59,
+      "seconds": 20
+    }
+  },
+  {
+    "name": "Panchang",
+    "path": "panchang/panchang",
+    "va_keys": [
+      "advanced_details",
+      "ayanamsa",
+      "date",
+      "day",
+      "gulika",
+      "karana",
+      "moon_position",
+      "nakshatra",
+      "rahukaal",
+      "rasi",
+      "sun_position",
+      "tithi",
+      "yamakanta",
+      "yoga"
+    ],
+    "local_keys": [
+      "advanced_details",
+      "ayanamsa",
+      "date",
+      "day",
+      "gulika",
+      "karana",
+      "moon_position",
+      "nakshatra",
+      "rahukaal",
+      "rasi",
+      "sun_position",
+      "sunrise",
+      "sunset",
+      "tithi",
+      "yamakanta",
+      "yoga"
+    ],
+    "missing_in_local": [],
+    "extra_in_local": [
+      "sunrise",
+      "sunset"
+    ],
+    "va_sample": {
+      "day": {
+        "name": "Sunday"
+      },
+      "tithi": {
+        "name": "Shasti",
+        "number": 6,
+        "next_tithi": "Sapthami",
+        "type": "Shukla",
+        "diety": "Subramanya",
+        "start": "Sat Nov 14 2026 10:59:02 PM",
+        "end": "Mon Nov 16 2026 1:36:13 AM",
+        "meaning": "Sixth day after Amavasya (new moon) or Purnima (full moon).",
+        "special": "Good for work related to health and well-being."
+      },
+      "nakshatra": {
+        "pada": 3,
+        "name": "UttaraShadha",
+        "number": 21,
+        "lord": "Sun",
+        "diety": "Visvedevas",
+        "start": "Sat Nov 14 2026 7:59:20 PM",
+        "next_nakshatra": "Sravana",
+        "end": "Sun Nov 15 2026 11:03:52 PM",
+        "auspicious_disha": [
+          "North",
+          "South",
+          "West"
+        ],
+        "meaning": "Latter of the invincible ones. Associated with accomplishment, success, and victory.",
+        "special": "Good for activities that involve accomplishment and victory.",
+        "summary": "This nakshatra is of a mixed quality. Good for immediate actions, competition, work with metals. It is suitable to perform the routine activities, day-to-day duties, but it is not recommended to start new important deeds. Consult an astrologer for more information"
+      },
+      "karana": {
+        "name": "Taitula",
+        "number": 4,
+        "type": "Benefic",
+        "lord": "Buddha",
+        "diety": "Aryamaan/Vishwakarman",
+        "start": "Sun Nov 15 2026 12:19:03 PM",
+        "end": "Mon Nov 16 2026 1:36:13 AM",
+        "special": "Good time to heavy lifting activities, construction related works, helping women and children",
+        "next_karana": "Garaja"
+      },
+      "yoga": {
+        "name": "Ganda",
+        "number": 10,
+        "start": "Sun Nov 15 2026 5:56:23 AM",
+        "end": "Mon Nov 16 2026 6:50:03 AM",
+        "next_yoga": "Vridhi",
+        "meaning": "Junction. Associated with changes, transitions, and new beginnings.",
+        "special": "Good for activities related to transitions and new beginnings."
+      },
+      "ayanamsa": {
+        "name": "24 14'8\"",
+        "number": 24.235490117744778
+      },
+      "rasi": {
+        "name": "Capricorn"
+      },
+      "sun_position": {
+        "zodiac": "Libra",
+        "nakshatra": "Vishakha",
+        "rasi_no": 7,
+        "nakshatra_no": 15,
+        "sun_degree_at_rise": 208.70572517671215
+      },
+      "moon_position": {
+        "moon_degree": 274.78800682403494
+      },
+      "advanced_details": {
+        "sun_rise": "6:44:49 AM",
+        "sun_set": "5:29:22 PM",
+        "moon_rise": "11:42:17 AM",
+        "moon_set": "10:25:34 PM",
+        "next_full_moon": "Tue Nov 24 2026",
+        "next_new_moon": "Wed Dec 09 2026",
+        "masa": {
+          "amanta_number": 8,
+          "amanta_date": 6,
+          "amanta_name": "Kartika",
+          "alternate_amanta_name": "krittikai",
+          "amanta_start": "Mon Nov 09 2026",
+          "amanta_end": "Wed Dec 09 2026",
+          "adhik_maasa": false,
+          "ayana": "Dakshinayana",
+          "real_ayana": "Dakshinayana",
+          "tamil_month_num": 7,
+          "tamil_month": "aipassi",
+          "tamil_day": 29,
+          "purnimanta_date": 21,
+          "purnimanta_number": 8,
+          "purnimanta_name": "Kartika",
+          "alternate_purnimanta_name": "krittikai",
+          "purnimanta_start": "Mon Oct 26 2026",
+          "purnimanta_end": "Tue Nov 24 2026",
+          "moon_phase": "63/360",
+          "paksha": "Shukla Paksha",
+          "ritu": "Hemant",
+          "ritu_tamil": "Munpani"
+        },
+        "moon_yogini_nivas": "West",
+        "ahargana": 1872894.2811270002,
+        "years": {
+          "kali": 5127,
+          "saka": 1948,
+          "vikram_samvaat": 2083,
+          "kali_samvaat_number": 41,
+          "kali_samvaat_name": "Plavanga",
+          "vikram_samvaat_number": 53,
+          "vikram_samvaat_name": "Siddharthi",
+          "saka_samvaat_number": 40,
+          "saka_samvaat_name": "Parabhava"
+        },
+        "vaara": "Ravi vaara",
+        "disha_shool": "East",
+        "abhijit_muhurta": {
+          "start": "11:43:05 AM",
+          "end": "12:31:05 PM"
+        }
+      },
+      "rahukaal": "04:08 PM to 05:28 PM",
+      "gulika": "02:47 PM to 04:08 PM",
+      "yamakanta": "12:06 PM to 01:27 PM",
+      "date": "Sun Nov 15 2026"
+    },
+    "loc_sample": {
+      "day": {
+        "name": "Sunday"
+      },
+      "tithi": {
+        "name": "Shashthi",
+        "number": 6,
+        "type": "Shukla",
+        "diety": "Vishnu",
+        "meaning": "Shukla phase lunar day 6",
+        "special": "Auspicious for spiritual, intellectual and religious endeavors."
+      },
+      "nakshatra": {
+        "pada": 3,
+        "name": "Uttara Ashadha",
+        "number": 21,
+        "lord": "Sun",
+        "diety": "Visvedevas"
+      },
+      "karana": {
+        "name": "Kaulava",
+        "number": 11,
+        "type": "Benefic",
+        "lord": "Mars"
+      },
+      "yoga": {
+        "name": "Ganda",
+        "number": 10
+      },
+      "ayanamsa": {
+        "name": "24 13'57\"",
+        "number": 24.232478
+      },
+      "rasi": {
+        "name": "Capricorn"
+      },
+      "sun_position": {
+        "zodiac": "Libra",
+        "rasi_no": 7,
+        "sun_degree_at_rise": 208.6685
+      },
+      "moon_position": {
+        "moon_degree": 274.3344
+      },
+      "advanced_details": {
+        "sun_rise": "06:43:19 AM",
+        "sun_set": "05:27:50 PM",
+        "vaara": "Sunday vaara",
+        "abhijit_muhurta": {
+          "start": "11:44:05 AM",
+          "end": "12:27:03 PM"
+        }
+      },
+      "rahukaal": "04:07 PM to 05:27 PM",
+      "gulika": "02:46 PM to 04:07 PM",
+      "yamakanta": "12:05 PM to 01:26 PM",
+      "date": "Sun Nov 15 2026",
+      "sunrise": "06:43:19 AM",
+      "sunset": "05:27:50 PM"
+    }
+  },
+  {
+    "name": "Ashtakvarga",
+    "path": "horoscope/ashtakvarga",
+    "va_keys": [
+      "ashtakvarga_order",
+      "ashtakvarga_points",
+      "ashtakvarga_total"
+    ],
+    "local_keys": [
+      "ashtakvarga_order",
+      "ashtakvarga_points",
+      "ashtakvarga_total"
+    ],
+    "missing_in_local": [],
+    "extra_in_local": [],
+    "va_sample": {
+      "ashtakvarga_order": [
+        "Sun",
+        "Moon",
+        "Mars",
+        "Mercury",
+        "Jupiter",
+        "Venus",
+        "Saturn",
+        "Ascendant"
+      ],
+      "ashtakvarga_points": [
+        [
+          6,
+          4,
+          4,
+          4,
+          4,
+          3,
+          3,
+          1,
+          4,
+          4,
+          5,
+          6
+        ],
+        [
+          6,
+          6,
+          0,
+          5,
+          2,
+          6,
+          5,
+          4,
+          3,
+          5,
+          4,
+          3
+        ],
+        [
+          3,
+          6,
+          2,
+          4,
+          1,
+          5,
+          2,
+          2,
+          5,
+          2,
+          3,
+          4
+        ],
+        [
+          4,
+          7,
+          4,
+          4,
+          5,
+          4,
+          4,
+          3,
+          5,
+          2,
+          5,
+          7
+        ],
+        [
+          5,
+          6,
+          3,
+          4,
+          6,
+          4,
+          4,
+          6,
+          5,
+          5,
+          2,
+          6
+        ],
+        [
+          3,
+          8,
+          4,
+          4,
+          5,
+          5,
+          4,
+          5,
+          2,
+          1,
+          6,
+          5
+        ],
+        [
+          3,
+          7,
+          2,
+          2,
+          4,
+          3,
+          3,
+          2,
+          4,
+          1,
+          4,
+          4
+        ],
+        [
+          6,
+          5,
+          4,
+          5,
+          4,
+          4,
+          6,
+          3,
+          4,
+          1,
+          4,
+          4
+        ]
+      ],
+      "ashtakvarga_total": [
+        30,
+        44,
+        19,
+        27,
+        27,
+        30,
+        25,
+        23,
+        28,
+        20,
+        29,
+        35
+      ]
+    },
+    "loc_sample": {
+      "ashtakvarga_order": [
+        "Sun",
+        "Moon",
+        "Mars",
+        "Mercury",
+        "Jupiter",
+        "Venus",
+        "Saturn",
+        "Ascendant"
+      ],
+      "ashtakvarga_points": [
+        [
+          6,
+          4,
+          4,
+          4,
+          4,
+          3,
+          3,
+          1,
+          4,
+          4,
+          5,
+          6
+        ],
+        [
+          6,
+          6,
+          0,
+          5,
+          2,
+          6,
+          5,
+          4,
+          3,
+          5,
+          4,
+          3
+        ],
+        [
+          3,
+          6,
+          2,
+          4,
+          1,
+          5,
+          2,
+          2,
+          5,
+          2,
+          3,
+          4
+        ],
+        [
+          4,
+          7,
+          4,
+          4,
+          5,
+          4,
+          4,
+          3,
+          5,
+          2,
+          5,
+          7
+        ],
+        [
+          5,
+          6,
+          3,
+          4,
+          6,
+          4,
+          4,
+          6,
+          5,
+          5,
+          2,
+          6
+        ],
+        [
+          3,
+          8,
+          4,
+          4,
+          5,
+          5,
+          4,
+          5,
+          2,
+          1,
+          6,
+          5
+        ],
+        [
+          3,
+          7,
+          2,
+          2,
+          4,
+          3,
+          3,
+          2,
+          4,
+          1,
+          4,
+          4
+        ],
+        [
+          6,
+          5,
+          4,
+          5,
+          4,
+          4,
+          6,
+          3,
+          4,
+          1,
+          4,
+          4
+        ]
+      ],
+      "ashtakvarga_total": [
+        30,
+        44,
+        19,
+        27,
+        27,
+        30,
+        25,
+        23,
+        28,
+        20,
+        29,
+        35
+      ]
+    }
+  }
+]

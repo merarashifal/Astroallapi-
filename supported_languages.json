@@ -1,0 +1,146 @@
+{
+  "en": {
+    "status": 200,
+    "sun_name": "Su",
+    "sun_full_name": "Sun",
+    "sun_zodiac": "Cancer",
+    "basic_avastha": "Mritya",
+    "lord_status": "Benefic"
+  },
+  "hi": {
+    "status": 200,
+    "sun_name": "सूर्य",
+    "sun_full_name": "सूर्य",
+    "sun_zodiac": "कर्क",
+    "basic_avastha": "मृत्यु",
+    "lord_status": "लाभकारी"
+  },
+  "ta": {
+    "status": 200,
+    "sun_name": "சூ",
+    "sun_full_name": "சூரியன்",
+    "sun_zodiac": "கடகம்",
+    "basic_avastha": "மிருத்யு",
+    "lord_status": "அநுகூலம்"
+  },
+  "te": {
+    "status": 200,
+    "sun_name": "సూ",
+    "sun_full_name": "సూర్యుడు",
+    "sun_zodiac": "కర్కాటకం",
+    "basic_avastha": "మృత్యు",
+    "lord_status": "శుభ"
+  },
+  "kn": {
+    "status": 400,
+    "sun_name": null,
+    "sun_full_name": null,
+    "sun_zodiac": null,
+    "basic_avastha": null,
+    "lord_status": null
+  },
+  "ml": {
+    "status": 200,
+    "sun_name": "സൂ",
+    "sun_full_name": "സൂര്യന്‍",
+    "sun_zodiac": "കര്‍ക്കിടകം",
+    "basic_avastha": "മൃത്യു",
+    "lord_status": "പുണ്യം"
+  },
+  "mr": {
+    "status": 200,
+    "sun_name": "सु",
+    "sun_full_name": "सूर्य",
+    "sun_zodiac": "कर्क",
+    "basic_avastha": "मृत्यु",
+    "lord_status": "लाभकारी"
+  },
+  "bn": {
+    "status": 400,
+    "sun_name": null,
+    "sun_full_name": null,
+    "sun_zodiac": null,
+    "basic_avastha": null,
+    "lord_status": null
+  },
+  "gu": {
+    "status": 200,
+    "sun_name": "સૂ",
+    "sun_full_name": "સૂર્ય",
+    "sun_zodiac": "કર્ક",
+    "basic_avastha": "મૃત્યુ",
+    "lord_status": "લાભક"
+  },
+  "pa": {
+    "status": 400,
+    "sun_name": null,
+    "sun_full_name": null,
+    "sun_zodiac": null,
+    "basic_avastha": null,
+    "lord_status": null
+  },
+  "or": {
+    "status": 400,
+    "sun_name": null,
+    "sun_full_name": null,
+    "sun_zodiac": null,
+    "basic_avastha": null,
+    "lord_status": null
+  },
+  "es": {
+    "status": 400,
+    "sun_name": null,
+    "sun_full_name": null,
+    "sun_zodiac": null,
+    "basic_avastha": null,
+    "lord_status": null
+  },
+  "fr": {
+    "status": 200,
+    "sun_name": "su",
+    "sun_full_name": "soleil",
+    "sun_zodiac": "cancer",
+    "basic_avastha": "mritya",
+    "lord_status": "benefic"
+  },
+  "de": {
+    "status": 200,
+    "sun_name": "So",
+    "sun_full_name": "Sonne",
+    "sun_zodiac": "Krebs",
+    "basic_avastha": "Mritya",
+    "lord_status": "Wohlwollend"
+  },
+  "ru": {
+    "status": 200,
+    "sun_name": "Со",
+    "sun_full_name": "Солнце",
+    "sun_zodiac": "Рак",
+    "basic_avastha": "мритья",
+    "lord_status": "благотворный"
+  },
+  "it": {
+    "status": 200,
+    "sun_name": "So",
+    "sun_full_name": "Sole",
+    "sun_zodiac": "Cancro",
+    "basic_avastha": "Mritya",
+    "lord_status": "Benefico"
+  },
+  "ja": {
+    "status": 200,
+    "sun_name": "タイ",
+    "sun_full_name": "太陽",
+    "sun_zodiac": "蟹座",
+    "basic_avastha": "死",
+    "lord_status": "良い影響"
+  },
+  "zh": {
+    "status": 400,
+    "sun_name": null,
+    "sun_full_name": null,
+    "sun_zodiac": null,
+    "basic_avastha": null,
+    "lord_status": null
+  }
+}

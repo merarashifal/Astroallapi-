@@ -1,0 +1,3934 @@
+{
+  "panchang/panchang": {
+    "en": {
+      "day": {
+        "name": "Wednesday"
+      },
+      "tithi": {
+        "name": "Ekadasi",
+        "number": 26,
+        "next_tithi": "Dvadasi",
+        "type": "Krishna",
+        "diety": "Kubera",
+        "start": "Wed May 24 1995 4:49:55 AM",
+        "end": "Thu May 25 1995 6:00:54 AM",
+        "meaning": "Eleventh day after Purnima (full moon).",
+        "special": "Good for work related to spiritual practices and seeking blessings."
+      },
+      "nakshatra": {
+        "pada": 3,
+        "name": "UttaraBhadra",
+        "number": 26,
+        "lord": "Saturn",
+        "diety": "Ahirbudhnya",
+        "start": "Tue May 23 1995 6:50:15 PM",
+        "next_nakshatra": "Revati",
+        "end": "Wed May 24 1995 8:26:09 PM",
+        "auspicious_disha": [
+          "South",
+          "East"
+        ],
+        "meaning": "Latter happy feet. Associated with sacrifice, service, and dedication.",
+        "special": "Good for activities that involve sacrifice and service.",
+        "summary": "This nakshatra is of a mixed quality. Good for immediate actions, competition, work with metals. It is suitable to perform the routine activities, day-to-day duties, but it is not recommended to start new important deeds. Consult an astrologer for more information"
+      },
+      "karana": {
+        "name": "Bawa",
+        "number": 1,
+        "type": "Benefic",
+        "lord": "Surya",
+        "diety": "Indra",
+        "start": "Wed May 24 1995 4:49:55 AM",
+        "end": "Wed May 24 1995 5:21:14 PM",
+        "special": "Good for any development projects, expansion, display of strength",
+        "next_karana": "Balava"
+      },
+      "yoga": {
+        "name": "Prithi",
+        "number": 2,
+        "start": "Tue May 23 1995 10:02:27 PM",
+        "end": "Wed May 24 1995 9:51:28 PM",
+        "next_yoga": "Ayushman",
+        "meaning": "Affection. Associated with love, harmony, and affection.",
+        "special": "Good for activities that involve love and harmony."
+      },
+      "ayanamsa": {
+        "name": "23 47'45\"",
+        "number": 23.795811566327092
+      },
+      "rasi": {
+        "name": "Pisces"
+      },
+      "sun_position": {
+        "zodiac": "Taurus",
+        "nakshatra": "Krittika",
+        "rasi_no": 2,
+        "nakshatra_no": 2,
+        "sun_degree_at_rise": 38.80250355235397
+      },
+      "moon_position": {
+        "moon_degree": 341.5269850194097
+      },
+      "advanced_details": {
+        "sun_rise": "5:27:39 AM",
+        "sun_set": "7:11:10 PM",
+        "moon_rise": "2:42:08 AM",
+        "moon_set": "2:50:02 PM",
+        "next_full_moon": "Tue Jun 13 1995",
+        "next_new_moon": "Mon May 29 1995",
+        "masa": {
+          "amanta_number": 2,
+          "amanta_date": 26,
+          "amanta_name": "Vaisakha",
+          "alternate_amanta_name": "Vaigasi",
+          "amanta_start": "Sat Apr 29 1995",
+          "amanta_end": "Mon May 29 1995",
+          "adhik_maasa": false,
+          "ayana": "Uttrayana",
+          "real_ayana": "Uttrayana",
+          "tamil_month_num": 2,
+          "tamil_month": "vaigasi",
+          "tamil_day": 9,
+          "purnimanta_date": 11,
+          "purnimanta_number": 2,
+          "purnimanta_name": "Vaisakha",
+          "alternate_purnimanta_name": "Vaigasi",
+          "purnimanta_start": "Sun May 14 1995",
+          "purnimanta_end": "Tue Jun 13 1995",
+          "moon_phase": "300/360",
+          "paksha": "Krishna Paksha",
+          "ritu": "Grishma",
+          "ritu_tamil": "Muthuvenil"
+        },
+        "moon_yogini_nivas": "South-East",
+        "ahargana": 1861396.2275430001,
+        "years": {
+          "kali": 5096,
+          "saka": 1917,
+          "vikram_samvaat": 2052,
+          "kali_samvaat_number": 10,
+          "kali_samvaat_name": "Dhatri",
+          "vikram_samvaat_number": 22,
+          "vikram_samvaat_name": "Sarvadhari",
+          "saka_samvaat_number": 9,
+          "saka_samvaat_name": "Yuva"
+        },
+        "vaara": "Budh vaara",
+        "disha_shool": "South",
+        "abhijit_muhurta": {
+          "start": "11:55:25 AM",
+          "end": "12:43:25 PM"
+        }
+      },
+      "rahukaal": "12:19 PM to 02:02 PM",
+      "gulika": "10:36 AM to 12:19 PM",
+      "yamakanta": "07:10 AM to 08:53 AM",
+      "date": "Wed May 24 1995"
+    },
+    "hi": {
+      "day": {
+        "name": "बुद्ध"
+      },
+      "tithi": {
+        "name": "एकादशी",
+        "number": 26,
+        "next_tithi": "द्वादशी",
+        "type": "कृष्ण",
+        "diety": "कुबेर",
+        "start": "बुद्ध मई 24 1995 बहुत सवेरे 4:49 बजे",
+        "end": "गुरु मई 25 1995 सुबह 6:00 बजे",
+        "meaning": "पूर्णिमा (पूर्णिमा) के ग्यारहवें दिन",
+        "special": "भद्र तिथि"
+      },
+      "nakshatra": {
+        "pada": 3,
+        "name": "उत्तराभाद्रपद",
+        "number": 26,
+        "lord": "शनि",
+        "diety": "अहिरबुधन्य",
+        "start": "मंगल मई 23 1995 शाम 6:50 बजे",
+        "next_nakshatra": "रेवती",
+        "end": "बुद्ध मई 24 1995 शाम 8:26 बजे",
+        "auspicious_disha": [
+          "दक्षिण",
+          "पूर्व"
+        ],
+        "meaning": "बाद वाले खुश पैर। त्याग, सेवा और समर्पण से जुड़े।",
+        "special": "अधोमुख नक्षत्र",
+        "summary": "यह नक्षत्र मिश्रित गुणवत्ता का है। तत्काल कार्यों, प्रतिस्पर्धा, धातुओं के साथ काम के लिए अच्छा है। यह नियमित गतिविधियों, दैनिक कर्तव्यों को करने के लिए उपयुक्त है, लेकिन नए महत्वपूर्ण कार्य शुरू करने की सिफारिश नहीं की जाती है। अधिक जानकारी के लिए ज्योतिषी से परामर्श करें।"
+      },
+      "karana": {
+        "name": "बव",
+        "number": 1,
+        "type": "लाभकारी",
+        "lord": "सूर्य",
+        "diety": "इंद्र",
+        "start": "बुद्ध मई 24 1995 बहुत सवेरे 4:49 बजे",
+        "end": "बुद्ध मई 24 1995 शाम 5:21 बजे",
+        "special": "सीखने, सिखाने, दान करने और धार्मिक गतिविधियों के लिए समय",
+        "next_karana": "बालव"
+      },
+      "yoga": {
+        "name": "प्रीति",
+        "number": 2,
+        "start": "मंगल मई 23 1995 रात 10:02 बजे",
+        "end": "बुद्ध मई 24 1995 रात 9:51 बजे",
+        "next_yoga": "आयुष्मान",
+        "meaning": "स्नेह। प्यार, सद्भाव और स्नेह से जुड़ा हुआ।",
+        "special": "उन गतिविधियों के लिए अच्छा है जिनमें प्रेम और सद्भाव शामिल है।"
+      },
+      "ayanamsa": {
+        "name": "23 47'45\"",
+        "number": 23.795811566327092
+      },
+      "rasi": {
+        "name": "मीन"
+      },
+      "sun_position": {
+        "zodiac": "वृषभ",
+        "nakshatra": "कृत्तिका",
+        "rasi_no": 2,
+        "nakshatra_no": 2,
+        "sun_degree_at_rise": 38.80250355235397
+      },
+      "moon_position": {
+        "moon_degree": 341.5269850194097
+      },
+      "advanced_details": {
+        "sun_rise": "बहुत सवेरे 5:27 बजे",
+        "sun_set": "शाम 7:11 बजे",
+        "moon_rise": "रात 2:42 बजे",
+        "moon_set": "दोपहर 2:50 बजे",
+        "next_full_moon": "मंगल जून 13 1995 ",
+        "next_new_moon": "सोम मई 29 1995 ",
+        "masa": {
+          "amanta_number": 2,
+          "amanta_date": 26,
+          "amanta_name": "वैशाख ",
+          "alternate_amanta_name": " वैगसी",
+          "amanta_start": "शनि अप्रैल 29 1995 ",
+          "amanta_end": "सोम मई 29 1995 ",
+          "adhik_maasa": false,
+          "ayana": "उत्तरायण",
+          "real_ayana": "उत्तरायण",
+          "tamil_month_num": 2,
+          "tamil_month": "वैगासी",
+          "tamil_day": 9,
+          "purnimanta_date": 11,
+          "purnimanta_number": 2,
+          "purnimanta_name": "वैशाख ",
+          "alternate_purnimanta_name": " वैगसी",
+          "purnimanta_start": "रवि मई 14 1995 ",
+          "purnimanta_end": "मंगल जून 13 1995 ",
+          "moon_phase": "300/360",
+          "paksha": "कृष्ण पक्ष",
+          "ritu": "ग्रिश्मा",
+          "ritu_tamil": "मुथुवेनिल"
+        },
+        "moon_yogini_nivas": "दक्षिण-पूर्व",
+        "ahargana": 1861396.2275430001,
+        "years": {
+          "kali": 5096,
+          "saka": 1917,
+          "vikram_samvaat": 2052,
+          "kali_samvaat_number": 10,
+          "kali_samvaat_name": "धात्री",
+          "vikram_samvaat_number": 22,
+          "vikram_samvaat_name": "सर्वधारी",
+          "saka_samvaat_number": 9,
+          "saka_samvaat_name": "युवा"
+        },
+        "vaara": "बुद्ध वार",
+        "disha_shool": "दक्षिण",
+        "abhijit_muhurta": {
+          "start": "सुबह 11:55 बजे",
+          "end": "दोपहर 12:43 बजे"
+        }
+      },
+      "rahukaal": "दोपहर 12:19 बजे प्रथम  दोपहर 2:02 बजे  तक",
+      "gulika": "सुबह 10:36 बजे प्रथम  दोपहर 12:19 बजे  तक",
+      "yamakanta": "सुबह 7:10 बजे प्रथम  सुबह 8:53 बजे  तक",
+      "date": "बुद्ध मई 24 1995 "
+    }
+  },
+  "panchang/choghadiya-muhurta": {
+    "en": {
+      "day": [
+        {
+          "start": "Wed May 24 1995 5:27:39 AM",
+          "end": "Wed May 24 1995 7:10:36 AM",
+          "muhurat": "Labh",
+          "type": "Auspicious"
+        },
+        {
+          "start": "Wed May 24 1995 7:10:36 AM",
+          "end": "Wed May 24 1995 8:53:32 AM",
+          "muhurat": "Amrit",
+          "type": "Auspicious"
+        },
+        {
+          "start": "Wed May 24 1995 8:53:32 AM",
+          "end": "Wed May 24 1995 10:36:28 AM",
+          "muhurat": "Kaal",
+          "type": "Inauspicious"
+        },
+        {
+          "start": "Wed May 24 1995 10:36:28 AM",
+          "end": "Wed May 24 1995 12:19:25 PM",
+          "muhurat": "Shubh",
+          "type": "Auspicious"
+        },
+        {
+          "start": "Wed May 24 1995 12:19:25 PM",
+          "end": "Wed May 24 1995 2:02:21 PM",
+          "muhurat": "Rog",
+          "type": "Inauspicious"
+        },
+        {
+          "start": "Wed May 24 1995 2:02:21 PM",
+          "end": "Wed May 24 1995 3:45:17 PM",
+          "muhurat": "Udveg",
+          "type": "Inauspicious"
+        },
+        {
+          "start": "Wed May 24 1995 3:45:17 PM",
+          "end": "Wed May 24 1995 5:28:14 PM",
+          "muhurat": "Chal",
+          "type": "Good"
+        },
+        {
+          "start": "Wed May 24 1995 5:28:14 PM",
+          "end": "Wed May 24 1995 7:11:10 PM",
+          "muhurat": "Labh",
+          "type": "Auspicious"
+        }
+      ],
+      "night": [
+        {
+          "start": "Wed May 24 1995 7:11:10 PM",
+          "end": "Wed May 24 1995 8:28:11 PM",
+          "muhurat": "Udveg",
+          "type": "Inauspicious"
+        },
+        {
+          "start": "Wed May 24 1995 8:28:11 PM",
+          "end": "Wed May 24 1995 9:45:12 PM",
+          "muhurat": "Shubh",
+          "type": "Auspicious"
+        },
+        {
+          "start": "Wed May 24 1995 9:45:12 PM",
+          "end": "Wed May 24 1995 11:02:13 PM",
+          "muhurat": "Amrit",
+          "type": "Auspicious"
+        },
+        {
+          "start": "Wed May 24 1995 11:02:13 PM",
+          "end": "Thu May 25 1995 12:19:13 AM",
+          "muhurat": "Chal",
+          "type": "Good"
+        },
+        {
+          "start": "Thu May 25 1995 12:19:13 AM",
+          "end": "Thu May 25 1995 1:36:14 AM",
+          "muhurat": "Rog",
+          "type": "Inauspicious"
+        },
+        {
+          "start": "Thu May 25 1995 1:36:14 AM",
+          "end": "Thu May 25 1995 2:53:15 AM",
+          "muhurat": "Kaal",
+          "type": "Inauspicious"
+        },
+        {
+          "start": "Thu May 25 1995 2:53:15 AM",
+          "end": "Thu May 25 1995 4:10:16 AM",
+          "muhurat": "Labh",
+          "type": "Auspicious"
+        },
+        {
+          "start": "Thu May 25 1995 4:10:16 AM",
+          "end": "Thu May 25 1995 5:27:16 AM",
+          "muhurat": "Udveg",
+          "type": "Inauspicious"
+        }
+      ],
+      "day_of_week": "Thursday"
+    },
+    "hi": {
+      "day": [
+        {
+          "start": "बुद्ध मई 24 1995 बहुत सवेरे 5:27 बजे",
+          "end": "बुद्ध मई 24 1995 सुबह 7:10 बजे",
+          "muhurat": "लाभ",
+          "type": "शुभ"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 सुबह 7:10 बजे",
+          "end": "बुद्ध मई 24 1995 सुबह 8:53 बजे",
+          "muhurat": "अमृत",
+          "type": "शुभ"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 सुबह 8:53 बजे",
+          "end": "बुद्ध मई 24 1995 सुबह 10:36 बजे",
+          "muhurat": "काल",
+          "type": "अशुभ"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 सुबह 10:36 बजे",
+          "end": "बुद्ध मई 24 1995 दोपहर 12:19 बजे",
+          "muhurat": "शुभ",
+          "type": "शुभ"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 दोपहर 12:19 बजे",
+          "end": "बुद्ध मई 24 1995 दोपहर 2:02 बजे",
+          "muhurat": "रोग",
+          "type": "अशुभ"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 दोपहर 2:02 बजे",
+          "end": "बुद्ध मई 24 1995 दोपहर 3:45 बजे",
+          "muhurat": "उदवेग",
+          "type": "अशुभ"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 दोपहर 3:45 बजे",
+          "end": "बुद्ध मई 24 1995 शाम 5:28 बजे",
+          "muhurat": "चल",
+          "type": "अच्छा"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 शाम 5:28 बजे",
+          "end": "बुद्ध मई 24 1995 शाम 7:11 बजे",
+          "muhurat": "लाभ",
+          "type": "शुभ"
+        }
+      ],
+      "night": [
+        {
+          "start": "बुद्ध मई 24 1995 शाम 7:11 बजे",
+          "end": "बुद्ध मई 24 1995 शाम 8:28 बजे",
+          "muhurat": "उदवेग",
+          "type": "अशुभ"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 शाम 8:28 बजे",
+          "end": "बुद्ध मई 24 1995 रात 9:45 बजे",
+          "muhurat": "शुभ",
+          "type": "शुभ"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 रात 9:45 बजे",
+          "end": "बुद्ध मई 24 1995 रात 11:02 बजे",
+          "muhurat": "अमृत",
+          "type": "शुभ"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 रात 11:02 बजे",
+          "end": "गुरु मई 25 1995 रात 12:19 बजे",
+          "muhurat": "चल",
+          "type": "अच्छा"
+        },
+        {
+          "start": "गुरु मई 25 1995 रात 12:19 बजे",
+          "end": "गुरु मई 25 1995 रात 1:36 बजे",
+          "muhurat": "रोग",
+          "type": "अशुभ"
+        },
+        {
+          "start": "गुरु मई 25 1995 रात 1:36 बजे",
+          "end": "गुरु मई 25 1995 रात 2:53 बजे",
+          "muhurat": "काल",
+          "type": "अशुभ"
+        },
+        {
+          "start": "गुरु मई 25 1995 रात 2:53 बजे",
+          "end": "गुरु मई 25 1995 बहुत सवेरे 4:10 बजे",
+          "muhurat": "लाभ",
+          "type": "शुभ"
+        },
+        {
+          "start": "गुरु मई 25 1995 बहुत सवेरे 4:10 बजे",
+          "end": "गुरु मई 25 1995 बहुत सवेरे 5:27 बजे",
+          "muhurat": "उदवेग",
+          "type": "अशुभ"
+        }
+      ],
+      "day_of_week": "गुरु वार"
+    }
+  },
+  "panchang/choghadiya": {
+    "en": "HTTP Error 404: Not Found",
+    "hi": "HTTP Error 404: Not Found"
+  },
+  "panchang/hora-muhurta": {
+    "en": {
+      "horas": [
+        {
+          "start": "Wed May 24 1995 5:27:39 AM",
+          "end": "Wed May 24 1995 6:36:17 AM",
+          "hora": "Mercury",
+          "benefits": "Great time to start a business, accounting,finances and starting education. One can take up commiunication and media sessions during this time",
+          "lucky_gem": "Emerald"
+        },
+        {
+          "start": "Wed May 24 1995 6:36:17 AM",
+          "end": "Wed May 24 1995 7:44:54 AM",
+          "hora": "Moon",
+          "benefits": "Good time to start any new task, social services, gardening and maintainence",
+          "lucky_gem": "Pearl"
+        },
+        {
+          "start": "Wed May 24 1995 7:44:54 AM",
+          "end": "Wed May 24 1995 8:53:32 AM",
+          "hora": "Saturn",
+          "benefits": "Good time to indulge in heavy machinery, construction efforts, judiciary, farming and mining",
+          "lucky_gem": "Blue Sapphire/Amethyst/Hessonite"
+        },
+        {
+          "start": "Wed May 24 1995 8:53:32 AM",
+          "end": "Wed May 24 1995 10:02:10 AM",
+          "hora": "Jupiter",
+          "benefits": "Auspicious for marriage, education, wisdom, meeting with high dignitaries, purchasing of clothes. This is a great time to mentor people",
+          "lucky_gem": "yellow sapphire"
+        },
+        {
+          "start": "Wed May 24 1995 10:02:10 AM",
+          "end": "Wed May 24 1995 11:10:47 AM",
+          "hora": "Mars",
+          "benefits": "New business, judicial efforts, army training/actions, administrative efforts, purchasing properties and political arguments can be done during this period",
+          "lucky_gem": "Coral/Cat's eye"
+        },
+        {
+          "start": "Wed May 24 1995 11:10:47 AM",
+          "end": "Wed May 24 1995 12:19:25 PM",
+          "hora": "Sun",
+          "benefits": "Good time for job application, new campaign, political efforts and starting new task ",
+          "lucky_gem": "Ruby"
+        },
+        {
+          "start": "Wed May 24 1995 12:19:25 PM",
+          "end": "Wed May 24 1995 1:28:02 PM",
+          "hora": "Venus",
+          "benefits": "Auspicious time for starting fine arts such as art, music and dance. Good time to start modelling, purchase jewellery, luxury items and start a romantic relationship .",
+          "lucky_gem": "Opal/Diamond"
+        },
+        {
+          "start": "Wed May 24 1995 1:28:02 PM",
+          "end": "Wed May 24 1995 2:36:40 PM",
+          "hora": "Mercury",
+          "benefits": "Great time to start a business, accounting,finances and starting education. One can take up commiunication and media sessions during this time",
+          "lucky_gem": "Emerald"
+        },
+        {
+          "start": "Wed May 24 1995 2:36:40 PM",
+          "end": "Wed May 24 1995 3:45:17 PM",
+          "hora": "Moon",
+          "benefits": "Good time to start any new task, social services, gardening and maintainence",
+          "lucky_gem": "Pearl"
+        },
+        {
+          "start": "Wed May 24 1995 3:45:17 PM",
+          "end": "Wed May 24 1995 4:53:55 PM",
+          "hora": "Saturn",
+          "benefits": "Good time to indulge in heavy machinery, construction efforts, judiciary, farming and mining",
+          "lucky_gem": "Blue Sapphire/Amethyst/Hessonite"
+        },
+        {
+          "start": "Wed May 24 1995 4:53:55 PM",
+          "end": "Wed May 24 1995 6:02:33 PM",
+          "hora": "Jupiter",
+          "benefits": "Auspicious for marriage, education, wisdom, meeting with high dignitaries, purchasing of clothes. This is a great time to mentor people",
+          "lucky_gem": "yellow sapphire"
+        },
+        {
+          "start": "Wed May 24 1995 6:02:33 PM",
+          "end": "Wed May 24 1995 7:11:10 PM",
+          "hora": "Mars",
+          "benefits": "New business, judicial efforts, army training/actions, administrative efforts, purchasing properties and political arguments can be done during this period",
+          "lucky_gem": "Coral/Cat's eye"
+        },
+        {
+          "start": "Wed May 24 1995 7:11:10 PM",
+          "end": "Wed May 24 1995 8:02:31 PM",
+          "hora": "Sun",
+          "benefits": "Good time for job application, new campaign, political efforts and starting new task ",
+          "lucky_gem": "Ruby"
+        },
+        {
+          "start": "Wed May 24 1995 8:02:31 PM",
+          "end": "Wed May 24 1995 8:53:51 PM",
+          "hora": "Venus",
+          "benefits": "Auspicious time for starting fine arts such as art, music and dance. Good time to start modelling, purchase jewellery, luxury items and start a romantic relationship .",
+          "lucky_gem": "Opal/Diamond"
+        },
+        {
+          "start": "Wed May 24 1995 8:53:51 PM",
+          "end": "Wed May 24 1995 9:45:12 PM",
+          "hora": "Mercury",
+          "benefits": "Great time to start a business, accounting,finances and starting education. One can take up commiunication and media sessions during this time",
+          "lucky_gem": "Emerald"
+        },
+        {
+          "start": "Wed May 24 1995 9:45:12 PM",
+          "end": "Wed May 24 1995 10:36:32 PM",
+          "hora": "Moon",
+          "benefits": "Good time to start any new task, social services, gardening and maintainence",
+          "lucky_gem": "Pearl"
+        },
+        {
+          "start": "Wed May 24 1995 10:36:32 PM",
+          "end": "Wed May 24 1995 11:27:53 PM",
+          "hora": "Saturn",
+          "benefits": "Good time to indulge in heavy machinery, construction efforts, judiciary, farming and mining",
+          "lucky_gem": "Blue Sapphire/Amethyst/Hessonite"
+        },
+        {
+          "start": "Wed May 24 1995 11:27:53 PM",
+          "end": "Thu May 25 1995 12:19:13 AM",
+          "hora": "Jupiter",
+          "benefits": "Auspicious for marriage, education, wisdom, meeting with high dignitaries, purchasing of clothes. This is a great time to mentor people",
+          "lucky_gem": "yellow sapphire"
+        },
+        {
+          "start": "Thu May 25 1995 12:19:13 AM",
+          "end": "Thu May 25 1995 1:10:34 AM",
+          "hora": "Mars",
+          "benefits": "New business, judicial efforts, army training/actions, administrative efforts, purchasing properties and political arguments can be done during this period",
+          "lucky_gem": "Coral/Cat's eye"
+        },
+        {
+          "start": "Thu May 25 1995 1:10:34 AM",
+          "end": "Thu May 25 1995 2:01:54 AM",
+          "hora": "Sun",
+          "benefits": "Good time for job application, new campaign, political efforts and starting new task ",
+          "lucky_gem": "Ruby"
+        },
+        {
+          "start": "Thu May 25 1995 2:01:54 AM",
+          "end": "Thu May 25 1995 2:53:15 AM",
+          "hora": "Venus",
+          "benefits": "Auspicious time for starting fine arts such as art, music and dance. Good time to start modelling, purchase jewellery, luxury items and start a romantic relationship .",
+          "lucky_gem": "Opal/Diamond"
+        },
+        {
+          "start": "Thu May 25 1995 2:53:15 AM",
+          "end": "Thu May 25 1995 3:44:35 AM",
+          "hora": "Mercury",
+          "benefits": "Great time to start a business, accounting,finances and starting education. One can take up commiunication and media sessions during this time",
+          "lucky_gem": "Emerald"
+        },
+        {
+          "start": "Thu May 25 1995 3:44:35 AM",
+          "end": "Thu May 25 1995 4:35:56 AM",
+          "hora": "Moon",
+          "benefits": "Good time to start any new task, social services, gardening and maintainence",
+          "lucky_gem": "Pearl"
+        },
+        {
+          "start": "Thu May 25 1995 4:35:56 AM",
+          "end": "Thu May 25 1995 5:27:16 AM",
+          "hora": "Saturn",
+          "benefits": "Good time to indulge in heavy machinery, construction efforts, judiciary, farming and mining",
+          "lucky_gem": "Blue Sapphire/Amethyst/Hessonite"
+        }
+      ],
+      "day_of_week": "Wednesday"
+    },
+    "hi": {
+      "horas": [
+        {
+          "start": "बुद्ध मई 24 1995 बहुत सवेरे 5:27 बजे",
+          "end": "बुद्ध मई 24 1995 सुबह 6:36 बजे",
+          "hora": "बुध",
+          "benefits": "व्यवसाय, लेखा, वित्त और शिक्षा शुरू करने के लिए बहुत अच्छा समय है। इस समय के दौरान कोई भी संचार और मीडिया सत्र ले सकता है",
+          "lucky_gem": "पन्ना"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 सुबह 6:36 बजे",
+          "end": "बुद्ध मई 24 1995 सुबह 7:44 बजे",
+          "hora": "चंद्रमा",
+          "benefits": "कोई भी नया कार्य, सामाजिक सेवा, बागवानी और रखरखाव शुरू करने का अच्छा समय",
+          "lucky_gem": "मोती"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 सुबह 7:44 बजे",
+          "end": "बुद्ध मई 24 1995 सुबह 8:53 बजे",
+          "hora": "शनि",
+          "benefits": "भारी मशीनरी, निर्माण प्रयासों, न्यायपालिका, खेती और खनन में शामिल होने का अच्छा समय",
+          "lucky_gem": "नीला/नीलम/हेसोनाइट"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 सुबह 8:53 बजे",
+          "end": "बुद्ध मई 24 1995 सुबह 10:02 बजे",
+          "hora": "बृहस्पति",
+          "benefits": "विवाह, शिक्षा, बुद्धि के लिए शुभ, उच्च गणमान्य व्यक्तियों से मिलना, कपड़े खरीदना। लोगों को सलाह देने का यह एक अच्छा समय है",
+          "lucky_gem": "पीला नीलम"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 सुबह 10:02 बजे",
+          "end": "बुद्ध मई 24 1995 सुबह 11:10 बजे",
+          "hora": "मंगल",
+          "benefits": "नया व्यवसाय, न्यायिक प्रयास, सेना प्रशिक्षण/कार्य, प्रशासनिक प्रयास, संपत्ति क्रय और राजनीतिक तर्क इस अवधि के दौरान किए जा सकते हैं",
+          "lucky_gem": "मूंगा/बिल्ली की आंख"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 सुबह 11:10 बजे",
+          "end": "बुद्ध मई 24 1995 दोपहर 12:19 बजे",
+          "hora": "सूर्य",
+          "benefits": "नौकरी आवेदन, नया अभियान, राजनीतिक प्रयास और नया कार्य शुरू करने के लिए अच्छा समय",
+          "lucky_gem": "माणिक"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 दोपहर 12:19 बजे",
+          "end": "बुद्ध मई 24 1995 दोपहर 1:28 बजे",
+          "hora": "शुक्र",
+          "benefits": "कला, संगीत और नृत्य जैसी ललित कलाओं को शुरू करने का शुभ समय। मॉडलिंग शुरू करने, आभूषण, विलासिता की चीजें खरीदने और रोमांटिक रिश्ते शुरू करने का अच्छा समय है।",
+          "lucky_gem": "दूधिया पत्थर/हीरा"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 दोपहर 1:28 बजे",
+          "end": "बुद्ध मई 24 1995 दोपहर 2:36 बजे",
+          "hora": "बुध",
+          "benefits": "व्यवसाय, लेखा, वित्त और शिक्षा शुरू करने के लिए बहुत अच्छा समय है। इस समय के दौरान कोई भी संचार और मीडिया सत्र ले सकता है",
+          "lucky_gem": "पन्ना"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 दोपहर 2:36 बजे",
+          "end": "बुद्ध मई 24 1995 दोपहर 3:45 बजे",
+          "hora": "चंद्रमा",
+          "benefits": "कोई भी नया कार्य, सामाजिक सेवा, बागवानी और रखरखाव शुरू करने का अच्छा समय",
+          "lucky_gem": "मोती"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 दोपहर 3:45 बजे",
+          "end": "बुद्ध मई 24 1995 दोपहर 4:53 बजे",
+          "hora": "शनि",
+          "benefits": "भारी मशीनरी, निर्माण प्रयासों, न्यायपालिका, खेती और खनन में शामिल होने का अच्छा समय",
+          "lucky_gem": "नीला/नीलम/हेसोनाइट"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 दोपहर 4:53 बजे",
+          "end": "बुद्ध मई 24 1995 शाम 6:02 बजे",
+          "hora": "बृहस्पति",
+          "benefits": "विवाह, शिक्षा, बुद्धि के लिए शुभ, उच्च गणमान्य व्यक्तियों से मिलना, कपड़े खरीदना। लोगों को सलाह देने का यह एक अच्छा समय है",
+          "lucky_gem": "पीला नीलम"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 शाम 6:02 बजे",
+          "end": "बुद्ध मई 24 1995 शाम 7:11 बजे",
+          "hora": "मंगल",
+          "benefits": "नया व्यवसाय, न्यायिक प्रयास, सेना प्रशिक्षण/कार्य, प्रशासनिक प्रयास, संपत्ति क्रय और राजनीतिक तर्क इस अवधि के दौरान किए जा सकते हैं",
+          "lucky_gem": "मूंगा/बिल्ली की आंख"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 शाम 7:11 बजे",
+          "end": "बुद्ध मई 24 1995 शाम 8:02 बजे",
+          "hora": "सूर्य",
+          "benefits": "नौकरी आवेदन, नया अभियान, राजनीतिक प्रयास और नया कार्य शुरू करने के लिए अच्छा समय",
+          "lucky_gem": "माणिक"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 शाम 8:02 बजे",
+          "end": "बुद्ध मई 24 1995 शाम 8:53 बजे",
+          "hora": "शुक्र",
+          "benefits": "कला, संगीत और नृत्य जैसी ललित कलाओं को शुरू करने का शुभ समय। मॉडलिंग शुरू करने, आभूषण, विलासिता की चीजें खरीदने और रोमांटिक रिश्ते शुरू करने का अच्छा समय है।",
+          "lucky_gem": "दूधिया पत्थर/हीरा"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 शाम 8:53 बजे",
+          "end": "बुद्ध मई 24 1995 रात 9:45 बजे",
+          "hora": "बुध",
+          "benefits": "व्यवसाय, लेखा, वित्त और शिक्षा शुरू करने के लिए बहुत अच्छा समय है। इस समय के दौरान कोई भी संचार और मीडिया सत्र ले सकता है",
+          "lucky_gem": "पन्ना"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 रात 9:45 बजे",
+          "end": "बुद्ध मई 24 1995 रात 10:36 बजे",
+          "hora": "चंद्रमा",
+          "benefits": "कोई भी नया कार्य, सामाजिक सेवा, बागवानी और रखरखाव शुरू करने का अच्छा समय",
+          "lucky_gem": "मोती"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 रात 10:36 बजे",
+          "end": "बुद्ध मई 24 1995 रात 11:27 बजे",
+          "hora": "शनि",
+          "benefits": "भारी मशीनरी, निर्माण प्रयासों, न्यायपालिका, खेती और खनन में शामिल होने का अच्छा समय",
+          "lucky_gem": "नीला/नीलम/हेसोनाइट"
+        },
+        {
+          "start": "बुद्ध मई 24 1995 रात 11:27 बजे",
+          "end": "गुरु मई 25 1995 रात 12:19 बजे",
+          "hora": "बृहस्पति",
+          "benefits": "विवाह, शिक्षा, बुद्धि के लिए शुभ, उच्च गणमान्य व्यक्तियों से मिलना, कपड़े खरीदना। लोगों को सलाह देने का यह एक अच्छा समय है",
+          "lucky_gem": "पीला नीलम"
+        },
+        {
+          "start": "गुरु मई 25 1995 रात 12:19 बजे",
+          "end": "गुरु मई 25 1995 रात 1:10 बजे",
+          "hora": "मंगल",
+          "benefits": "नया व्यवसाय, न्यायिक प्रयास, सेना प्रशिक्षण/कार्य, प्रशासनिक प्रयास, संपत्ति क्रय और राजनीतिक तर्क इस अवधि के दौरान किए जा सकते हैं",
+          "lucky_gem": "मूंगा/बिल्ली की आंख"
+        },
+        {
+          "start": "गुरु मई 25 1995 रात 1:10 बजे",
+          "end": "गुरु मई 25 1995 रात 2:01 बजे",
+          "hora": "सूर्य",
+          "benefits": "नौकरी आवेदन, नया अभियान, राजनीतिक प्रयास और नया कार्य शुरू करने के लिए अच्छा समय",
+          "lucky_gem": "माणिक"
+        },
+        {
+          "start": "गुरु मई 25 1995 रात 2:01 बजे",
+          "end": "गुरु मई 25 1995 रात 2:53 बजे",
+          "hora": "शुक्र",
+          "benefits": "कला, संगीत और नृत्य जैसी ललित कलाओं को शुरू करने का शुभ समय। मॉडलिंग शुरू करने, आभूषण, विलासिता की चीजें खरीदने और रोमांटिक रिश्ते शुरू करने का अच्छा समय है।",
+          "lucky_gem": "दूधिया पत्थर/हीरा"
+        },
+        {
+          "start": "गुरु मई 25 1995 रात 2:53 बजे",
+          "end": "गुरु मई 25 1995 बहुत सवेरे 3:44 बजे",
+          "hora": "बुध",
+          "benefits": "व्यवसाय, लेखा, वित्त और शिक्षा शुरू करने के लिए बहुत अच्छा समय है। इस समय के दौरान कोई भी संचार और मीडिया सत्र ले सकता है",
+          "lucky_gem": "पन्ना"
+        },
+        {
+          "start": "गुरु मई 25 1995 बहुत सवेरे 3:44 बजे",
+          "end": "गुरु मई 25 1995 बहुत सवेरे 4:35 बजे",
+          "hora": "चंद्रमा",
+          "benefits": "कोई भी नया कार्य, सामाजिक सेवा, बागवानी और रखरखाव शुरू करने का अच्छा समय",
+          "lucky_gem": "मोती"
+        },
+        {
+          "start": "गुरु मई 25 1995 बहुत सवेरे 4:35 बजे",
+          "end": "गुरु मई 25 1995 बहुत सवेरे 5:27 बजे",
+          "hora": "शनि",
+          "benefits": "भारी मशीनरी, निर्माण प्रयासों, न्यायपालिका, खेती और खनन में शामिल होने का अच्छा समय",
+          "lucky_gem": "नीला/नीलम/हेसोनाइट"
+        }
+      ],
+      "day_of_week": "बुद्ध"
+    }
+  },
+  "panchang/hora": {
+    "en": "HTTP Error 404: Not Found",
+    "hi": "HTTP Error 404: Not Found"
+  },
+  "panchang/monthly-panchang": {
+    "en": [
+      {
+        "day": {
+          "name": "Wednesday"
+        },
+        "tithi": {
+          "name": "Ekadasi",
+          "number": 26,
+          "start": "Wed May 24 1995 4:49:55 AM",
+          "end": "Thu May 25 1995 6:00:54 AM"
+        },
+        "nakshatra": {
+          "name": "UttaraBhadra",
+          "number": 26,
+          "start": "Tue May 23 1995 6:50:15 PM",
+          "end": "Wed May 24 1995 8:26:09 PM"
+        },
+        "karana": {
+          "name": "Bawa",
+          "number": 1,
+          "start": "Wed May 24 1995 4:49:55 AM",
+          "end": "Wed May 24 1995 5:21:14 PM"
+        },
+        "yoga": {
+          "name": "Prithi",
+          "number": 2,
+          "start": "Tue May 23 1995 10:02:28 PM",
+          "end": "Wed May 24 1995 9:51:28 PM"
+        },
+        "rasi": "Pisces",
+        "advanced_details": {
+          "sun_rise": "5:27:39 AM",
+          "sun_set": "7:11:10 PM",
+          "purnimata_date": 25
+        },
+        "rahukaal": "12:19 PM to 02:02 PM",
+        "gulika": "10:36 AM to 12:19 PM",
+        "yamakanta": "07:10 AM to 08:53 AM",
+        "date": "Wed May 24 1995"
+      },
+      {
+        "day": {
+          "name": "Thursday"
+        },
+        "tithi": {
+          "name": "Dvadasi",
+          "number": 27,
+          "start": "Thu May 25 1995 6:00:52 AM",
+          "end": "Fri May 26 1995 7:41:37 AM"
+        },
+        "nakshatra": {
+          "name": "Revati",
+          "number": 27,
+          "start": "Wed May 24 1995 8:26:10 PM",
+          "end": "Thu May 25 1995 10:33:27 PM"
+        },
+        "karana": {
+          "name": "Kaulava",
+          "number": 3,
+          "start": "Thu May 25 1995 6:00:52 AM",
+          "end": "Thu May 25 1995 6:47:56 PM"
+        },
+        "yoga": {
+          "name": "Ayushman",
+          "number": 3,
+          "start": "Wed May 24 1995 9:51:34 PM",
+          "end": "Thu May 25 1995 10:05:12 PM"
+        },
+        "rasi": "Pisces",
+        "advanced_details": {
+          "sun_rise": "5:27:16 AM",
+          "sun_set": "7:11:45 PM",
+          "purnimata_date": 26
+        },
+        "rahukaal": "02:02 PM to 03:45 PM",
+        "gulika": "08:53 AM to 10:36 AM",
+        "yamakanta": "05:27 AM to 07:10 AM",
+        "date": "Thu May 25 1995"
+      },
+      {
+        "day": {
+          "name": "Friday"
+        },
+        "tithi": {
+          "name": "Trayodasi",
+          "number": 28,
+          "start": "Fri May 26 1995 7:41:36 AM",
+          "end": "Sat May 27 1995 9:45:01 AM"
+        },
+        "nakshatra": {
+          "name": "Ashvini",
+          "number": 1,
+          "start": "Thu May 25 1995 10:33:27 PM",
+          "end": "Sat May 27 1995 1:05:10 AM"
+        },
+        "karana": {
+          "name": "Garaja",
+          "number": 5,
+          "start": "Fri May 26 1995 7:41:36 AM",
+          "end": "Fri May 26 1995 8:40:55 PM"
+        },
+        "yoga": {
+          "name": "Saubhagya",
+          "number": 4,
+          "start": "Thu May 25 1995 10:05:17 PM",
+          "end": "Fri May 26 1995 10:38:29 PM"
+        },
+        "rasi": "Aries",
+        "advanced_details": {
+          "sun_rise": "5:26:55 AM",
+          "sun_set": "7:12:19 PM",
+          "purnimata_date": 27
+        },
+        "rahukaal": "10:36 AM to 12:19 PM",
+        "gulika": "07:10 AM to 08:53 AM",
+        "yamakanta": "03:45 PM to 05:28 PM",
+        "date": "Fri May 26 1995"
+      },
+      {
+        "day": {
+          "name": "Saturday"
+        },
+        "tithi": {
+          "name": "Chaturdasi",
+          "number": 29,
+          "start": "Sat May 27 1995 9:45:01 AM",
+          "end": "Sun May 28 1995 12:04:03 PM"
+        },
+        "nakshatra": {
+          "name": "Bharani",
+          "number": 2,
+          "start": "Sat May 27 1995 1:05:10 AM",
+          "end": "Sun May 28 1995 3:54:03 AM"
+        },
+        "karana": {
+          "name": "Vishti",
+          "number": 7,
+          "start": "Sat May 27 1995 9:45:01 AM",
+          "end": "Sat May 27 1995 10:53:00 PM"
+        },
+        "yoga": {
+          "name": "Sobhana",
+          "number": 5,
+          "start": "Fri May 26 1995 10:38:34 PM",
+          "end": "Sat May 27 1995 11:26:11 PM"
+        },
+        "rasi": "Aries",
+        "advanced_details": {
+          "sun_rise": "5:26:35 AM",
+          "sun_set": "7:12:53 PM",
+          "purnimata_date": 28
+        },
+        "rahukaal": "08:53 AM to 10:36 AM",
+        "gulika": "05:26 AM to 07:09 AM",
+        "yamakanta": "02:02 PM to 03:46 PM",
+        "date": "Sat May 27 1995"
+      },
+      {
+        "day": {
+          "name": "Sunday"
+        },
+        "tithi": {
+          "name": "Amavasya",
+          "number": 30,
+          "start": "Sun May 28 1995 12:04:03 PM",
+          "end": "Mon May 29 1995 2:32:27 PM"
+        },
+        "nakshatra": {
+          "name": "Krittika",
+          "number": 3,
+          "start": "Sun May 28 1995 3:54:03 AM",
+          "end": "Mon May 29 1995 6:53:35 AM"
+        },
+        "karana": {
+          "name": "Chatushpada",
+          "number": 9,
+          "start": "Sun May 28 1995 12:04:03 PM",
+          "end": "Mon May 29 1995 1:17:20 AM"
+        },
+        "yoga": {
+          "name": "Atiganda",
+          "number": 6,
+          "start": "Sat May 27 1995 11:26:14 PM",
+          "end": "Mon May 29 1995 12:22:53 AM"
+        },
+        "rasi": "Taurus",
+        "advanced_details": {
+          "sun_rise": "5:26:16 AM",
+          "sun_set": "7:13:26 PM",
+          "purnimata_date": 29
+        },
+        "rahukaal": "05:29 PM to 07:13 PM",
+        "gulika": "03:46 PM to 05:29 PM",
+        "yamakanta": "12:19 PM to 02:03 PM",
+        "date": "Sun May 28 1995"
+      },
+      {
+        "day": {
+          "name": "Monday"
+        },
+        "tithi": {
+          "name": "Amavasya",
+          "number": 30,
+          "start": "Sun May 28 1995 12:04:05 PM",
+          "end": "Wed Jun 28 1995 5:54:46 AM"
+        },
+        "nakshatra": {
+          "name": "Rohini",
+          "number": 4,
+          "start": "Mon May 29 1995 6:53:29 AM",
+          "end": "Tue May 30 1995 9:57:42 AM"
+        },
+        "karana": {
+          "name": "Nagava",
+          "number": 10,
+          "start": "Mon May 29 1995 1:17:21 AM",
+          "end": "Wed Jun 28 1995 5:54:46 AM"
+        },
+        "yoga": {
+          "name": "Sukarman",
+          "number": 7,
+          "start": "Mon May 29 1995 12:22:58 AM",
+          "end": "Tue May 30 1995 1:24:38 AM"
+        },
+        "rasi": "Taurus",
+        "advanced_details": {
+          "sun_rise": "5:25:59 AM",
+          "sun_set": "7:13:59 PM",
+          "purnimata_date": 30
+        },
+        "rahukaal": "07:09 AM to 08:52 AM",
+        "gulika": "02:03 PM to 03:46 PM",
+        "yamakanta": "10:36 AM to 12:19 PM",
+        "date": "Mon May 29 1995"
+      },
+      {
+        "day": {
+          "name": "Tuesday"
+        },
+        "tithi": {
+          "name": "Pratipada",
+          "number": 1,
+          "start": "Mon May 29 1995 2:32:27 PM",
+          "end": "Tue May 30 1995 5:03:07 PM"
+        },
+        "nakshatra": {
+          "name": "Mrigashira",
+          "number": 5,
+          "start": "Tue May 30 1995 9:57:40 AM",
+          "end": "Wed May 31 1995 1:00:34 PM"
+        },
+        "karana": {
+          "name": "Bawa",
+          "number": 1,
+          "start": "Tue May 30 1995 3:47:38 AM",
+          "end": "Tue May 30 1995 5:03:07 PM"
+        },
+        "yoga": {
+          "name": "Dhrithi",
+          "number": 8,
+          "start": "Tue May 30 1995 1:24:42 AM",
+          "end": "Wed May 31 1995 2:26:35 AM"
+        },
+        "rasi": "Taurus",
+        "advanced_details": {
+          "sun_rise": "5:25:42 AM",
+          "sun_set": "7:14:31 PM",
+          "purnimata_date": 1
+        },
+        "rahukaal": "03:46 PM to 05:30 PM",
+        "gulika": "12:19 PM to 02:03 PM",
+        "yamakanta": "08:52 AM to 10:36 AM",
+        "date": "Tue May 30 1995"
+      },
+      {
+        "day": {
+          "name": "Wednesday"
+        },
+        "tithi": {
+          "name": "Dwitiya",
+          "number": 2,
+          "start": "Tue May 30 1995 5:03:09 PM",
+          "end": "Wed May 31 1995 7:31:15 PM"
+        },
+        "nakshatra": {
+          "name": "Ardra",
+          "number": 6,
+          "start": "Wed May 31 1995 1:00:34 PM",
+          "end": "Thu Jun 01 1995 3:56:24 PM"
+        },
+        "karana": {
+          "name": "Kaulava",
+          "number": 3,
+          "start": "Wed May 31 1995 6:17:56 AM",
+          "end": "Wed May 31 1995 7:31:16 PM"
+        },
+        "yoga": {
+          "name": "Soola",
+          "number": 9,
+          "start": "Wed May 31 1995 2:26:37 AM",
+          "end": "Thu Jun 01 1995 3:25:07 AM"
+        },
+        "rasi": "Gemini",
+        "advanced_details": {
+          "sun_rise": "5:25:27 AM",
+          "sun_set": "7:15:03 PM",
+          "purnimata_date": 2
+        },
+        "rahukaal": "12:19 PM to 02:03 PM",
+        "gulika": "10:36 AM to 12:19 PM",
+        "yamakanta": "07:09 AM to 08:52 AM",
+        "date": "Wed May 31 1995"
+      },
+      {
+        "day": {
+          "name": "Thursday"
+        },
+        "tithi": {
+          "name": "Tritiya",
+          "number": 3,
+          "start": "Wed May 31 1995 7:31:17 PM",
+          "end": "Thu Jun 01 1995 9:50:36 PM"
+        },
+        "nakshatra": {
+          "name": "Ardra",
+          "number": 6,
+          "start": "Wed May 31 1995 1:00:35 PM",
+          "end": "Thu Jun 01 1995 3:56:25 PM"
+        },
+        "karana": {
+          "name": "Garaja",
+          "number": 5,
+          "start": "Thu Jun 01 1995 8:42:27 AM",
+          "end": "Thu Jun 01 1995 9:50:37 PM"
+        },
+        "yoga": {
+          "name": "Ganda",
+          "number": 10,
+          "start": "Thu Jun 01 1995 3:25:10 AM",
+          "end": "Fri Jun 02 1995 4:15:29 AM"
+        },
+        "rasi": "Gemini",
+        "advanced_details": {
+          "sun_rise": "5:25:14 AM",
+          "sun_set": "7:15:34 PM",
+          "purnimata_date": 3
+        },
+        "rahukaal": "02:03 PM to 03:47 PM",
+        "gulika": "08:52 AM to 10:36 AM",
+        "yamakanta": "05:25 AM to 07:08 AM",
+        "date": "Thu Jun 01 1995"
+      },
+      {
+        "day": {
+          "name": "Friday"
+        },
+        "tithi": {
+          "name": "Chaturthi",
+          "number": 4,
+          "start": "Thu Jun 01 1995 9:50:38 PM",
+          "end": "Fri Jun 02 1995 11:54:45 PM"
+        },
+        "nakshatra": {
+          "name": "Punarvasu",
+          "number": 7,
+          "start": "Thu Jun 01 1995 3:56:25 PM",
+          "end": "Fri Jun 02 1995 6:39:14 PM"
+        },
+        "karana": {
+          "name": "Vishti",
+          "number": 7,
+          "start": "Fri Jun 02 1995 10:55:03 AM",
+          "end": "Fri Jun 02 1995 11:54:48 PM"
+        },
+        "yoga": {
+          "name": "Vridhi",
+          "number": 11,
+          "start": "Fri Jun 02 1995 4:15:30 AM",
+          "end": "Sat Jun 03 1995 4:53:08 AM"
+        },
+        "rasi": "Cancer",
+        "advanced_details": {
+          "sun_rise": "5:25:02 AM",
+          "sun_set": "7:16:04 PM",
+          "purnimata_date": 4
+        },
+        "rahukaal": "10:36 AM to 12:20 PM",
+        "gulika": "07:08 AM to 08:52 AM",
+        "yamakanta": "03:48 PM to 05:32 PM",
+        "date": "Fri Jun 02 1995"
+      },
+      {
+        "day": {
+          "name": "Saturday"
+        },
+        "tithi": {
+          "name": "Panchami",
+          "number": 5,
+          "start": "Fri Jun 02 1995 11:54:49 PM",
+          "end": "Sun Jun 04 1995 1:36:50 AM"
+        },
+        "nakshatra": {
+          "name": "Pushya",
+          "number": 8,
+          "start": "Fri Jun 02 1995 6:39:14 PM",
+          "end": "Sat Jun 03 1995 9:02:14 PM"
+        },
+        "karana": {
+          "name": "Balava",
+          "number": 2,
+          "start": "Sat Jun 03 1995 12:49:04 PM",
+          "end": "Sun Jun 04 1995 1:36:53 AM"
+        },
+        "yoga": {
+          "name": "Dhruva",
+          "number": 12,
+          "start": "Sat Jun 03 1995 4:53:09 AM",
+          "end": "Sun Jun 04 1995 5:12:58 AM"
+        },
+        "rasi": "Cancer",
+        "advanced_details": {
+          "sun_rise": "5:24:50 AM",
+          "sun_set": "7:16:34 PM",
+          "purnimata_date": 5
+        },
+        "rahukaal": "08:52 AM to 10:36 AM",
+        "gulika": "05:24 AM to 07:08 AM",
+        "yamakanta": "02:04 PM to 03:48 PM",
+        "date": "Sat Jun 03 1995"
+      },
+      {
+        "day": {
+          "name": "Sunday"
+        },
+        "tithi": {
+          "name": "Shasti",
+          "number": 6,
+          "start": "Sun Jun 04 1995 1:36:54 AM",
+          "end": "Mon Jun 05 1995 2:49:46 AM"
+        },
+        "nakshatra": {
+          "name": "Ashlesha",
+          "number": 9,
+          "start": "Sat Jun 03 1995 9:02:14 PM",
+          "end": "Sun Jun 04 1995 10:58:12 PM"
+        },
+        "karana": {
+          "name": "Kaulava",
+          "number": 3,
+          "start": "Sun Jun 04 1995 1:36:54 AM",
+          "end": "Sun Jun 04 1995 2:17:26 PM"
+        },
+        "yoga": {
+          "name": "Vyaghata",
+          "number": 13,
+          "start": "Sun Jun 04 1995 5:12:58 AM",
+          "end": "Mon Jun 05 1995 5:09:22 AM"
+        },
+        "rasi": "Cancer",
+        "advanced_details": {
+          "sun_rise": "5:24:41 AM",
+          "sun_set": "7:17:03 PM",
+          "purnimata_date": 6
+        },
+        "rahukaal": "05:32 PM to 07:16 PM",
+        "gulika": "03:48 PM to 05:32 PM",
+        "yamakanta": "12:20 PM to 02:04 PM",
+        "date": "Sun Jun 04 1995"
+      },
+      {
+        "day": {
+          "name": "Monday"
+        },
+        "tithi": {
+          "name": "Sapthami",
+          "number": 7,
+          "start": "Mon Jun 05 1995 2:49:50 AM",
+          "end": "Tue Jun 06 1995 3:26:59 AM"
+        },
+        "nakshatra": {
+          "name": "Magha",
+          "number": 10,
+          "start": "Sun Jun 04 1995 10:58:11 PM",
+          "end": "Tue Jun 06 1995 12:20:35 AM"
+        },
+        "karana": {
+          "name": "Garaja",
+          "number": 5,
+          "start": "Mon Jun 05 1995 2:49:50 AM",
+          "end": "Mon Jun 05 1995 3:13:15 PM"
+        },
+        "yoga": {
+          "name": "Harshana",
+          "number": 14,
+          "start": "Mon Jun 05 1995 5:09:22 AM",
+          "end": "Tue Jun 06 1995 4:37:38 AM"
+        },
+        "rasi": "Leo",
+        "advanced_details": {
+          "sun_rise": "5:24:32 AM",
+          "sun_set": "7:17:31 PM",
+          "purnimata_date": 7
+        },
+        "rahukaal": "07:08 AM to 08:52 AM",
+        "gulika": "02:04 PM to 03:48 PM",
+        "yamakanta": "10:36 AM to 12:20 PM",
+        "date": "Mon Jun 05 1995"
+      },
+      {
+        "day": {
+          "name": "Tuesday"
+        },
+        "tithi": {
+          "name": "Ashtami",
+          "number": 8,
+          "start": "Tue Jun 06 1995 3:27:04 AM",
+          "end": "Wed Jun 07 1995 3:23:23 AM"
+        },
+        "nakshatra": {
+          "name": "PurvaPhalguni",
+          "number": 11,
+          "start": "Tue Jun 06 1995 12:20:35 AM",
+          "end": "Wed Jun 07 1995 1:03:30 AM"
+        },
+        "karana": {
+          "name": "Vishti",
+          "number": 7,
+          "start": "Tue Jun 06 1995 3:27:04 AM",
+          "end": "Tue Jun 06 1995 3:30:35 PM"
+        },
+        "yoga": {
+          "name": "Vajra",
+          "number": 15,
+          "start": "Tue Jun 06 1995 4:37:37 AM",
+          "end": "Wed Jun 07 1995 3:33:41 AM"
+        },
+        "rasi": "Leo",
+        "advanced_details": {
+          "sun_rise": "5:24:25 AM",
+          "sun_set": "7:17:59 PM",
+          "purnimata_date": 8
+        },
+        "rahukaal": "03:49 PM to 05:33 PM",
+        "gulika": "12:20 PM to 02:05 PM",
+        "yamakanta": "08:52 AM to 10:36 AM",
+        "date": "Tue Jun 06 1995"
+      },
+      {
+        "day": {
+          "name": "Wednesday"
+        },
+        "tithi": {
+          "name": "Navami",
+          "number": 9,
+          "start": "Wed Jun 07 1995 3:23:28 AM",
+          "end": "Thu Jun 08 1995 2:36:00 AM"
+        },
+        "nakshatra": {
+          "name": "UttaraPhalguni",
+          "number": 12,
+          "start": "Wed Jun 07 1995 1:03:30 AM",
+          "end": "Thu Jun 08 1995 1:03:39 AM"
+        },
+        "karana": {
+          "name": "Balava",
+          "number": 2,
+          "start": "Wed Jun 07 1995 3:23:28 AM",
+          "end": "Wed Jun 07 1995 3:05:19 PM"
+        },
+        "yoga": {
+          "name": "Siddhi",
+          "number": 16,
+          "start": "Wed Jun 07 1995 3:33:40 AM",
+          "end": "Thu Jun 08 1995 1:54:47 AM"
+        },
+        "rasi": "Virgo",
+        "advanced_details": {
+          "sun_rise": "5:24:19 AM",
+          "sun_set": "7:18:26 PM",
+          "purnimata_date": 9
+        },
+        "rahukaal": "12:21 PM to 02:05 PM",
+        "gulika": "10:37 AM to 12:21 PM",
+        "yamakanta": "07:08 AM to 08:52 AM",
+        "date": "Wed Jun 07 1995"
+      },
+      {
+        "day": {
+          "name": "Thursday"
+        },
+        "tithi": {
+          "name": "Dasami",
+          "number": 10,
+          "start": "Thu Jun 08 1995 2:36:05 AM",
+          "end": "Fri Jun 09 1995 1:04:32 AM"
+        },
+        "nakshatra": {
+          "name": "Hasta",
+          "number": 13,
+          "start": "Thu Jun 08 1995 1:03:39 AM",
+          "end": "Fri Jun 09 1995 12:20:06 AM"
+        },
+        "karana": {
+          "name": "Taitula",
+          "number": 4,
+          "start": "Thu Jun 08 1995 2:36:05 AM",
+          "end": "Thu Jun 08 1995 1:55:45 PM"
+        },
+        "yoga": {
+          "name": "Vyatipata",
+          "number": 17,
+          "start": "Thu Jun 08 1995 1:54:46 AM",
+          "end": "Thu Jun 08 1995 11:40:15 PM"
+        },
+        "rasi": "Virgo",
+        "advanced_details": {
+          "sun_rise": "5:24:15 AM",
+          "sun_set": "7:18:52 PM",
+          "purnimata_date": 10
+        },
+        "rahukaal": "02:05 PM to 03:49 PM",
+        "gulika": "08:52 AM to 10:37 AM",
+        "yamakanta": "05:24 AM to 07:08 AM",
+        "date": "Thu Jun 08 1995"
+      },
+      {
+        "day": {
+          "name": "Friday"
+        },
+        "tithi": {
+          "name": "Ekadasi",
+          "number": 11,
+          "start": "Fri Jun 09 1995 1:04:36 AM",
+          "end": "Fri Jun 09 1995 10:51:20 PM"
+        },
+        "nakshatra": {
+          "name": "Chitra",
+          "number": 14,
+          "start": "Fri Jun 09 1995 12:20:06 AM",
+          "end": "Fri Jun 09 1995 10:54:48 PM"
+        },
+        "karana": {
+          "name": "Vishti",
+          "number": 7,
+          "start": "Fri Jun 09 1995 12:02:59 PM",
+          "end": "Fri Jun 09 1995 10:51:23 PM"
+        },
+        "yoga": {
+          "name": "Variyan",
+          "number": 18,
+          "start": "Thu Jun 08 1995 11:40:15 PM",
+          "end": "Fri Jun 09 1995 8:51:25 PM"
+        },
+        "rasi": "Libra",
+        "advanced_details": {
+          "sun_rise": "5:24:12 AM",
+          "sun_set": "7:19:17 PM",
+          "purnimata_date": 11
+        },
+        "rahukaal": "10:37 AM to 12:21 PM",
+        "gulika": "07:08 AM to 08:52 AM",
+        "yamakanta": "03:50 PM to 05:34 PM",
+        "date": "Fri Jun 09 1995"
+      },
+      {
+        "day": {
+          "name": "Saturday"
+        },
+        "tithi": {
+          "name": "Dvadasi",
+          "number": 12,
+          "start": "Fri Jun 09 1995 10:51:24 PM",
+          "end": "Sat Jun 10 1995 8:01:20 PM"
+        },
+        "nakshatra": {
+          "name": "Svati",
+          "number": 15,
+          "start": "Fri Jun 09 1995 10:54:48 PM",
+          "end": "Sat Jun 10 1995 8:52:36 PM"
+        },
+        "karana": {
+          "name": "Balava",
+          "number": 2,
+          "start": "Sat Jun 10 1995 9:30:37 AM",
+          "end": "Sat Jun 10 1995 8:01:23 PM"
+        },
+        "yoga": {
+          "name": "Parigha",
+          "number": 19,
+          "start": "Fri Jun 09 1995 8:51:25 PM",
+          "end": "Sat Jun 10 1995 5:31:42 PM"
+        },
+        "rasi": "Libra",
+        "advanced_details": {
+          "sun_rise": "5:24:10 AM",
+          "sun_set": "7:19:42 PM",
+          "purnimata_date": 12
+        },
+        "rahukaal": "08:52 AM to 10:37 AM",
+        "gulika": "05:24 AM to 07:08 AM",
+        "yamakanta": "02:06 PM to 03:50 PM",
+        "date": "Sat Jun 10 1995"
+      },
+      {
+        "day": {
+          "name": "Sunday"
+        },
+        "tithi": {
+          "name": "Trayodasi",
+          "number": 13,
+          "start": "Sat Jun 10 1995 8:01:23 PM",
+          "end": "Sun Jun 11 1995 4:41:33 PM"
+        },
+        "nakshatra": {
+          "name": "Vishakha",
+          "number": 16,
+          "start": "Sat Jun 10 1995 8:52:36 PM",
+          "end": "Sun Jun 11 1995 6:20:41 PM"
+        },
+        "karana": {
+          "name": "Taitula",
+          "number": 4,
+          "start": "Sun Jun 11 1995 6:24:48 AM",
+          "end": "Sun Jun 11 1995 4:41:35 PM"
+        },
+        "yoga": {
+          "name": "Siva",
+          "number": 20,
+          "start": "Sat Jun 10 1995 5:31:44 PM",
+          "end": "Sun Jun 11 1995 1:46:24 PM"
+        },
+        "rasi": "Scorpio",
+        "advanced_details": {
+          "sun_rise": "5:24:09 AM",
+          "sun_set": "7:20:05 PM",
+          "purnimata_date": 13
+        },
+        "rahukaal": "05:34 PM to 07:19 PM",
+        "gulika": "03:50 PM to 05:34 PM",
+        "yamakanta": "12:21 PM to 02:06 PM",
+        "date": "Sun Jun 11 1995"
+      },
+      {
+        "day": {
+          "name": "Monday"
+        },
+        "tithi": {
+          "name": "Purnima",
+          "number": 15,
+          "start": "Mon Jun 12 1995 1:00:35 PM",
+          "end": "Tue Jun 13 1995 9:08:23 AM"
+        },
+        "nakshatra": {
+          "name": "Anuradha",
+          "number": 17,
+          "start": "Sun Jun 11 1995 6:20:41 PM",
+          "end": "Mon Jun 12 1995 3:28:08 PM"
+        },
+        "karana": {
+          "name": "Vishti",
+          "number": 7,
+          "start": "Mon Jun 12 1995 1:00:35 PM",
+          "end": "Mon Jun 12 1995 11:05:18 PM"
+        },
+        "yoga": {
+          "name": "Sadhya",
+          "number": 22,
+          "start": "Mon Jun 12 1995 9:42:20 AM",
+          "end": "Tue Jun 13 1995 5:27:13 AM"
+        },
+        "rasi": "Scorpio",
+        "advanced_details": {
+          "sun_rise": "5:24:09 AM",
+          "sun_set": "7:20:28 PM",
+          "purnimata_date": 14
+        },
+        "rahukaal": "07:08 AM to 08:53 AM",
+        "gulika": "02:06 PM to 03:51 PM",
+        "yamakanta": "10:37 AM to 12:22 PM",
+        "date": "Mon Jun 12 1995"
+      },
+      {
+        "day": {
+          "name": "Tuesday"
+        },
+        "tithi": {
+          "name": "Pratipada",
+          "number": 16,
+          "start": "Tue Jun 13 1995 9:08:24 AM",
+          "end": "Wed Jun 14 1995 5:15:19 AM"
+        },
+        "nakshatra": {
+          "name": "Mula",
+          "number": 19,
+          "start": "Tue Jun 13 1995 12:25:22 PM",
+          "end": "Wed Jun 14 1995 9:23:32 AM"
+        },
+        "karana": {
+          "name": "Balava",
+          "number": 2,
+          "start": "Tue Jun 13 1995 9:08:24 AM",
+          "end": "Tue Jun 13 1995 7:11:17 PM"
+        },
+        "yoga": {
+          "name": "Subha",
+          "number": 23,
+          "start": "Tue Jun 13 1995 5:27:14 AM",
+          "end": "Wed Jun 14 1995 1:09:40 AM"
+        },
+        "rasi": "Sagittarius",
+        "advanced_details": {
+          "sun_rise": "5:24:11 AM",
+          "sun_set": "7:20:50 PM",
+          "purnimata_date": 15
+        },
+        "rahukaal": "03:51 PM to 05:35 PM",
+        "gulika": "12:22 PM to 02:06 PM",
+        "yamakanta": "08:53 AM to 10:37 AM",
+        "date": "Tue Jun 13 1995"
+      },
+      {
+        "day": {
+          "name": "Wednesday"
+        },
+        "tithi": {
+          "name": "Dwitiya",
+          "number": 17,
+          "start": "Wed Jun 14 1995 5:15:20 AM",
+          "end": "Thu Jun 15 1995 1:32:15 AM"
+        },
+        "nakshatra": {
+          "name": "PurvaShadha",
+          "number": 20,
+          "start": "Wed Jun 14 1995 9:23:32 AM",
+          "end": "Thu Jun 15 1995 6:34:09 AM"
+        },
+        "karana": {
+          "name": "Taitula",
+          "number": 4,
+          "start": "Wed Jun 14 1995 5:15:20 AM",
+          "end": "Wed Jun 14 1995 3:21:51 PM"
+        },
+        "yoga": {
+          "name": "Sukla",
+          "number": 24,
+          "start": "Wed Jun 14 1995 1:09:42 AM",
+          "end": "Wed Jun 14 1995 8:58:53 PM"
+        },
+        "rasi": "Sagittarius",
+        "advanced_details": {
+          "sun_rise": "5:24:14 AM",
+          "sun_set": "7:21:10 PM",
+          "purnimata_date": 16
+        },
+        "rahukaal": "12:22 PM to 02:06 PM",
+        "gulika": "10:37 AM to 12:22 PM",
+        "yamakanta": "07:08 AM to 08:53 AM",
+        "date": "Wed Jun 14 1995"
+      },
+      {
+        "day": {
+          "name": "Thursday"
+        },
+        "tithi": {
+          "name": "Tritiya",
+          "number": 18,
+          "start": "Thu Jun 15 1995 1:32:16 AM",
+          "end": "Thu Jun 15 1995 10:09:55 PM"
+        },
+        "nakshatra": {
+          "name": "UttaraShadha",
+          "number": 21,
+          "start": "Thu Jun 15 1995 6:34:10 AM",
+          "end": "Fri Jun 16 1995 4:08:22 AM"
+        },
+        "karana": {
+          "name": "Vishti",
+          "number": 7,
+          "start": "Thu Jun 15 1995 11:47:50 AM",
+          "end": "Thu Jun 15 1995 10:09:53 PM"
+        },
+        "yoga": {
+          "name": "Bramha",
+          "number": 25,
+          "start": "Wed Jun 14 1995 8:58:56 PM",
+          "end": "Thu Jun 15 1995 5:03:40 PM"
+        },
+        "rasi": "Capricorn",
+        "advanced_details": {
+          "sun_rise": "5:24:18 AM",
+          "sun_set": "7:21:30 PM",
+          "purnimata_date": 17
+        },
+        "rahukaal": "02:07 PM to 03:52 PM",
+        "gulika": "08:53 AM to 10:38 AM",
+        "yamakanta": "05:24 AM to 07:08 AM",
+        "date": "Thu Jun 15 1995"
+      },
+      {
+        "day": {
+          "name": "Friday"
+        },
+        "tithi": {
+          "name": "Chaturthi",
+          "number": 19,
+          "start": "Thu Jun 15 1995 10:09:55 PM",
+          "end": "Fri Jun 16 1995 7:18:21 PM"
+        },
+        "nakshatra": {
+          "name": "Sravana",
+          "number": 22,
+          "start": "Fri Jun 16 1995 4:08:22 AM",
+          "end": "Sat Jun 17 1995 2:16:19 AM"
+        },
+        "karana": {
+          "name": "Balava",
+          "number": 2,
+          "start": "Fri Jun 16 1995 8:39:40 AM",
+          "end": "Fri Jun 16 1995 7:18:19 PM"
+        },
+        "yoga": {
+          "name": "Indra",
+          "number": 26,
+          "start": "Thu Jun 15 1995 5:03:41 PM",
+          "end": "Fri Jun 16 1995 1:32:09 PM"
+        },
+        "rasi": "Capricorn",
+        "advanced_details": {
+          "sun_rise": "5:24:23 AM",
+          "sun_set": "7:21:49 PM",
+          "purnimata_date": 18
+        },
+        "rahukaal": "10:38 AM to 12:22 PM",
+        "gulika": "07:09 AM to 08:53 AM",
+        "yamakanta": "03:52 PM to 05:36 PM",
+        "date": "Fri Jun 16 1995"
+      },
+      {
+        "day": {
+          "name": "Saturday"
+        },
+        "tithi": {
+          "name": "Panchami",
+          "number": 20,
+          "start": "Fri Jun 16 1995 7:18:22 PM",
+          "end": "Sat Jun 17 1995 5:06:21 PM"
+        },
+        "nakshatra": {
+          "name": "Dhanista",
+          "number": 23,
+          "start": "Sat Jun 17 1995 2:16:20 AM",
+          "end": "Sun Jun 18 1995 1:06:23 AM"
+        },
+        "karana": {
+          "name": "Taitula",
+          "number": 4,
+          "start": "Sat Jun 17 1995 6:06:54 AM",
+          "end": "Sat Jun 17 1995 5:06:18 PM"
+        },
+        "yoga": {
+          "name": "Vishkambha",
+          "number": 1,
+          "start": "Sat Jun 17 1995 10:31:48 AM",
+          "end": "Sun Jun 18 1995 8:07:59 AM"
+        },
+        "rasi": "Capricorn",
+        "advanced_details": {
+          "sun_rise": "5:24:30 AM",
+          "sun_set": "7:22:07 PM",
+          "purnimata_date": 19
+        },
+        "rahukaal": "08:53 AM to 10:38 AM",
+        "gulika": "05:24 AM to 07:09 AM",
+        "yamakanta": "02:07 PM to 03:52 PM",
+        "date": "Sat Jun 17 1995"
+      },
+      {
+        "day": {
+          "name": "Sunday"
+        },
+        "tithi": {
+          "name": "Shasti",
+          "number": 21,
+          "start": "Sat Jun 17 1995 5:06:22 PM",
+          "end": "Sun Jun 18 1995 3:40:36 PM"
+        },
+        "nakshatra": {
+          "name": "Shatabhisha",
+          "number": 24,
+          "start": "Sun Jun 18 1995 1:06:24 AM",
+          "end": "Mon Jun 19 1995 12:44:10 AM"
+        },
+        "karana": {
+          "name": "Vanija",
+          "number": 6,
+          "start": "Sun Jun 18 1995 4:17:20 AM",
+          "end": "Sun Jun 18 1995 3:40:32 PM"
+        },
+        "yoga": {
+          "name": "Prithi",
+          "number": 2,
+          "start": "Sun Jun 18 1995 8:08:03 AM",
+          "end": "Mon Jun 19 1995 6:24:01 AM"
+        },
+        "rasi": "Aquarius",
+        "advanced_details": {
+          "sun_rise": "5:24:38 AM",
+          "sun_set": "7:22:23 PM",
+          "purnimata_date": 20
+        },
+        "rahukaal": "05:37 PM to 07:21 PM",
+        "gulika": "03:52 PM to 05:37 PM",
+        "yamakanta": "12:23 PM to 02:07 PM",
+        "date": "Sun Jun 18 1995"
+      },
+      {
+        "day": {
+          "name": "Monday"
+        },
+        "tithi": {
+          "name": "Sapthami",
+          "number": 22,
+          "start": "Sun Jun 18 1995 3:40:37 PM",
+          "end": "Mon Jun 19 1995 3:04:47 PM"
+        },
+        "nakshatra": {
+          "name": "PurvaBhadra",
+          "number": 25,
+          "start": "Mon Jun 19 1995 12:44:10 AM",
+          "end": "Tue Jun 20 1995 1:11:38 AM"
+        },
+        "karana": {
+          "name": "Bawa",
+          "number": 1,
+          "start": "Mon Jun 19 1995 3:16:18 AM",
+          "end": "Mon Jun 19 1995 3:04:43 PM"
+        },
+        "yoga": {
+          "name": "Ayushman",
+          "number": 3,
+          "start": "Mon Jun 19 1995 6:24:01 AM",
+          "end": "Tue Jun 20 1995 5:20:24 AM"
+        },
+        "rasi": "Aquarius",
+        "advanced_details": {
+          "sun_rise": "5:24:47 AM",
+          "sun_set": "7:22:39 PM",
+          "purnimata_date": 21
+        },
+        "rahukaal": "07:09 AM to 08:54 AM",
+        "gulika": "02:07 PM to 03:52 PM",
+        "yamakanta": "10:38 AM to 12:23 PM",
+        "date": "Mon Jun 19 1995"
+      },
+      {
+        "day": {
+          "name": "Tuesday"
+        },
+        "tithi": {
+          "name": "Ashtami",
+          "number": 23,
+          "start": "Mon Jun 19 1995 3:04:48 PM",
+          "end": "Tue Jun 20 1995 3:18:56 PM"
+        },
+        "nakshatra": {
+          "name": "UttaraBhadra",
+          "number": 26,
+          "start": "Tue Jun 20 1995 1:11:39 AM",
+          "end": "Wed Jun 21 1995 2:27:02 AM"
+        },
+        "karana": {
+          "name": "Kaulava",
+          "number": 3,
+          "start": "Tue Jun 20 1995 3:05:43 AM",
+          "end": "Tue Jun 20 1995 3:18:53 PM"
+        },
+        "yoga": {
+          "name": "Saubhagya",
+          "number": 4,
+          "start": "Tue Jun 20 1995 5:20:19 AM",
+          "end": "Wed Jun 21 1995 4:54:34 AM"
+        },
+        "rasi": "Pisces",
+        "advanced_details": {
+          "sun_rise": "5:24:57 AM",
+          "sun_set": "7:22:53 PM",
+          "purnimata_date": 22
+        },
+        "rahukaal": "03:52 PM to 05:37 PM",
+        "gulika": "12:23 PM to 02:08 PM",
+        "yamakanta": "08:54 AM to 10:38 AM",
+        "date": "Tue Jun 20 1995"
+      },
+      {
+        "day": {
+          "name": "Wednesday"
+        },
+        "tithi": {
+          "name": "Navami",
+          "number": 24,
+          "start": "Tue Jun 20 1995 3:18:57 PM",
+          "end": "Wed Jun 21 1995 4:19:06 PM"
+        },
+        "nakshatra": {
+          "name": "Revati",
+          "number": 27,
+          "start": "Wed Jun 21 1995 2:27:03 AM",
+          "end": "Thu Jun 22 1995 4:24:09 AM"
+        },
+        "karana": {
+          "name": "Garaja",
+          "number": 5,
+          "start": "Wed Jun 21 1995 3:43:37 AM",
+          "end": "Wed Jun 21 1995 4:19:02 PM"
+        },
+        "yoga": {
+          "name": "Sobhana",
+          "number": 5,
+          "start": "Wed Jun 21 1995 4:54:40 AM",
+          "end": "Thu Jun 22 1995 5:01:54 AM"
+        },
+        "rasi": "Pisces",
+        "advanced_details": {
+          "sun_rise": "5:25:08 AM",
+          "sun_set": "7:23:07 PM",
+          "purnimata_date": 23
+        },
+        "rahukaal": "12:23 PM to 02:08 PM",
+        "gulika": "10:39 AM to 12:23 PM",
+        "yamakanta": "07:09 AM to 08:54 AM",
+        "date": "Wed Jun 21 1995"
+      },
+      {
+        "day": {
+          "name": "Thursday"
+        },
+        "tithi": {
+          "name": "Dasami",
+          "number": 25,
+          "start": "Wed Jun 21 1995 4:19:06 PM",
+          "end": "Thu Jun 22 1995 5:57:42 PM"
+        },
+        "nakshatra": {
+          "name": "Ashvini",
+          "number": 1,
+          "start": "Thu Jun 22 1995 4:24:09 AM",
+          "end": "Fri Jun 23 1995 6:54:12 AM"
+        },
+        "karana": {
+          "name": "Vishti",
+          "number": 7,
+          "start": "Thu Jun 22 1995 5:04:08 AM",
+          "end": "Thu Jun 22 1995 5:57:39 PM"
+        },
+        "yoga": {
+          "name": "Atiganda",
+          "number": 6,
+          "start": "Thu Jun 22 1995 5:01:55 AM",
+          "end": "Fri Jun 23 1995 5:35:15 AM"
+        },
+        "rasi": "Aries",
+        "advanced_details": {
+          "sun_rise": "5:25:20 AM",
+          "sun_set": "7:23:19 PM",
+          "purnimata_date": 24
+        },
+        "rahukaal": "02:08 PM to 03:53 PM",
+        "gulika": "08:54 AM to 10:39 AM",
+        "yamakanta": "05:25 AM to 07:09 AM",
+        "date": "Thu Jun 22 1995"
+      },
+      {
+        "day": {
+          "name": "Friday"
+        },
+        "tithi": {
+          "name": "Ekadasi",
+          "number": 26,
+          "start": "Thu Jun 22 1995 5:57:42 PM",
+          "end": "Fri Jun 23 1995 8:04:45 PM"
+        },
+        "nakshatra": {
+          "name": "Bharani",
+          "number": 2,
+          "start": "Fri Jun 23 1995 6:54:12 AM",
+          "end": "Sat Jun 24 1995 9:46:23 AM"
+        },
+        "karana": {
+          "name": "Balava",
+          "number": 2,
+          "start": "Fri Jun 23 1995 6:58:19 AM",
+          "end": "Fri Jun 23 1995 8:04:43 PM"
+        },
+        "yoga": {
+          "name": "Sukarman",
+          "number": 7,
+          "start": "Fri Jun 23 1995 5:35:22 AM",
+          "end": "Sat Jun 24 1995 6:26:32 AM"
+        },
+        "rasi": "Aries",
+        "advanced_details": {
+          "sun_rise": "5:25:33 AM",
+          "sun_set": "7:23:30 PM",
+          "purnimata_date": 25
+        },
+        "rahukaal": "10:39 AM to 12:24 PM",
+        "gulika": "07:10 AM to 08:54 AM",
+        "yamakanta": "03:53 PM to 05:37 PM",
+        "date": "Fri Jun 23 1995"
+      }
+    ],
+    "hi": [
+      {
+        "day": {
+          "name": "बुद्ध"
+        },
+        "tithi": {
+          "name": "एकादशी",
+          "number": 26,
+          "start": "बुद्ध मई 24 1995 बहुत सवेरे 4:49 बजे",
+          "end": "गुरु मई 25 1995 सुबह 6:00 बजे"
+        },
+        "nakshatra": {
+          "name": "उत्तराभाद्रपद",
+          "number": 26,
+          "start": "मंगल मई 23 1995 शाम 6:50 बजे",
+          "end": "बुद्ध मई 24 1995 शाम 8:26 बजे"
+        },
+        "karana": {
+          "name": "बव",
+          "number": 1,
+          "start": "बुद्ध मई 24 1995 बहुत सवेरे 4:49 बजे",
+          "end": "बुद्ध मई 24 1995 शाम 5:21 बजे"
+        },
+        "yoga": {
+          "name": "प्रीति",
+          "number": 2,
+          "start": "मंगल मई 23 1995 रात 10:02 बजे",
+          "end": "बुद्ध मई 24 1995 रात 9:51 बजे"
+        },
+        "rasi": "मीन",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:27 बजे",
+          "sun_set": "शाम 7:11 बजे",
+          "purnimata_date": 25
+        },
+        "rahukaal": "दोपहर 12:19 बजे प्रथम  दोपहर 2:02 बजे  तक",
+        "gulika": "सुबह 10:36 बजे प्रथम  दोपहर 12:19 बजे  तक",
+        "yamakanta": "सुबह 7:10 बजे प्रथम  सुबह 8:53 बजे  तक",
+        "date": "बुद्ध मई 24 1995 "
+      },
+      {
+        "day": {
+          "name": "गुरु"
+        },
+        "tithi": {
+          "name": "द्वादशी",
+          "number": 27,
+          "start": "गुरु मई 25 1995 सुबह 6:00 बजे",
+          "end": "शुक्र मई 26 1995 सुबह 7:41 बजे"
+        },
+        "nakshatra": {
+          "name": "रेवती",
+          "number": 27,
+          "start": "बुद्ध मई 24 1995 शाम 8:26 बजे",
+          "end": "गुरु मई 25 1995 रात 10:33 बजे"
+        },
+        "karana": {
+          "name": "कौलव",
+          "number": 3,
+          "start": "गुरु मई 25 1995 सुबह 6:00 बजे",
+          "end": "गुरु मई 25 1995 शाम 6:47 बजे"
+        },
+        "yoga": {
+          "name": "आयुष्मान",
+          "number": 3,
+          "start": "बुद्ध मई 24 1995 रात 9:51 बजे",
+          "end": "गुरु मई 25 1995 रात 10:05 बजे"
+        },
+        "rasi": "मीन",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:27 बजे",
+          "sun_set": "शाम 7:11 बजे",
+          "purnimata_date": 26
+        },
+        "rahukaal": "दोपहर 2:02 बजे प्रथम  दोपहर 3:45 बजे  तक",
+        "gulika": "सुबह 8:53 बजे प्रथम  सुबह 10:36 बजे  तक",
+        "yamakanta": "बहुत सवेरे 5:27 बजे प्रथम  सुबह 7:10 बजे  तक",
+        "date": "गुरु मई 25 1995 "
+      },
+      {
+        "day": {
+          "name": "शुक्र"
+        },
+        "tithi": {
+          "name": "त्रयोदशी",
+          "number": 28,
+          "start": "शुक्र मई 26 1995 सुबह 7:41 बजे",
+          "end": "शनि मई 27 1995 सुबह 9:45 बजे"
+        },
+        "nakshatra": {
+          "name": "अश्विनी",
+          "number": 1,
+          "start": "गुरु मई 25 1995 रात 10:33 बजे",
+          "end": "शनि मई 27 1995 रात 1:05 बजे"
+        },
+        "karana": {
+          "name": "गर",
+          "number": 5,
+          "start": "शुक्र मई 26 1995 सुबह 7:41 बजे",
+          "end": "शुक्र मई 26 1995 शाम 8:40 बजे"
+        },
+        "yoga": {
+          "name": "सौभाग्य",
+          "number": 4,
+          "start": "गुरु मई 25 1995 रात 10:05 बजे",
+          "end": "शुक्र मई 26 1995 रात 10:38 बजे"
+        },
+        "rasi": "मेष",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:26 बजे",
+          "sun_set": "शाम 7:12 बजे",
+          "purnimata_date": 27
+        },
+        "rahukaal": "सुबह 10:36 बजे प्रथम  दोपहर 12:19 बजे  तक",
+        "gulika": "सुबह 7:10 बजे प्रथम  सुबह 8:53 बजे  तक",
+        "yamakanta": "दोपहर 3:45 बजे प्रथम  शाम 5:28 बजे  तक",
+        "date": "शुक्र मई 26 1995 "
+      },
+      {
+        "day": {
+          "name": "शनि"
+        },
+        "tithi": {
+          "name": "चतुर्दशी",
+          "number": 29,
+          "start": "शनि मई 27 1995 सुबह 9:45 बजे",
+          "end": "रवि मई 28 1995 दोपहर 12:04 बजे"
+        },
+        "nakshatra": {
+          "name": "भरणी",
+          "number": 2,
+          "start": "शनि मई 27 1995 रात 1:05 बजे",
+          "end": "रवि मई 28 1995 बहुत सवेरे 3:54 बजे"
+        },
+        "karana": {
+          "name": "विष्टि",
+          "number": 7,
+          "start": "शनि मई 27 1995 सुबह 9:45 बजे",
+          "end": "शनि मई 27 1995 रात 10:53 बजे"
+        },
+        "yoga": {
+          "name": "शोभन",
+          "number": 5,
+          "start": "शुक्र मई 26 1995 रात 10:38 बजे",
+          "end": "शनि मई 27 1995 रात 11:26 बजे"
+        },
+        "rasi": "मेष",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:26 बजे",
+          "sun_set": "शाम 7:12 बजे",
+          "purnimata_date": 28
+        },
+        "rahukaal": "सुबह 8:53 बजे प्रथम  सुबह 10:36 बजे  तक",
+        "gulika": "बहुत सवेरे 5:26 बजे प्रथम  सुबह 7:09 बजे  तक",
+        "yamakanta": "दोपहर 2:02 बजे प्रथम  दोपहर 3:46 बजे  तक",
+        "date": "शनि मई 27 1995 "
+      },
+      {
+        "day": {
+          "name": "रवि"
+        },
+        "tithi": {
+          "name": "अमावस्या",
+          "number": 30,
+          "start": "रवि मई 28 1995 दोपहर 12:04 बजे",
+          "end": "सोम मई 29 1995 दोपहर 2:32 बजे"
+        },
+        "nakshatra": {
+          "name": "कृत्तिका",
+          "number": 3,
+          "start": "रवि मई 28 1995 बहुत सवेरे 3:54 बजे",
+          "end": "सोम मई 29 1995 सुबह 6:53 बजे"
+        },
+        "karana": {
+          "name": "चतुष्पद",
+          "number": 9,
+          "start": "रवि मई 28 1995 दोपहर 12:04 बजे",
+          "end": "सोम मई 29 1995 रात 1:17 बजे"
+        },
+        "yoga": {
+          "name": "अतिगंड",
+          "number": 6,
+          "start": "शनि मई 27 1995 रात 11:26 बजे",
+          "end": "सोम मई 29 1995 रात 12:22 बजे"
+        },
+        "rasi": "वृषभ",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:26 बजे",
+          "sun_set": "शाम 7:13 बजे",
+          "purnimata_date": 29
+        },
+        "rahukaal": "शाम 5:29 बजे प्रथम  शाम 7:13 बजे  तक",
+        "gulika": "दोपहर 3:46 बजे प्रथम  शाम 5:29 बजे  तक",
+        "yamakanta": "दोपहर 12:19 बजे प्रथम  दोपहर 2:03 बजे  तक",
+        "date": "रवि मई 28 1995 "
+      },
+      {
+        "day": {
+          "name": "सोम"
+        },
+        "tithi": {
+          "name": "अमावस्या",
+          "number": 30,
+          "start": "रवि मई 28 1995 दोपहर 12:04 बजे",
+          "end": "बुद्ध जून 28 1995 बहुत सवेरे 5:54 बजे"
+        },
+        "nakshatra": {
+          "name": "रोहिणी",
+          "number": 4,
+          "start": "सोम मई 29 1995 सुबह 6:53 बजे",
+          "end": "मंगल मई 30 1995 सुबह 9:57 बजे"
+        },
+        "karana": {
+          "name": "नागव",
+          "number": 10,
+          "start": "सोम मई 29 1995 रात 1:17 बजे",
+          "end": "बुद्ध जून 28 1995 बहुत सवेरे 5:54 बजे"
+        },
+        "yoga": {
+          "name": "सुकर्मा",
+          "number": 7,
+          "start": "सोम मई 29 1995 रात 12:22 बजे",
+          "end": "मंगल मई 30 1995 रात 1:24 बजे"
+        },
+        "rasi": "वृषभ",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:25 बजे",
+          "sun_set": "शाम 7:13 बजे",
+          "purnimata_date": 30
+        },
+        "rahukaal": "सुबह 7:09 बजे प्रथम  सुबह 8:52 बजे  तक",
+        "gulika": "दोपहर 2:03 बजे प्रथम  दोपहर 3:46 बजे  तक",
+        "yamakanta": "सुबह 10:36 बजे प्रथम  दोपहर 12:19 बजे  तक",
+        "date": "सोम मई 29 1995 "
+      },
+      {
+        "day": {
+          "name": "मंगल"
+        },
+        "tithi": {
+          "name": "प्रतिपदा",
+          "number": 1,
+          "start": "सोम मई 29 1995 दोपहर 2:32 बजे",
+          "end": "मंगल मई 30 1995 शाम 5:03 बजे"
+        },
+        "nakshatra": {
+          "name": "मृगशिरा",
+          "number": 5,
+          "start": "मंगल मई 30 1995 सुबह 9:57 बजे",
+          "end": "बुद्ध मई 31 1995 दोपहर 1:00 बजे"
+        },
+        "karana": {
+          "name": "बव",
+          "number": 1,
+          "start": "मंगल मई 30 1995 बहुत सवेरे 3:47 बजे",
+          "end": "मंगल मई 30 1995 शाम 5:03 बजे"
+        },
+        "yoga": {
+          "name": "धृति",
+          "number": 8,
+          "start": "मंगल मई 30 1995 रात 1:24 बजे",
+          "end": "बुद्ध मई 31 1995 रात 2:26 बजे"
+        },
+        "rasi": "वृषभ",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:25 बजे",
+          "sun_set": "शाम 7:14 बजे",
+          "purnimata_date": 1
+        },
+        "rahukaal": "दोपहर 3:46 बजे प्रथम  शाम 5:30 बजे  तक",
+        "gulika": "दोपहर 12:19 बजे प्रथम  दोपहर 2:03 बजे  तक",
+        "yamakanta": "सुबह 8:52 बजे प्रथम  सुबह 10:36 बजे  तक",
+        "date": "मंगल मई 30 1995 "
+      },
+      {
+        "day": {
+          "name": "बुद्ध"
+        },
+        "tithi": {
+          "name": "द्वितीया",
+          "number": 2,
+          "start": "मंगल मई 30 1995 शाम 5:03 बजे",
+          "end": "बुद्ध मई 31 1995 शाम 7:31 बजे"
+        },
+        "nakshatra": {
+          "name": "आर्द्रा",
+          "number": 6,
+          "start": "बुद्ध मई 31 1995 दोपहर 1:00 बजे",
+          "end": "गुरु जून 01 1995 दोपहर 3:56 बजे"
+        },
+        "karana": {
+          "name": "कौलव",
+          "number": 3,
+          "start": "बुद्ध मई 31 1995 सुबह 6:17 बजे",
+          "end": "बुद्ध मई 31 1995 शाम 7:31 बजे"
+        },
+        "yoga": {
+          "name": "शूल",
+          "number": 9,
+          "start": "बुद्ध मई 31 1995 रात 2:26 बजे",
+          "end": "गुरु जून 01 1995 बहुत सवेरे 3:25 बजे"
+        },
+        "rasi": "मिथुन",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:25 बजे",
+          "sun_set": "शाम 7:15 बजे",
+          "purnimata_date": 2
+        },
+        "rahukaal": "दोपहर 12:19 बजे प्रथम  दोपहर 2:03 बजे  तक",
+        "gulika": "सुबह 10:36 बजे प्रथम  दोपहर 12:19 बजे  तक",
+        "yamakanta": "सुबह 7:09 बजे प्रथम  सुबह 8:52 बजे  तक",
+        "date": "बुद्ध मई 31 1995 "
+      },
+      {
+        "day": {
+          "name": "गुरु"
+        },
+        "tithi": {
+          "name": "तृतीया",
+          "number": 3,
+          "start": "बुद्ध मई 31 1995 शाम 7:31 बजे",
+          "end": "गुरु जून 01 1995 रात 9:50 बजे"
+        },
+        "nakshatra": {
+          "name": "आर्द्रा",
+          "number": 6,
+          "start": "बुद्ध मई 31 1995 दोपहर 1:00 बजे",
+          "end": "गुरु जून 01 1995 दोपहर 3:56 बजे"
+        },
+        "karana": {
+          "name": "गर",
+          "number": 5,
+          "start": "गुरु जून 01 1995 सुबह 8:42 बजे",
+          "end": "गुरु जून 01 1995 रात 9:50 बजे"
+        },
+        "yoga": {
+          "name": "गंड",
+          "number": 10,
+          "start": "गुरु जून 01 1995 बहुत सवेरे 3:25 बजे",
+          "end": "शुक्र जून 02 1995 बहुत सवेरे 4:15 बजे"
+        },
+        "rasi": "मिथुन",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:25 बजे",
+          "sun_set": "शाम 7:15 बजे",
+          "purnimata_date": 3
+        },
+        "rahukaal": "दोपहर 2:03 बजे प्रथम  दोपहर 3:47 बजे  तक",
+        "gulika": "सुबह 8:52 बजे प्रथम  सुबह 10:36 बजे  तक",
+        "yamakanta": "बहुत सवेरे 5:25 बजे प्रथम  सुबह 7:08 बजे  तक",
+        "date": "गुरु जून 01 1995 "
+      },
+      {
+        "day": {
+          "name": "शुक्र"
+        },
+        "tithi": {
+          "name": "चतुर्थी",
+          "number": 4,
+          "start": "गुरु जून 01 1995 रात 9:50 बजे",
+          "end": "शुक्र जून 02 1995 रात 11:54 बजे"
+        },
+        "nakshatra": {
+          "name": "पुनर्वसु",
+          "number": 7,
+          "start": "गुरु जून 01 1995 दोपहर 3:56 बजे",
+          "end": "शुक्र जून 02 1995 शाम 6:39 बजे"
+        },
+        "karana": {
+          "name": "विष्टि",
+          "number": 7,
+          "start": "शुक्र जून 02 1995 सुबह 10:55 बजे",
+          "end": "शुक्र जून 02 1995 रात 11:54 बजे"
+        },
+        "yoga": {
+          "name": "वृद्धि",
+          "number": 11,
+          "start": "शुक्र जून 02 1995 बहुत सवेरे 4:15 बजे",
+          "end": "शनि जून 03 1995 बहुत सवेरे 4:53 बजे"
+        },
+        "rasi": "कर्क",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:25 बजे",
+          "sun_set": "शाम 7:16 बजे",
+          "purnimata_date": 4
+        },
+        "rahukaal": "सुबह 10:36 बजे प्रथम  दोपहर 12:20 बजे  तक",
+        "gulika": "सुबह 7:08 बजे प्रथम  सुबह 8:52 बजे  तक",
+        "yamakanta": "दोपहर 3:48 बजे प्रथम  शाम 5:32 बजे  तक",
+        "date": "शुक्र जून 02 1995 "
+      },
+      {
+        "day": {
+          "name": "शनि"
+        },
+        "tithi": {
+          "name": "पंचमी",
+          "number": 5,
+          "start": "शुक्र जून 02 1995 रात 11:54 बजे",
+          "end": "रवि जून 04 1995 रात 1:36 बजे"
+        },
+        "nakshatra": {
+          "name": "पुष्य",
+          "number": 8,
+          "start": "शुक्र जून 02 1995 शाम 6:39 बजे",
+          "end": "शनि जून 03 1995 रात 9:02 बजे"
+        },
+        "karana": {
+          "name": "बालव",
+          "number": 2,
+          "start": "शनि जून 03 1995 दोपहर 12:49 बजे",
+          "end": "रवि जून 04 1995 रात 1:36 बजे"
+        },
+        "yoga": {
+          "name": "ध्रुव",
+          "number": 12,
+          "start": "शनि जून 03 1995 बहुत सवेरे 4:53 बजे",
+          "end": "रवि जून 04 1995 बहुत सवेरे 5:12 बजे"
+        },
+        "rasi": "कर्क",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:16 बजे",
+          "purnimata_date": 5
+        },
+        "rahukaal": "सुबह 8:52 बजे प्रथम  सुबह 10:36 बजे  तक",
+        "gulika": "बहुत सवेरे 5:24 बजे प्रथम  सुबह 7:08 बजे  तक",
+        "yamakanta": "दोपहर 2:04 बजे प्रथम  दोपहर 3:48 बजे  तक",
+        "date": "शनि जून 03 1995 "
+      },
+      {
+        "day": {
+          "name": "रवि"
+        },
+        "tithi": {
+          "name": "षष्ठी",
+          "number": 6,
+          "start": "रवि जून 04 1995 रात 1:36 बजे",
+          "end": "सोम जून 05 1995 रात 2:49 बजे"
+        },
+        "nakshatra": {
+          "name": "आश्लेषा",
+          "number": 9,
+          "start": "शनि जून 03 1995 रात 9:02 बजे",
+          "end": "रवि जून 04 1995 रात 10:58 बजे"
+        },
+        "karana": {
+          "name": "कौलव",
+          "number": 3,
+          "start": "रवि जून 04 1995 रात 1:36 बजे",
+          "end": "रवि जून 04 1995 दोपहर 2:17 बजे"
+        },
+        "yoga": {
+          "name": "व्याघात",
+          "number": 13,
+          "start": "रवि जून 04 1995 बहुत सवेरे 5:12 बजे",
+          "end": "सोम जून 05 1995 बहुत सवेरे 5:09 बजे"
+        },
+        "rasi": "कर्क",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:17 बजे",
+          "purnimata_date": 6
+        },
+        "rahukaal": "शाम 5:32 बजे प्रथम  शाम 7:16 बजे  तक",
+        "gulika": "दोपहर 3:48 बजे प्रथम  शाम 5:32 बजे  तक",
+        "yamakanta": "दोपहर 12:20 बजे प्रथम  दोपहर 2:04 बजे  तक",
+        "date": "रवि जून 04 1995 "
+      },
+      {
+        "day": {
+          "name": "सोम"
+        },
+        "tithi": {
+          "name": "सप्तमी",
+          "number": 7,
+          "start": "सोम जून 05 1995 रात 2:49 बजे",
+          "end": "मंगल जून 06 1995 बहुत सवेरे 3:26 बजे"
+        },
+        "nakshatra": {
+          "name": "मघा",
+          "number": 10,
+          "start": "रवि जून 04 1995 रात 10:58 बजे",
+          "end": "मंगल जून 06 1995 रात 12:20 बजे"
+        },
+        "karana": {
+          "name": "गर",
+          "number": 5,
+          "start": "सोम जून 05 1995 रात 2:49 बजे",
+          "end": "सोम जून 05 1995 दोपहर 3:13 बजे"
+        },
+        "yoga": {
+          "name": "हर्षण",
+          "number": 14,
+          "start": "सोम जून 05 1995 बहुत सवेरे 5:09 बजे",
+          "end": "मंगल जून 06 1995 बहुत सवेरे 4:37 बजे"
+        },
+        "rasi": "सिंह",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:17 बजे",
+          "purnimata_date": 7
+        },
+        "rahukaal": "सुबह 7:08 बजे प्रथम  सुबह 8:52 बजे  तक",
+        "gulika": "दोपहर 2:04 बजे प्रथम  दोपहर 3:48 बजे  तक",
+        "yamakanta": "सुबह 10:36 बजे प्रथम  दोपहर 12:20 बजे  तक",
+        "date": "सोम जून 05 1995 "
+      },
+      {
+        "day": {
+          "name": "मंगल"
+        },
+        "tithi": {
+          "name": "अष्टमी",
+          "number": 8,
+          "start": "मंगल जून 06 1995 बहुत सवेरे 3:27 बजे",
+          "end": "बुद्ध जून 07 1995 बहुत सवेरे 3:23 बजे"
+        },
+        "nakshatra": {
+          "name": "पूर्वा फाल्गुनी",
+          "number": 11,
+          "start": "मंगल जून 06 1995 रात 12:20 बजे",
+          "end": "बुद्ध जून 07 1995 रात 1:03 बजे"
+        },
+        "karana": {
+          "name": "विष्टि",
+          "number": 7,
+          "start": "मंगल जून 06 1995 बहुत सवेरे 3:27 बजे",
+          "end": "मंगल जून 06 1995 दोपहर 3:30 बजे"
+        },
+        "yoga": {
+          "name": "वज्र",
+          "number": 15,
+          "start": "मंगल जून 06 1995 बहुत सवेरे 4:37 बजे",
+          "end": "बुद्ध जून 07 1995 बहुत सवेरे 3:33 बजे"
+        },
+        "rasi": "सिंह",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:17 बजे",
+          "purnimata_date": 8
+        },
+        "rahukaal": "दोपहर 3:49 बजे प्रथम  शाम 5:33 बजे  तक",
+        "gulika": "दोपहर 12:20 बजे प्रथम  दोपहर 2:05 बजे  तक",
+        "yamakanta": "सुबह 8:52 बजे प्रथम  सुबह 10:36 बजे  तक",
+        "date": "मंगल जून 06 1995 "
+      },
+      {
+        "day": {
+          "name": "बुद्ध"
+        },
+        "tithi": {
+          "name": "नवमी",
+          "number": 9,
+          "start": "बुद्ध जून 07 1995 बहुत सवेरे 3:23 बजे",
+          "end": "गुरु जून 08 1995 रात 2:36 बजे"
+        },
+        "nakshatra": {
+          "name": "उत्तरा फाल्गुनी",
+          "number": 12,
+          "start": "बुद्ध जून 07 1995 रात 1:03 बजे",
+          "end": "गुरु जून 08 1995 रात 1:03 बजे"
+        },
+        "karana": {
+          "name": "बालव",
+          "number": 2,
+          "start": "बुद्ध जून 07 1995 बहुत सवेरे 3:23 बजे",
+          "end": "बुद्ध जून 07 1995 दोपहर 3:05 बजे"
+        },
+        "yoga": {
+          "name": "सिद्धि",
+          "number": 16,
+          "start": "बुद्ध जून 07 1995 बहुत सवेरे 3:33 बजे",
+          "end": "गुरु जून 08 1995 रात 1:54 बजे"
+        },
+        "rasi": "कन्या",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:18 बजे",
+          "purnimata_date": 9
+        },
+        "rahukaal": "दोपहर 12:21 बजे प्रथम  दोपहर 2:05 बजे  तक",
+        "gulika": "सुबह 10:37 बजे प्रथम  दोपहर 12:21 बजे  तक",
+        "yamakanta": "सुबह 7:08 बजे प्रथम  सुबह 8:52 बजे  तक",
+        "date": "बुद्ध जून 07 1995 "
+      },
+      {
+        "day": {
+          "name": "गुरु"
+        },
+        "tithi": {
+          "name": "दशमी",
+          "number": 10,
+          "start": "गुरु जून 08 1995 रात 2:36 बजे",
+          "end": "शुक्र जून 09 1995 रात 1:04 बजे"
+        },
+        "nakshatra": {
+          "name": "हस्त",
+          "number": 13,
+          "start": "गुरु जून 08 1995 रात 1:03 बजे",
+          "end": "शुक्र जून 09 1995 रात 12:20 बजे"
+        },
+        "karana": {
+          "name": "तैतिल",
+          "number": 4,
+          "start": "गुरु जून 08 1995 रात 2:36 बजे",
+          "end": "गुरु जून 08 1995 दोपहर 1:55 बजे"
+        },
+        "yoga": {
+          "name": "व्यतिपात",
+          "number": 17,
+          "start": "गुरु जून 08 1995 रात 1:54 बजे",
+          "end": "गुरु जून 08 1995 रात 11:40 बजे"
+        },
+        "rasi": "कन्या",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:18 बजे",
+          "purnimata_date": 10
+        },
+        "rahukaal": "दोपहर 2:05 बजे प्रथम  दोपहर 3:49 बजे  तक",
+        "gulika": "सुबह 8:52 बजे प्रथम  सुबह 10:37 बजे  तक",
+        "yamakanta": "बहुत सवेरे 5:24 बजे प्रथम  सुबह 7:08 बजे  तक",
+        "date": "गुरु जून 08 1995 "
+      },
+      {
+        "day": {
+          "name": "शुक्र"
+        },
+        "tithi": {
+          "name": "एकादशी",
+          "number": 11,
+          "start": "शुक्र जून 09 1995 रात 1:04 बजे",
+          "end": "शुक्र जून 09 1995 रात 10:51 बजे"
+        },
+        "nakshatra": {
+          "name": "चित्रा",
+          "number": 14,
+          "start": "शुक्र जून 09 1995 रात 12:20 बजे",
+          "end": "शुक्र जून 09 1995 रात 10:54 बजे"
+        },
+        "karana": {
+          "name": "विष्टि",
+          "number": 7,
+          "start": "शुक्र जून 09 1995 दोपहर 12:02 बजे",
+          "end": "शुक्र जून 09 1995 रात 10:51 बजे"
+        },
+        "yoga": {
+          "name": "वरीयान",
+          "number": 18,
+          "start": "गुरु जून 08 1995 रात 11:40 बजे",
+          "end": "शुक्र जून 09 1995 शाम 8:51 बजे"
+        },
+        "rasi": "तुला",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:19 बजे",
+          "purnimata_date": 11
+        },
+        "rahukaal": "सुबह 10:37 बजे प्रथम  दोपहर 12:21 बजे  तक",
+        "gulika": "सुबह 7:08 बजे प्रथम  सुबह 8:52 बजे  तक",
+        "yamakanta": "दोपहर 3:50 बजे प्रथम  शाम 5:34 बजे  तक",
+        "date": "शुक्र जून 09 1995 "
+      },
+      {
+        "day": {
+          "name": "शनि"
+        },
+        "tithi": {
+          "name": "द्वादशी",
+          "number": 12,
+          "start": "शुक्र जून 09 1995 रात 10:51 बजे",
+          "end": "शनि जून 10 1995 शाम 8:01 बजे"
+        },
+        "nakshatra": {
+          "name": "स्वाति",
+          "number": 15,
+          "start": "शुक्र जून 09 1995 रात 10:54 बजे",
+          "end": "शनि जून 10 1995 शाम 8:52 बजे"
+        },
+        "karana": {
+          "name": "बालव",
+          "number": 2,
+          "start": "शनि जून 10 1995 सुबह 9:30 बजे",
+          "end": "शनि जून 10 1995 शाम 8:01 बजे"
+        },
+        "yoga": {
+          "name": "परिघ",
+          "number": 19,
+          "start": "शुक्र जून 09 1995 शाम 8:51 बजे",
+          "end": "शनि जून 10 1995 शाम 5:31 बजे"
+        },
+        "rasi": "तुला",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:19 बजे",
+          "purnimata_date": 12
+        },
+        "rahukaal": "सुबह 8:52 बजे प्रथम  सुबह 10:37 बजे  तक",
+        "gulika": "बहुत सवेरे 5:24 बजे प्रथम  सुबह 7:08 बजे  तक",
+        "yamakanta": "दोपहर 2:06 बजे प्रथम  दोपहर 3:50 बजे  तक",
+        "date": "शनि जून 10 1995 "
+      },
+      {
+        "day": {
+          "name": "रवि"
+        },
+        "tithi": {
+          "name": "त्रयोदशी",
+          "number": 13,
+          "start": "शनि जून 10 1995 शाम 8:01 बजे",
+          "end": "रवि जून 11 1995 दोपहर 4:41 बजे"
+        },
+        "nakshatra": {
+          "name": "विशाखा",
+          "number": 16,
+          "start": "शनि जून 10 1995 शाम 8:52 बजे",
+          "end": "रवि जून 11 1995 शाम 6:20 बजे"
+        },
+        "karana": {
+          "name": "तैतिल",
+          "number": 4,
+          "start": "रवि जून 11 1995 सुबह 6:24 बजे",
+          "end": "रवि जून 11 1995 दोपहर 4:41 बजे"
+        },
+        "yoga": {
+          "name": "शिव",
+          "number": 20,
+          "start": "शनि जून 10 1995 शाम 5:31 बजे",
+          "end": "रवि जून 11 1995 दोपहर 1:46 बजे"
+        },
+        "rasi": "वृश्चिक",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:20 बजे",
+          "purnimata_date": 13
+        },
+        "rahukaal": "शाम 5:34 बजे प्रथम  शाम 7:19 बजे  तक",
+        "gulika": "दोपहर 3:50 बजे प्रथम  शाम 5:34 बजे  तक",
+        "yamakanta": "दोपहर 12:21 बजे प्रथम  दोपहर 2:06 बजे  तक",
+        "date": "रवि जून 11 1995 "
+      },
+      {
+        "day": {
+          "name": "सोम"
+        },
+        "tithi": {
+          "name": "पूर्णिमा",
+          "number": 15,
+          "start": "सोम जून 12 1995 दोपहर 1:00 बजे",
+          "end": "मंगल जून 13 1995 सुबह 9:08 बजे"
+        },
+        "nakshatra": {
+          "name": "अनुराधा",
+          "number": 17,
+          "start": "रवि जून 11 1995 शाम 6:20 बजे",
+          "end": "सोम जून 12 1995 दोपहर 3:28 बजे"
+        },
+        "karana": {
+          "name": "विष्टि",
+          "number": 7,
+          "start": "सोम जून 12 1995 दोपहर 1:00 बजे",
+          "end": "सोम जून 12 1995 रात 11:05 बजे"
+        },
+        "yoga": {
+          "name": "साध्य",
+          "number": 22,
+          "start": "सोम जून 12 1995 सुबह 9:42 बजे",
+          "end": "मंगल जून 13 1995 बहुत सवेरे 5:27 बजे"
+        },
+        "rasi": "वृश्चिक",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:20 बजे",
+          "purnimata_date": 14
+        },
+        "rahukaal": "सुबह 7:08 बजे प्रथम  सुबह 8:53 बजे  तक",
+        "gulika": "दोपहर 2:06 बजे प्रथम  दोपहर 3:51 बजे  तक",
+        "yamakanta": "सुबह 10:37 बजे प्रथम  दोपहर 12:22 बजे  तक",
+        "date": "सोम जून 12 1995 "
+      },
+      {
+        "day": {
+          "name": "मंगल"
+        },
+        "tithi": {
+          "name": "प्रतिपदा",
+          "number": 16,
+          "start": "मंगल जून 13 1995 सुबह 9:08 बजे",
+          "end": "बुद्ध जून 14 1995 बहुत सवेरे 5:15 बजे"
+        },
+        "nakshatra": {
+          "name": "मूल",
+          "number": 19,
+          "start": "मंगल जून 13 1995 दोपहर 12:25 बजे",
+          "end": "बुद्ध जून 14 1995 सुबह 9:23 बजे"
+        },
+        "karana": {
+          "name": "बालव",
+          "number": 2,
+          "start": "मंगल जून 13 1995 सुबह 9:08 बजे",
+          "end": "मंगल जून 13 1995 शाम 7:11 बजे"
+        },
+        "yoga": {
+          "name": "शुभ",
+          "number": 23,
+          "start": "मंगल जून 13 1995 बहुत सवेरे 5:27 बजे",
+          "end": "बुद्ध जून 14 1995 रात 1:09 बजे"
+        },
+        "rasi": "धनु",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:20 बजे",
+          "purnimata_date": 15
+        },
+        "rahukaal": "दोपहर 3:51 बजे प्रथम  शाम 5:35 बजे  तक",
+        "gulika": "दोपहर 12:22 बजे प्रथम  दोपहर 2:06 बजे  तक",
+        "yamakanta": "सुबह 8:53 बजे प्रथम  सुबह 10:37 बजे  तक",
+        "date": "मंगल जून 13 1995 "
+      },
+      {
+        "day": {
+          "name": "बुद्ध"
+        },
+        "tithi": {
+          "name": "द्वितीया",
+          "number": 17,
+          "start": "बुद्ध जून 14 1995 बहुत सवेरे 5:15 बजे",
+          "end": "गुरु जून 15 1995 रात 1:32 बजे"
+        },
+        "nakshatra": {
+          "name": "पूर्वाषाढ़ा",
+          "number": 20,
+          "start": "बुद्ध जून 14 1995 सुबह 9:23 बजे",
+          "end": "गुरु जून 15 1995 सुबह 6:34 बजे"
+        },
+        "karana": {
+          "name": "तैतिल",
+          "number": 4,
+          "start": "बुद्ध जून 14 1995 बहुत सवेरे 5:15 बजे",
+          "end": "बुद्ध जून 14 1995 दोपहर 3:21 बजे"
+        },
+        "yoga": {
+          "name": "शुक्ल",
+          "number": 24,
+          "start": "बुद्ध जून 14 1995 रात 1:09 बजे",
+          "end": "बुद्ध जून 14 1995 शाम 8:58 बजे"
+        },
+        "rasi": "धनु",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:21 बजे",
+          "purnimata_date": 16
+        },
+        "rahukaal": "दोपहर 12:22 बजे प्रथम  दोपहर 2:06 बजे  तक",
+        "gulika": "सुबह 10:37 बजे प्रथम  दोपहर 12:22 बजे  तक",
+        "yamakanta": "सुबह 7:08 बजे प्रथम  सुबह 8:53 बजे  तक",
+        "date": "बुद्ध जून 14 1995 "
+      },
+      {
+        "day": {
+          "name": "गुरु"
+        },
+        "tithi": {
+          "name": "तृतीया",
+          "number": 18,
+          "start": "गुरु जून 15 1995 रात 1:32 बजे",
+          "end": "गुरु जून 15 1995 रात 10:09 बजे"
+        },
+        "nakshatra": {
+          "name": "उत्तराषाढ़ा",
+          "number": 21,
+          "start": "गुरु जून 15 1995 सुबह 6:34 बजे",
+          "end": "शुक्र जून 16 1995 बहुत सवेरे 4:08 बजे"
+        },
+        "karana": {
+          "name": "विष्टि",
+          "number": 7,
+          "start": "गुरु जून 15 1995 सुबह 11:47 बजे",
+          "end": "गुरु जून 15 1995 रात 10:09 बजे"
+        },
+        "yoga": {
+          "name": "ब्रह्मा",
+          "number": 25,
+          "start": "बुद्ध जून 14 1995 शाम 8:58 बजे",
+          "end": "गुरु जून 15 1995 शाम 5:03 बजे"
+        },
+        "rasi": "मकर",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:21 बजे",
+          "purnimata_date": 17
+        },
+        "rahukaal": "दोपहर 2:07 बजे प्रथम  दोपहर 3:52 बजे  तक",
+        "gulika": "सुबह 8:53 बजे प्रथम  सुबह 10:38 बजे  तक",
+        "yamakanta": "बहुत सवेरे 5:24 बजे प्रथम  सुबह 7:08 बजे  तक",
+        "date": "गुरु जून 15 1995 "
+      },
+      {
+        "day": {
+          "name": "शुक्र"
+        },
+        "tithi": {
+          "name": "चतुर्थी",
+          "number": 19,
+          "start": "गुरु जून 15 1995 रात 10:09 बजे",
+          "end": "शुक्र जून 16 1995 शाम 7:18 बजे"
+        },
+        "nakshatra": {
+          "name": "श्रवण",
+          "number": 22,
+          "start": "शुक्र जून 16 1995 बहुत सवेरे 4:08 बजे",
+          "end": "शनि जून 17 1995 रात 2:16 बजे"
+        },
+        "karana": {
+          "name": "बालव",
+          "number": 2,
+          "start": "शुक्र जून 16 1995 सुबह 8:39 बजे",
+          "end": "शुक्र जून 16 1995 शाम 7:18 बजे"
+        },
+        "yoga": {
+          "name": "इंद्र",
+          "number": 26,
+          "start": "गुरु जून 15 1995 शाम 5:03 बजे",
+          "end": "शुक्र जून 16 1995 दोपहर 1:32 बजे"
+        },
+        "rasi": "मकर",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:21 बजे",
+          "purnimata_date": 18
+        },
+        "rahukaal": "सुबह 10:38 बजे प्रथम  दोपहर 12:22 बजे  तक",
+        "gulika": "सुबह 7:09 बजे प्रथम  सुबह 8:53 बजे  तक",
+        "yamakanta": "दोपहर 3:52 बजे प्रथम  शाम 5:36 बजे  तक",
+        "date": "शुक्र जून 16 1995 "
+      },
+      {
+        "day": {
+          "name": "शनि"
+        },
+        "tithi": {
+          "name": "पंचमी",
+          "number": 20,
+          "start": "शुक्र जून 16 1995 शाम 7:18 बजे",
+          "end": "शनि जून 17 1995 शाम 5:06 बजे"
+        },
+        "nakshatra": {
+          "name": "धनिष्ठा",
+          "number": 23,
+          "start": "शनि जून 17 1995 रात 2:16 बजे",
+          "end": "रवि जून 18 1995 रात 1:06 बजे"
+        },
+        "karana": {
+          "name": "तैतिल",
+          "number": 4,
+          "start": "शनि जून 17 1995 सुबह 6:06 बजे",
+          "end": "शनि जून 17 1995 शाम 5:06 बजे"
+        },
+        "yoga": {
+          "name": "विष्कंभ",
+          "number": 1,
+          "start": "शनि जून 17 1995 सुबह 10:31 बजे",
+          "end": "रवि जून 18 1995 सुबह 8:07 बजे"
+        },
+        "rasi": "मकर",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:22 बजे",
+          "purnimata_date": 19
+        },
+        "rahukaal": "सुबह 8:53 बजे प्रथम  सुबह 10:38 बजे  तक",
+        "gulika": "बहुत सवेरे 5:24 बजे प्रथम  सुबह 7:09 बजे  तक",
+        "yamakanta": "दोपहर 2:07 बजे प्रथम  दोपहर 3:52 बजे  तक",
+        "date": "शनि जून 17 1995 "
+      },
+      {
+        "day": {
+          "name": "रवि"
+        },
+        "tithi": {
+          "name": "षष्ठी",
+          "number": 21,
+          "start": "शनि जून 17 1995 शाम 5:06 बजे",
+          "end": "रवि जून 18 1995 दोपहर 3:40 बजे"
+        },
+        "nakshatra": {
+          "name": "शतभिषा",
+          "number": 24,
+          "start": "रवि जून 18 1995 रात 1:06 बजे",
+          "end": "सोम जून 19 1995 रात 12:44 बजे"
+        },
+        "karana": {
+          "name": "वणिज",
+          "number": 6,
+          "start": "रवि जून 18 1995 बहुत सवेरे 4:17 बजे",
+          "end": "रवि जून 18 1995 दोपहर 3:40 बजे"
+        },
+        "yoga": {
+          "name": "प्रीति",
+          "number": 2,
+          "start": "रवि जून 18 1995 सुबह 8:08 बजे",
+          "end": "सोम जून 19 1995 सुबह 6:24 बजे"
+        },
+        "rasi": "कुंभ",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:22 बजे",
+          "purnimata_date": 20
+        },
+        "rahukaal": "शाम 5:37 बजे प्रथम  शाम 7:21 बजे  तक",
+        "gulika": "दोपहर 3:52 बजे प्रथम  शाम 5:37 बजे  तक",
+        "yamakanta": "दोपहर 12:23 बजे प्रथम  दोपहर 2:07 बजे  तक",
+        "date": "रवि जून 18 1995 "
+      },
+      {
+        "day": {
+          "name": "सोम"
+        },
+        "tithi": {
+          "name": "सप्तमी",
+          "number": 22,
+          "start": "रवि जून 18 1995 दोपहर 3:40 बजे",
+          "end": "सोम जून 19 1995 दोपहर 3:04 बजे"
+        },
+        "nakshatra": {
+          "name": "पूर्वाभाद्रपद",
+          "number": 25,
+          "start": "सोम जून 19 1995 रात 12:44 बजे",
+          "end": "मंगल जून 20 1995 रात 1:11 बजे"
+        },
+        "karana": {
+          "name": "बव",
+          "number": 1,
+          "start": "सोम जून 19 1995 बहुत सवेरे 3:16 बजे",
+          "end": "सोम जून 19 1995 दोपहर 3:04 बजे"
+        },
+        "yoga": {
+          "name": "आयुष्मान",
+          "number": 3,
+          "start": "सोम जून 19 1995 सुबह 6:24 बजे",
+          "end": "मंगल जून 20 1995 बहुत सवेरे 5:20 बजे"
+        },
+        "rasi": "कुंभ",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:22 बजे",
+          "purnimata_date": 21
+        },
+        "rahukaal": "सुबह 7:09 बजे प्रथम  सुबह 8:54 बजे  तक",
+        "gulika": "दोपहर 2:07 बजे प्रथम  दोपहर 3:52 बजे  तक",
+        "yamakanta": "सुबह 10:38 बजे प्रथम  दोपहर 12:23 बजे  तक",
+        "date": "सोम जून 19 1995 "
+      },
+      {
+        "day": {
+          "name": "मंगल"
+        },
+        "tithi": {
+          "name": "अष्टमी",
+          "number": 23,
+          "start": "सोम जून 19 1995 दोपहर 3:04 बजे",
+          "end": "मंगल जून 20 1995 दोपहर 3:18 बजे"
+        },
+        "nakshatra": {
+          "name": "उत्तराभाद्रपद",
+          "number": 26,
+          "start": "मंगल जून 20 1995 रात 1:11 बजे",
+          "end": "बुद्ध जून 21 1995 रात 2:27 बजे"
+        },
+        "karana": {
+          "name": "कौलव",
+          "number": 3,
+          "start": "मंगल जून 20 1995 बहुत सवेरे 3:05 बजे",
+          "end": "मंगल जून 20 1995 दोपहर 3:18 बजे"
+        },
+        "yoga": {
+          "name": "सौभाग्य",
+          "number": 4,
+          "start": "मंगल जून 20 1995 बहुत सवेरे 5:20 बजे",
+          "end": "बुद्ध जून 21 1995 बहुत सवेरे 4:54 बजे"
+        },
+        "rasi": "मीन",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:24 बजे",
+          "sun_set": "शाम 7:22 बजे",
+          "purnimata_date": 22
+        },
+        "rahukaal": "दोपहर 3:52 बजे प्रथम  शाम 5:37 बजे  तक",
+        "gulika": "दोपहर 12:23 बजे प्रथम  दोपहर 2:08 बजे  तक",
+        "yamakanta": "सुबह 8:54 बजे प्रथम  सुबह 10:38 बजे  तक",
+        "date": "मंगल जून 20 1995 "
+      },
+      {
+        "day": {
+          "name": "बुद्ध"
+        },
+        "tithi": {
+          "name": "नवमी",
+          "number": 24,
+          "start": "मंगल जून 20 1995 दोपहर 3:18 बजे",
+          "end": "बुद्ध जून 21 1995 दोपहर 4:19 बजे"
+        },
+        "nakshatra": {
+          "name": "रेवती",
+          "number": 27,
+          "start": "बुद्ध जून 21 1995 रात 2:27 बजे",
+          "end": "गुरु जून 22 1995 बहुत सवेरे 4:24 बजे"
+        },
+        "karana": {
+          "name": "गर",
+          "number": 5,
+          "start": "बुद्ध जून 21 1995 बहुत सवेरे 3:43 बजे",
+          "end": "बुद्ध जून 21 1995 दोपहर 4:19 बजे"
+        },
+        "yoga": {
+          "name": "शोभन",
+          "number": 5,
+          "start": "बुद्ध जून 21 1995 बहुत सवेरे 4:54 बजे",
+          "end": "गुरु जून 22 1995 बहुत सवेरे 5:01 बजे"
+        },
+        "rasi": "मीन",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:25 बजे",
+          "sun_set": "शाम 7:23 बजे",
+          "purnimata_date": 23
+        },
+        "rahukaal": "दोपहर 12:23 बजे प्रथम  दोपहर 2:08 बजे  तक",
+        "gulika": "सुबह 10:39 बजे प्रथम  दोपहर 12:23 बजे  तक",
+        "yamakanta": "सुबह 7:09 बजे प्रथम  सुबह 8:54 बजे  तक",
+        "date": "बुद्ध जून 21 1995 "
+      },
+      {
+        "day": {
+          "name": "गुरु"
+        },
+        "tithi": {
+          "name": "दशमी",
+          "number": 25,
+          "start": "बुद्ध जून 21 1995 दोपहर 4:19 बजे",
+          "end": "गुरु जून 22 1995 शाम 5:57 बजे"
+        },
+        "nakshatra": {
+          "name": "अश्विनी",
+          "number": 1,
+          "start": "गुरु जून 22 1995 बहुत सवेरे 4:24 बजे",
+          "end": "शुक्र जून 23 1995 सुबह 6:54 बजे"
+        },
+        "karana": {
+          "name": "विष्टि",
+          "number": 7,
+          "start": "गुरु जून 22 1995 बहुत सवेरे 5:04 बजे",
+          "end": "गुरु जून 22 1995 शाम 5:57 बजे"
+        },
+        "yoga": {
+          "name": "अतिगंड",
+          "number": 6,
+          "start": "गुरु जून 22 1995 बहुत सवेरे 5:01 बजे",
+          "end": "शुक्र जून 23 1995 बहुत सवेरे 5:35 बजे"
+        },
+        "rasi": "मेष",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:25 बजे",
+          "sun_set": "शाम 7:23 बजे",
+          "purnimata_date": 24
+        },
+        "rahukaal": "दोपहर 2:08 बजे प्रथम  दोपहर 3:53 बजे  तक",
+        "gulika": "सुबह 8:54 बजे प्रथम  सुबह 10:39 बजे  तक",
+        "yamakanta": "बहुत सवेरे 5:25 बजे प्रथम  सुबह 7:09 बजे  तक",
+        "date": "गुरु जून 22 1995 "
+      },
+      {
+        "day": {
+          "name": "शुक्र"
+        },
+        "tithi": {
+          "name": "एकादशी",
+          "number": 26,
+          "start": "गुरु जून 22 1995 शाम 5:57 बजे",
+          "end": "शुक्र जून 23 1995 शाम 8:04 बजे"
+        },
+        "nakshatra": {
+          "name": "भरणी",
+          "number": 2,
+          "start": "शुक्र जून 23 1995 सुबह 6:54 बजे",
+          "end": "शनि जून 24 1995 सुबह 9:46 बजे"
+        },
+        "karana": {
+          "name": "बालव",
+          "number": 2,
+          "start": "शुक्र जून 23 1995 सुबह 6:58 बजे",
+          "end": "शुक्र जून 23 1995 शाम 8:04 बजे"
+        },
+        "yoga": {
+          "name": "सुकर्मा",
+          "number": 7,
+          "start": "शुक्र जून 23 1995 बहुत सवेरे 5:35 बजे",
+          "end": "शनि जून 24 1995 सुबह 6:26 बजे"
+        },
+        "rasi": "मेष",
+        "advanced_details": {
+          "sun_rise": "बहुत सवेरे 5:25 बजे",
+          "sun_set": "शाम 7:23 बजे",
+          "purnimata_date": 25
+        },
+        "rahukaal": "सुबह 10:39 बजे प्रथम  दोपहर 12:24 बजे  तक",
+        "gulika": "सुबह 7:10 बजे प्रथम  सुबह 8:54 बजे  तक",
+        "yamakanta": "दोपहर 3:53 बजे प्रथम  शाम 5:37 बजे  तक",
+        "date": "शुक्र जून 23 1995 "
+      }
+    ]
+  },
+  "panchang/festivals": {
+    "en": {
+      "festival_list": [
+        {
+          "festival_name": "Apara Ekadasi",
+          "significance": " Apara Ekadasi is a fasting day observed to atone for past sins and seek salvation, with devotees worshipping Lord Vishnu and abstaining from grains to gain spiritual merit and cleanse their souls. ",
+          "type": "Lunar"
+        },
+        {
+          "festival_name": "Vaishnava Apara Ekadasi",
+          "significance": " Vaishnava Apara Ekadasi is specifically observed by Vaishnavites, dedicated to Lord Vishnu, where fasting and prayers are performed to rid oneself of bad karma and attain liberation, believed to offer immense spiritual rewards. ",
+          "type": "Lunar"
+        }
+      ],
+      "yogas": [
+        {
+          "hari_varasa_end": "Thu May 25 1995 12:26 PM",
+          "parana_start": "Thu May 25 1995 12:26 PM",
+          "parana_end": "Fri May 26 1995 7:41 AM",
+          "significance": "Hari Vasara is the first one-fourth of Dvadasi, considered an auspicious time for breaking the Ekadasi fast. Parana is the time for breaking theHari Vasara refers to the time belonging to Lord Vishnu, specifically the first quarter of Dvadasi. It is considered an auspicious period. However, breaking the Ekadasi fast (Parana) should be done after Hari Vasara ends and before Dvadasi concludes. fast, which should be done after Hari Vasara ends but before Dvadasi ends."
+        },
+        {
+          "yoga_name": "Panchak",
+          "significance": "Panchak is considered inauspicious for starting important activities, especially those related to travel, construction, and major events. It is believed to bring obstacles or delays.",
+          "type": "yoga"
+        },
+        {
+          "yoga_name": "Bhadra",
+          "significance": "Bhadra is considered an inauspicious time for starting new activities or ventures. It is believed to bring obstacles, delays, and negative influences. It is advised to avoid important tasks during this period.",
+          "bhadra_timings": [
+            {
+              "bhadra_name": "Vaksha",
+              "start": "Tue May 23 1995 16:18",
+              "end": "Tue May 23 1995 18:05"
+            },
+            {
+              "bhadra_name": "Nabhi",
+              "start": "Tue May 23 1995 18:05",
+              "end": "Tue May 23 1995 19:52"
+            },
+            {
+              "bhadra_name": "Bhadra Kati",
+              "start": "Tue May 23 1995 19:52",
+              "end": "Tue May 23 1995 21:40"
+            },
+            {
+              "bhadra_name": "Pancha",
+              "start": "Tue May 23 1995 21:40",
+              "end": "Tue May 23 1995 23:27"
+            },
+            {
+              "bhadra_name": "Mukha",
+              "start": "Tue May 23 1995 23:27",
+              "end": "Wed May 24 1995 01:15"
+            },
+            {
+              "bhadra_name": "Griva",
+              "start": "Wed May 24 1995 01:15",
+              "end": "Wed May 24 1995 03:02"
+            },
+            {
+              "bhadra_name": "Vaksha",
+              "start": "Wed May 24 1995 03:02",
+              "end": "Wed May 24 1995 04:49"
+            }
+          ]
+        }
+      ]
+    },
+    "hi": {
+      "festival_list": [
+        {
+          "festival_name": "Apara Ekadasi",
+          "significance": " Apara Ekadasi is a fasting day observed to atone for past sins and seek salvation, with devotees worshipping Lord Vishnu and abstaining from grains to gain spiritual merit and cleanse their souls. ",
+          "type": "Lunar"
+        },
+        {
+          "festival_name": "Vaishnava Apara Ekadasi",
+          "significance": " Vaishnava Apara Ekadasi is specifically observed by Vaishnavites, dedicated to Lord Vishnu, where fasting and prayers are performed to rid oneself of bad karma and attain liberation, believed to offer immense spiritual rewards. ",
+          "type": "Lunar"
+        }
+      ],
+      "yogas": [
+        {
+          "hari_varasa_end": "Thu May 25 1995 12:26 PM",
+          "parana_start": "Thu May 25 1995 12:26 PM",
+          "parana_end": "Fri May 26 1995 7:41 AM",
+          "significance": "Hari Vasara is the first one-fourth of Dvadasi, considered an auspicious time for breaking the Ekadasi fast. Parana is the time for breaking theHari Vasara refers to the time belonging to Lord Vishnu, specifically the first quarter of Dvadasi. It is considered an auspicious period. However, breaking the Ekadasi fast (Parana) should be done after Hari Vasara ends and before Dvadasi concludes. fast, which should be done after Hari Vasara ends but before Dvadasi ends."
+        },
+        {
+          "yoga_name": "Panchak",
+          "significance": "Panchak is considered inauspicious for starting important activities, especially those related to travel, construction, and major events. It is believed to bring obstacles or delays.",
+          "type": "yoga"
+        },
+        {
+          "yoga_name": "Bhadra",
+          "significance": "Bhadra is considered an inauspicious time for starting new activities or ventures. It is believed to bring obstacles, delays, and negative influences. It is advised to avoid important tasks during this period.",
+          "bhadra_timings": [
+            {
+              "bhadra_name": "Vaksha",
+              "start": "Tue May 23 1995 16:18",
+              "end": "Tue May 23 1995 18:05"
+            },
+            {
+              "bhadra_name": "Nabhi",
+              "start": "Tue May 23 1995 18:05",
+              "end": "Tue May 23 1995 19:52"
+            },
+            {
+              "bhadra_name": "Bhadra Kati",
+              "start": "Tue May 23 1995 19:52",
+              "end": "Tue May 23 1995 21:40"
+            },
+            {
+              "bhadra_name": "Pancha",
+              "start": "Tue May 23 1995 21:40",
+              "end": "Tue May 23 1995 23:27"
+            },
+            {
+              "bhadra_name": "Mukha",
+              "start": "Tue May 23 1995 23:27",
+              "end": "Wed May 24 1995 01:15"
+            },
+            {
+              "bhadra_name": "Griva",
+              "start": "Wed May 24 1995 01:15",
+              "end": "Wed May 24 1995 03:02"
+            },
+            {
+              "bhadra_name": "Vaksha",
+              "start": "Wed May 24 1995 03:02",
+              "end": "Wed May 24 1995 04:49"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "panchang/sun-rise": {
+    "en": "HTTP Error 404: Not Found",
+    "hi": "HTTP Error 404: Not Found"
+  },
+  "panchang/sun-set": {
+    "en": "HTTP Error 404: Not Found",
+    "hi": "HTTP Error 404: Not Found"
+  },
+  "panchang/solar-noon": {
+    "en": "HTTP Error 404: Not Found",
+    "hi": "HTTP Error 404: Not Found"
+  },
+  "panchang/moon-rise": {
+    "en": {
+      "bot_response": "The moon is waning cresent at 25% luminance",
+      "luminance": "25%",
+      "phase": 83,
+      "paksha": "Krishna Paksha",
+      "state": "waning cresent",
+      "date": "Wed May 24 1995"
+    },
+    "hi": {
+      "bot_response": "चंद्रमा 25% की तरफ अर्धचंद्राकार घट रहा है",
+      "luminance": "25%",
+      "phase": 83,
+      "paksha": "कृष्णा पक्ष",
+      "state": "अर्धचंद्राकार घट रहा है",
+      "date": "बुद्ध मई 24 1995 "
+    }
+  },
+  "panchang/moon-set": {
+    "en": "HTTP Error 404: Not Found",
+    "hi": "HTTP Error 404: Not Found"
+  },
+  "panchang/moon-phase": {
+    "en": {
+      "bot_response": "The moon is waning cresent at 25% luminance",
+      "luminance": "25%",
+      "phase": 83,
+      "paksha": "Krishna Paksha",
+      "state": "waning cresent",
+      "date": "Wed May 24 1995"
+    },
+    "hi": {
+      "bot_response": "चंद्रमा 25% की तरफ अर्धचंद्राकार घट रहा है",
+      "luminance": "25%",
+      "phase": 83,
+      "paksha": "कृष्णा पक्ष",
+      "state": "अर्धचंद्राकार घट रहा है",
+      "date": "बुद्ध मई 24 1995 "
+    }
+  },
+  "panchang/moon-calendar": {
+    "en": [
+      {
+        "bot_response": "The moon is waning cresent at 25% luminance",
+        "luminance": "25%",
+        "phase": 83,
+        "paksha": "Krishna Paksha",
+        "state": "waning cresent",
+        "date": "Wed May 24 1995"
+      },
+      {
+        "bot_response": "The moon is waning cresent at 17% luminance",
+        "luminance": "17%",
+        "phase": 87,
+        "paksha": "Krishna Paksha",
+        "state": "waning cresent",
+        "date": "Thu May 25 1995"
+      },
+      {
+        "bot_response": "The moon is waning cresent at 10% luminance",
+        "luminance": "10%",
+        "phase": 90,
+        "paksha": "Krishna Paksha",
+        "state": "waning cresent",
+        "date": "Fri May 26 1995"
+      },
+      {
+        "bot_response": "The moon is waning cresent at 5% luminance",
+        "luminance": "5%",
+        "phase": 93,
+        "paksha": "Krishna Paksha",
+        "state": "waning cresent",
+        "date": "Sat May 27 1995"
+      },
+      {
+        "bot_response": "The moon is waning cresent at 2% luminance",
+        "luminance": "2%",
+        "phase": 96,
+        "paksha": "Krishna Paksha",
+        "state": "waning cresent",
+        "date": "Sun May 28 1995"
+      },
+      {
+        "bot_response": "It's a new moon with the moon at 0% luminance",
+        "luminance": "0%",
+        "phase": 99,
+        "paksha": "Shukla Amavasya",
+        "state": "newmoon",
+        "date": "Mon May 29 1995"
+      },
+      {
+        "bot_response": "It's a new moon with the moon at 0% luminance",
+        "luminance": "0%",
+        "phase": 2,
+        "paksha": "Shukla Amavasya",
+        "state": "newmoon",
+        "date": "Tue May 30 1995"
+      },
+      {
+        "bot_response": "The moon is waxing cresent at 2% luminance",
+        "luminance": "2%",
+        "phase": 5,
+        "paksha": "Shukla Paksha",
+        "state": "waxing cresent",
+        "date": "Wed May 31 1995"
+      },
+      {
+        "bot_response": "The moon is waxing cresent at 6% luminance",
+        "luminance": "6%",
+        "phase": 8,
+        "paksha": "Shukla Paksha",
+        "state": "waxing cresent",
+        "date": "Thu Jun 01 1995"
+      },
+      {
+        "bot_response": "The moon is waxing cresent at 12% luminance",
+        "luminance": "12%",
+        "phase": 11,
+        "paksha": "Shukla Paksha",
+        "state": "waxing cresent",
+        "date": "Fri Jun 02 1995"
+      },
+      {
+        "bot_response": "The moon is waxing cresent at 18% luminance",
+        "luminance": "18%",
+        "phase": 14,
+        "paksha": "Shukla Paksha",
+        "state": "waxing cresent",
+        "date": "Sat Jun 03 1995"
+      },
+      {
+        "bot_response": "The moon is waxing cresent at 26% luminance",
+        "luminance": "26%",
+        "phase": 17,
+        "paksha": "Shukla Paksha",
+        "state": "waxing cresent",
+        "date": "Sun Jun 04 1995"
+      },
+      {
+        "bot_response": "The moon is waxing cresent at 36% luminance",
+        "luminance": "36%",
+        "phase": 20,
+        "paksha": "Shukla Paksha",
+        "state": "waxing cresent",
+        "date": "Mon Jun 05 1995"
+      },
+      {
+        "bot_response": "Its quarter moon and is waxing at 46% luminance",
+        "luminance": "46%",
+        "phase": 24,
+        "paksha": "Shukla Paksha",
+        "state": "quarter",
+        "date": "Tue Jun 06 1995"
+      },
+      {
+        "bot_response": "Its quarter moon and is waxing at 56% luminance",
+        "luminance": "56%",
+        "phase": 27,
+        "paksha": "Shukla Paksha",
+        "state": "quarter",
+        "date": "Wed Jun 07 1995"
+      },
+      {
+        "bot_response": "The moon is waxing gibbous at 67% luminance",
+        "luminance": "67%",
+        "phase": 30,
+        "paksha": "Shukla Paksha",
+        "state": "waxing gibbous",
+        "date": "Thu Jun 08 1995"
+      },
+      {
+        "bot_response": "The moon is waxing gibbous at 77% luminance",
+        "luminance": "77%",
+        "phase": 34,
+        "paksha": "Shukla Paksha",
+        "state": "waxing gibbous",
+        "date": "Fri Jun 09 1995"
+      },
+      {
+        "bot_response": "The moon is waxing gibbous at 86% luminance",
+        "luminance": "86%",
+        "phase": 38,
+        "paksha": "Shukla Paksha",
+        "state": "waxing gibbous",
+        "date": "Sat Jun 10 1995"
+      },
+      {
+        "bot_response": "The moon is waxing gibbous at 93% luminance",
+        "luminance": "93%",
+        "phase": 42,
+        "paksha": "Shukla Paksha",
+        "state": "waxing gibbous",
+        "date": "Sun Jun 11 1995"
+      },
+      {
+        "bot_response": "The moon is waxing gibbous at 98% luminance",
+        "luminance": "98%",
+        "phase": 45,
+        "paksha": "Shukla Paksha",
+        "state": "waxing gibbous",
+        "date": "Mon Jun 12 1995"
+      },
+      {
+        "bot_response": "It's a Full moon with the moon at 100% luminance",
+        "luminance": "100%",
+        "phase": 49,
+        "paksha": "Purnima",
+        "state": "fullmoon",
+        "date": "Tue Jun 13 1995"
+      },
+      {
+        "bot_response": "It's a Full moon with the moon at 99% luminance",
+        "luminance": "99%",
+        "phase": 53,
+        "paksha": "Purnima",
+        "state": "fullmoon",
+        "date": "Wed Jun 14 1995"
+      },
+      {
+        "bot_response": "The moon is waning gibbous at 95% luminance",
+        "luminance": "95%",
+        "phase": 57,
+        "paksha": "Krishna Paksha",
+        "state": "waning gibbous",
+        "date": "Thu Jun 15 1995"
+      },
+      {
+        "bot_response": "The moon is waning gibbous at 88% luminance",
+        "luminance": "88%",
+        "phase": 61,
+        "paksha": "Krishna Paksha",
+        "state": "waning gibbous",
+        "date": "Fri Jun 16 1995"
+      },
+      {
+        "bot_response": "The moon is waning gibbous at 80% luminance",
+        "luminance": "80%",
+        "phase": 65,
+        "paksha": "Krishna Paksha",
+        "state": "waning gibbous",
+        "date": "Sat Jun 17 1995"
+      },
+      {
+        "bot_response": "The moon is waning gibbous at 70% luminance",
+        "luminance": "70%",
+        "phase": 69,
+        "paksha": "Krishna Paksha",
+        "state": "waning gibbous",
+        "date": "Sun Jun 18 1995"
+      },
+      {
+        "bot_response": "The moon is waning gibbous at 60% luminance",
+        "luminance": "60%",
+        "phase": 72,
+        "paksha": "Krishna Paksha",
+        "state": "waning gibbous",
+        "date": "Mon Jun 19 1995"
+      },
+      {
+        "bot_response": "Its last quarter moon and is waxing at 49% luminance",
+        "luminance": "49%",
+        "phase": 75,
+        "paksha": "Krishna Paksha",
+        "state": "last quarter",
+        "date": "Tue Jun 20 1995"
+      },
+      {
+        "bot_response": "The moon is waning cresent at 39% luminance",
+        "luminance": "39%",
+        "phase": 79,
+        "paksha": "Krishna Paksha",
+        "state": "waning cresent",
+        "date": "Wed Jun 21 1995"
+      },
+      {
+        "bot_response": "The moon is waning cresent at 30% luminance",
+        "luminance": "30%",
+        "phase": 82,
+        "paksha": "Krishna Paksha",
+        "state": "waning cresent",
+        "date": "Thu Jun 22 1995"
+      },
+      {
+        "bot_response": "The moon is waning cresent at 21% luminance",
+        "luminance": "21%",
+        "phase": 85,
+        "paksha": "Krishna Paksha",
+        "state": "waning cresent",
+        "date": "Fri Jun 23 1995"
+      }
+    ],
+    "hi": [
+      {
+        "bot_response": "चंद्रमा 25% की तरफ अर्धचंद्राकार घट रहा है",
+        "luminance": "25%",
+        "phase": 83,
+        "paksha": "कृष्णा पक्ष",
+        "state": "अर्धचंद्राकार घट रहा है",
+        "date": "बुद्ध मई 24 1995 "
+      },
+      {
+        "bot_response": "चंद्रमा 17% की तरफ अर्धचंद्राकार घट रहा है",
+        "luminance": "17%",
+        "phase": 87,
+        "paksha": "कृष्णा पक्ष",
+        "state": "अर्धचंद्राकार घट रहा है",
+        "date": "गुरु मई 25 1995 "
+      },
+      {
+        "bot_response": "चंद्रमा 10% की तरफ अर्धचंद्राकार घट रहा है",
+        "luminance": "10%",
+        "phase": 90,
+        "paksha": "कृष्णा पक्ष",
+        "state": "अर्धचंद्राकार घट रहा है",
+        "date": "शुक्र मई 26 1995 "
+      },
+      {
+        "bot_response": "चंद्रमा 5% की तरफ अर्धचंद्राकार घट रहा है",
+        "luminance": "5%",
+        "phase": 93,
+        "paksha": "कृष्णा पक्ष",
+        "state": "अर्धचंद्राकार घट रहा है",
+        "date": "शनि मई 27 1995 "
+      },
+      {
+        "bot_response": "चंद्रमा 2% की तरफ अर्धचंद्राकार घट रहा है",
+        "luminance": "2%",
+        "phase": 96,
+        "paksha": "कृष्णा पक्ष",
+        "state": "अर्धचंद्राकार घट रहा है",
+        "date": "रवि मई 28 1995 "
+      },
+      {
+        "bot_response": "यह एक अमावस्या है जिसमें चंद्रमा का प्रकाश चमक रहा है 0%",
+        "luminance": "0%",
+        "phase": 99,
+        "paksha": "शुक्ल अमावस्या ",
+        "state": "नया चाँद ",
+        "date": "सोम मई 29 1995 "
+      },
+      {
+        "bot_response": "यह एक अमावस्या है जिसमें चंद्रमा का प्रकाश चमक रहा है 0%",
+        "luminance": "0%",
+        "phase": 2,
+        "paksha": "शुक्ल अमावस्या ",
+        "state": "नया चाँद ",
+        "date": "मंगल मई 30 1995 "
+      },
+      {
+        "bot_response": "चाँद 2% की चमक की तरफ अर्धचंद्राकार हो रहा है",
+        "luminance": "2%",
+        "phase": 5,
+        "paksha": "शुक्ल पक्ष ",
+        "state": "अर्धचंद्राकार",
+        "date": "बुद्ध मई 31 1995 "
+      },
+      {
+        "bot_response": "चाँद 6% की चमक की तरफ अर्धचंद्राकार हो रहा है",
+        "luminance": "6%",
+        "phase": 8,
+        "paksha": "शुक्ल पक्ष ",
+        "state": "अर्धचंद्राकार",
+        "date": "गुरु जून 01 1995 "
+      },
+      {
+        "bot_response": "चाँद 12% की चमक की तरफ अर्धचंद्राकार हो रहा है",
+        "luminance": "12%",
+        "phase": 11,
+        "paksha": "शुक्ल पक्ष ",
+        "state": "अर्धचंद्राकार",
+        "date": "शुक्र जून 02 1995 "
+      },
+      {
+        "bot_response": "चाँद 18% की चमक की तरफ अर्धचंद्राकार हो रहा है",
+        "luminance": "18%",
+        "phase": 14,
+        "paksha": "शुक्ल पक्ष ",
+        "state": "अर्धचंद्राकार",
+        "date": "शनि जून 03 1995 "
+      },
+      {
+        "bot_response": "चाँद 26% की चमक की तरफ अर्धचंद्राकार हो रहा है",
+        "luminance": "26%",
+        "phase": 17,
+        "paksha": "शुक्ल पक्ष ",
+        "state": "अर्धचंद्राकार",
+        "date": "रवि जून 04 1995 "
+      },
+      {
+        "bot_response": "चाँद 36% की चमक की तरफ अर्धचंद्राकार हो रहा है",
+        "luminance": "36%",
+        "phase": 20,
+        "paksha": "शुक्ल पक्ष ",
+        "state": "अर्धचंद्राकार",
+        "date": "सोम जून 05 1995 "
+      },
+      {
+        "bot_response": "इसका चौथाई चंद्रमा और 46% की तरफ अर्धचंद्राकार हो रहा है",
+        "luminance": "46%",
+        "phase": 24,
+        "paksha": " शुक्ल पक्ष ",
+        "state": "चोथाई ",
+        "date": "मंगल जून 06 1995 "
+      },
+      {
+        "bot_response": "इसका चौथाई चंद्रमा और 56% की तरफ अर्धचंद्राकार हो रहा है",
+        "luminance": "56%",
+        "phase": 27,
+        "paksha": " शुक्ल पक्ष ",
+        "state": "चोथाई ",
+        "date": "बुद्ध जून 07 1995 "
+      },
+      {
+        "bot_response": "चाँद 67% की तरफ ढल रहा है",
+        "luminance": "67%",
+        "phase": 30,
+        "paksha": "शुक्ल पक्ष",
+        "state": "ढल रहा है",
+        "date": "गुरु जून 08 1995 "
+      },
+      {
+        "bot_response": "चाँद 77% की तरफ ढल रहा है",
+        "luminance": "77%",
+        "phase": 34,
+        "paksha": "शुक्ल पक्ष",
+        "state": "ढल रहा है",
+        "date": "शुक्र जून 09 1995 "
+      },
+      {
+        "bot_response": "चाँद 86% की तरफ ढल रहा है",
+        "luminance": "86%",
+        "phase": 38,
+        "paksha": "शुक्ल पक्ष",
+        "state": "ढल रहा है",
+        "date": "शनि जून 10 1995 "
+      },
+      {
+        "bot_response": "चाँद 93% की तरफ ढल रहा है",
+        "luminance": "93%",
+        "phase": 42,
+        "paksha": "शुक्ल पक्ष",
+        "state": "ढल रहा है",
+        "date": "रवि जून 11 1995 "
+      },
+      {
+        "bot_response": "चाँद 98% की तरफ ढल रहा है",
+        "luminance": "98%",
+        "phase": 45,
+        "paksha": "शुक्ल पक्ष",
+        "state": "ढल रहा है",
+        "date": "सोम जून 12 1995 "
+      },
+      {
+        "bot_response": "यह पूर्ण चंद्रमा है 100%",
+        "luminance": "100%",
+        "phase": 49,
+        "paksha": "पूर्णिमा ",
+        "state": "पूरा चाँद",
+        "date": "मंगल जून 13 1995 "
+      },
+      {
+        "bot_response": "यह पूर्ण चंद्रमा है 99%",
+        "luminance": "99%",
+        "phase": 53,
+        "paksha": "पूर्णिमा ",
+        "state": "पूरा चाँद",
+        "date": "बुद्ध जून 14 1995 "
+      },
+      {
+        "bot_response": "चाँद की तरफ 95%ढल रहा है ",
+        "luminance": "95%",
+        "phase": 57,
+        "paksha": "कृष्णा पक्ष ",
+        "state": "ढल रहा है",
+        "date": "गुरु जून 15 1995 "
+      },
+      {
+        "bot_response": "चाँद की तरफ 88%ढल रहा है ",
+        "luminance": "88%",
+        "phase": 61,
+        "paksha": "कृष्णा पक्ष ",
+        "state": "ढल रहा है",
+        "date": "शुक्र जून 16 1995 "
+      },
+      {
+        "bot_response": "चाँद की तरफ 80%ढल रहा है ",
+        "luminance": "80%",
+        "phase": 65,
+        "paksha": "कृष्णा पक्ष ",
+        "state": "ढल रहा है",
+        "date": "शनि जून 17 1995 "
+      },
+      {
+        "bot_response": "चाँद की तरफ 70%ढल रहा है ",
+        "luminance": "70%",
+        "phase": 69,
+        "paksha": "कृष्णा पक्ष ",
+        "state": "ढल रहा है",
+        "date": "रवि जून 18 1995 "
+      },
+      {
+        "bot_response": "चाँद की तरफ 60%ढल रहा है ",
+        "luminance": "60%",
+        "phase": 72,
+        "paksha": "कृष्णा पक्ष ",
+        "state": "ढल रहा है",
+        "date": "सोम जून 19 1995 "
+      },
+      {
+        "bot_response": "इसकी अंतिम चौथाई का चंद्रमा 49% की तरफ ढल रहा है रहा है",
+        "luminance": "49%",
+        "phase": 75,
+        "paksha": "कृष्णा पक्ष",
+        "state": "अंतिम चौथाई",
+        "date": "मंगल जून 20 1995 "
+      },
+      {
+        "bot_response": "चंद्रमा 39% की तरफ अर्धचंद्राकार घट रहा है",
+        "luminance": "39%",
+        "phase": 79,
+        "paksha": "कृष्णा पक्ष",
+        "state": "अर्धचंद्राकार घट रहा है",
+        "date": "बुद्ध जून 21 1995 "
+      },
+      {
+        "bot_response": "चंद्रमा 30% की तरफ अर्धचंद्राकार घट रहा है",
+        "luminance": "30%",
+        "phase": 82,
+        "paksha": "कृष्णा पक्ष",
+        "state": "अर्धचंद्राकार घट रहा है",
+        "date": "गुरु जून 22 1995 "
+      },
+      {
+        "bot_response": "चंद्रमा 21% की तरफ अर्धचंद्राकार घट रहा है",
+        "luminance": "21%",
+        "phase": 85,
+        "paksha": "कृष्णा पक्ष",
+        "state": "अर्धचंद्राकार घट रहा है",
+        "date": "शुक्र जून 23 1995 "
+      }
+    ]
+  }
+}

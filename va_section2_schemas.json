@@ -1,0 +1,4628 @@
+{
+  "maha-dasha": {
+    "en": {
+      "mahadasha": [
+        "Saturn",
+        "Mercury",
+        "Ketu",
+        "Venus",
+        "Sun",
+        "Moon",
+        "Mars",
+        "Rahu",
+        "Jupiter"
+      ],
+      "mahadasha_order": [
+        "Wed Sep 08 1965",
+        "Wed Sep 08 1982",
+        "Fri Sep 08 1989",
+        "Tue Sep 08 2009",
+        "Tue Sep 08 2015",
+        "Sun Sep 07 2025",
+        "Tue Sep 07 2032",
+        "Wed Sep 07 2050",
+        "Tue Sep 07 2066"
+      ],
+      "start_year": 1946,
+      "dasha_start_date": "Sun Sep 08 1946",
+      "dasha_remaining_at_birth": "18 years 0 months 24 days 8 hours 47 minutes 44 seconds"
+    },
+    "hi": {
+      "mahadasha": [
+        "शनि",
+        "बुध",
+        "केतु",
+        "शुक्र",
+        "सूर्य",
+        "चंद्रमा",
+        "मंगल",
+        "राहु",
+        "बृहस्पति"
+      ],
+      "mahadasha_order": [
+        "बुद्ध सितंबर 08 1965 ",
+        "बुद्ध सितंबर 08 1982 ",
+        "शुक्र सितंबर 08 1989 ",
+        "मंगल सितंबर 08 2009 ",
+        "मंगल सितंबर 08 2015 ",
+        "रवि सितंबर 07 2025 ",
+        "मंगल सितंबर 07 2032 ",
+        "बुद्ध सितंबर 07 2050 ",
+        "मंगल सितंबर 07 2066 "
+      ],
+      "start_year": 1946,
+      "dasha_start_date": "रवि सितंबर 08 1946 ",
+      "dasha_remaining_at_birth": "18 वर्ष 0 महीने 24 दिन"
+    }
+  },
+  "current-mahadasha": {
+    "en": {
+      "mahadasha": {
+        "name": "Mars",
+        "start": "Sun Sep 07 2025 21:33:39 GMT+0000 (Coordinated Universal Time)",
+        "end": "Tue Sep 07 2032 14:15:00 GMT+0000 (Coordinated Universal Time)",
+        "key": "Mars"
+      },
+      "antardasha": {
+        "name": "Rahu",
+        "start": "Wed Feb 04 2026 00:56:03 GMT+0000 (Coordinated Universal Time)",
+        "end": "Mon Feb 22 2027 13:02:15 GMT+0000 (Coordinated Universal Time)",
+        "key": "Rahu"
+      },
+      "paryantardasha": {
+        "name": "Venus",
+        "start": "Thu Oct 08 2026 02:54:01 GMT+0000 (Coordinated Universal Time)",
+        "end": "Fri Dec 11 2026 00:55:03 GMT+0000 (Coordinated Universal Time)",
+        "key": "Venus"
+      },
+      "Shookshamadasha": {
+        "name": "Jupiter",
+        "start": "Mon Nov 09 2026 14:41:32 GMT+0000 (Coordinated Universal Time)",
+        "end": "Wed Nov 18 2026 03:13:40 GMT+0000 (Coordinated Universal Time)",
+        "key": "Jupiter"
+      },
+      "Pranadasha": {
+        "name": "Rahu",
+        "start": "Mon Nov 16 2026 20:32:50 GMT+0000 (Coordinated Universal Time)",
+        "end": "Wed Nov 18 2026 03:13:39 GMT+0000 (Coordinated Universal Time)",
+        "key": "Rahu"
+      },
+      "order_names": [
+        "mahadasha",
+        "antardasha",
+        "paryantardasha",
+        "Shookshamadasha",
+        "Pranadasha"
+      ],
+      "order_of_dashas": {
+        "major": {
+          "name": "Mars",
+          "start": "Sun Sep 07 2025 21:33:39 GMT+0000 (Coordinated Universal Time)",
+          "end": "Tue Sep 07 2032 14:15:00 GMT+0000 (Coordinated Universal Time)",
+          "key": "Mars"
+        },
+        "minor": {
+          "name": "Rahu",
+          "start": "Wed Feb 04 2026 00:56:03 GMT+0000 (Coordinated Universal Time)",
+          "end": "Mon Feb 22 2027 13:02:15 GMT+0000 (Coordinated Universal Time)",
+          "key": "Rahu"
+        },
+        "sub_minor": {
+          "name": "Venus",
+          "start": "Thu Oct 08 2026 02:54:01 GMT+0000 (Coordinated Universal Time)",
+          "end": "Fri Dec 11 2026 00:55:03 GMT+0000 (Coordinated Universal Time)",
+          "key": "Venus"
+        },
+        "sub_sub_minor": {
+          "name": "Rahu",
+          "start": "Mon Nov 16 2026 20:32:50 GMT+0000 (Coordinated Universal Time)",
+          "end": "Wed Nov 18 2026 03:13:39 GMT+0000 (Coordinated Universal Time)",
+          "key": "Rahu"
+        }
+      }
+    },
+    "hi": {
+      "mahadasha": {
+        "name": "मंगल",
+        "start": "रवि सितंबर 07 2025 रात 9:33 बजे",
+        "end": "मंगल सितंबर 07 2032 दोपहर 2:15 बजे",
+        "key": "Mars"
+      },
+      "antardasha": {
+        "name": "राहु",
+        "start": "बुद्ध फरवरी 04 2026 रात 12:56 बजे",
+        "end": "सोम फरवरी 22 2027 दोपहर 1:02 बजे",
+        "key": "Rahu"
+      },
+      "paryantardasha": {
+        "name": "शुक्र",
+        "start": "गुरु अक्टूबर 08 2026 रात 2:54 बजे",
+        "end": "शुक्र दिसंबर 11 2026 रात 12:55 बजे",
+        "key": "Venus"
+      },
+      "Shookshamadasha": {
+        "name": "बृहस्पति",
+        "start": "सोम नवंबर 09 2026 दोपहर 2:41 बजे",
+        "end": "बुद्ध नवंबर 18 2026 बहुत सवेरे 3:13 बजे",
+        "key": "Jupiter"
+      },
+      "Pranadasha": {
+        "name": "राहु",
+        "start": "सोम नवंबर 16 2026 शाम 8:32 बजे",
+        "end": "बुद्ध नवंबर 18 2026 बहुत सवेरे 3:13 बजे",
+        "key": "Rahu"
+      },
+      "order_names": [
+        "महादशा",
+        "अंतर्दशा",
+        "पर्यंतर्दशा",
+        "शुकशमदाशा",
+        "प्रणादशा"
+      ],
+      "order_of_dashas": {
+        "major": {
+          "name": "मंगल",
+          "start": "रवि सितंबर 07 2025 रात 9:33 बजे",
+          "end": "मंगल सितंबर 07 2032 दोपहर 2:15 बजे",
+          "key": "Mars"
+        },
+        "minor": {
+          "name": "राहु",
+          "start": "बुद्ध फरवरी 04 2026 रात 12:56 बजे",
+          "end": "सोम फरवरी 22 2027 दोपहर 1:02 बजे",
+          "key": "Rahu"
+        },
+        "sub_minor": {
+          "name": "शुक्र",
+          "start": "गुरु अक्टूबर 08 2026 रात 2:54 बजे",
+          "end": "शुक्र दिसंबर 11 2026 रात 12:55 बजे",
+          "key": "Venus"
+        },
+        "sub_sub_minor": {
+          "name": "राहु",
+          "start": "सोम नवंबर 16 2026 शाम 8:32 बजे",
+          "end": "बुद्ध नवंबर 18 2026 बहुत सवेरे 3:13 बजे",
+          "key": "Rahu"
+        }
+      }
+    }
+  },
+  "antar-dasha": {
+    "en": {
+      "antardashas": [
+        [
+          "Saturn/Saturn",
+          "Saturn/Mercury",
+          "Saturn/Ketu",
+          "Saturn/Venus",
+          "Saturn/Sun",
+          "Saturn/Moon",
+          "Saturn/Mars",
+          "Saturn/Rahu",
+          "Saturn/Jupiter"
+        ],
+        [
+          "Mercury/Mercury",
+          "Mercury/Ketu",
+          "Mercury/Venus",
+          "Mercury/Sun",
+          "Mercury/Moon",
+          "Mercury/Mars",
+          "Mercury/Rahu",
+          "Mercury/Jupiter",
+          "Mercury/Saturn"
+        ],
+        [
+          "Ketu/Ketu",
+          "Ketu/Venus",
+          "Ketu/Sun",
+          "Ketu/Moon",
+          "Ketu/Mars",
+          "Ketu/Rahu",
+          "Ketu/Jupiter",
+          "Ketu/Saturn",
+          "Ketu/Mercury"
+        ],
+        [
+          "Venus/Venus",
+          "Venus/Sun",
+          "Venus/Moon",
+          "Venus/Mars",
+          "Venus/Rahu",
+          "Venus/Jupiter",
+          "Venus/Saturn",
+          "Venus/Mercury",
+          "Venus/Ketu"
+        ],
+        [
+          "Sun/Sun",
+          "Sun/Moon",
+          "Sun/Mars",
+          "Sun/Rahu",
+          "Sun/Jupiter",
+          "Sun/Saturn",
+          "Sun/Mercury",
+          "Sun/Ketu",
+          "Sun/Venus"
+        ],
+        [
+          "Moon/Moon",
+          "Moon/Mars",
+          "Moon/Rahu",
+          "Moon/Jupiter",
+          "Moon/Saturn",
+          "Moon/Mercury",
+          "Moon/Ketu",
+          "Moon/Venus",
+          "Moon/Sun"
+        ],
+        [
+          "Mars/Mars",
+          "Mars/Rahu",
+          "Mars/Jupiter",
+          "Mars/Saturn",
+          "Mars/Mercury",
+          "Mars/Ketu",
+          "Mars/Venus",
+          "Mars/Sun",
+          "Mars/Moon"
+        ],
+        [
+          "Rahu/Rahu",
+          "Rahu/Jupiter",
+          "Rahu/Saturn",
+          "Rahu/Mercury",
+          "Rahu/Ketu",
+          "Rahu/Venus",
+          "Rahu/Sun",
+          "Rahu/Moon",
+          "Rahu/Mars"
+        ],
+        [
+          "Jupiter/Jupiter",
+          "Jupiter/Saturn",
+          "Jupiter/Mercury",
+          "Jupiter/Ketu",
+          "Jupiter/Venus",
+          "Jupiter/Sun",
+          "Jupiter/Moon",
+          "Jupiter/Mars",
+          "Jupiter/Rahu"
+        ]
+      ],
+      "antardasha_order": [
+        [
+          "Sun Sep 11 1949",
+          "Wed May 21 1952",
+          "Tue Jun 30 1953",
+          "Thu Aug 30 1956",
+          "Mon Aug 12 1957",
+          "Fri Mar 13 1959",
+          "Thu Apr 21 1960",
+          "Tue Feb 26 1963",
+          "Wed Sep 08 1965"
+        ],
+        [
+          "Sun Feb 04 1968",
+          "Sat Feb 01 1969",
+          "Fri Dec 03 1971",
+          "Sun Oct 08 1972",
+          "Sat Mar 09 1974",
+          "Fri Mar 07 1975",
+          "Fri Sep 23 1977",
+          "Sun Dec 30 1979",
+          "Wed Sep 08 1982"
+        ],
+        [
+          "Fri Feb 04 1983",
+          "Thu Apr 05 1984",
+          "Sat Aug 11 1984",
+          "Tue Mar 12 1985",
+          "Thu Aug 08 1985",
+          "Wed Aug 27 1986",
+          "Mon Aug 03 1987",
+          "Sat Sep 10 1988",
+          "Fri Sep 08 1989"
+        ],
+        [
+          "Thu Jan 07 1993",
+          "Fri Jan 07 1994",
+          "Fri Sep 08 1995",
+          "Thu Nov 07 1996",
+          "Mon Nov 08 1999",
+          "Tue Jul 09 2002",
+          "Thu Sep 08 2005",
+          "Tue Jul 08 2008",
+          "Tue Sep 08 2009"
+        ],
+        [
+          "Sat Dec 26 2009",
+          "Sun Jun 27 2010",
+          "Tue Nov 02 2010",
+          "Mon Sep 26 2011",
+          "Sat Jul 14 2012",
+          "Wed Jun 26 2013",
+          "Sat May 03 2014",
+          "Mon Sep 08 2014",
+          "Tue Sep 08 2015"
+        ],
+        [
+          "Fri Jul 08 2016",
+          "Mon Feb 06 2017",
+          "Wed Aug 08 2018",
+          "Sun Dec 08 2019",
+          "Fri Jul 09 2021",
+          "Thu Dec 08 2022",
+          "Sun Jul 09 2023",
+          "Sun Mar 09 2025",
+          "Sun Sep 07 2025"
+        ],
+        [
+          "Wed Feb 04 2026",
+          "Mon Feb 22 2027",
+          "Sat Jan 29 2028",
+          "Fri Mar 09 2029",
+          "Wed Mar 06 2030",
+          "Fri Aug 02 2030",
+          "Thu Oct 02 2031",
+          "Sat Feb 07 2032",
+          "Tue Sep 07 2032"
+        ],
+        [
+          "Mon May 21 2035",
+          "Wed Oct 14 2037",
+          "Mon Aug 20 2040",
+          "Mon Mar 09 2043",
+          "Sun Mar 27 2044",
+          "Wed Mar 27 2047",
+          "Wed Feb 19 2048",
+          "Fri Aug 20 2049",
+          "Wed Sep 07 2050"
+        ],
+        [
+          "Sat Oct 26 2052",
+          "Sun May 09 2055",
+          "Tue Aug 14 2057",
+          "Sun Jul 21 2058",
+          "Mon Mar 21 2061",
+          "Sat Jan 07 2062",
+          "Wed May 09 2063",
+          "Mon Apr 14 2064",
+          "Tue Sep 07 2066"
+        ]
+      ]
+    },
+    "hi": {
+      "antardashas": [
+        [
+          "शनि/शनि",
+          "शनि/बुध",
+          "शनि/केतु",
+          "शनि/शुक्र",
+          "शनि/सूर्य",
+          "शनि/चंद्रमा",
+          "शनि/मंगल",
+          "शनि/राहु",
+          "शनि/बृहस्पति"
+        ],
+        [
+          "बुध/बुध",
+          "बुध/केतु",
+          "बुध/शुक्र",
+          "बुध/सूर्य",
+          "बुध/चंद्रमा",
+          "बुध/मंगल",
+          "बुध/राहु",
+          "बुध/बृहस्पति",
+          "बुध/शनि"
+        ],
+        [
+          "केतु/केतु",
+          "केतु/शुक्र",
+          "केतु/सूर्य",
+          "केतु/चंद्रमा",
+          "केतु/मंगल",
+          "केतु/राहु",
+          "केतु/बृहस्पति",
+          "केतु/शनि",
+          "केतु/बुध"
+        ],
+        [
+          "शुक्र/शुक्र",
+          "शुक्र/सूर्य",
+          "शुक्र/चंद्रमा",
+          "शुक्र/मंगल",
+          "शुक्र/राहु",
+          "शुक्र/बृहस्पति",
+          "शुक्र/शनि",
+          "शुक्र/बुध",
+          "शुक्र/केतु"
+        ],
+        [
+          "सूर्य/सूर्य",
+          "सूर्य/चंद्रमा",
+          "सूर्य/मंगल",
+          "सूर्य/राहु",
+          "सूर्य/बृहस्पति",
+          "सूर्य/शनि",
+          "सूर्य/बुध",
+          "सूर्य/केतु",
+          "सूर्य/शुक्र"
+        ],
+        [
+          "चंद्रमा/चंद्रमा",
+          "चंद्रमा/मंगल",
+          "चंद्रमा/राहु",
+          "चंद्रमा/बृहस्पति",
+          "चंद्रमा/शनि",
+          "चंद्रमा/बुध",
+          "चंद्रमा/केतु",
+          "चंद्रमा/शुक्र",
+          "चंद्रमा/सूर्य"
+        ],
+        [
+          "मंगल/मंगल",
+          "मंगल/राहु",
+          "मंगल/बृहस्पति",
+          "मंगल/शनि",
+          "मंगल/बुध",
+          "मंगल/केतु",
+          "मंगल/शुक्र",
+          "मंगल/सूर्य",
+          "मंगल/चंद्रमा"
+        ],
+        [
+          "राहु/राहु",
+          "राहु/बृहस्पति",
+          "राहु/शनि",
+          "राहु/बुध",
+          "राहु/केतु",
+          "राहु/शुक्र",
+          "राहु/सूर्य",
+          "राहु/चंद्रमा",
+          "राहु/मंगल"
+        ],
+        [
+          "बृहस्पति/बृहस्पति",
+          "बृहस्पति/शनि",
+          "बृहस्पति/बुध",
+          "बृहस्पति/केतु",
+          "बृहस्पति/शुक्र",
+          "बृहस्पति/सूर्य",
+          "बृहस्पति/चंद्रमा",
+          "बृहस्पति/मंगल",
+          "बृहस्पति/राहु"
+        ]
+      ],
+      "antardasha_order": [
+        [
+          "रवि सितंबर 11 1949 ",
+          "बुद्ध मई 21 1952 ",
+          "मंगल जून 30 1953 ",
+          "गुरु अगस्त 30 1956 ",
+          "सोम अगस्त 12 1957 ",
+          "शुक्र मार्च 13 1959 ",
+          "गुरु अप्रैल 21 1960 ",
+          "मंगल फरवरी 26 1963 ",
+          "बुद्ध सितंबर 08 1965 "
+        ],
+        [
+          "रवि फरवरी 04 1968 ",
+          "शनि फरवरी 01 1969 ",
+          "शुक्र दिसंबर 03 1971 ",
+          "रवि अक्टूबर 08 1972 ",
+          "शनि मार्च 09 1974 ",
+          "शुक्र मार्च 07 1975 ",
+          "शुक्र सितंबर 23 1977 ",
+          "रवि दिसंबर 30 1979 ",
+          "बुद्ध सितंबर 08 1982 "
+        ],
+        [
+          "शुक्र फरवरी 04 1983 ",
+          "गुरु अप्रैल 05 1984 ",
+          "शनि अगस्त 11 1984 ",
+          "मंगल मार्च 12 1985 ",
+          "गुरु अगस्त 08 1985 ",
+          "बुद्ध अगस्त 27 1986 ",
+          "सोम अगस्त 03 1987 ",
+          "शनि सितंबर 10 1988 ",
+          "शुक्र सितंबर 08 1989 "
+        ],
+        [
+          "गुरु जनवरी 07 1993 ",
+          "शुक्र जनवरी 07 1994 ",
+          "शुक्र सितंबर 08 1995 ",
+          "गुरु नवंबर 07 1996 ",
+          "सोम नवंबर 08 1999 ",
+          "मंगल जुलाई 09 2002 ",
+          "गुरु सितंबर 08 2005 ",
+          "मंगल जुलाई 08 2008 ",
+          "मंगल सितंबर 08 2009 "
+        ],
+        [
+          "शनि दिसंबर 26 2009 ",
+          "रवि जून 27 2010 ",
+          "मंगल नवंबर 02 2010 ",
+          "सोम सितंबर 26 2011 ",
+          "शनि जुलाई 14 2012 ",
+          "बुद्ध जून 26 2013 ",
+          "शनि मई 03 2014 ",
+          "सोम सितंबर 08 2014 ",
+          "मंगल सितंबर 08 2015 "
+        ],
+        [
+          "शुक्र जुलाई 08 2016 ",
+          "सोम फरवरी 06 2017 ",
+          "बुद्ध अगस्त 08 2018 ",
+          "रवि दिसंबर 08 2019 ",
+          "शुक्र जुलाई 09 2021 ",
+          "गुरु दिसंबर 08 2022 ",
+          "रवि जुलाई 09 2023 ",
+          "रवि मार्च 09 2025 ",
+          "रवि सितंबर 07 2025 "
+        ],
+        [
+          "बुद्ध फरवरी 04 2026 ",
+          "सोम फरवरी 22 2027 ",
+          "शनि जनवरी 29 2028 ",
+          "शुक्र मार्च 09 2029 ",
+          "बुद्ध मार्च 06 2030 ",
+          "शुक्र अगस्त 02 2030 ",
+          "गुरु अक्टूबर 02 2031 ",
+          "शनि फरवरी 07 2032 ",
+          "मंगल सितंबर 07 2032 "
+        ],
+        [
+          "सोम मई 21 2035 ",
+          "बुद्ध अक्टूबर 14 2037 ",
+          "सोम अगस्त 20 2040 ",
+          "सोम मार्च 09 2043 ",
+          "रवि मार्च 27 2044 ",
+          "बुद्ध मार्च 27 2047 ",
+          "बुद्ध फरवरी 19 2048 ",
+          "शुक्र अगस्त 20 2049 ",
+          "बुद्ध सितंबर 07 2050 "
+        ],
+        [
+          "शनि अक्टूबर 26 2052 ",
+          "रवि मई 09 2055 ",
+          "मंगल अगस्त 14 2057 ",
+          "रवि जुलाई 21 2058 ",
+          "सोम मार्च 21 2061 ",
+          "शनि जनवरी 07 2062 ",
+          "बुद्ध मई 09 2063 ",
+          "सोम अप्रैल 14 2064 ",
+          "मंगल सितंबर 07 2066 "
+        ]
+      ]
+    }
+  },
+  "paryantar-dasha": {
+    "en": {
+      "paryantardasha": [
+        [
+          [
+            "Sa/Sa/Sa",
+            "Sa/Sa/Me",
+            "Sa/Sa/Ke",
+            "Sa/Sa/Ve",
+            "Sa/Sa/Su",
+            "Sa/Sa/Mo",
+            "Sa/Sa/Ma",
+            "Sa/Sa/Ra",
+            "Sa/Sa/Ju"
+          ],
+          [
+            "Sa/Me/Me",
+            "Sa/Me/Ke",
+            "Sa/Me/Ve",
+            "Sa/Me/Su",
+            "Sa/Me/Mo",
+            "Sa/Me/Ma",
+            "Sa/Me/Ra",
+            "Sa/Me/Ju",
+            "Sa/Me/Sa"
+          ],
+          [
+            "Sa/Ke/Ke",
+            "Sa/Ke/Ve",
+            "Sa/Ke/Su",
+            "Sa/Ke/Mo",
+            "Sa/Ke/Ma",
+            "Sa/Ke/Ra",
+            "Sa/Ke/Ju",
+            "Sa/Ke/Sa",
+            "Sa/Ke/Me"
+          ],
+          [
+            "Sa/Ve/Ve",
+            "Sa/Ve/Su",
+            "Sa/Ve/Mo",
+            "Sa/Ve/Ma",
+            "Sa/Ve/Ra",
+            "Sa/Ve/Ju",
+            "Sa/Ve/Sa",
+            "Sa/Ve/Me",
+            "Sa/Ve/Ke"
+          ],
+          [
+            "Sa/Su/Su",
+            "Sa/Su/Mo",
+            "Sa/Su/Ma",
+            "Sa/Su/Ra",
+            "Sa/Su/Ju",
+            "Sa/Su/Sa",
+            "Sa/Su/Me",
+            "Sa/Su/Ke",
+            "Sa/Su/Ve"
+          ],
+          [
+            "Sa/Mo/Mo",
+            "Sa/Mo/Ma",
+            "Sa/Mo/Ra",
+            "Sa/Mo/Ju",
+            "Sa/Mo/Sa",
+            "Sa/Mo/Me",
+            "Sa/Mo/Ke",
+            "Sa/Mo/Ve",
+            "Sa/Mo/Su"
+          ],
+          [
+            "Sa/Ma/Ma",
+            "Sa/Ma/Ra",
+            "Sa/Ma/Ju",
+            "Sa/Ma/Sa",
+            "Sa/Ma/Me",
+            "Sa/Ma/Ke",
+            "Sa/Ma/Ve",
+            "Sa/Ma/Su",
+            "Sa/Ma/Mo"
+          ],
+          [
+            "Sa/Ra/Ra",
+            "Sa/Ra/Ju",
+            "Sa/Ra/Sa",
+            "Sa/Ra/Me",
+            "Sa/Ra/Ke",
+            "Sa/Ra/Ve",
+            "Sa/Ra/Su",
+            "Sa/Ra/Mo",
+            "Sa/Ra/Ma"
+          ],
+          [
+            "Sa/Ju/Ju",
+            "Sa/Ju/Sa",
+            "Sa/Ju/Me",
+            "Sa/Ju/Ke",
+            "Sa/Ju/Ve",
+            "Sa/Ju/Su",
+            "Sa/Ju/Mo",
+            "Sa/Ju/Ma",
+            "Sa/Ju/Ra"
+          ]
+        ],
+        [
+          [
+            "Me/Me/Me",
+            "Me/Me/Ke",
+            "Me/Me/Ve",
+            "Me/Me/Su",
+            "Me/Me/Mo",
+            "Me/Me/Ma",
+            "Me/Me/Ra",
+            "Me/Me/Ju",
+            "Me/Me/Sa"
+          ],
+          [
+            "Me/Ke/Ke",
+            "Me/Ke/Ve",
+            "Me/Ke/Su",
+            "Me/Ke/Mo",
+            "Me/Ke/Ma",
+            "Me/Ke/Ra",
+            "Me/Ke/Ju",
+            "Me/Ke/Sa",
+            "Me/Ke/Me"
+          ],
+          [
+            "Me/Ve/Ve",
+            "Me/Ve/Su",
+            "Me/Ve/Mo",
+            "Me/Ve/Ma",
+            "Me/Ve/Ra",
+            "Me/Ve/Ju",
+            "Me/Ve/Sa",
+            "Me/Ve/Me",
+            "Me/Ve/Ke"
+          ],
+          [
+            "Me/Su/Su",
+            "Me/Su/Mo",
+            "Me/Su/Ma",
+            "Me/Su/Ra",
+            "Me/Su/Ju",
+            "Me/Su/Sa",
+            "Me/Su/Me",
+            "Me/Su/Ke",
+            "Me/Su/Ve"
+          ],
+          [
+            "Me/Mo/Mo",
+            "Me/Mo/Ma",
+            "Me/Mo/Ra",
+            "Me/Mo/Ju",
+            "Me/Mo/Sa",
+            "Me/Mo/Me",
+            "Me/Mo/Ke",
+            "Me/Mo/Ve",
+            "Me/Mo/Su"
+          ],
+          [
+            "Me/Ma/Ma",
+            "Me/Ma/Ra",
+            "Me/Ma/Ju",
+            "Me/Ma/Sa",
+            "Me/Ma/Me",
+            "Me/Ma/Ke",
+            "Me/Ma/Ve",
+            "Me/Ma/Su",
+            "Me/Ma/Mo"
+          ],
+          [
+            "Me/Ra/Ra",
+            "Me/Ra/Ju",
+            "Me/Ra/Sa",
+            "Me/Ra/Me",
+            "Me/Ra/Ke",
+            "Me/Ra/Ve",
+            "Me/Ra/Su",
+            "Me/Ra/Mo",
+            "Me/Ra/Ma"
+          ],
+          [
+            "Me/Ju/Ju",
+            "Me/Ju/Sa",
+            "Me/Ju/Me",
+            "Me/Ju/Ke",
+            "Me/Ju/Ve",
+            "Me/Ju/Su",
+            "Me/Ju/Mo",
+            "Me/Ju/Ma",
+            "Me/Ju/Ra"
+          ],
+          [
+            "Me/Sa/Sa",
+            "Me/Sa/Me",
+            "Me/Sa/Ke",
+            "Me/Sa/Ve",
+            "Me/Sa/Su",
+            "Me/Sa/Mo",
+            "Me/Sa/Ma",
+            "Me/Sa/Ra",
+            "Me/Sa/Ju"
+          ]
+        ],
+        [
+          [
+            "Ke/Ke/Ke",
+            "Ke/Ke/Ve",
+            "Ke/Ke/Su",
+            "Ke/Ke/Mo",
+            "Ke/Ke/Ma",
+            "Ke/Ke/Ra",
+            "Ke/Ke/Ju",
+            "Ke/Ke/Sa",
+            "Ke/Ke/Me"
+          ],
+          [
+            "Ke/Ve/Ve",
+            "Ke/Ve/Su",
+            "Ke/Ve/Mo",
+            "Ke/Ve/Ma",
+            "Ke/Ve/Ra",
+            "Ke/Ve/Ju",
+            "Ke/Ve/Sa",
+            "Ke/Ve/Me",
+            "Ke/Ve/Ke"
+          ],
+          [
+            "Ke/Su/Su",
+            "Ke/Su/Mo",
+            "Ke/Su/Ma",
+            "Ke/Su/Ra",
+            "Ke/Su/Ju",
+            "Ke/Su/Sa",
+            "Ke/Su/Me",
+            "Ke/Su/Ke",
+            "Ke/Su/Ve"
+          ],
+          [
+            "Ke/Mo/Mo",
+            "Ke/Mo/Ma",
+            "Ke/Mo/Ra",
+            "Ke/Mo/Ju",
+            "Ke/Mo/Sa",
+            "Ke/Mo/Me",
+            "Ke/Mo/Ke",
+            "Ke/Mo/Ve",
+            "Ke/Mo/Su"
+          ],
+          [
+            "Ke/Ma/Ma",
+            "Ke/Ma/Ra",
+            "Ke/Ma/Ju",
+            "Ke/Ma/Sa",
+            "Ke/Ma/Me",
+            "Ke/Ma/Ke",
+            "Ke/Ma/Ve",
+            "Ke/Ma/Su",
+            "Ke/Ma/Mo"
+          ],
+          [
+            "Ke/Ra/Ra",
+            "Ke/Ra/Ju",
+            "Ke/Ra/Sa",
+            "Ke/Ra/Me",
+            "Ke/Ra/Ke",
+            "Ke/Ra/Ve",
+            "Ke/Ra/Su",
+            "Ke/Ra/Mo",
+            "Ke/Ra/Ma"
+          ],
+          [
+            "Ke/Ju/Ju",
+            "Ke/Ju/Sa",
+            "Ke/Ju/Me",
+            "Ke/Ju/Ke",
+            "Ke/Ju/Ve",
+            "Ke/Ju/Su",
+            "Ke/Ju/Mo",
+            "Ke/Ju/Ma",
+            "Ke/Ju/Ra"
+          ],
+          [
+            "Ke/Sa/Sa",
+            "Ke/Sa/Me",
+            "Ke/Sa/Ke",
+            "Ke/Sa/Ve",
+            "Ke/Sa/Su",
+            "Ke/Sa/Mo",
+            "Ke/Sa/Ma",
+            "Ke/Sa/Ra",
+            "Ke/Sa/Ju"
+          ],
+          [
+            "Ke/Me/Me",
+            "Ke/Me/Ke",
+            "Ke/Me/Ve",
+            "Ke/Me/Su",
+            "Ke/Me/Mo",
+            "Ke/Me/Ma",
+            "Ke/Me/Ra",
+            "Ke/Me/Ju",
+            "Ke/Me/Sa"
+          ]
+        ],
+        [
+          [
+            "Ve/Ve/Ve",
+            "Ve/Ve/Su",
+            "Ve/Ve/Mo",
+            "Ve/Ve/Ma",
+            "Ve/Ve/Ra",
+            "Ve/Ve/Ju",
+            "Ve/Ve/Sa",
+            "Ve/Ve/Me",
+            "Ve/Ve/Ke"
+          ],
+          [
+            "Ve/Su/Su",
+            "Ve/Su/Mo",
+            "Ve/Su/Ma",
+            "Ve/Su/Ra",
+            "Ve/Su/Ju",
+            "Ve/Su/Sa",
+            "Ve/Su/Me",
+            "Ve/Su/Ke",
+            "Ve/Su/Ve"
+          ],
+          [
+            "Ve/Mo/Mo",
+            "Ve/Mo/Ma",
+            "Ve/Mo/Ra",
+            "Ve/Mo/Ju",
+            "Ve/Mo/Sa",
+            "Ve/Mo/Me",
+            "Ve/Mo/Ke",
+            "Ve/Mo/Ve",
+            "Ve/Mo/Su"
+          ],
+          [
+            "Ve/Ma/Ma",
+            "Ve/Ma/Ra",
+            "Ve/Ma/Ju",
+            "Ve/Ma/Sa",
+            "Ve/Ma/Me",
+            "Ve/Ma/Ke",
+            "Ve/Ma/Ve",
+            "Ve/Ma/Su",
+            "Ve/Ma/Mo"
+          ],
+          [
+            "Ve/Ra/Ra",
+            "Ve/Ra/Ju",
+            "Ve/Ra/Sa",
+            "Ve/Ra/Me",
+            "Ve/Ra/Ke",
+            "Ve/Ra/Ve",
+            "Ve/Ra/Su",
+            "Ve/Ra/Mo",
+            "Ve/Ra/Ma"
+          ],
+          [
+            "Ve/Ju/Ju",
+            "Ve/Ju/Sa",
+            "Ve/Ju/Me",
+            "Ve/Ju/Ke",
+            "Ve/Ju/Ve",
+            "Ve/Ju/Su",
+            "Ve/Ju/Mo",
+            "Ve/Ju/Ma",
+            "Ve/Ju/Ra"
+          ],
+          [
+            "Ve/Sa/Sa",
+            "Ve/Sa/Me",
+            "Ve/Sa/Ke",
+            "Ve/Sa/Ve",
+            "Ve/Sa/Su",
+            "Ve/Sa/Mo",
+            "Ve/Sa/Ma",
+            "Ve/Sa/Ra",
+            "Ve/Sa/Ju"
+          ],
+          [
+            "Ve/Me/Me",
+            "Ve/Me/Ke",
+            "Ve/Me/Ve",
+            "Ve/Me/Su",
+            "Ve/Me/Mo",
+            "Ve/Me/Ma",
+            "Ve/Me/Ra",
+            "Ve/Me/Ju",
+            "Ve/Me/Sa"
+          ],
+          [
+            "Ve/Ke/Ke",
+            "Ve/Ke/Ve",
+            "Ve/Ke/Su",
+            "Ve/Ke/Mo",
+            "Ve/Ke/Ma",
+            "Ve/Ke/Ra",
+            "Ve/Ke/Ju",
+            "Ve/Ke/Sa",
+            "Ve/Ke/Me"
+          ]
+        ],
+        [
+          [
+            "Su/Su/Su",
+            "Su/Su/Mo",
+            "Su/Su/Ma",
+            "Su/Su/Ra",
+            "Su/Su/Ju",
+            "Su/Su/Sa",
+            "Su/Su/Me",
+            "Su/Su/Ke",
+            "Su/Su/Ve"
+          ],
+          [
+            "Su/Mo/Mo",
+            "Su/Mo/Ma",
+            "Su/Mo/Ra",
+            "Su/Mo/Ju",
+            "Su/Mo/Sa",
+            "Su/Mo/Me",
+            "Su/Mo/Ke",
+            "Su/Mo/Ve",
+            "Su/Mo/Su"
+          ],
+          [
+            "Su/Ma/Ma",
+            "Su/Ma/Ra",
+            "Su/Ma/Ju",
+            "Su/Ma/Sa",
+            "Su/Ma/Me",
+            "Su/Ma/Ke",
+            "Su/Ma/Ve",
+            "Su/Ma/Su",
+            "Su/Ma/Mo"
+          ],
+          [
+            "Su/Ra/Ra",
+            "Su/Ra/Ju",
+            "Su/Ra/Sa",
+            "Su/Ra/Me",
+            "Su/Ra/Ke",
+            "Su/Ra/Ve",
+            "Su/Ra/Su",
+            "Su/Ra/Mo",
+            "Su/Ra/Ma"
+          ],
+          [
+            "Su/Ju/Ju",
+            "Su/Ju/Sa",
+            "Su/Ju/Me",
+            "Su/Ju/Ke",
+            "Su/Ju/Ve",
+            "Su/Ju/Su",
+            "Su/Ju/Mo",
+            "Su/Ju/Ma",
+            "Su/Ju/Ra"
+          ],
+          [
+            "Su/Sa/Sa",
+            "Su/Sa/Me",
+            "Su/Sa/Ke",
+            "Su/Sa/Ve",
+            "Su/Sa/Su",
+            "Su/Sa/Mo",
+            "Su/Sa/Ma",
+            "Su/Sa/Ra",
+            "Su/Sa/Ju"
+          ],
+          [
+            "Su/Me/Me",
+            "Su/Me/Ke",
+            "Su/Me/Ve",
+            "Su/Me/Su",
+            "Su/Me/Mo",
+            "Su/Me/Ma",
+            "Su/Me/Ra",
+            "Su/Me/Ju",
+            "Su/Me/Sa"
+          ],
+          [
+            "Su/Ke/Ke",
+            "Su/Ke/Ve",
+            "Su/Ke/Su",
+            "Su/Ke/Mo",
+            "Su/Ke/Ma",
+            "Su/Ke/Ra",
+            "Su/Ke/Ju",
+            "Su/Ke/Sa",
+            "Su/Ke/Me"
+          ],
+          [
+            "Su/Ve/Ve",
+            "Su/Ve/Su",
+            "Su/Ve/Mo",
+            "Su/Ve/Ma",
+            "Su/Ve/Ra",
+            "Su/Ve/Ju",
+            "Su/Ve/Sa",
+            "Su/Ve/Me",
+            "Su/Ve/Ke"
+          ]
+        ],
+        [
+          [
+            "Mo/Mo/Mo",
+            "Mo/Mo/Ma",
+            "Mo/Mo/Ra",
+            "Mo/Mo/Ju",
+            "Mo/Mo/Sa",
+            "Mo/Mo/Me",
+            "Mo/Mo/Ke",
+            "Mo/Mo/Ve",
+            "Mo/Mo/Su"
+          ],
+          [
+            "Mo/Ma/Ma",
+            "Mo/Ma/Ra",
+            "Mo/Ma/Ju",
+            "Mo/Ma/Sa",
+            "Mo/Ma/Me",
+            "Mo/Ma/Ke",
+            "Mo/Ma/Ve",
+            "Mo/Ma/Su",
+            "Mo/Ma/Mo"
+          ],
+          [
+            "Mo/Ra/Ra",
+            "Mo/Ra/Ju",
+            "Mo/Ra/Sa",
+            "Mo/Ra/Me",
+            "Mo/Ra/Ke",
+            "Mo/Ra/Ve",
+            "Mo/Ra/Su",
+            "Mo/Ra/Mo",
+            "Mo/Ra/Ma"
+          ],
+          [
+            "Mo/Ju/Ju",
+            "Mo/Ju/Sa",
+            "Mo/Ju/Me",
+            "Mo/Ju/Ke",
+            "Mo/Ju/Ve",
+            "Mo/Ju/Su",
+            "Mo/Ju/Mo",
+            "Mo/Ju/Ma",
+            "Mo/Ju/Ra"
+          ],
+          [
+            "Mo/Sa/Sa",
+            "Mo/Sa/Me",
+            "Mo/Sa/Ke",
+            "Mo/Sa/Ve",
+            "Mo/Sa/Su",
+            "Mo/Sa/Mo",
+            "Mo/Sa/Ma",
+            "Mo/Sa/Ra",
+            "Mo/Sa/Ju"
+          ],
+          [
+            "Mo/Me/Me",
+            "Mo/Me/Ke",
+            "Mo/Me/Ve",
+            "Mo/Me/Su",
+            "Mo/Me/Mo",
+            "Mo/Me/Ma",
+            "Mo/Me/Ra",
+            "Mo/Me/Ju",
+            "Mo/Me/Sa"
+          ],
+          [
+            "Mo/Ke/Ke",
+            "Mo/Ke/Ve",
+            "Mo/Ke/Su",
+            "Mo/Ke/Mo",
+            "Mo/Ke/Ma",
+            "Mo/Ke/Ra",
+            "Mo/Ke/Ju",
+            "Mo/Ke/Sa",
+            "Mo/Ke/Me"
+          ],
+          [
+            "Mo/Ve/Ve",
+            "Mo/Ve/Su",
+            "Mo/Ve/Mo",
+            "Mo/Ve/Ma",
+            "Mo/Ve/Ra",
+            "Mo/Ve/Ju",
+            "Mo/Ve/Sa",
+            "Mo/Ve/Me",
+            "Mo/Ve/Ke"
+          ],
+          [
+            "Mo/Su/Su",
+            "Mo/Su/Mo",
+            "Mo/Su/Ma",
+            "Mo/Su/Ra",
+            "Mo/Su/Ju",
+            "Mo/Su/Sa",
+            "Mo/Su/Me",
+            "Mo/Su/Ke",
+            "Mo/Su/Ve"
+          ]
+        ],
+        [
+          [
+            "Ma/Ma/Ma",
+            "Ma/Ma/Ra",
+            "Ma/Ma/Ju",
+            "Ma/Ma/Sa",
+            "Ma/Ma/Me",
+            "Ma/Ma/Ke",
+            "Ma/Ma/Ve",
+            "Ma/Ma/Su",
+            "Ma/Ma/Mo"
+          ],
+          [
+            "Ma/Ra/Ra",
+            "Ma/Ra/Ju",
+            "Ma/Ra/Sa",
+            "Ma/Ra/Me",
+            "Ma/Ra/Ke",
+            "Ma/Ra/Ve",
+            "Ma/Ra/Su",
+            "Ma/Ra/Mo",
+            "Ma/Ra/Ma"
+          ],
+          [
+            "Ma/Ju/Ju",
+            "Ma/Ju/Sa",
+            "Ma/Ju/Me",
+            "Ma/Ju/Ke",
+            "Ma/Ju/Ve",
+            "Ma/Ju/Su",
+            "Ma/Ju/Mo",
+            "Ma/Ju/Ma",
+            "Ma/Ju/Ra"
+          ],
+          [
+            "Ma/Sa/Sa",
+            "Ma/Sa/Me",
+            "Ma/Sa/Ke",
+            "Ma/Sa/Ve",
+            "Ma/Sa/Su",
+            "Ma/Sa/Mo",
+            "Ma/Sa/Ma",
+            "Ma/Sa/Ra",
+            "Ma/Sa/Ju"
+          ],
+          [
+            "Ma/Me/Me",
+            "Ma/Me/Ke",
+            "Ma/Me/Ve",
+            "Ma/Me/Su",
+            "Ma/Me/Mo",
+            "Ma/Me/Ma",
+            "Ma/Me/Ra",
+            "Ma/Me/Ju",
+            "Ma/Me/Sa"
+          ],
+          [
+            "Ma/Ke/Ke",
+            "Ma/Ke/Ve",
+            "Ma/Ke/Su",
+            "Ma/Ke/Mo",
+            "Ma/Ke/Ma",
+            "Ma/Ke/Ra",
+            "Ma/Ke/Ju",
+            "Ma/Ke/Sa",
+            "Ma/Ke/Me"
+          ],
+          [
+            "Ma/Ve/Ve",
+            "Ma/Ve/Su",
+            "Ma/Ve/Mo",
+            "Ma/Ve/Ma",
+            "Ma/Ve/Ra",
+            "Ma/Ve/Ju",
+            "Ma/Ve/Sa",
+            "Ma/Ve/Me",
+            "Ma/Ve/Ke"
+          ],
+          [
+            "Ma/Su/Su",
+            "Ma/Su/Mo",
+            "Ma/Su/Ma",
+            "Ma/Su/Ra",
+            "Ma/Su/Ju",
+            "Ma/Su/Sa",
+            "Ma/Su/Me",
+            "Ma/Su/Ke",
+            "Ma/Su/Ve"
+          ],
+          [
+            "Ma/Mo/Mo",
+            "Ma/Mo/Ma",
+            "Ma/Mo/Ra",
+            "Ma/Mo/Ju",
+            "Ma/Mo/Sa",
+            "Ma/Mo/Me",
+            "Ma/Mo/Ke",
+            "Ma/Mo/Ve",
+            "Ma/Mo/Su"
+          ]
+        ],
+        [
+          [
+            "Ra/Ra/Ra",
+            "Ra/Ra/Ju",
+            "Ra/Ra/Sa",
+            "Ra/Ra/Me",
+            "Ra/Ra/Ke",
+            "Ra/Ra/Ve",
+            "Ra/Ra/Su",
+            "Ra/Ra/Mo",
+            "Ra/Ra/Ma"
+          ],
+          [
+            "Ra/Ju/Ju",
+            "Ra/Ju/Sa",
+            "Ra/Ju/Me",
+            "Ra/Ju/Ke",
+            "Ra/Ju/Ve",
+            "Ra/Ju/Su",
+            "Ra/Ju/Mo",
+            "Ra/Ju/Ma",
+            "Ra/Ju/Ra"
+          ],
+          [
+            "Ra/Sa/Sa",
+            "Ra/Sa/Me",
+            "Ra/Sa/Ke",
+            "Ra/Sa/Ve",
+            "Ra/Sa/Su",
+            "Ra/Sa/Mo",
+            "Ra/Sa/Ma",
+            "Ra/Sa/Ra",
+            "Ra/Sa/Ju"
+          ],
+          [
+            "Ra/Me/Me",
+            "Ra/Me/Ke",
+            "Ra/Me/Ve",
+            "Ra/Me/Su",
+            "Ra/Me/Mo",
+            "Ra/Me/Ma",
+            "Ra/Me/Ra",
+            "Ra/Me/Ju",
+            "Ra/Me/Sa"
+          ],
+          [
+            "Ra/Ke/Ke",
+            "Ra/Ke/Ve",
+            "Ra/Ke/Su",
+            "Ra/Ke/Mo",
+            "Ra/Ke/Ma",
+            "Ra/Ke/Ra",
+            "Ra/Ke/Ju",
+            "Ra/Ke/Sa",
+            "Ra/Ke/Me"
+          ],
+          [
+            "Ra/Ve/Ve",
+            "Ra/Ve/Su",
+            "Ra/Ve/Mo",
+            "Ra/Ve/Ma",
+            "Ra/Ve/Ra",
+            "Ra/Ve/Ju",
+            "Ra/Ve/Sa",
+            "Ra/Ve/Me",
+            "Ra/Ve/Ke"
+          ],
+          [
+            "Ra/Su/Su",
+            "Ra/Su/Mo",
+            "Ra/Su/Ma",
+            "Ra/Su/Ra",
+            "Ra/Su/Ju",
+            "Ra/Su/Sa",
+            "Ra/Su/Me",
+            "Ra/Su/Ke",
+            "Ra/Su/Ve"
+          ],
+          [
+            "Ra/Mo/Mo",
+            "Ra/Mo/Ma",
+            "Ra/Mo/Ra",
+            "Ra/Mo/Ju",
+            "Ra/Mo/Sa",
+            "Ra/Mo/Me",
+            "Ra/Mo/Ke",
+            "Ra/Mo/Ve",
+            "Ra/Mo/Su"
+          ],
+          [
+            "Ra/Ma/Ma",
+            "Ra/Ma/Ra",
+            "Ra/Ma/Ju",
+            "Ra/Ma/Sa",
+            "Ra/Ma/Me",
+            "Ra/Ma/Ke",
+            "Ra/Ma/Ve",
+            "Ra/Ma/Su",
+            "Ra/Ma/Mo"
+          ]
+        ],
+        [
+          [
+            "Ju/Ju/Ju",
+            "Ju/Ju/Sa",
+            "Ju/Ju/Me",
+            "Ju/Ju/Ke",
+            "Ju/Ju/Ve",
+            "Ju/Ju/Su",
+            "Ju/Ju/Mo",
+            "Ju/Ju/Ma",
+            "Ju/Ju/Ra"
+          ],
+          [
+            "Ju/Sa/Sa",
+            "Ju/Sa/Me",
+            "Ju/Sa/Ke",
+            "Ju/Sa/Ve",
+            "Ju/Sa/Su",
+            "Ju/Sa/Mo",
+            "Ju/Sa/Ma",
+            "Ju/Sa/Ra",
+            "Ju/Sa/Ju"
+          ],
+          [
+            "Ju/Me/Me",
+            "Ju/Me/Ke",
+            "Ju/Me/Ve",
+            "Ju/Me/Su",
+            "Ju/Me/Mo",
+            "Ju/Me/Ma",
+            "Ju/Me/Ra",
+            "Ju/Me/Ju",
+            "Ju/Me/Sa"
+          ],
+          [
+            "Ju/Ke/Ke",
+            "Ju/Ke/Ve",
+            "Ju/Ke/Su",
+            "Ju/Ke/Mo",
+            "Ju/Ke/Ma",
+            "Ju/Ke/Ra",
+            "Ju/Ke/Ju",
+            "Ju/Ke/Sa",
+            "Ju/Ke/Me"
+          ],
+          [
+            "Ju/Ve/Ve",
+            "Ju/Ve/Su",
+            "Ju/Ve/Mo",
+            "Ju/Ve/Ma",
+            "Ju/Ve/Ra",
+            "Ju/Ve/Ju",
+            "Ju/Ve/Sa",
+            "Ju/Ve/Me",
+            "Ju/Ve/Ke"
+          ],
+          [
+            "Ju/Su/Su",
+            "Ju/Su/Mo",
+            "Ju/Su/Ma",
+            "Ju/Su/Ra",
+            "Ju/Su/Ju",
+            "Ju/Su/Sa",
+            "Ju/Su/Me",
+            "Ju/Su/Ke",
+            "Ju/Su/Ve"
+          ],
+          [
+            "Ju/Mo/Mo",
+            "Ju/Mo/Ma",
+            "Ju/Mo/Ra",
+            "Ju/Mo/Ju",
+            "Ju/Mo/Sa",
+            "Ju/Mo/Me",
+            "Ju/Mo/Ke",
+            "Ju/Mo/Ve",
+            "Ju/Mo/Su"
+          ],
+          [
+            "Ju/Ma/Ma",
+            "Ju/Ma/Ra",
+            "Ju/Ma/Ju",
+            "Ju/Ma/Sa",
+            "Ju/Ma/Me",
+            "Ju/Ma/Ke",
+            "Ju/Ma/Ve",
+            "Ju/Ma/Su",
+            "Ju/Ma/Mo"
+          ],
+          [
+            "Ju/Ra/Ra",
+            "Ju/Ra/Ju",
+            "Ju/Ra/Sa",
+            "Ju/Ra/Me",
+            "Ju/Ra/Ke",
+            "Ju/Ra/Ve",
+            "Ju/Ra/Su",
+            "Ju/Ra/Mo",
+            "Ju/Ra/Ma"
+          ]
+        ]
+      ],
+      "paryantardasha_order": [
+        [
+          [
+            "Sat Mar 08 1947",
+            "Mon Aug 11 1947",
+            "Tue Oct 14 1947",
+            "Wed Apr 14 1948",
+            "Tue Jun 08 1948",
+            "Tue Sep 07 1948",
+            "Wed Nov 10 1948",
+            "Sun Apr 24 1949",
+            "Sun Sep 18 1949"
+          ],
+          [
+            "Sat Feb 04 1950",
+            "Sun Apr 02 1950",
+            "Wed Sep 13 1950",
+            "Wed Nov 01 1950",
+            "Mon Jan 22 1951",
+            "Wed Mar 21 1951",
+            "Wed Aug 15 1951",
+            "Mon Dec 24 1951",
+            "Wed May 28 1952"
+          ],
+          [
+            "Fri Jun 20 1952",
+            "Wed Aug 27 1952",
+            "Tue Sep 16 1952",
+            "Mon Oct 20 1952",
+            "Thu Nov 13 1952",
+            "Mon Jan 12 1953",
+            "Sat Mar 07 1953",
+            "Sun May 10 1953",
+            "Tue Jul 07 1953"
+          ],
+          [
+            "Fri Jan 15 1954",
+            "Sun Mar 14 1954",
+            "Sat Jun 19 1954",
+            "Wed Aug 25 1954",
+            "Tue Feb 15 1955",
+            "Tue Jul 19 1955",
+            "Wed Jan 18 1956",
+            "Sat Jun 30 1956",
+            "Wed Sep 05 1956"
+          ],
+          [
+            "Sun Sep 23 1956",
+            "Mon Oct 22 1956",
+            "Sun Nov 11 1956",
+            "Wed Jan 02 1957",
+            "Sun Feb 17 1957",
+            "Sat Apr 13 1957",
+            "Sat Jun 01 1957",
+            "Fri Jun 21 1957",
+            "Sun Aug 18 1957"
+          ],
+          [
+            "Sat Oct 05 1957",
+            "Fri Nov 08 1957",
+            "Mon Feb 03 1958",
+            "Mon Apr 21 1958",
+            "Tue Jul 22 1958",
+            "Sun Oct 12 1958",
+            "Fri Nov 14 1958",
+            "Thu Feb 19 1959",
+            "Fri Mar 20 1959"
+          ],
+          [
+            "Sun Apr 12 1959",
+            "Fri Jun 12 1959",
+            "Wed Aug 05 1959",
+            "Thu Oct 08 1959",
+            "Fri Dec 04 1959",
+            "Mon Dec 28 1959",
+            "Fri Mar 04 1960",
+            "Fri Mar 25 1960",
+            "Wed Apr 27 1960"
+          ],
+          [
+            "Sat Oct 01 1960",
+            "Thu Feb 16 1961",
+            "Mon Jul 31 1961",
+            "Tue Dec 26 1961",
+            "Sat Feb 24 1962",
+            "Fri Aug 17 1962",
+            "Mon Oct 08 1962",
+            "Thu Jan 03 1963",
+            "Mon Mar 04 1963"
+          ],
+          [
+            "Sat Jul 06 1963",
+            "Fri Nov 29 1963",
+            "Wed Apr 08 1964",
+            "Mon Jun 01 1964",
+            "Mon Nov 02 1964",
+            "Sat Dec 19 1964",
+            "Sat Mar 06 1965",
+            "Thu Apr 29 1965",
+            "Wed Sep 15 1965"
+          ]
+        ],
+        [
+          [
+            "Tue Jan 18 1966",
+            "Thu Mar 10 1966",
+            "Thu Aug 04 1966",
+            "Sat Sep 17 1966",
+            "Tue Nov 29 1966",
+            "Thu Jan 19 1967",
+            "Wed May 31 1967",
+            "Mon Sep 25 1967",
+            "Mon Feb 12 1968"
+          ],
+          [
+            "Mon Mar 04 1968",
+            "Fri May 03 1968",
+            "Tue May 21 1968",
+            "Thu Jun 20 1968",
+            "Fri Jul 12 1968",
+            "Wed Sep 04 1968",
+            "Tue Oct 22 1968",
+            "Thu Dec 19 1968",
+            "Sat Feb 08 1969"
+          ],
+          [
+            "Wed Jul 30 1969",
+            "Sat Sep 20 1969",
+            "Mon Dec 15 1969",
+            "Sat Feb 14 1970",
+            "Sun Jul 19 1970",
+            "Fri Dec 04 1970",
+            "Mon May 17 1971",
+            "Sun Oct 10 1971",
+            "Fri Dec 10 1971"
+          ],
+          [
+            "Sat Dec 25 1971",
+            "Thu Jan 20 1972",
+            "Mon Feb 07 1972",
+            "Sat Mar 25 1972",
+            "Fri May 05 1972",
+            "Fri Jun 23 1972",
+            "Sun Aug 06 1972",
+            "Thu Aug 24 1972",
+            "Sun Oct 15 1972"
+          ],
+          [
+            "Mon Nov 27 1972",
+            "Wed Dec 27 1972",
+            "Thu Mar 15 1973",
+            "Wed May 23 1973",
+            "Mon Aug 13 1973",
+            "Thu Oct 25 1973",
+            "Sat Nov 24 1973",
+            "Tue Feb 19 1974",
+            "Sun Mar 17 1974"
+          ],
+          [
+            "Sun Apr 07 1974",
+            "Fri May 31 1974",
+            "Thu Jul 18 1974",
+            "Sat Sep 14 1974",
+            "Mon Nov 04 1974",
+            "Mon Nov 25 1974",
+            "Fri Jan 24 1975",
+            "Wed Feb 12 1975",
+            "Fri Mar 14 1975"
+          ],
+          [
+            "Thu Jul 31 1975",
+            "Wed Dec 03 1975",
+            "Wed Apr 28 1976",
+            "Tue Sep 07 1976",
+            "Sun Oct 31 1976",
+            "Tue Apr 05 1977",
+            "Sat May 21 1977",
+            "Sun Aug 07 1977",
+            "Fri Sep 30 1977"
+          ],
+          [
+            "Thu Jan 19 1978",
+            "Tue May 30 1978",
+            "Sun Sep 24 1978",
+            "Sat Nov 11 1978",
+            "Thu Mar 29 1979",
+            "Thu May 10 1979",
+            "Wed Jul 18 1979",
+            "Tue Sep 04 1979",
+            "Sun Jan 06 1980"
+          ],
+          [
+            "Tue Jun 10 1980",
+            "Mon Oct 27 1980",
+            "Tue Dec 23 1980",
+            "Fri Jun 05 1981",
+            "Fri Jul 24 1981",
+            "Wed Oct 14 1981",
+            "Fri Dec 11 1981",
+            "Fri May 07 1982",
+            "Wed Sep 15 1982"
+          ]
+        ],
+        [
+          [
+            "Thu Sep 23 1982",
+            "Mon Oct 18 1982",
+            "Mon Oct 25 1982",
+            "Sat Nov 06 1982",
+            "Mon Nov 15 1982",
+            "Wed Dec 08 1982",
+            "Mon Dec 27 1982",
+            "Thu Jan 20 1983",
+            "Thu Feb 10 1983"
+          ],
+          [
+            "Fri Apr 22 1983",
+            "Fri May 13 1983",
+            "Sat Jun 18 1983",
+            "Wed Jul 13 1983",
+            "Thu Sep 15 1983",
+            "Fri Nov 11 1983",
+            "Tue Jan 17 1984",
+            "Sat Mar 17 1984",
+            "Wed Apr 11 1984"
+          ],
+          [
+            "Wed Apr 18 1984",
+            "Sat Apr 28 1984",
+            "Sun May 06 1984",
+            "Fri May 25 1984",
+            "Mon Jun 11 1984",
+            "Sun Jul 01 1984",
+            "Thu Jul 19 1984",
+            "Fri Jul 27 1984",
+            "Fri Aug 17 1984"
+          ],
+          [
+            "Tue Sep 04 1984",
+            "Sun Sep 16 1984",
+            "Thu Oct 18 1984",
+            "Fri Nov 16 1984",
+            "Wed Dec 19 1984",
+            "Sat Jan 19 1985",
+            "Thu Jan 31 1985",
+            "Thu Mar 07 1985",
+            "Mon Mar 18 1985"
+          ],
+          [
+            "Wed Mar 27 1985",
+            "Thu Apr 18 1985",
+            "Wed May 08 1985",
+            "Sat Jun 01 1985",
+            "Sat Jun 22 1985",
+            "Mon Jul 01 1985",
+            "Thu Jul 25 1985",
+            "Fri Aug 02 1985",
+            "Wed Aug 14 1985"
+          ],
+          [
+            "Fri Oct 11 1985",
+            "Sun Dec 01 1985",
+            "Fri Jan 31 1986",
+            "Wed Mar 26 1986",
+            "Thu Apr 17 1986",
+            "Fri Jun 20 1986",
+            "Wed Jul 09 1986",
+            "Sun Aug 10 1986",
+            "Tue Sep 02 1986"
+          ],
+          [
+            "Fri Oct 17 1986",
+            "Wed Dec 10 1986",
+            "Wed Jan 28 1987",
+            "Mon Feb 16 1987",
+            "Tue Apr 14 1987",
+            "Fri May 01 1987",
+            "Sat May 30 1987",
+            "Fri Jun 19 1987",
+            "Sun Aug 09 1987"
+          ],
+          [
+            "Mon Oct 12 1987",
+            "Tue Dec 08 1987",
+            "Fri Jan 01 1988",
+            "Tue Mar 08 1988",
+            "Mon Mar 28 1988",
+            "Sun May 01 1988",
+            "Wed May 25 1988",
+            "Mon Jul 25 1988",
+            "Fri Sep 16 1988"
+          ],
+          [
+            "Mon Nov 07 1988",
+            "Mon Nov 28 1988",
+            "Fri Jan 27 1989",
+            "Tue Feb 14 1989",
+            "Fri Mar 17 1989",
+            "Fri Apr 07 1989",
+            "Wed May 31 1989",
+            "Tue Jul 18 1989",
+            "Thu Sep 14 1989"
+          ]
+        ],
+        [
+          [
+            "Thu Apr 05 1990",
+            "Tue Jun 05 1990",
+            "Fri Sep 14 1990",
+            "Sat Nov 24 1990",
+            "Sun May 26 1991",
+            "Mon Nov 04 1991",
+            "Fri May 15 1992",
+            "Tue Nov 03 1992",
+            "Wed Jan 13 1993"
+          ],
+          [
+            "Mon Feb 01 1993",
+            "Wed Mar 03 1993",
+            "Wed Mar 24 1993",
+            "Tue May 18 1993",
+            "Tue Jul 06 1993",
+            "Thu Sep 02 1993",
+            "Sun Oct 24 1993",
+            "Sun Nov 14 1993",
+            "Fri Jan 14 1994"
+          ],
+          [
+            "Sat Mar 05 1994",
+            "Sun Apr 10 1994",
+            "Sun Jul 10 1994",
+            "Thu Sep 29 1994",
+            "Wed Jan 04 1995",
+            "Fri Mar 31 1995",
+            "Sat May 06 1995",
+            "Tue Aug 15 1995",
+            "Thu Sep 14 1995"
+          ],
+          [
+            "Mon Oct 09 1995",
+            "Tue Dec 12 1995",
+            "Wed Feb 07 1996",
+            "Mon Apr 15 1996",
+            "Fri Jun 14 1996",
+            "Tue Jul 09 1996",
+            "Wed Sep 18 1996",
+            "Wed Oct 09 1996",
+            "Thu Nov 14 1996"
+          ],
+          [
+            "Sun Apr 27 1997",
+            "Sat Sep 20 1997",
+            "Fri Mar 13 1998",
+            "Sat Aug 15 1998",
+            "Sun Oct 18 1998",
+            "Sun Apr 18 1999",
+            "Sat Jun 12 1999",
+            "Sat Sep 11 1999",
+            "Sun Nov 14 1999"
+          ],
+          [
+            "Thu Mar 23 2000",
+            "Thu Aug 24 2000",
+            "Tue Jan 09 2001",
+            "Wed Mar 07 2001",
+            "Thu Aug 16 2001",
+            "Thu Oct 04 2001",
+            "Mon Dec 24 2001",
+            "Tue Feb 19 2002",
+            "Mon Jul 15 2002"
+          ],
+          [
+            "Tue Jan 14 2003",
+            "Fri Jun 27 2003",
+            "Wed Sep 03 2003",
+            "Sat Mar 13 2004",
+            "Mon May 10 2004",
+            "Sun Aug 15 2004",
+            "Thu Oct 21 2004",
+            "Wed Apr 13 2005",
+            "Wed Sep 14 2005"
+          ],
+          [
+            "Tue Feb 07 2006",
+            "Sun Apr 09 2006",
+            "Thu Sep 28 2006",
+            "Sun Nov 19 2006",
+            "Tue Feb 13 2007",
+            "Sun Apr 15 2007",
+            "Mon Sep 17 2007",
+            "Sat Feb 02 2008",
+            "Tue Jul 15 2008"
+          ],
+          [
+            "Sat Aug 09 2008",
+            "Sun Oct 19 2008",
+            "Sun Nov 09 2008",
+            "Sun Dec 14 2008",
+            "Thu Jan 08 2009",
+            "Fri Mar 13 2009",
+            "Sat May 09 2009",
+            "Wed Jul 15 2009",
+            "Mon Sep 14 2009"
+          ]
+        ],
+        [
+          [
+            "Sat Sep 19 2009",
+            "Tue Sep 29 2009",
+            "Mon Oct 05 2009",
+            "Wed Oct 21 2009",
+            "Thu Nov 05 2009",
+            "Sun Nov 22 2009",
+            "Tue Dec 08 2009",
+            "Mon Dec 14 2009",
+            "Sat Jan 02 2010"
+          ],
+          [
+            "Sun Jan 17 2010",
+            "Wed Jan 27 2010",
+            "Wed Feb 24 2010",
+            "Sat Mar 20 2010",
+            "Sun Apr 18 2010",
+            "Fri May 14 2010",
+            "Tue May 25 2010",
+            "Thu Jun 24 2010",
+            "Sat Jul 03 2010"
+          ],
+          [
+            "Sun Jul 11 2010",
+            "Fri Jul 30 2010",
+            "Mon Aug 16 2010",
+            "Sun Sep 05 2010",
+            "Thu Sep 23 2010",
+            "Fri Oct 01 2010",
+            "Fri Oct 22 2010",
+            "Thu Oct 28 2010",
+            "Mon Nov 08 2010"
+          ],
+          [
+            "Mon Dec 27 2010",
+            "Wed Feb 09 2011",
+            "Sat Apr 02 2011",
+            "Thu May 19 2011",
+            "Tue Jun 07 2011",
+            "Mon Aug 01 2011",
+            "Wed Aug 17 2011",
+            "Wed Sep 14 2011",
+            "Mon Oct 03 2011"
+          ],
+          [
+            "Fri Nov 11 2011",
+            "Tue Dec 27 2011",
+            "Mon Feb 06 2012",
+            "Thu Feb 23 2012",
+            "Thu Apr 12 2012",
+            "Fri Apr 27 2012",
+            "Mon May 21 2012",
+            "Thu Jun 07 2012",
+            "Sat Jul 21 2012"
+          ],
+          [
+            "Fri Sep 14 2012",
+            "Fri Nov 02 2012",
+            "Thu Nov 22 2012",
+            "Sat Jan 19 2013",
+            "Tue Feb 05 2013",
+            "Wed Mar 06 2013",
+            "Wed Mar 27 2013",
+            "Sat May 18 2013",
+            "Wed Jul 03 2013"
+          ],
+          [
+            "Fri Aug 16 2013",
+            "Tue Sep 03 2013",
+            "Fri Oct 25 2013",
+            "Sat Nov 09 2013",
+            "Thu Dec 05 2013",
+            "Mon Dec 23 2013",
+            "Sat Feb 08 2014",
+            "Fri Mar 21 2014",
+            "Fri May 09 2014"
+          ],
+          [
+            "Sat May 17 2014",
+            "Sat Jun 07 2014",
+            "Sat Jun 14 2014",
+            "Tue Jun 24 2014",
+            "Wed Jul 02 2014",
+            "Mon Jul 21 2014",
+            "Thu Aug 07 2014",
+            "Wed Aug 27 2014",
+            "Sun Sep 14 2014"
+          ],
+          [
+            "Fri Nov 14 2014",
+            "Tue Dec 02 2014",
+            "Fri Jan 02 2015",
+            "Fri Jan 23 2015",
+            "Thu Mar 19 2015",
+            "Thu May 07 2015",
+            "Fri Jul 03 2015",
+            "Mon Aug 24 2015",
+            "Mon Sep 14 2015"
+          ]
+        ],
+        [
+          [
+            "Sat Oct 10 2015",
+            "Wed Oct 28 2015",
+            "Sun Dec 13 2015",
+            "Fri Jan 22 2016",
+            "Fri Mar 11 2016",
+            "Sat Apr 23 2016",
+            "Tue May 10 2016",
+            "Thu Jun 30 2016",
+            "Fri Jul 15 2016"
+          ],
+          [
+            "Thu Jul 28 2016",
+            "Mon Aug 29 2016",
+            "Mon Sep 26 2016",
+            "Sun Oct 30 2016",
+            "Tue Nov 29 2016",
+            "Mon Dec 12 2016",
+            "Mon Jan 16 2017",
+            "Fri Jan 27 2017",
+            "Mon Feb 13 2017"
+          ],
+          [
+            "Sun May 07 2017",
+            "Wed Jul 19 2017",
+            "Fri Oct 13 2017",
+            "Sat Dec 30 2017",
+            "Wed Jan 31 2018",
+            "Wed May 02 2018",
+            "Wed May 30 2018",
+            "Sat Jul 14 2018",
+            "Wed Aug 15 2018"
+          ],
+          [
+            "Fri Oct 19 2018",
+            "Fri Jan 04 2019",
+            "Thu Mar 14 2019",
+            "Fri Apr 12 2019",
+            "Tue Jul 02 2019",
+            "Fri Jul 26 2019",
+            "Thu Sep 05 2019",
+            "Thu Oct 03 2019",
+            "Sun Dec 15 2019"
+          ],
+          [
+            "Mon Mar 16 2020",
+            "Sat Jun 06 2020",
+            "Fri Jul 10 2020",
+            "Wed Oct 14 2020",
+            "Thu Nov 12 2020",
+            "Wed Dec 30 2020",
+            "Tue Feb 02 2021",
+            "Thu Apr 29 2021",
+            "Fri Jul 16 2021"
+          ],
+          [
+            "Mon Sep 27 2021",
+            "Wed Oct 27 2021",
+            "Fri Jan 21 2022",
+            "Wed Feb 16 2022",
+            "Thu Mar 31 2022",
+            "Sat Apr 30 2022",
+            "Sun Jul 17 2022",
+            "Sat Sep 24 2022",
+            "Thu Dec 15 2022"
+          ],
+          [
+            "Tue Dec 27 2022",
+            "Wed Feb 01 2023",
+            "Sun Feb 12 2023",
+            "Wed Mar 01 2023",
+            "Tue Mar 14 2023",
+            "Sat Apr 15 2023",
+            "Sat May 13 2023",
+            "Fri Jun 16 2023",
+            "Sun Jul 16 2023"
+          ],
+          [
+            "Thu Oct 26 2023",
+            "Sat Nov 25 2023",
+            "Mon Jan 15 2024",
+            "Mon Feb 19 2024",
+            "Tue May 21 2024",
+            "Sat Aug 10 2024",
+            "Thu Nov 14 2024",
+            "Sat Feb 08 2025",
+            "Sun Mar 16 2025"
+          ],
+          [
+            "Tue Mar 25 2025",
+            "Wed Apr 09 2025",
+            "Sun Apr 20 2025",
+            "Sat May 17 2025",
+            "Wed Jun 11 2025",
+            "Wed Jul 09 2025",
+            "Mon Aug 04 2025",
+            "Fri Aug 15 2025",
+            "Sun Sep 14 2025"
+          ]
+        ],
+        [
+          [
+            "Tue Sep 23 2025",
+            "Wed Oct 15 2025",
+            "Tue Nov 04 2025",
+            "Fri Nov 28 2025",
+            "Fri Dec 19 2025",
+            "Sat Dec 27 2025",
+            "Wed Jan 21 2026",
+            "Thu Jan 29 2026",
+            "Tue Feb 10 2026"
+          ],
+          [
+            "Thu Apr 09 2026",
+            "Sat May 30 2026",
+            "Thu Jul 30 2026",
+            "Tue Sep 22 2026",
+            "Wed Oct 14 2026",
+            "Thu Dec 17 2026",
+            "Tue Jan 05 2027",
+            "Sat Feb 06 2027",
+            "Mon Mar 01 2027"
+          ],
+          [
+            "Thu Apr 15 2027",
+            "Tue Jun 08 2027",
+            "Mon Jul 26 2027",
+            "Sun Aug 15 2027",
+            "Mon Oct 11 2027",
+            "Thu Oct 28 2027",
+            "Fri Nov 26 2027",
+            "Wed Dec 15 2027",
+            "Sat Feb 05 2028"
+          ],
+          [
+            "Sun Apr 09 2028",
+            "Mon Jun 05 2028",
+            "Thu Jun 29 2028",
+            "Mon Sep 04 2028",
+            "Sun Sep 24 2028",
+            "Sat Oct 28 2028",
+            "Tue Nov 21 2028",
+            "Sat Jan 20 2029",
+            "Thu Mar 15 2029"
+          ],
+          [
+            "Sun May 06 2029",
+            "Sun May 27 2029",
+            "Thu Jul 26 2029",
+            "Mon Aug 13 2029",
+            "Wed Sep 12 2029",
+            "Thu Oct 04 2029",
+            "Tue Nov 27 2029",
+            "Mon Jan 14 2030",
+            "Wed Mar 13 2030"
+          ],
+          [
+            "Thu Mar 21 2030",
+            "Mon Apr 15 2030",
+            "Tue Apr 23 2030",
+            "Sun May 05 2030",
+            "Tue May 14 2030",
+            "Wed Jun 05 2030",
+            "Tue Jun 25 2030",
+            "Fri Jul 19 2030",
+            "Fri Aug 09 2030"
+          ],
+          [
+            "Sat Oct 19 2030",
+            "Sat Nov 09 2030",
+            "Sun Dec 15 2030",
+            "Wed Jan 08 2031",
+            "Thu Mar 13 2031",
+            "Fri May 09 2031",
+            "Wed Jul 16 2031",
+            "Sun Sep 14 2031",
+            "Thu Oct 09 2031"
+          ],
+          [
+            "Wed Oct 15 2031",
+            "Sun Oct 26 2031",
+            "Sun Nov 02 2031",
+            "Fri Nov 21 2031",
+            "Tue Dec 09 2031",
+            "Mon Dec 29 2031",
+            "Fri Jan 16 2032",
+            "Fri Jan 23 2032",
+            "Sat Feb 14 2032"
+          ],
+          [
+            "Tue Mar 02 2032",
+            "Mon Mar 15 2032",
+            "Fri Apr 16 2032",
+            "Fri May 14 2032",
+            "Thu Jun 17 2032",
+            "Sat Jul 17 2032",
+            "Fri Jul 30 2032",
+            "Fri Sep 03 2032",
+            "Tue Sep 14 2032"
+          ]
+        ],
+        [
+          [
+            "Wed Feb 09 2033",
+            "Mon Jun 20 2033",
+            "Thu Nov 24 2033",
+            "Wed Apr 12 2034",
+            "Fri Jun 09 2034",
+            "Mon Nov 20 2034",
+            "Mon Jan 08 2035",
+            "Sun Apr 01 2035",
+            "Mon May 28 2035"
+          ],
+          [
+            "Sat Sep 22 2035",
+            "Fri Feb 08 2036",
+            "Wed Jun 11 2036",
+            "Fri Aug 01 2036",
+            "Thu Dec 25 2036",
+            "Sat Feb 07 2037",
+            "Tue Apr 21 2037",
+            "Thu Jun 11 2037",
+            "Wed Oct 21 2037"
+          ],
+          [
+            "Sun Apr 04 2038",
+            "Sun Aug 29 2038",
+            "Fri Oct 29 2038",
+            "Wed Apr 20 2039",
+            "Sat Jun 11 2039",
+            "Tue Sep 06 2039",
+            "Sun Nov 06 2039",
+            "Tue Apr 10 2040",
+            "Mon Aug 27 2040"
+          ],
+          [
+            "Sun Jan 06 2041",
+            "Fri Mar 01 2041",
+            "Sat Aug 03 2041",
+            "Thu Sep 19 2041",
+            "Thu Dec 05 2041",
+            "Wed Jan 29 2042",
+            "Tue Jun 17 2042",
+            "Mon Oct 20 2042",
+            "Mon Mar 16 2043"
+          ],
+          [
+            "Tue Apr 07 2043",
+            "Wed Jun 10 2043",
+            "Tue Jun 30 2043",
+            "Fri Jul 31 2043",
+            "Sun Aug 23 2043",
+            "Mon Oct 19 2043",
+            "Wed Dec 09 2043",
+            "Mon Feb 08 2044",
+            "Sun Apr 03 2044"
+          ],
+          [
+            "Sun Oct 02 2044",
+            "Sat Nov 26 2044",
+            "Sat Feb 25 2045",
+            "Sun Apr 30 2045",
+            "Thu Oct 12 2045",
+            "Wed Mar 07 2046",
+            "Mon Aug 27 2046",
+            "Tue Jan 29 2047",
+            "Wed Apr 03 2047"
+          ],
+          [
+            "Sat Apr 20 2047",
+            "Fri May 17 2047",
+            "Wed Jun 05 2047",
+            "Thu Jul 25 2047",
+            "Fri Sep 06 2047",
+            "Mon Oct 28 2047",
+            "Sat Dec 14 2047",
+            "Thu Jan 02 2048",
+            "Wed Feb 26 2048"
+          ],
+          [
+            "Sun Apr 12 2048",
+            "Thu May 14 2048",
+            "Tue Aug 04 2048",
+            "Fri Oct 16 2048",
+            "Mon Jan 11 2049",
+            "Mon Mar 29 2049",
+            "Fri Apr 30 2049",
+            "Fri Jul 30 2049",
+            "Fri Aug 27 2049"
+          ],
+          [
+            "Sat Sep 18 2049",
+            "Mon Nov 15 2049",
+            "Wed Jan 05 2050",
+            "Mon Mar 07 2050",
+            "Sat Apr 30 2050",
+            "Sun May 22 2050",
+            "Mon Jul 25 2050",
+            "Sat Aug 13 2050",
+            "Wed Sep 14 2050"
+          ]
+        ],
+        [
+          [
+            "Thu Dec 29 2050",
+            "Mon May 01 2051",
+            "Sun Aug 20 2051",
+            "Wed Oct 04 2051",
+            "Sun Feb 11 2052",
+            "Thu Mar 21 2052",
+            "Sat May 25 2052",
+            "Tue Jul 09 2052",
+            "Sun Nov 03 2052"
+          ],
+          [
+            "Sun Mar 30 2053",
+            "Fri Aug 08 2053",
+            "Wed Oct 01 2053",
+            "Wed Mar 04 2054",
+            "Sun Apr 19 2054",
+            "Sun Jul 05 2054",
+            "Fri Aug 28 2054",
+            "Thu Jan 14 2055",
+            "Mon May 17 2055"
+          ],
+          [
+            "Sun Sep 12 2055",
+            "Sat Oct 30 2055",
+            "Thu Mar 16 2056",
+            "Wed Apr 26 2056",
+            "Tue Jul 04 2056",
+            "Tue Aug 22 2056",
+            "Sun Dec 24 2056",
+            "Fri Apr 13 2057",
+            "Wed Aug 22 2057"
+          ],
+          [
+            "Tue Sep 11 2057",
+            "Wed Nov 07 2057",
+            "Sat Nov 24 2057",
+            "Sat Dec 22 2057",
+            "Fri Jan 11 2058",
+            "Mon Mar 04 2058",
+            "Thu Apr 18 2058",
+            "Tue Jun 11 2058",
+            "Mon Jul 29 2058"
+          ],
+          [
+            "Wed Jan 08 2059",
+            "Tue Feb 25 2059",
+            "Sat May 17 2059",
+            "Sun Jul 13 2059",
+            "Sat Dec 06 2059",
+            "Wed Apr 14 2060",
+            "Wed Sep 15 2060",
+            "Mon Jan 31 2061",
+            "Tue Mar 29 2061"
+          ],
+          [
+            "Wed Apr 13 2061",
+            "Sat May 07 2061",
+            "Tue May 24 2061",
+            "Thu Jul 07 2061",
+            "Mon Aug 15 2061",
+            "Fri Sep 30 2061",
+            "Fri Nov 11 2061",
+            "Mon Nov 28 2061",
+            "Sun Jan 15 2062"
+          ],
+          [
+            "Sat Feb 25 2062",
+            "Sat Mar 25 2062",
+            "Tue Jun 06 2062",
+            "Thu Aug 10 2062",
+            "Thu Oct 26 2062",
+            "Wed Jan 03 2063",
+            "Thu Feb 01 2063",
+            "Mon Apr 23 2063",
+            "Thu May 17 2063"
+          ],
+          [
+            "Wed Jun 06 2063",
+            "Fri Jul 27 2063",
+            "Tue Sep 11 2063",
+            "Sun Nov 04 2063",
+            "Sat Dec 22 2063",
+            "Fri Jan 11 2064",
+            "Sat Mar 08 2064",
+            "Tue Mar 25 2064",
+            "Tue Apr 22 2064"
+          ],
+          [
+            "Mon Sep 01 2064",
+            "Sat Dec 27 2064",
+            "Thu May 14 2065",
+            "Wed Sep 16 2065",
+            "Fri Nov 06 2065",
+            "Thu Apr 01 2066",
+            "Sat May 15 2066",
+            "Tue Jul 27 2066",
+            "Thu Sep 16 2066"
+          ]
+        ]
+      ]
+    },
+    "hi": {
+      "paryantardasha": [
+        [
+          [
+            "शनि/शनि/शनि",
+            "शनि/शनि/बुध",
+            "शनि/शनि/केतु",
+            "शनि/शनि/शुक्र",
+            "शनि/शनि/सूर्य",
+            "शनि/शनि/चंद्र",
+            "शनि/शनि/मं",
+            "शनि/शनि/राहु",
+            "शनि/शनि/गुरु"
+          ],
+          [
+            "शनि/बुध/बुध",
+            "शनि/बुध/केतु",
+            "शनि/बुध/शुक्र",
+            "शनि/बुध/सूर्य",
+            "शनि/बुध/चंद्र",
+            "शनि/बुध/मं",
+            "शनि/बुध/राहु",
+            "शनि/बुध/गुरु",
+            "शनि/बुध/शनि"
+          ],
+          [
+            "शनि/केतु/केतु",
+            "शनि/केतु/शुक्र",
+            "शनि/केतु/सूर्य",
+            "शनि/केतु/चंद्र",
+            "शनि/केतु/मं",
+            "शनि/केतु/राहु",
+            "शनि/केतु/गुरु",
+            "शनि/केतु/शनि",
+            "शनि/केतु/बुध"
+          ],
+          [
+            "शनि/शुक्र/शुक्र",
+            "शनि/शुक्र/सूर्य",
+            "शनि/शुक्र/चंद्र",
+            "शनि/शुक्र/मं",
+            "शनि/शुक्र/राहु",
+            "शनि/शुक्र/गुरु",
+            "शनि/शुक्र/शनि",
+            "शनि/शुक्र/बुध",
+            "शनि/शुक्र/केतु"
+          ],
+          [
+            "शनि/सूर्य/सूर्य",
+            "शनि/सूर्य/चंद्र",
+            "शनि/सूर्य/मं",
+            "शनि/सूर्य/राहु",
+            "शनि/सूर्य/गुरु",
+            "शनि/सूर्य/शनि",
+            "शनि/सूर्य/बुध",
+            "शनि/सूर्य/केतु",
+            "शनि/सूर्य/शुक्र"
+          ],
+          [
+            "शनि/चंद्र/चंद्र",
+            "शनि/चंद्र/मं",
+            "शनि/चंद्र/राहु",
+            "शनि/चंद्र/गुरु",
+            "शनि/चंद्र/शनि",
+            "शनि/चंद्र/बुध",
+            "शनि/चंद्र/केतु",
+            "शनि/चंद्र/शुक्र",
+            "शनि/चंद्र/सूर्य"
+          ],
+          [
+            "शनि/मं/मं",
+            "शनि/मं/राहु",
+            "शनि/मं/गुरु",
+            "शनि/मं/शनि",
+            "शनि/मं/बुध",
+            "शनि/मं/केतु",
+            "शनि/मं/शुक्र",
+            "शनि/मं/सूर्य",
+            "शनि/मं/चंद्र"
+          ],
+          [
+            "शनि/राहु/राहु",
+            "शनि/राहु/गुरु",
+            "शनि/राहु/शनि",
+            "शनि/राहु/बुध",
+            "शनि/राहु/केतु",
+            "शनि/राहु/शुक्र",
+            "शनि/राहु/सूर्य",
+            "शनि/राहु/चंद्र",
+            "शनि/राहु/मं"
+          ],
+          [
+            "शनि/गुरु/गुरु",
+            "शनि/गुरु/शनि",
+            "शनि/गुरु/बुध",
+            "शनि/गुरु/केतु",
+            "शनि/गुरु/शुक्र",
+            "शनि/गुरु/सूर्य",
+            "शनि/गुरु/चंद्र",
+            "शनि/गुरु/मं",
+            "शनि/गुरु/राहु"
+          ]
+        ],
+        [
+          [
+            "बुध/बुध/बुध",
+            "बुध/बुध/केतु",
+            "बुध/बुध/शुक्र",
+            "बुध/बुध/सूर्य",
+            "बुध/बुध/चंद्र",
+            "बुध/बुध/मं",
+            "बुध/बुध/राहु",
+            "बुध/बुध/गुरु",
+            "बुध/बुध/शनि"
+          ],
+          [
+            "बुध/केतु/केतु",
+            "बुध/केतु/शुक्र",
+            "बुध/केतु/सूर्य",
+            "बुध/केतु/चंद्र",
+            "बुध/केतु/मं",
+            "बुध/केतु/राहु",
+            "बुध/केतु/गुरु",
+            "बुध/केतु/शनि",
+            "बुध/केतु/बुध"
+          ],
+          [
+            "बुध/शुक्र/शुक्र",
+            "बुध/शुक्र/सूर्य",
+            "बुध/शुक्र/चंद्र",
+            "बुध/शुक्र/मं",
+            "बुध/शुक्र/राहु",
+            "बुध/शुक्र/गुरु",
+            "बुध/शुक्र/शनि",
+            "बुध/शुक्र/बुध",
+            "बुध/शुक्र/केतु"
+          ],
+          [
+            "बुध/सूर्य/सूर्य",
+            "बुध/सूर्य/चंद्र",
+            "बुध/सूर्य/मं",
+            "बुध/सूर्य/राहु",
+            "बुध/सूर्य/गुरु",
+            "बुध/सूर्य/शनि",
+            "बुध/सूर्य/बुध",
+            "बुध/सूर्य/केतु",
+            "बुध/सूर्य/शुक्र"
+          ],
+          [
+            "बुध/चंद्र/चंद्र",
+            "बुध/चंद्र/मं",
+            "बुध/चंद्र/राहु",
+            "बुध/चंद्र/गुरु",
+            "बुध/चंद्र/शनि",
+            "बुध/चंद्र/बुध",
+            "बुध/चंद्र/केतु",
+            "बुध/चंद्र/शुक्र",
+            "बुध/चंद्र/सूर्य"
+          ],
+          [
+            "बुध/मं/मं",
+            "बुध/मं/राहु",
+            "बुध/मं/गुरु",
+            "बुध/मं/शनि",
+            "बुध/मं/बुध",
+            "बुध/मं/केतु",
+            "बुध/मं/शुक्र",
+            "बुध/मं/सूर्य",
+            "बुध/मं/चंद्र"
+          ],
+          [
+            "बुध/राहु/राहु",
+            "बुध/राहु/गुरु",
+            "बुध/राहु/शनि",
+            "बुध/राहु/बुध",
+            "बुध/राहु/केतु",
+            "बुध/राहु/शुक्र",
+            "बुध/राहु/सूर्य",
+            "बुध/राहु/चंद्र",
+            "बुध/राहु/मं"
+          ],
+          [
+            "बुध/गुरु/गुरु",
+            "बुध/गुरु/शनि",
+            "बुध/गुरु/बुध",
+            "बुध/गुरु/केतु",
+            "बुध/गुरु/शुक्र",
+            "बुध/गुरु/सूर्य",
+            "बुध/गुरु/चंद्र",
+            "बुध/गुरु/मं",
+            "बुध/गुरु/राहु"
+          ],
+          [
+            "बुध/शनि/शनि",
+            "बुध/शनि/बुध",
+            "बुध/शनि/केतु",
+            "बुध/शनि/शुक्र",
+            "बुध/शनि/सूर्य",
+            "बुध/शनि/चंद्र",
+            "बुध/शनि/मं",
+            "बुध/शनि/राहु",
+            "बुध/शनि/गुरु"
+          ]
+        ],
+        [
+          [
+            "केतु/केतु/केतु",
+            "केतु/केतु/शुक्र",
+            "केतु/केतु/सूर्य",
+            "केतु/केतु/चंद्र",
+            "केतु/केतु/मं",
+            "केतु/केतु/राहु",
+            "केतु/केतु/गुरु",
+            "केतु/केतु/शनि",
+            "केतु/केतु/बुध"
+          ],
+          [
+            "केतु/शुक्र/शुक्र",
+            "केतु/शुक्र/सूर्य",
+            "केतु/शुक्र/चंद्र",
+            "केतु/शुक्र/मं",
+            "केतु/शुक्र/राहु",
+            "केतु/शुक्र/गुरु",
+            "केतु/शुक्र/शनि",
+            "केतु/शुक्र/बुध",
+            "केतु/शुक्र/केतु"
+          ],
+          [
+            "केतु/सूर्य/सूर्य",
+            "केतु/सूर्य/चंद्र",
+            "केतु/सूर्य/मं",
+            "केतु/सूर्य/राहु",
+            "केतु/सूर्य/गुरु",
+            "केतु/सूर्य/शनि",
+            "केतु/सूर्य/बुध",
+            "केतु/सूर्य/केतु",
+            "केतु/सूर्य/शुक्र"
+          ],
+          [
+            "केतु/चंद्र/चंद्र",
+            "केतु/चंद्र/मं",
+            "केतु/चंद्र/राहु",
+            "केतु/चंद्र/गुरु",
+            "केतु/चंद्र/शनि",
+            "केतु/चंद्र/बुध",
+            "केतु/चंद्र/केतु",
+            "केतु/चंद्र/शुक्र",
+            "केतु/चंद्र/सूर्य"
+          ],
+          [
+            "केतु/मं/मं",
+            "केतु/मं/राहु",
+            "केतु/मं/गुरु",
+            "केतु/मं/शनि",
+            "केतु/मं/बुध",
+            "केतु/मं/केतु",
+            "केतु/मं/शुक्र",
+            "केतु/मं/सूर्य",
+            "केतु/मं/चंद्र"
+          ],
+          [
+            "केतु/राहु/राहु",
+            "केतु/राहु/गुरु",
+            "केतु/राहु/शनि",
+            "केतु/राहु/बुध",
+            "केतु/राहु/केतु",
+            "केतु/राहु/शुक्र",
+            "केतु/राहु/सूर्य",
+            "केतु/राहु/चंद्र",
+            "केतु/राहु/मं"
+          ],
+          [
+            "केतु/गुरु/गुरु",
+            "केतु/गुरु/शनि",
+            "केतु/गुरु/बुध",
+            "केतु/गुरु/केतु",
+            "केतु/गुरु/शुक्र",
+            "केतु/गुरु/सूर्य",
+            "केतु/गुरु/चंद्र",
+            "केतु/गुरु/मं",
+            "केतु/गुरु/राहु"
+          ],
+          [
+            "केतु/शनि/शनि",
+            "केतु/शनि/बुध",
+            "केतु/शनि/केतु",
+            "केतु/शनि/शुक्र",
+            "केतु/शनि/सूर्य",
+            "केतु/शनि/चंद्र",
+            "केतु/शनि/मं",
+            "केतु/शनि/राहु",
+            "केतु/शनि/गुरु"
+          ],
+          [
+            "केतु/बुध/बुध",
+            "केतु/बुध/केतु",
+            "केतु/बुध/शुक्र",
+            "केतु/बुध/सूर्य",
+            "केतु/बुध/चंद्र",
+            "केतु/बुध/मं",
+            "केतु/बुध/राहु",
+            "केतु/बुध/गुरु",
+            "केतु/बुध/शनि"
+          ]
+        ],
+        [
+          [
+            "शुक्र/शुक्र/शुक्र",
+            "शुक्र/शुक्र/सूर्य",
+            "शुक्र/शुक्र/चंद्र",
+            "शुक्र/शुक्र/मं",
+            "शुक्र/शुक्र/राहु",
+            "शुक्र/शुक्र/गुरु",
+            "शुक्र/शुक्र/शनि",
+            "शुक्र/शुक्र/बुध",
+            "शुक्र/शुक्र/केतु"
+          ],
+          [
+            "शुक्र/सूर्य/सूर्य",
+            "शुक्र/सूर्य/चंद्र",
+            "शुक्र/सूर्य/मं",
+            "शुक्र/सूर्य/राहु",
+            "शुक्र/सूर्य/गुरु",
+            "शुक्र/सूर्य/शनि",
+            "शुक्र/सूर्य/बुध",
+            "शुक्र/सूर्य/केतु",
+            "शुक्र/सूर्य/शुक्र"
+          ],
+          [
+            "शुक्र/चंद्र/चंद्र",
+            "शुक्र/चंद्र/मं",
+            "शुक्र/चंद्र/राहु",
+            "शुक्र/चंद्र/गुरु",
+            "शुक्र/चंद्र/शनि",
+            "शुक्र/चंद्र/बुध",
+            "शुक्र/चंद्र/केतु",
+            "शुक्र/चंद्र/शुक्र",
+            "शुक्र/चंद्र/सूर्य"
+          ],
+          [
+            "शुक्र/मं/मं",
+            "शुक्र/मं/राहु",
+            "शुक्र/मं/गुरु",
+            "शुक्र/मं/शनि",
+            "शुक्र/मं/बुध",
+            "शुक्र/मं/केतु",
+            "शुक्र/मं/शुक्र",
+            "शुक्र/मं/सूर्य",
+            "शुक्र/मं/चंद्र"
+          ],
+          [
+            "शुक्र/राहु/राहु",
+            "शुक्र/राहु/गुरु",
+            "शुक्र/राहु/शनि",
+            "शुक्र/राहु/बुध",
+            "शुक्र/राहु/केतु",
+            "शुक्र/राहु/शुक्र",
+            "शुक्र/राहु/सूर्य",
+            "शुक्र/राहु/चंद्र",
+            "शुक्र/राहु/मं"
+          ],
+          [
+            "शुक्र/गुरु/गुरु",
+            "शुक्र/गुरु/शनि",
+            "शुक्र/गुरु/बुध",
+            "शुक्र/गुरु/केतु",
+            "शुक्र/गुरु/शुक्र",
+            "शुक्र/गुरु/सूर्य",
+            "शुक्र/गुरु/चंद्र",
+            "शुक्र/गुरु/मं",
+            "शुक्र/गुरु/राहु"
+          ],
+          [
+            "शुक्र/शनि/शनि",
+            "शुक्र/शनि/बुध",
+            "शुक्र/शनि/केतु",
+            "शुक्र/शनि/शुक्र",
+            "शुक्र/शनि/सूर्य",
+            "शुक्र/शनि/चंद्र",
+            "शुक्र/शनि/मं",
+            "शुक्र/शनि/राहु",
+            "शुक्र/शनि/गुरु"
+          ],
+          [
+            "शुक्र/बुध/बुध",
+            "शुक्र/बुध/केतु",
+            "शुक्र/बुध/शुक्र",
+            "शुक्र/बुध/सूर्य",
+            "शुक्र/बुध/चंद्र",
+            "शुक्र/बुध/मं",
+            "शुक्र/बुध/राहु",
+            "शुक्र/बुध/गुरु",
+            "शुक्र/बुध/शनि"
+          ],
+          [
+            "शुक्र/केतु/केतु",
+            "शुक्र/केतु/शुक्र",
+            "शुक्र/केतु/सूर्य",
+            "शुक्र/केतु/चंद्र",
+            "शुक्र/केतु/मं",
+            "शुक्र/केतु/राहु",
+            "शुक्र/केतु/गुरु",
+            "शुक्र/केतु/शनि",
+            "शुक्र/केतु/बुध"
+          ]
+        ],
+        [
+          [
+            "सूर्य/सूर्य/सूर्य",
+            "सूर्य/सूर्य/चंद्र",
+            "सूर्य/सूर्य/मं",
+            "सूर्य/सूर्य/राहु",
+            "सूर्य/सूर्य/गुरु",
+            "सूर्य/सूर्य/शनि",
+            "सूर्य/सूर्य/बुध",
+            "सूर्य/सूर्य/केतु",
+            "सूर्य/सूर्य/शुक्र"
+          ],
+          [
+            "सूर्य/चंद्र/चंद्र",
+            "सूर्य/चंद्र/मं",
+            "सूर्य/चंद्र/राहु",
+            "सूर्य/चंद्र/गुरु",
+            "सूर्य/चंद्र/शनि",
+            "सूर्य/चंद्र/बुध",
+            "सूर्य/चंद्र/केतु",
+            "सूर्य/चंद्र/शुक्र",
+            "सूर्य/चंद्र/सूर्य"
+          ],
+          [
+            "सूर्य/मं/मं",
+            "सूर्य/मं/राहु",
+            "सूर्य/मं/गुरु",
+            "सूर्य/मं/शनि",
+            "सूर्य/मं/बुध",
+            "सूर्य/मं/केतु",
+            "सूर्य/मं/शुक्र",
+            "सूर्य/मं/सूर्य",
+            "सूर्य/मं/चंद्र"
+          ],
+          [
+            "सूर्य/राहु/राहु",
+            "सूर्य/राहु/गुरु",
+            "सूर्य/राहु/शनि",
+            "सूर्य/राहु/बुध",
+            "सूर्य/राहु/केतु",
+            "सूर्य/राहु/शुक्र",
+            "सूर्य/राहु/सूर्य",
+            "सूर्य/राहु/चंद्र",
+            "सूर्य/राहु/मं"
+          ],
+          [
+            "सूर्य/गुरु/गुरु",
+            "सूर्य/गुरु/शनि",
+            "सूर्य/गुरु/बुध",
+            "सूर्य/गुरु/केतु",
+            "सूर्य/गुरु/शुक्र",
+            "सूर्य/गुरु/सूर्य",
+            "सूर्य/गुरु/चंद्र",
+            "सूर्य/गुरु/मं",
+            "सूर्य/गुरु/राहु"
+          ],
+          [
+            "सूर्य/शनि/शनि",
+            "सूर्य/शनि/बुध",
+            "सूर्य/शनि/केतु",
+            "सूर्य/शनि/शुक्र",
+            "सूर्य/शनि/सूर्य",
+            "सूर्य/शनि/चंद्र",
+            "सूर्य/शनि/मं",
+            "सूर्य/शनि/राहु",
+            "सूर्य/शनि/गुरु"
+          ],
+          [
+            "सूर्य/बुध/बुध",
+            "सूर्य/बुध/केतु",
+            "सूर्य/बुध/शुक्र",
+            "सूर्य/बुध/सूर्य",
+            "सूर्य/बुध/चंद्र",
+            "सूर्य/बुध/मं",
+            "सूर्य/बुध/राहु",
+            "सूर्य/बुध/गुरु",
+            "सूर्य/बुध/शनि"
+          ],
+          [
+            "सूर्य/केतु/केतु",
+            "सूर्य/केतु/शुक्र",
+            "सूर्य/केतु/सूर्य",
+            "सूर्य/केतु/चंद्र",
+            "सूर्य/केतु/मं",
+            "सूर्य/केतु/राहु",
+            "सूर्य/केतु/गुरु",
+            "सूर्य/केतु/शनि",
+            "सूर्य/केतु/बुध"
+          ],
+          [
+            "सूर्य/शुक्र/शुक्र",
+            "सूर्य/शुक्र/सूर्य",
+            "सूर्य/शुक्र/चंद्र",
+            "सूर्य/शुक्र/मं",
+            "सूर्य/शुक्र/राहु",
+            "सूर्य/शुक्र/गुरु",
+            "सूर्य/शुक्र/शनि",
+            "सूर्य/शुक्र/बुध",
+            "सूर्य/शुक्र/केतु"
+          ]
+        ],
+        [
+          [
+            "चंद्र/चंद्र/चंद्र",
+            "चंद्र/चंद्र/मं",
+            "चंद्र/चंद्र/राहु",
+            "चंद्र/चंद्र/गुरु",
+            "चंद्र/चंद्र/शनि",
+            "चंद्र/चंद्र/बुध",
+            "चंद्र/चंद्र/केतु",
+            "चंद्र/चंद्र/शुक्र",
+            "चंद्र/चंद्र/सूर्य"
+          ],
+          [
+            "चंद्र/मं/मं",
+            "चंद्र/मं/राहु",
+            "चंद्र/मं/गुरु",
+            "चंद्र/मं/शनि",
+            "चंद्र/मं/बुध",
+            "चंद्र/मं/केतु",
+            "चंद्र/मं/शुक्र",
+            "चंद्र/मं/सूर्य",
+            "चंद्र/मं/चंद्र"
+          ],
+          [
+            "चंद्र/राहु/राहु",
+            "चंद्र/राहु/गुरु",
+            "चंद्र/राहु/शनि",
+            "चंद्र/राहु/बुध",
+            "चंद्र/राहु/केतु",
+            "चंद्र/राहु/शुक्र",
+            "चंद्र/राहु/सूर्य",
+            "चंद्र/राहु/चंद्र",
+            "चंद्र/राहु/मं"
+          ],
+          [
+            "चंद्र/गुरु/गुरु",
+            "चंद्र/गुरु/शनि",
+            "चंद्र/गुरु/बुध",
+            "चंद्र/गुरु/केतु",
+            "चंद्र/गुरु/शुक्र",
+            "चंद्र/गुरु/सूर्य",
+            "चंद्र/गुरु/चंद्र",
+            "चंद्र/गुरु/मं",
+            "चंद्र/गुरु/राहु"
+          ],
+          [
+            "चंद्र/शनि/शनि",
+            "चंद्र/शनि/बुध",
+            "चंद्र/शनि/केतु",
+            "चंद्र/शनि/शुक्र",
+            "चंद्र/शनि/सूर्य",
+            "चंद्र/शनि/चंद्र",
+            "चंद्र/शनि/मं",
+            "चंद्र/शनि/राहु",
+            "चंद्र/शनि/गुरु"
+          ],
+          [
+            "चंद्र/बुध/बुध",
+            "चंद्र/बुध/केतु",
+            "चंद्र/बुध/शुक्र",
+            "चंद्र/बुध/सूर्य",
+            "चंद्र/बुध/चंद्र",
+            "चंद्र/बुध/मं",
+            "चंद्र/बुध/राहु",
+            "चंद्र/बुध/गुरु",
+            "चंद्र/बुध/शनि"
+          ],
+          [
+            "चंद्र/केतु/केतु",
+            "चंद्र/केतु/शुक्र",
+            "चंद्र/केतु/सूर्य",
+            "चंद्र/केतु/चंद्र",
+            "चंद्र/केतु/मं",
+            "चंद्र/केतु/राहु",
+            "चंद्र/केतु/गुरु",
+            "चंद्र/केतु/शनि",
+            "चंद्र/केतु/बुध"
+          ],
+          [
+            "चंद्र/शुक्र/शुक्र",
+            "चंद्र/शुक्र/सूर्य",
+            "चंद्र/शुक्र/चंद्र",
+            "चंद्र/शुक्र/मं",
+            "चंद्र/शुक्र/राहु",
+            "चंद्र/शुक्र/गुरु",
+            "चंद्र/शुक्र/शनि",
+            "चंद्र/शुक्र/बुध",
+            "चंद्र/शुक्र/केतु"
+          ],
+          [
+            "चंद्र/सूर्य/सूर्य",
+            "चंद्र/सूर्य/चंद्र",
+            "चंद्र/सूर्य/मं",
+            "चंद्र/सूर्य/राहु",
+            "चंद्र/सूर्य/गुरु",
+            "चंद्र/सूर्य/शनि",
+            "चंद्र/सूर्य/बुध",
+            "चंद्र/सूर्य/केतु",
+            "चंद्र/सूर्य/शुक्र"
+          ]
+        ],
+        [
+          [
+            "मं/मं/मं",
+            "मं/मं/राहु",
+            "मं/मं/गुरु",
+            "मं/मं/शनि",
+            "मं/मं/बुध",
+            "मं/मं/केतु",
+            "मं/मं/शुक्र",
+            "मं/मं/सूर्य",
+            "मं/मं/चंद्र"
+          ],
+          [
+            "मं/राहु/राहु",
+            "मं/राहु/गुरु",
+            "मं/राहु/शनि",
+            "मं/राहु/बुध",
+            "मं/राहु/केतु",
+            "मं/राहु/शुक्र",
+            "मं/राहु/सूर्य",
+            "मं/राहु/चंद्र",
+            "मं/राहु/मं"
+          ],
+          [
+            "मं/गुरु/गुरु",
+            "मं/गुरु/शनि",
+            "मं/गुरु/बुध",
+            "मं/गुरु/केतु",
+            "मं/गुरु/शुक्र",
+            "मं/गुरु/सूर्य",
+            "मं/गुरु/चंद्र",
+            "मं/गुरु/मं",
+            "मं/गुरु/राहु"
+          ],
+          [
+            "मं/शनि/शनि",
+            "मं/शनि/बुध",
+            "मं/शनि/केतु",
+            "मं/शनि/शुक्र",
+            "मं/शनि/सूर्य",
+            "मं/शनि/चंद्र",
+            "मं/शनि/मं",
+            "मं/शनि/राहु",
+            "मं/शनि/गुरु"
+          ],
+          [
+            "मं/बुध/बुध",
+            "मं/बुध/केतु",
+            "मं/बुध/शुक्र",
+            "मं/बुध/सूर्य",
+            "मं/बुध/चंद्र",
+            "मं/बुध/मं",
+            "मं/बुध/राहु",
+            "मं/बुध/गुरु",
+            "मं/बुध/शनि"
+          ],
+          [
+            "मं/केतु/केतु",
+            "मं/केतु/शुक्र",
+            "मं/केतु/सूर्य",
+            "मं/केतु/चंद्र",
+            "मं/केतु/मं",
+            "मं/केतु/राहु",
+            "मं/केतु/गुरु",
+            "मं/केतु/शनि",
+            "मं/केतु/बुध"
+          ],
+          [
+            "मं/शुक्र/शुक्र",
+            "मं/शुक्र/सूर्य",
+            "मं/शुक्र/चंद्र",
+            "मं/शुक्र/मं",
+            "मं/शुक्र/राहु",
+            "मं/शुक्र/गुरु",
+            "मं/शुक्र/शनि",
+            "मं/शुक्र/बुध",
+            "मं/शुक्र/केतु"
+          ],
+          [
+            "मं/सूर्य/सूर्य",
+            "मं/सूर्य/चंद्र",
+            "मं/सूर्य/मं",
+            "मं/सूर्य/राहु",
+            "मं/सूर्य/गुरु",
+            "मं/सूर्य/शनि",
+            "मं/सूर्य/बुध",
+            "मं/सूर्य/केतु",
+            "मं/सूर्य/शुक्र"
+          ],
+          [
+            "मं/चंद्र/चंद्र",
+            "मं/चंद्र/मं",
+            "मं/चंद्र/राहु",
+            "मं/चंद्र/गुरु",
+            "मं/चंद्र/शनि",
+            "मं/चंद्र/बुध",
+            "मं/चंद्र/केतु",
+            "मं/चंद्र/शुक्र",
+            "मं/चंद्र/सूर्य"
+          ]
+        ],
+        [
+          [
+            "राहु/राहु/राहु",
+            "राहु/राहु/गुरु",
+            "राहु/राहु/शनि",
+            "राहु/राहु/बुध",
+            "राहु/राहु/केतु",
+            "राहु/राहु/शुक्र",
+            "राहु/राहु/सूर्य",
+            "राहु/राहु/चंद्र",
+            "राहु/राहु/मं"
+          ],
+          [
+            "राहु/गुरु/गुरु",
+            "राहु/गुरु/शनि",
+            "राहु/गुरु/बुध",
+            "राहु/गुरु/केतु",
+            "राहु/गुरु/शुक्र",
+            "राहु/गुरु/सूर्य",
+            "राहु/गुरु/चंद्र",
+            "राहु/गुरु/मं",
+            "राहु/गुरु/राहु"
+          ],
+          [
+            "राहु/शनि/शनि",
+            "राहु/शनि/बुध",
+            "राहु/शनि/केतु",
+            "राहु/शनि/शुक्र",
+            "राहु/शनि/सूर्य",
+            "राहु/शनि/चंद्र",
+            "राहु/शनि/मं",
+            "राहु/शनि/राहु",
+            "राहु/शनि/गुरु"
+          ],
+          [
+            "राहु/बुध/बुध",
+            "राहु/बुध/केतु",
+            "राहु/बुध/शुक्र",
+            "राहु/बुध/सूर्य",
+            "राहु/बुध/चंद्र",
+            "राहु/बुध/मं",
+            "राहु/बुध/राहु",
+            "राहु/बुध/गुरु",
+            "राहु/बुध/शनि"
+          ],
+          [
+            "राहु/केतु/केतु",
+            "राहु/केतु/शुक्र",
+            "राहु/केतु/सूर्य",
+            "राहु/केतु/चंद्र",
+            "राहु/केतु/मं",
+            "राहु/केतु/राहु",
+            "राहु/केतु/गुरु",
+            "राहु/केतु/शनि",
+            "राहु/केतु/बुध"
+          ],
+          [
+            "राहु/शुक्र/शुक्र",
+            "राहु/शुक्र/सूर्य",
+            "राहु/शुक्र/चंद्र",
+            "राहु/शुक्र/मं",
+            "राहु/शुक्र/राहु",
+            "राहु/शुक्र/गुरु",
+            "राहु/शुक्र/शनि",
+            "राहु/शुक्र/बुध",
+            "राहु/शुक्र/केतु"
+          ],
+          [
+            "राहु/सूर्य/सूर्य",
+            "राहु/सूर्य/चंद्र",
+            "राहु/सूर्य/मं",
+            "राहु/सूर्य/राहु",
+            "राहु/सूर्य/गुरु",
+            "राहु/सूर्य/शनि",
+            "राहु/सूर्य/बुध",
+            "राहु/सूर्य/केतु",
+            "राहु/सूर्य/शुक्र"
+          ],
+          [
+            "राहु/चंद्र/चंद्र",
+            "राहु/चंद्र/मं",
+            "राहु/चंद्र/राहु",
+            "राहु/चंद्र/गुरु",
+            "राहु/चंद्र/शनि",
+            "राहु/चंद्र/बुध",
+            "राहु/चंद्र/केतु",
+            "राहु/चंद्र/शुक्र",
+            "राहु/चंद्र/सूर्य"
+          ],
+          [
+            "राहु/मं/मं",
+            "राहु/मं/राहु",
+            "राहु/मं/गुरु",
+            "राहु/मं/शनि",
+            "राहु/मं/बुध",
+            "राहु/मं/केतु",
+            "राहु/मं/शुक्र",
+            "राहु/मं/सूर्य",
+            "राहु/मं/चंद्र"
+          ]
+        ],
+        [
+          [
+            "गुरु/गुरु/गुरु",
+            "गुरु/गुरु/शनि",
+            "गुरु/गुरु/बुध",
+            "गुरु/गुरु/केतु",
+            "गुरु/गुरु/शुक्र",
+            "गुरु/गुरु/सूर्य",
+            "गुरु/गुरु/चंद्र",
+            "गुरु/गुरु/मं",
+            "गुरु/गुरु/राहु"
+          ],
+          [
+            "गुरु/शनि/शनि",
+            "गुरु/शनि/बुध",
+            "गुरु/शनि/केतु",
+            "गुरु/शनि/शुक्र",
+            "गुरु/शनि/सूर्य",
+            "गुरु/शनि/चंद्र",
+            "गुरु/शनि/मं",
+            "गुरु/शनि/राहु",
+            "गुरु/शनि/गुरु"
+          ],
+          [
+            "गुरु/बुध/बुध",
+            "गुरु/बुध/केतु",
+            "गुरु/बुध/शुक्र",
+            "गुरु/बुध/सूर्य",
+            "गुरु/बुध/चंद्र",
+            "गुरु/बुध/मं",
+            "गुरु/बुध/राहु",
+            "गुरु/बुध/गुरु",
+            "गुरु/बुध/शनि"
+          ],
+          [
+            "गुरु/केतु/केतु",
+            "गुरु/केतु/शुक्र",
+            "गुरु/केतु/सूर्य",
+            "गुरु/केतु/चंद्र",
+            "गुरु/केतु/मं",
+            "गुरु/केतु/राहु",
+            "गुरु/केतु/गुरु",
+            "गुरु/केतु/शनि",
+            "गुरु/केतु/बुध"
+          ],
+          [
+            "गुरु/शुक्र/शुक्र",
+            "गुरु/शुक्र/सूर्य",
+            "गुरु/शुक्र/चंद्र",
+            "गुरु/शुक्र/मं",
+            "गुरु/शुक्र/राहु",
+            "गुरु/शुक्र/गुरु",
+            "गुरु/शुक्र/शनि",
+            "गुरु/शुक्र/बुध",
+            "गुरु/शुक्र/केतु"
+          ],
+          [
+            "गुरु/सूर्य/सूर्य",
+            "गुरु/सूर्य/चंद्र",
+            "गुरु/सूर्य/मं",
+            "गुरु/सूर्य/राहु",
+            "गुरु/सूर्य/गुरु",
+            "गुरु/सूर्य/शनि",
+            "गुरु/सूर्य/बुध",
+            "गुरु/सूर्य/केतु",
+            "गुरु/सूर्य/शुक्र"
+          ],
+          [
+            "गुरु/चंद्र/चंद्र",
+            "गुरु/चंद्र/मं",
+            "गुरु/चंद्र/राहु",
+            "गुरु/चंद्र/गुरु",
+            "गुरु/चंद्र/शनि",
+            "गुरु/चंद्र/बुध",
+            "गुरु/चंद्र/केतु",
+            "गुरु/चंद्र/शुक्र",
+            "गुरु/चंद्र/सूर्य"
+          ],
+          [
+            "गुरु/मं/मं",
+            "गुरु/मं/राहु",
+            "गुरु/मं/गुरु",
+            "गुरु/मं/शनि",
+            "गुरु/मं/बुध",
+            "गुरु/मं/केतु",
+            "गुरु/मं/शुक्र",
+            "गुरु/मं/सूर्य",
+            "गुरु/मं/चंद्र"
+          ],
+          [
+            "गुरु/राहु/राहु",
+            "गुरु/राहु/गुरु",
+            "गुरु/राहु/शनि",
+            "गुरु/राहु/बुध",
+            "गुरु/राहु/केतु",
+            "गुरु/राहु/शुक्र",
+            "गुरु/राहु/सूर्य",
+            "गुरु/राहु/चंद्र",
+            "गुरु/राहु/मं"
+          ]
+        ]
+      ],
+      "paryantardasha_order": [
+        [
+          [
+            "शनि मार्च 08 1947 ",
+            "सोम अगस्त 11 1947 ",
+            "मंगल अक्टूबर 14 1947 ",
+            "बुद्ध अप्रैल 14 1948 ",
+            "मंगल जून 08 1948 ",
+            "मंगल सितंबर 07 1948 ",
+            "बुद्ध नवंबर 10 1948 ",
+            "रवि अप्रैल 24 1949 ",
+            "रवि सितंबर 18 1949 "
+          ],
+          [
+            "शनि फरवरी 04 1950 ",
+            "रवि अप्रैल 02 1950 ",
+            "बुद्ध सितंबर 13 1950 ",
+            "बुद्ध नवंबर 01 1950 ",
+            "सोम जनवरी 22 1951 ",
+            "बुद्ध मार्च 21 1951 ",
+            "बुद्ध अगस्त 15 1951 ",
+            "सोम दिसंबर 24 1951 ",
+            "बुद्ध मई 28 1952 "
+          ],
+          [
+            "शुक्र जून 20 1952 ",
+            "बुद्ध अगस्त 27 1952 ",
+            "मंगल सितंबर 16 1952 ",
+            "सोम अक्टूबर 20 1952 ",
+            "गुरु नवंबर 13 1952 ",
+            "सोम जनवरी 12 1953 ",
+            "शनि मार्च 07 1953 ",
+            "रवि मई 10 1953 ",
+            "मंगल जुलाई 07 1953 "
+          ],
+          [
+            "शुक्र जनवरी 15 1954 ",
+            "रवि मार्च 14 1954 ",
+            "शनि जून 19 1954 ",
+            "बुद्ध अगस्त 25 1954 ",
+            "मंगल फरवरी 15 1955 ",
+            "मंगल जुलाई 19 1955 ",
+            "बुद्ध जनवरी 18 1956 ",
+            "शनि जून 30 1956 ",
+            "बुद्ध सितंबर 05 1956 "
+          ],
+          [
+            "रवि सितंबर 23 1956 ",
+            "सोम अक्टूबर 22 1956 ",
+            "रवि नवंबर 11 1956 ",
+            "बुद्ध जनवरी 02 1957 ",
+            "रवि फरवरी 17 1957 ",
+            "शनि अप्रैल 13 1957 ",
+            "शनि जून 01 1957 ",
+            "शुक्र जून 21 1957 ",
+            "रवि अगस्त 18 1957 "
+          ],
+          [
+            "शनि अक्टूबर 05 1957 ",
+            "शुक्र नवंबर 08 1957 ",
+            "सोम फरवरी 03 1958 ",
+            "सोम अप्रैल 21 1958 ",
+            "मंगल जुलाई 22 1958 ",
+            "रवि अक्टूबर 12 1958 ",
+            "शुक्र नवंबर 14 1958 ",
+            "गुरु फरवरी 19 1959 ",
+            "शुक्र मार्च 20 1959 "
+          ],
+          [
+            "रवि अप्रैल 12 1959 ",
+            "शुक्र जून 12 1959 ",
+            "बुद्ध अगस्त 05 1959 ",
+            "गुरु अक्टूबर 08 1959 ",
+            "शुक्र दिसंबर 04 1959 ",
+            "सोम दिसंबर 28 1959 ",
+            "शुक्र मार्च 04 1960 ",
+            "शुक्र मार्च 25 1960 ",
+            "बुद्ध अप्रैल 27 1960 "
+          ],
+          [
+            "शनि अक्टूबर 01 1960 ",
+            "गुरु फरवरी 16 1961 ",
+            "सोम जुलाई 31 1961 ",
+            "मंगल दिसंबर 26 1961 ",
+            "शनि फरवरी 24 1962 ",
+            "शुक्र अगस्त 17 1962 ",
+            "सोम अक्टूबर 08 1962 ",
+            "गुरु जनवरी 03 1963 ",
+            "सोम मार्च 04 1963 "
+          ],
+          [
+            "शनि जुलाई 06 1963 ",
+            "शुक्र नवंबर 29 1963 ",
+            "बुद्ध अप्रैल 08 1964 ",
+            "सोम जून 01 1964 ",
+            "सोम नवंबर 02 1964 ",
+            "शनि दिसंबर 19 1964 ",
+            "शनि मार्च 06 1965 ",
+            "गुरु अप्रैल 29 1965 ",
+            "बुद्ध सितंबर 15 1965 "
+          ]
+        ],
+        [
+          [
+            "मंगल जनवरी 18 1966 ",
+            "गुरु मार्च 10 1966 ",
+            "गुरु अगस्त 04 1966 ",
+            "शनि सितंबर 17 1966 ",
+            "मंगल नवंबर 29 1966 ",
+            "गुरु जनवरी 19 1967 ",
+            "बुद्ध मई 31 1967 ",
+            "सोम सितंबर 25 1967 ",
+            "सोम फरवरी 12 1968 "
+          ],
+          [
+            "सोम मार्च 04 1968 ",
+            "शुक्र मई 03 1968 ",
+            "मंगल मई 21 1968 ",
+            "गुरु जून 20 1968 ",
+            "शुक्र जुलाई 12 1968 ",
+            "बुद्ध सितंबर 04 1968 ",
+            "मंगल अक्टूबर 22 1968 ",
+            "गुरु दिसंबर 19 1968 ",
+            "शनि फरवरी 08 1969 "
+          ],
+          [
+            "बुद्ध जुलाई 30 1969 ",
+            "शनि सितंबर 20 1969 ",
+            "सोम दिसंबर 15 1969 ",
+            "शनि फरवरी 14 1970 ",
+            "रवि जुलाई 19 1970 ",
+            "शुक्र दिसंबर 04 1970 ",
+            "सोम मई 17 1971 ",
+            "रवि अक्टूबर 10 1971 ",
+            "शुक्र दिसंबर 10 1971 "
+          ],
+          [
+            "शनि दिसंबर 25 1971 ",
+            "गुरु जनवरी 20 1972 ",
+            "सोम फरवरी 07 1972 ",
+            "शनि मार्च 25 1972 ",
+            "शुक्र मई 05 1972 ",
+            "शुक्र जून 23 1972 ",
+            "रवि अगस्त 06 1972 ",
+            "गुरु अगस्त 24 1972 ",
+            "रवि अक्टूबर 15 1972 "
+          ],
+          [
+            "सोम नवंबर 27 1972 ",
+            "बुद्ध दिसंबर 27 1972 ",
+            "गुरु मार्च 15 1973 ",
+            "बुद्ध मई 23 1973 ",
+            "सोम अगस्त 13 1973 ",
+            "गुरु अक्टूबर 25 1973 ",
+            "शनि नवंबर 24 1973 ",
+            "मंगल फरवरी 19 1974 ",
+            "रवि मार्च 17 1974 "
+          ],
+          [
+            "रवि अप्रैल 07 1974 ",
+            "शुक्र मई 31 1974 ",
+            "गुरु जुलाई 18 1974 ",
+            "शनि सितंबर 14 1974 ",
+            "सोम नवंबर 04 1974 ",
+            "सोम नवंबर 25 1974 ",
+            "शुक्र जनवरी 24 1975 ",
+            "बुद्ध फरवरी 12 1975 ",
+            "शुक्र मार्च 14 1975 "
+          ],
+          [
+            "गुरु जुलाई 31 1975 ",
+            "बुद्ध दिसंबर 03 1975 ",
+            "बुद्ध अप्रैल 28 1976 ",
+            "मंगल सितंबर 07 1976 ",
+            "रवि अक्टूबर 31 1976 ",
+            "मंगल अप्रैल 05 1977 ",
+            "शनि मई 21 1977 ",
+            "रवि अगस्त 07 1977 ",
+            "शुक्र सितंबर 30 1977 "
+          ],
+          [
+            "गुरु जनवरी 19 1978 ",
+            "मंगल मई 30 1978 ",
+            "रवि सितंबर 24 1978 ",
+            "शनि नवंबर 11 1978 ",
+            "गुरु मार्च 29 1979 ",
+            "गुरु मई 10 1979 ",
+            "बुद्ध जुलाई 18 1979 ",
+            "मंगल सितंबर 04 1979 ",
+            "रवि जनवरी 06 1980 "
+          ],
+          [
+            "मंगल जून 10 1980 ",
+            "सोम अक्टूबर 27 1980 ",
+            "मंगल दिसंबर 23 1980 ",
+            "शुक्र जून 05 1981 ",
+            "शुक्र जुलाई 24 1981 ",
+            "बुद्ध अक्टूबर 14 1981 ",
+            "शुक्र दिसंबर 11 1981 ",
+            "शुक्र मई 07 1982 ",
+            "बुद्ध सितंबर 15 1982 "
+          ]
+        ],
+        [
+          [
+            "गुरु सितंबर 23 1982 ",
+            "सोम अक्टूबर 18 1982 ",
+            "सोम अक्टूबर 25 1982 ",
+            "शनि नवंबर 06 1982 ",
+            "सोम नवंबर 15 1982 ",
+            "बुद्ध दिसंबर 08 1982 ",
+            "सोम दिसंबर 27 1982 ",
+            "गुरु जनवरी 20 1983 ",
+            "गुरु फरवरी 10 1983 "
+          ],
+          [
+            "शुक्र अप्रैल 22 1983 ",
+            "शुक्र मई 13 1983 ",
+            "शनि जून 18 1983 ",
+            "बुद्ध जुलाई 13 1983 ",
+            "गुरु सितंबर 15 1983 ",
+            "शुक्र नवंबर 11 1983 ",
+            "मंगल जनवरी 17 1984 ",
+            "शनि मार्च 17 1984 ",
+            "बुद्ध अप्रैल 11 1984 "
+          ],
+          [
+            "बुद्ध अप्रैल 18 1984 ",
+            "शनि अप्रैल 28 1984 ",
+            "रवि मई 06 1984 ",
+            "शुक्र मई 25 1984 ",
+            "सोम जून 11 1984 ",
+            "रवि जुलाई 01 1984 ",
+            "गुरु जुलाई 19 1984 ",
+            "शुक्र जुलाई 27 1984 ",
+            "शुक्र अगस्त 17 1984 "
+          ],
+          [
+            "मंगल सितंबर 04 1984 ",
+            "रवि सितंबर 16 1984 ",
+            "गुरु अक्टूबर 18 1984 ",
+            "शुक्र नवंबर 16 1984 ",
+            "बुद्ध दिसंबर 19 1984 ",
+            "शनि जनवरी 19 1985 ",
+            "गुरु जनवरी 31 1985 ",
+            "गुरु मार्च 07 1985 ",
+            "सोम मार्च 18 1985 "
+          ],
+          [
+            "बुद्ध मार्च 27 1985 ",
+            "गुरु अप्रैल 18 1985 ",
+            "बुद्ध मई 08 1985 ",
+            "शनि जून 01 1985 ",
+            "शनि जून 22 1985 ",
+            "सोम जुलाई 01 1985 ",
+            "गुरु जुलाई 25 1985 ",
+            "शुक्र अगस्त 02 1985 ",
+            "बुद्ध अगस्त 14 1985 "
+          ],
+          [
+            "शुक्र अक्टूबर 11 1985 ",
+            "रवि दिसंबर 01 1985 ",
+            "शुक्र जनवरी 31 1986 ",
+            "बुद्ध मार्च 26 1986 ",
+            "गुरु अप्रैल 17 1986 ",
+            "शुक्र जून 20 1986 ",
+            "बुद्ध जुलाई 09 1986 ",
+            "रवि अगस्त 10 1986 ",
+            "मंगल सितंबर 02 1986 "
+          ],
+          [
+            "शुक्र अक्टूबर 17 1986 ",
+            "बुद्ध दिसंबर 10 1986 ",
+            "बुद्ध जनवरी 28 1987 ",
+            "सोम फरवरी 16 1987 ",
+            "मंगल अप्रैल 14 1987 ",
+            "शुक्र मई 01 1987 ",
+            "शनि मई 30 1987 ",
+            "शुक्र जून 19 1987 ",
+            "रवि अगस्त 09 1987 "
+          ],
+          [
+            "सोम अक्टूबर 12 1987 ",
+            "मंगल दिसंबर 08 1987 ",
+            "शुक्र जनवरी 01 1988 ",
+            "मंगल मार्च 08 1988 ",
+            "सोम मार्च 28 1988 ",
+            "रवि मई 01 1988 ",
+            "बुद्ध मई 25 1988 ",
+            "सोम जुलाई 25 1988 ",
+            "शुक्र सितंबर 16 1988 "
+          ],
+          [
+            "सोम नवंबर 07 1988 ",
+            "सोम नवंबर 28 1988 ",
+            "शुक्र जनवरी 27 1989 ",
+            "मंगल फरवरी 14 1989 ",
+            "शुक्र मार्च 17 1989 ",
+            "शुक्र अप्रैल 07 1989 ",
+            "बुद्ध मई 31 1989 ",
+            "मंगल जुलाई 18 1989 ",
+            "गुरु सितंबर 14 1989 "
+          ]
+        ],
+        [
+          [
+            "गुरु अप्रैल 05 1990 ",
+            "मंगल जून 05 1990 ",
+            "शुक्र सितंबर 14 1990 ",
+            "शनि नवंबर 24 1990 ",
+            "रवि मई 26 1991 ",
+            "सोम नवंबर 04 1991 ",
+            "शुक्र मई 15 1992 ",
+            "मंगल नवंबर 03 1992 ",
+            "बुद्ध जनवरी 13 1993 "
+          ],
+          [
+            "सोम फरवरी 01 1993 ",
+            "बुद्ध मार्च 03 1993 ",
+            "बुद्ध मार्च 24 1993 ",
+            "मंगल मई 18 1993 ",
+            "मंगल जुलाई 06 1993 ",
+            "गुरु सितंबर 02 1993 ",
+            "रवि अक्टूबर 24 1993 ",
+            "रवि नवंबर 14 1993 ",
+            "शुक्र जनवरी 14 1994 "
+          ],
+          [
+            "शनि मार्च 05 1994 ",
+            "रवि अप्रैल 10 1994 ",
+            "रवि जुलाई 10 1994 ",
+            "गुरु सितंबर 29 1994 ",
+            "बुद्ध जनवरी 04 1995 ",
+            "शुक्र मार्च 31 1995 ",
+            "शनि मई 06 1995 ",
+            "मंगल अगस्त 15 1995 ",
+            "गुरु सितंबर 14 1995 "
+          ],
+          [
+            "सोम अक्टूबर 09 1995 ",
+            "मंगल दिसंबर 12 1995 ",
+            "बुद्ध फरवरी 07 1996 ",
+            "सोम अप्रैल 15 1996 ",
+            "शुक्र जून 14 1996 ",
+            "मंगल जुलाई 09 1996 ",
+            "बुद्ध सितंबर 18 1996 ",
+            "बुद्ध अक्टूबर 09 1996 ",
+            "गुरु नवंबर 14 1996 "
+          ],
+          [
+            "रवि अप्रैल 27 1997 ",
+            "शनि सितंबर 20 1997 ",
+            "शुक्र मार्च 13 1998 ",
+            "शनि अगस्त 15 1998 ",
+            "रवि अक्टूबर 18 1998 ",
+            "रवि अप्रैल 18 1999 ",
+            "शनि जून 12 1999 ",
+            "शनि सितंबर 11 1999 ",
+            "रवि नवंबर 14 1999 "
+          ],
+          [
+            "गुरु मार्च 23 2000 ",
+            "गुरु अगस्त 24 2000 ",
+            "मंगल जनवरी 09 2001 ",
+            "बुद्ध मार्च 07 2001 ",
+            "गुरु अगस्त 16 2001 ",
+            "गुरु अक्टूबर 04 2001 ",
+            "सोम दिसंबर 24 2001 ",
+            "मंगल फरवरी 19 2002 ",
+            "सोम जुलाई 15 2002 "
+          ],
+          [
+            "मंगल जनवरी 14 2003 ",
+            "शुक्र जून 27 2003 ",
+            "बुद्ध सितंबर 03 2003 ",
+            "शनि मार्च 13 2004 ",
+            "सोम मई 10 2004 ",
+            "रवि अगस्त 15 2004 ",
+            "गुरु अक्टूबर 21 2004 ",
+            "बुद्ध अप्रैल 13 2005 ",
+            "बुद्ध सितंबर 14 2005 "
+          ],
+          [
+            "मंगल फरवरी 07 2006 ",
+            "रवि अप्रैल 09 2006 ",
+            "गुरु सितंबर 28 2006 ",
+            "रवि नवंबर 19 2006 ",
+            "मंगल फरवरी 13 2007 ",
+            "रवि अप्रैल 15 2007 ",
+            "सोम सितंबर 17 2007 ",
+            "शनि फरवरी 02 2008 ",
+            "मंगल जुलाई 15 2008 "
+          ],
+          [
+            "शनि अगस्त 09 2008 ",
+            "रवि अक्टूबर 19 2008 ",
+            "रवि नवंबर 09 2008 ",
+            "रवि दिसंबर 14 2008 ",
+            "गुरु जनवरी 08 2009 ",
+            "शुक्र मार्च 13 2009 ",
+            "शनि मई 09 2009 ",
+            "बुद्ध जुलाई 15 2009 ",
+            "सोम सितंबर 14 2009 "
+          ]
+        ],
+        [
+          [
+            "शनि सितंबर 19 2009 ",
+            "मंगल सितंबर 29 2009 ",
+            "सोम अक्टूबर 05 2009 ",
+            "बुद्ध अक्टूबर 21 2009 ",
+            "गुरु नवंबर 05 2009 ",
+            "रवि नवंबर 22 2009 ",
+            "मंगल दिसंबर 08 2009 ",
+            "सोम दिसंबर 14 2009 ",
+            "शनि जनवरी 02 2010 "
+          ],
+          [
+            "रवि जनवरी 17 2010 ",
+            "बुद्ध जनवरी 27 2010 ",
+            "बुद्ध फरवरी 24 2010 ",
+            "शनि मार्च 20 2010 ",
+            "रवि अप्रैल 18 2010 ",
+            "शुक्र मई 14 2010 ",
+            "मंगल मई 25 2010 ",
+            "गुरु जून 24 2010 ",
+            "शनि जुलाई 03 2010 "
+          ],
+          [
+            "रवि जुलाई 11 2010 ",
+            "शुक्र जुलाई 30 2010 ",
+            "सोम अगस्त 16 2010 ",
+            "रवि सितंबर 05 2010 ",
+            "गुरु सितंबर 23 2010 ",
+            "शुक्र अक्टूबर 01 2010 ",
+            "शुक्र अक्टूबर 22 2010 ",
+            "गुरु अक्टूबर 28 2010 ",
+            "सोम नवंबर 08 2010 "
+          ],
+          [
+            "सोम दिसंबर 27 2010 ",
+            "बुद्ध फरवरी 09 2011 ",
+            "शनि अप्रैल 02 2011 ",
+            "गुरु मई 19 2011 ",
+            "मंगल जून 07 2011 ",
+            "सोम अगस्त 01 2011 ",
+            "बुद्ध अगस्त 17 2011 ",
+            "बुद्ध सितंबर 14 2011 ",
+            "सोम अक्टूबर 03 2011 "
+          ],
+          [
+            "शुक्र नवंबर 11 2011 ",
+            "मंगल दिसंबर 27 2011 ",
+            "सोम फरवरी 06 2012 ",
+            "गुरु फरवरी 23 2012 ",
+            "गुरु अप्रैल 12 2012 ",
+            "शुक्र अप्रैल 27 2012 ",
+            "सोम मई 21 2012 ",
+            "गुरु जून 07 2012 ",
+            "शनि जुलाई 21 2012 "
+          ],
+          [
+            "शुक्र सितंबर 14 2012 ",
+            "शुक्र नवंबर 02 2012 ",
+            "गुरु नवंबर 22 2012 ",
+            "शनि जनवरी 19 2013 ",
+            "मंगल फरवरी 05 2013 ",
+            "बुद्ध मार्च 06 2013 ",
+            "बुद्ध मार्च 27 2013 ",
+            "शनि मई 18 2013 ",
+            "बुद्ध जुलाई 03 2013 "
+          ],
+          [
+            "शुक्र अगस्त 16 2013 ",
+            "मंगल सितंबर 03 2013 ",
+            "शुक्र अक्टूबर 25 2013 ",
+            "शनि नवंबर 09 2013 ",
+            "गुरु दिसंबर 05 2013 ",
+            "सोम दिसंबर 23 2013 ",
+            "शनि फरवरी 08 2014 ",
+            "शुक्र मार्च 21 2014 ",
+            "शुक्र मई 09 2014 "
+          ],
+          [
+            "शनि मई 17 2014 ",
+            "शनि जून 07 2014 ",
+            "शनि जून 14 2014 ",
+            "मंगल जून 24 2014 ",
+            "बुद्ध जुलाई 02 2014 ",
+            "सोम जुलाई 21 2014 ",
+            "गुरु अगस्त 07 2014 ",
+            "बुद्ध अगस्त 27 2014 ",
+            "रवि सितंबर 14 2014 "
+          ],
+          [
+            "शुक्र नवंबर 14 2014 ",
+            "मंगल दिसंबर 02 2014 ",
+            "शुक्र जनवरी 02 2015 ",
+            "शुक्र जनवरी 23 2015 ",
+            "गुरु मार्च 19 2015 ",
+            "गुरु मई 07 2015 ",
+            "शुक्र जुलाई 03 2015 ",
+            "सोम अगस्त 24 2015 ",
+            "सोम सितंबर 14 2015 "
+          ]
+        ],
+        [
+          [
+            "शनि अक्टूबर 10 2015 ",
+            "बुद्ध अक्टूबर 28 2015 ",
+            "रवि दिसंबर 13 2015 ",
+            "शुक्र जनवरी 22 2016 ",
+            "शुक्र मार्च 11 2016 ",
+            "शनि अप्रैल 23 2016 ",
+            "मंगल मई 10 2016 ",
+            "गुरु जून 30 2016 ",
+            "शुक्र जुलाई 15 2016 "
+          ],
+          [
+            "गुरु जुलाई 28 2016 ",
+            "सोम अगस्त 29 2016 ",
+            "सोम सितंबर 26 2016 ",
+            "रवि अक्टूबर 30 2016 ",
+            "मंगल नवंबर 29 2016 ",
+            "सोम दिसंबर 12 2016 ",
+            "सोम जनवरी 16 2017 ",
+            "शुक्र जनवरी 27 2017 ",
+            "सोम फरवरी 13 2017 "
+          ],
+          [
+            "रवि मई 07 2017 ",
+            "बुद्ध जुलाई 19 2017 ",
+            "शुक्र अक्टूबर 13 2017 ",
+            "शनि दिसंबर 30 2017 ",
+            "बुद्ध जनवरी 31 2018 ",
+            "बुद्ध मई 02 2018 ",
+            "बुद्ध मई 30 2018 ",
+            "शनि जुलाई 14 2018 ",
+            "बुद्ध अगस्त 15 2018 "
+          ],
+          [
+            "शुक्र अक्टूबर 19 2018 ",
+            "शुक्र जनवरी 04 2019 ",
+            "गुरु मार्च 14 2019 ",
+            "शुक्र अप्रैल 12 2019 ",
+            "मंगल जुलाई 02 2019 ",
+            "शुक्र जुलाई 26 2019 ",
+            "गुरु सितंबर 05 2019 ",
+            "गुरु अक्टूबर 03 2019 ",
+            "रवि दिसंबर 15 2019 "
+          ],
+          [
+            "सोम मार्च 16 2020 ",
+            "शनि जून 06 2020 ",
+            "शुक्र जुलाई 10 2020 ",
+            "बुद्ध अक्टूबर 14 2020 ",
+            "गुरु नवंबर 12 2020 ",
+            "बुद्ध दिसंबर 30 2020 ",
+            "मंगल फरवरी 02 2021 ",
+            "गुरु अप्रैल 29 2021 ",
+            "शुक्र जुलाई 16 2021 "
+          ],
+          [
+            "सोम सितंबर 27 2021 ",
+            "बुद्ध अक्टूबर 27 2021 ",
+            "शुक्र जनवरी 21 2022 ",
+            "बुद्ध फरवरी 16 2022 ",
+            "गुरु मार्च 31 2022 ",
+            "शनि अप्रैल 30 2022 ",
+            "रवि जुलाई 17 2022 ",
+            "शनि सितंबर 24 2022 ",
+            "गुरु दिसंबर 15 2022 "
+          ],
+          [
+            "मंगल दिसंबर 27 2022 ",
+            "बुद्ध फरवरी 01 2023 ",
+            "रवि फरवरी 12 2023 ",
+            "बुद्ध मार्च 01 2023 ",
+            "मंगल मार्च 14 2023 ",
+            "शनि अप्रैल 15 2023 ",
+            "शनि मई 13 2023 ",
+            "शुक्र जून 16 2023 ",
+            "रवि जुलाई 16 2023 "
+          ],
+          [
+            "गुरु अक्टूबर 26 2023 ",
+            "शनि नवंबर 25 2023 ",
+            "सोम जनवरी 15 2024 ",
+            "सोम फरवरी 19 2024 ",
+            "मंगल मई 21 2024 ",
+            "शनि अगस्त 10 2024 ",
+            "गुरु नवंबर 14 2024 ",
+            "शनि फरवरी 08 2025 ",
+            "रवि मार्च 16 2025 "
+          ],
+          [
+            "मंगल मार्च 25 2025 ",
+            "बुद्ध अप्रैल 09 2025 ",
+            "रवि अप्रैल 20 2025 ",
+            "शनि मई 17 2025 ",
+            "बुद्ध जून 11 2025 ",
+            "बुद्ध जुलाई 09 2025 ",
+            "सोम अगस्त 04 2025 ",
+            "शुक्र अगस्त 15 2025 ",
+            "रवि सितंबर 14 2025 "
+          ]
+        ],
+        [
+          [
+            "मंगल सितंबर 23 2025 ",
+            "बुद्ध अक्टूबर 15 2025 ",
+            "मंगल नवंबर 04 2025 ",
+            "शुक्र नवंबर 28 2025 ",
+            "शुक्र दिसंबर 19 2025 ",
+            "शनि दिसंबर 27 2025 ",
+            "बुद्ध जनवरी 21 2026 ",
+            "गुरु जनवरी 29 2026 ",
+            "मंगल फरवरी 10 2026 "
+          ],
+          [
+            "गुरु अप्रैल 09 2026 ",
+            "शनि मई 30 2026 ",
+            "गुरु जुलाई 30 2026 ",
+            "मंगल सितंबर 22 2026 ",
+            "बुद्ध अक्टूबर 14 2026 ",
+            "गुरु दिसंबर 17 2026 ",
+            "मंगल जनवरी 05 2027 ",
+            "शनि फरवरी 06 2027 ",
+            "सोम मार्च 01 2027 "
+          ],
+          [
+            "गुरु अप्रैल 15 2027 ",
+            "मंगल जून 08 2027 ",
+            "सोम जुलाई 26 2027 ",
+            "रवि अगस्त 15 2027 ",
+            "सोम अक्टूबर 11 2027 ",
+            "गुरु अक्टूबर 28 2027 ",
+            "शुक्र नवंबर 26 2027 ",
+            "बुद्ध दिसंबर 15 2027 ",
+            "शनि फरवरी 05 2028 "
+          ],
+          [
+            "रवि अप्रैल 09 2028 ",
+            "सोम जून 05 2028 ",
+            "गुरु जून 29 2028 ",
+            "सोम सितंबर 04 2028 ",
+            "रवि सितंबर 24 2028 ",
+            "शनि अक्टूबर 28 2028 ",
+            "मंगल नवंबर 21 2028 ",
+            "शनि जनवरी 20 2029 ",
+            "गुरु मार्च 15 2029 "
+          ],
+          [
+            "रवि मई 06 2029 ",
+            "रवि मई 27 2029 ",
+            "गुरु जुलाई 26 2029 ",
+            "सोम अगस्त 13 2029 ",
+            "बुद्ध सितंबर 12 2029 ",
+            "गुरु अक्टूबर 04 2029 ",
+            "मंगल नवंबर 27 2029 ",
+            "सोम जनवरी 14 2030 ",
+            "बुद्ध मार्च 13 2030 "
+          ],
+          [
+            "गुरु मार्च 21 2030 ",
+            "सोम अप्रैल 15 2030 ",
+            "मंगल अप्रैल 23 2030 ",
+            "रवि मई 05 2030 ",
+            "मंगल मई 14 2030 ",
+            "बुद्ध जून 05 2030 ",
+            "मंगल जून 25 2030 ",
+            "शुक्र जुलाई 19 2030 ",
+            "शुक्र अगस्त 09 2030 "
+          ],
+          [
+            "शनि अक्टूबर 19 2030 ",
+            "शनि नवंबर 09 2030 ",
+            "रवि दिसंबर 15 2030 ",
+            "बुद्ध जनवरी 08 2031 ",
+            "गुरु मार्च 13 2031 ",
+            "शुक्र मई 09 2031 ",
+            "बुद्ध जुलाई 16 2031 ",
+            "रवि सितंबर 14 2031 ",
+            "गुरु अक्टूबर 09 2031 "
+          ],
+          [
+            "बुद्ध अक्टूबर 15 2031 ",
+            "रवि अक्टूबर 26 2031 ",
+            "रवि नवंबर 02 2031 ",
+            "शुक्र नवंबर 21 2031 ",
+            "मंगल दिसंबर 09 2031 ",
+            "सोम दिसंबर 29 2031 ",
+            "शुक्र जनवरी 16 2032 ",
+            "शुक्र जनवरी 23 2032 ",
+            "शनि फरवरी 14 2032 "
+          ],
+          [
+            "मंगल मार्च 02 2032 ",
+            "सोम मार्च 15 2032 ",
+            "शुक्र अप्रैल 16 2032 ",
+            "शुक्र मई 14 2032 ",
+            "गुरु जून 17 2032 ",
+            "शनि जुलाई 17 2032 ",
+            "शुक्र जुलाई 30 2032 ",
+            "शुक्र सितंबर 03 2032 ",
+            "मंगल सितंबर 14 2032 "
+          ]
+        ],
+        [
+          [
+            "बुद्ध फरवरी 09 2033 ",
+            "सोम जून 20 2033 ",
+            "गुरु नवंबर 24 2033 ",
+            "बुद्ध अप्रैल 12 2034 ",
+            "शुक्र जून 09 2034 ",
+            "सोम नवंबर 20 2034 ",
+            "सोम जनवरी 08 2035 ",
+            "रवि अप्रैल 01 2035 ",
+            "सोम मई 28 2035 "
+          ],
+          [
+            "शनि सितंबर 22 2035 ",
+            "शुक्र फरवरी 08 2036 ",
+            "बुद्ध जून 11 2036 ",
+            "शुक्र अगस्त 01 2036 ",
+            "गुरु दिसंबर 25 2036 ",
+            "शनि फरवरी 07 2037 ",
+            "मंगल अप्रैल 21 2037 ",
+            "गुरु जून 11 2037 ",
+            "बुद्ध अक्टूबर 21 2037 "
+          ],
+          [
+            "रवि अप्रैल 04 2038 ",
+            "रवि अगस्त 29 2038 ",
+            "शुक्र अक्टूबर 29 2038 ",
+            "बुद्ध अप्रैल 20 2039 ",
+            "शनि जून 11 2039 ",
+            "मंगल सितंबर 06 2039 ",
+            "रवि नवंबर 06 2039 ",
+            "मंगल अप्रैल 10 2040 ",
+            "सोम अगस्त 27 2040 "
+          ],
+          [
+            "रवि जनवरी 06 2041 ",
+            "शुक्र मार्च 01 2041 ",
+            "शनि अगस्त 03 2041 ",
+            "गुरु सितंबर 19 2041 ",
+            "गुरु दिसंबर 05 2041 ",
+            "बुद्ध जनवरी 29 2042 ",
+            "मंगल जून 17 2042 ",
+            "सोम अक्टूबर 20 2042 ",
+            "सोम मार्च 16 2043 "
+          ],
+          [
+            "मंगल अप्रैल 07 2043 ",
+            "बुद्ध जून 10 2043 ",
+            "मंगल जून 30 2043 ",
+            "शुक्र जुलाई 31 2043 ",
+            "रवि अगस्त 23 2043 ",
+            "सोम अक्टूबर 19 2043 ",
+            "बुद्ध दिसंबर 09 2043 ",
+            "सोम फरवरी 08 2044 ",
+            "रवि अप्रैल 03 2044 "
+          ],
+          [
+            "रवि अक्टूबर 02 2044 ",
+            "शनि नवंबर 26 2044 ",
+            "शनि फरवरी 25 2045 ",
+            "रवि अप्रैल 30 2045 ",
+            "गुरु अक्टूबर 12 2045 ",
+            "बुद्ध मार्च 07 2046 ",
+            "सोम अगस्त 27 2046 ",
+            "मंगल जनवरी 29 2047 ",
+            "बुद्ध अप्रैल 03 2047 "
+          ],
+          [
+            "शनि अप्रैल 20 2047 ",
+            "शुक्र मई 17 2047 ",
+            "बुद्ध जून 05 2047 ",
+            "गुरु जुलाई 25 2047 ",
+            "शुक्र सितंबर 06 2047 ",
+            "सोम अक्टूबर 28 2047 ",
+            "शनि दिसंबर 14 2047 ",
+            "गुरु जनवरी 02 2048 ",
+            "बुद्ध फरवरी 26 2048 "
+          ],
+          [
+            "रवि अप्रैल 12 2048 ",
+            "गुरु मई 14 2048 ",
+            "मंगल अगस्त 04 2048 ",
+            "शुक्र अक्टूबर 16 2048 ",
+            "सोम जनवरी 11 2049 ",
+            "सोम मार्च 29 2049 ",
+            "शुक्र अप्रैल 30 2049 ",
+            "शुक्र जुलाई 30 2049 ",
+            "शुक्र अगस्त 27 2049 "
+          ],
+          [
+            "शनि सितंबर 18 2049 ",
+            "सोम नवंबर 15 2049 ",
+            "बुद्ध जनवरी 05 2050 ",
+            "सोम मार्च 07 2050 ",
+            "शनि अप्रैल 30 2050 ",
+            "रवि मई 22 2050 ",
+            "सोम जुलाई 25 2050 ",
+            "शनि अगस्त 13 2050 ",
+            "बुद्ध सितंबर 14 2050 "
+          ]
+        ],
+        [
+          [
+            "गुरु दिसंबर 29 2050 ",
+            "सोम मई 01 2051 ",
+            "रवि अगस्त 20 2051 ",
+            "बुद्ध अक्टूबर 04 2051 ",
+            "रवि फरवरी 11 2052 ",
+            "गुरु मार्च 21 2052 ",
+            "शनि मई 25 2052 ",
+            "मंगल जुलाई 09 2052 ",
+            "रवि नवंबर 03 2052 "
+          ],
+          [
+            "रवि मार्च 30 2053 ",
+            "शुक्र अगस्त 08 2053 ",
+            "बुद्ध अक्टूबर 01 2053 ",
+            "बुद्ध मार्च 04 2054 ",
+            "रवि अप्रैल 19 2054 ",
+            "रवि जुलाई 05 2054 ",
+            "शुक्र अगस्त 28 2054 ",
+            "गुरु जनवरी 14 2055 ",
+            "सोम मई 17 2055 "
+          ],
+          [
+            "रवि सितंबर 12 2055 ",
+            "शनि अक्टूबर 30 2055 ",
+            "गुरु मार्च 16 2056 ",
+            "बुद्ध अप्रैल 26 2056 ",
+            "मंगल जुलाई 04 2056 ",
+            "मंगल अगस्त 22 2056 ",
+            "रवि दिसंबर 24 2056 ",
+            "शुक्र अप्रैल 13 2057 ",
+            "बुद्ध अगस्त 22 2057 "
+          ],
+          [
+            "मंगल सितंबर 11 2057 ",
+            "बुद्ध नवंबर 07 2057 ",
+            "शनि नवंबर 24 2057 ",
+            "शनि दिसंबर 22 2057 ",
+            "शुक्र जनवरी 11 2058 ",
+            "सोम मार्च 04 2058 ",
+            "गुरु अप्रैल 18 2058 ",
+            "मंगल जून 11 2058 ",
+            "सोम जुलाई 29 2058 "
+          ],
+          [
+            "बुद्ध जनवरी 08 2059 ",
+            "मंगल फरवरी 25 2059 ",
+            "शनि मई 17 2059 ",
+            "रवि जुलाई 13 2059 ",
+            "शनि दिसंबर 06 2059 ",
+            "बुद्ध अप्रैल 14 2060 ",
+            "बुद्ध सितंबर 15 2060 ",
+            "सोम जनवरी 31 2061 ",
+            "मंगल मार्च 29 2061 "
+          ],
+          [
+            "बुद्ध अप्रैल 13 2061 ",
+            "शनि मई 07 2061 ",
+            "मंगल मई 24 2061 ",
+            "गुरु जुलाई 07 2061 ",
+            "सोम अगस्त 15 2061 ",
+            "शुक्र सितंबर 30 2061 ",
+            "शुक्र नवंबर 11 2061 ",
+            "सोम नवंबर 28 2061 ",
+            "रवि जनवरी 15 2062 "
+          ],
+          [
+            "शनि फरवरी 25 2062 ",
+            "शनि मार्च 25 2062 ",
+            "मंगल जून 06 2062 ",
+            "गुरु अगस्त 10 2062 ",
+            "गुरु अक्टूबर 26 2062 ",
+            "बुद्ध जनवरी 03 2063 ",
+            "गुरु फरवरी 01 2063 ",
+            "सोम अप्रैल 23 2063 ",
+            "गुरु मई 17 2063 "
+          ],
+          [
+            "बुद्ध जून 06 2063 ",
+            "शुक्र जुलाई 27 2063 ",
+            "मंगल सितंबर 11 2063 ",
+            "रवि नवंबर 04 2063 ",
+            "शनि दिसंबर 22 2063 ",
+            "शुक्र जनवरी 11 2064 ",
+            "शनि मार्च 08 2064 ",
+            "मंगल मार्च 25 2064 ",
+            "मंगल अप्रैल 22 2064 "
+          ],
+          [
+            "सोम सितंबर 01 2064 ",
+            "शनि दिसंबर 27 2064 ",
+            "गुरु मई 14 2065 ",
+            "बुद्ध सितंबर 16 2065 ",
+            "शुक्र नवंबर 06 2065 ",
+            "गुरु अप्रैल 01 2066 ",
+            "शनि मई 15 2066 ",
+            "मंगल जुलाई 27 2066 ",
+            "गुरु सितंबर 16 2066 "
+          ]
+        ]
+      ]
+    }
+  },
+  "char-dasha-main": {
+    "en": {
+      "dasha_list": [
+        "Taurus",
+        "Aries",
+        "Pisces",
+        "Aquarius",
+        "Capricorn",
+        "Sagittarius",
+        "Scorpio",
+        "Libra",
+        "Virgo",
+        "Leo",
+        "Cancer",
+        "Gemini"
+      ],
+      "start_date": "Fri Aug 15 1947 00:00:00 GMT+0000 (Coordinated Universal Time)",
+      "dasha_end_dates": [
+        "Mon Aug 15 1949 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Wed Aug 15 1951 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Wed Aug 15 1956 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Thu Aug 15 1963 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Fri Aug 15 1969 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Wed Aug 15 1979 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Fri Aug 15 1986 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Tue Aug 15 1995 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Fri Aug 15 1997 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Sat Aug 15 1998 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Sun Aug 15 2010 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Mon Aug 15 2011 00:00:00 GMT+0000 (Coordinated Universal Time)"
+      ]
+    },
+    "hi": {
+      "dasha_list": [
+        "वृषभ",
+        "मेष",
+        "मीन",
+        "कुंभ",
+        "मकर",
+        "धनु",
+        "वृश्चिक",
+        "तुला",
+        "कन्या",
+        "सिंह",
+        "कर्क",
+        "मिथुन"
+      ],
+      "dasha_end_dates": [
+        "सोम अगस्त 15 1949 रात 12:00 बजे",
+        "बुद्ध अगस्त 15 1951 रात 12:00 बजे",
+        "बुद्ध अगस्त 15 1956 रात 12:00 बजे",
+        "गुरु अगस्त 15 1963 रात 12:00 बजे",
+        "शुक्र अगस्त 15 1969 रात 12:00 बजे",
+        "बुद्ध अगस्त 15 1979 रात 12:00 बजे",
+        "शुक्र अगस्त 15 1986 रात 12:00 बजे",
+        "मंगल अगस्त 15 1995 रात 12:00 बजे",
+        "शुक्र अगस्त 15 1997 रात 12:00 बजे",
+        "शनि अगस्त 15 1998 रात 12:00 बजे",
+        "रवि अगस्त 15 2010 रात 12:00 बजे",
+        "सोम अगस्त 15 2011 रात 12:00 बजे"
+      ],
+      "start_date": "शुक्र अगस्त 15 1947 रात 12:00 बजे"
+    }
+  },
+  "char-dasha-current": {
+    "en": null,
+    "hi": "Error Something went wrong"
+  },
+  "yogini-dasha-main": {
+    "en": {
+      "dasha_list": [
+        "Dhanya",
+        "Bhramari",
+        "Bhadrika",
+        "Ulka",
+        "Siddha",
+        "Sankata",
+        "Mangala",
+        "Pingala",
+        "Dhanya",
+        "Bhramari",
+        "Bhadrika",
+        "Ulka",
+        "Siddha",
+        "Sankata",
+        "Mangala",
+        "Pingala",
+        "Dhanya",
+        "Bhramari",
+        "Bhadrika",
+        "Ulka",
+        "Siddha",
+        "Sankata",
+        "Mangala",
+        "Pingala"
+      ],
+      "dasha_end_dates": [
+        "Wed Jun 21 1950 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Mon Jun 21 1954 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Sun Jun 21 1959 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Mon Jun 21 1965 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Wed Jun 21 1972 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Sat Jun 21 1980 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Sun Jun 21 1981 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Tue Jun 21 1983 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Sat Jun 21 1986 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Thu Jun 21 1990 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Wed Jun 21 1995 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Thu Jun 21 2001 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Sat Jun 21 2008 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Tue Jun 21 2016 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Wed Jun 21 2017 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Fri Jun 21 2019 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Tue Jun 21 2022 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Sun Jun 21 2026 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Sat Jun 21 2031 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Sun Jun 21 2037 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Tue Jun 21 2044 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Fri Jun 21 2052 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Sat Jun 21 2053 00:00:00 GMT+0000 (Coordinated Universal Time)",
+        "Mon Jun 21 2055 00:00:00 GMT+0000 (Coordinated Universal Time)"
+      ],
+      "dasha_lord_list": [
+        "Jupiter",
+        "Mars",
+        "Mercury",
+        "Saturn",
+        "Venus",
+        "Rahu/Ketu",
+        "Moon",
+        "Sun",
+        "Jupiter",
+        "Mars",
+        "Mercury",
+        "Saturn",
+        "Venus",
+        "Rahu/Ketu",
+        "Moon",
+        "Sun",
+        "Jupiter",
+        "Mars",
+        "Mercury",
+        "Saturn",
+        "Venus",
+        "Rahu/Ketu",
+        "Moon",
+        "Sun"
+      ],
+      "start_date": "Sun Jun 22 1947 07:19:10 GMT+0000 (Coordinated Universal Time)"
+    },
+    "hi": {
+      "dasha_list": [
+        "धन्या",
+        "भ्रामरी",
+        "भद्रिका",
+        "उल्का",
+        "सिद्ध",
+        "संकट",
+        "मंगला",
+        "पिंगला",
+        "धन्या",
+        "भ्रामरी",
+        "भद्रिका",
+        "उल्का",
+        "सिद्ध",
+        "संकट",
+        "मंगला",
+        "पिंगला",
+        "धन्या",
+        "भ्रामरी",
+        "भद्रिका",
+        "उल्का",
+        "सिद्ध",
+        "संकट",
+        "मंगला",
+        "पिंगला"
+      ],
+      "dasha_end_dates": [
+        "बुद्ध जून 21 1950 रात 12:00 बजे",
+        "सोम जून 21 1954 रात 12:00 बजे",
+        "रवि जून 21 1959 रात 12:00 बजे",
+        "सोम जून 21 1965 रात 12:00 बजे",
+        "बुद्ध जून 21 1972 रात 12:00 बजे",
+        "शनि जून 21 1980 रात 12:00 बजे",
+        "रवि जून 21 1981 रात 12:00 बजे",
+        "मंगल जून 21 1983 रात 12:00 बजे",
+        "शनि जून 21 1986 रात 12:00 बजे",
+        "गुरु जून 21 1990 रात 12:00 बजे",
+        "बुद्ध जून 21 1995 रात 12:00 बजे",
+        "गुरु जून 21 2001 रात 12:00 बजे",
+        "शनि जून 21 2008 रात 12:00 बजे",
+        "मंगल जून 21 2016 रात 12:00 बजे",
+        "बुद्ध जून 21 2017 रात 12:00 बजे",
+        "शुक्र जून 21 2019 रात 12:00 बजे",
+        "मंगल जून 21 2022 रात 12:00 बजे",
+        "रवि जून 21 2026 रात 12:00 बजे",
+        "शनि जून 21 2031 रात 12:00 बजे",
+        "रवि जून 21 2037 रात 12:00 बजे",
+        "मंगल जून 21 2044 रात 12:00 बजे",
+        "शुक्र जून 21 2052 रात 12:00 बजे",
+        "शनि जून 21 2053 रात 12:00 बजे",
+        "सोम जून 21 2055 रात 12:00 बजे"
+      ],
+      "dasha_lord_list": [
+        "बृहस्पति",
+        "मंगल",
+        "बुध",
+        "शनि",
+        "शुक्र",
+        "राहु/केतु",
+        "चंद्रमा",
+        "सूर्य",
+        "बृहस्पति",
+        "मंगल",
+        "बुध",
+        "शनि",
+        "शुक्र",
+        "राहु/केतु",
+        "चंद्रमा",
+        "सूर्य",
+        "बृहस्पति",
+        "मंगल",
+        "बुध",
+        "शनि",
+        "शुक्र",
+        "राहु/केतु",
+        "चंद्रमा",
+        "सूर्य"
+      ],
+      "start_date": "रवि जून 22 1947 सुबह 7:19 बजे"
+    }
+  },
+  "jaimini-karakas": {
+    "en": {
+      "Atma": {
+        "name": "Atmakaraka",
+        "planet": "Moon",
+        "siginfier": "Self",
+        "house": 3,
+        "zodiac": "Cancer",
+        "rasi_no": 4,
+        "local_degree": 3.987040948916544,
+        "global_degree": 93.98704094891654
+      },
+      "Amatya": {
+        "name": "Amatyakaraka",
+        "planet": "Mars",
+        "siginfier": "Wealth",
+        "house": 2,
+        "zodiac": "Gemini",
+        "rasi_no": 3,
+        "local_degree": 7.456683666305537,
+        "global_degree": 67.45668366630554
+      },
+      "Bhratru": {
+        "name": "Bhratrukaraka",
+        "planet": "Mercury",
+        "siginfier": "Siblings",
+        "house": 3,
+        "zodiac": "Cancer",
+        "rasi_no": 4,
+        "local_degree": 13.68031930987857,
+        "global_degree": 103.68031930987857
+      },
+      "Matri": {
+        "name": "Matrikaraka",
+        "planet": "Saturn",
+        "siginfier": "Mother",
+        "house": 3,
+        "zodiac": "Cancer",
+        "rasi_no": 4,
+        "local_degree": 20.473345614560955,
+        "global_degree": 110.47334561456096
+      },
+      "Putra": {
+        "name": "Putrakaraka",
+        "planet": "Venus",
+        "siginfier": "Children",
+        "house": 3,
+        "zodiac": "Cancer",
+        "rasi_no": 4,
+        "local_degree": 22.56702915956288,
+        "global_degree": 112.56702915956288
+      },
+      "Gnati": {
+        "name": "Gnatikaraka",
+        "planet": "Jupiter",
+        "siginfier": "Relatives",
+        "house": 6,
+        "zodiac": "Libra",
+        "rasi_no": 7,
+        "local_degree": 25.8730886535609,
+        "global_degree": 205.8730886535609
+      },
+      "Dara": {
+        "name": "Darakaraka",
+        "planet": "Sun",
+        "siginfier": "Spouse",
+        "house": 3,
+        "zodiac": "Cancer",
+        "rasi_no": 4,
+        "local_degree": 27.98800407008619,
+        "global_degree": 117.98800407008619
+      }
+    },
+    "hi": {
+      "Atma": {
+        "name": "आत्मकारक",
+        "planet": "चंद्रमा",
+        "siginfier": "स्वयं",
+        "house": 3,
+        "zodiac": "कर्क",
+        "rasi_no": 4,
+        "local_degree": 3.987040948916544,
+        "global_degree": 93.98704094891654
+      },
+      "Amatya": {
+        "name": "आमात्यकारक",
+        "planet": "मंगल",
+        "siginfier": "धन",
+        "house": 2,
+        "zodiac": "मिथुन",
+        "rasi_no": 3,
+        "local_degree": 7.456683666305537,
+        "global_degree": 67.45668366630554
+      },
+      "Bhratru": {
+        "name": "भ्रातृकारक",
+        "planet": "बुध",
+        "siginfier": "भाई-बहन",
+        "house": 3,
+        "zodiac": "कर्क",
+        "rasi_no": 4,
+        "local_degree": 13.68031930987857,
+        "global_degree": 103.68031930987857
+      },
+      "Matri": {
+        "name": "मातृकारक",
+        "planet": "शनि",
+        "siginfier": "माता",
+        "house": 3,
+        "zodiac": "कर्क",
+        "rasi_no": 4,
+        "local_degree": 20.473345614560955,
+        "global_degree": 110.47334561456096
+      },
+      "Putra": {
+        "name": "पुत्रकारक",
+        "planet": "शुक्र",
+        "siginfier": "बच्चे",
+        "house": 3,
+        "zodiac": "कर्क",
+        "rasi_no": 4,
+        "local_degree": 22.56702915956288,
+        "global_degree": 112.56702915956288
+      },
+      "Gnati": {
+        "name": "ज्ञातिकारक",
+        "planet": "बृहस्पति",
+        "siginfier": "रिश्तेदार",
+        "house": 6,
+        "zodiac": "तुला",
+        "rasi_no": 7,
+        "local_degree": 25.8730886535609,
+        "global_degree": 205.8730886535609
+      },
+      "Dara": {
+        "name": "दारकारक",
+        "planet": "सूर्य",
+        "siginfier": "पति-पत्नी",
+        "house": 3,
+        "zodiac": "कर्क",
+        "rasi_no": 4,
+        "local_degree": 27.98800407008619,
+        "global_degree": 117.98800407008619
+      }
+    }
+  }
+}
