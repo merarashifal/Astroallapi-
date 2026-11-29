@@ -1,7 +1,15 @@
+import json
+import os
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import HTMLResponse, JSONResponse, Response
+from starlette.concurrency import run_in_threadpool
 from api.v1.router import router as v1_router
+from core.portal_catalog import PORTAL_DATA
+from core.portal_builder import build_full_portal_catalog
+from core.translator import translate_payload
 
 app = FastAPI(
     title="MeraRashifal Universal In-House Vedic Astrology API",
@@ -20,11 +28,39 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-import os
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse
-from core.portal_catalog import PORTAL_DATA
-from core.portal_builder import build_full_portal_catalog
+
+@app.middleware("http")
+async def i18n_translation_middleware(request: Request, call_next):
+    response = await call_next(request)
+    lang = (request.query_params.get("lang") or "en").lower().strip()
+    if lang in ("", "en", "english"):
+        return response
+
+    path = request.url.path
+    if path in ("/", "/portal", "/developer", "/docs/portal", "/docs", "/redoc", "/openapi.json", "/api/portal-catalog", "/health") or path.startswith("/reports"):
+        return response
+
+    content_type = response.headers.get("content-type", "")
+    if "application/json" not in content_type or response.status_code != 200:
+        return response
+
+    body_bytes = b""
+    async for chunk in response.body_iterator:
+        body_bytes += chunk
+
+    try:
+        data = json.loads(body_bytes.decode("utf-8"))
+        if isinstance(data, dict) and "response" in data:
+            data["response"] = await run_in_threadpool(translate_payload, data["response"], lang)
+        else:
+            data = await run_in_threadpool(translate_payload, data, lang)
+        new_headers = {k: v for k, v in response.headers.items() if k.lower() not in ("content-length", "content-encoding")}
+        new_headers["x-translated-lang"] = lang
+        return JSONResponse(content=data, status_code=response.status_code, headers=new_headers)
+    except Exception:
+        new_headers = {k: v for k, v in response.headers.items() if k.lower() not in ("content-length", "content-encoding")}
+        return Response(content=body_bytes, status_code=response.status_code, headers=new_headers, media_type=content_type)
+
 
 reports_dir = os.path.join(os.path.dirname(__file__), "static", "reports")
 os.makedirs(reports_dir, exist_ok=True)

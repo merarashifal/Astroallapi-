@@ -120,21 +120,36 @@ def check_mangal_dosha(dob: str, tob: str = "12:00", lat: float = 28.6139, lon: 
     is_m_moon = mars_from_moon in [1, 2, 4, 7, 8, 12]
     is_dosha_present = is_m_lagna or is_m_moon
 
+    is_hi = ((lang or "en").lower().strip() == "hi")
     factors = {}
     if is_m_lagna:
-        factors["mars"] = f"Mangal dosh is created by, mars in house {mars_house}, aspecting the houses {(mars_house + 3) % 12 or 12}, {(mars_house + 6) % 12 or 12} and {(mars_house + 7) % 12 or 12}"
+        h1, h2, h3 = (mars_house + 3) % 12 or 12, (mars_house + 6) % 12 or 12, (mars_house + 7) % 12 or 12
+        factors["mars"] = (
+            f"मंगल दोष लग्न कुंडली के {mars_house} वें भाव में मंगल होने से बनता है, जो {h1}, {h2} और {h3} वें भाव पर दृष्टि डाल रहा है।"
+            if is_hi else
+            f"Mangal dosh is created by, mars in house {mars_house}, aspecting the houses {h1}, {h2} and {h3}"
+        )
     else:
-        factors["mars"] = "No Mangal dosha from lagna"
+        factors["mars"] = "लग्न से कोई मंगल दोष नहीं है" if is_hi else "No Mangal dosha from lagna"
 
     if is_m_moon:
-        factors["moon"] = f"Mangal dosh from moon lagna, mars in house {mars_from_moon}, aspecting the houses {(mars_from_moon + 3) % 12 or 12}, {(mars_from_moon + 6) % 12 or 12} and {(mars_from_moon + 7) % 12 or 12}"
+        m1, m2, m3 = (mars_from_moon + 3) % 12 or 12, (mars_from_moon + 6) % 12 or 12, (mars_from_moon + 7) % 12 or 12
+        factors["moon"] = (
+            f"चंद्र लग्न से मंगल {mars_from_moon} वें भाव में स्थित होकर {m1}, {m2} और {m3} वें भाव को देख रहा है।"
+            if is_hi else
+            f"Mangal dosh from moon lagna, mars in house {mars_from_moon}, aspecting the houses {m1}, {m2} and {m3}"
+        )
     else:
-        factors["moon"] = "No Mangal dosha from moon"
+        factors["moon"] = "चंद्रमा से कोई मंगल दोष नहीं है" if is_hi else "No Mangal dosha from moon"
 
     venus_house = p_resp.get("6", {}).get("house", 0)
     diff = (venus_house - mars_house) % 12
     if diff in [0, 3, 6, 7]:
-        factors["venus"] = f"mars-venus association/aspect, mars in house {mars_house} and venus in {venus_house} "
+        factors["venus"] = (
+            f"मंगल-शुक्र युति/दृष्टि योग: मंगल {mars_house} वें भाव में और शुक्र {venus_house} वें भाव में स्थित है।"
+            if is_hi else
+            f"mars-venus association/aspect, mars in house {mars_house} and venus in {venus_house} "
+        )
 
     score = 0
     if is_m_lagna and is_m_moon:
@@ -143,7 +158,10 @@ def check_mangal_dosha(dob: str, tob: str = "12:00", lat: float = 28.6139, lon: 
         score = 45
 
     is_anshik = (score > 0 and score <= 45)
-    bot_response = f"You are {score}% manglik, a little bit of manglik is good in today's world" if score > 0 else "You are not manglik."
+    if is_hi:
+        bot_response = f"आपकी कुंडली में {score}% मंगल दोष है, आज के समय में आंशिक मंगल दोष सामान्य माना जाता है।" if score > 0 else "आपकी कुंडली में मंगल दोष नहीं है।"
+    else:
+        bot_response = f"You are {score}% manglik, a little bit of manglik is good in today's world" if score > 0 else "You are not manglik."
 
     cancellations = []
     mars_sign = p_resp["3"]["rasi_no"]
