@@ -67,6 +67,10 @@
         <input type="text" x-model="apiKey" class="bg-transparent font-mono text-xs text-slate-800 w-28 sm:w-36 focus:outline-none" />
       </div>
 
+      <a href="/login" class="inline-flex items-center px-3 py-1.5 rounded-md bg-gradient-to-r from-orange-500 to-amber-600 text-xs font-semibold text-white shadow-sm hover:opacity-90 transition">
+        Get API Key / Login →
+      </a>
+
       <a href="/docs" target="_blank" class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
         Swagger
       </a>
@@ -338,7 +342,7 @@
         totalEndpoints: 0,
         searchQuery: '',
         apiPrefix: '/v3-json',
-        apiKey: 'dev_secret_key_123',
+        apiKey: localStorage.getItem('astro_api_key') || 'YOUR_API_KEY',
         openCategories: {},
         selectedCategory: null,
         selectedEndpoint: null,
@@ -476,6 +480,18 @@
         async sendLiveRequest() {
           if (!this.selectedEndpoint) return;
           this.responseTab = 'live';
+          
+          if (!this.apiKey || this.apiKey === 'YOUR_API_KEY' || this.apiKey.trim() === '') {
+            this.liveStatus = 401;
+            this.liveRawText = JSON.stringify({
+              status: 401,
+              error: "Real-time execution requires a Secret API Key.",
+              message: "To execute live calculations with your own credentials, please login or register for free.",
+              register_url: "https://astroallapi.com/login"
+            }, null, 2);
+            return;
+          }
+
           this.loadingLive = true;
           this.liveRawText = '';
           this.liveIsSvg = false;

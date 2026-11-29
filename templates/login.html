@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Developer Login & API Key — AstroAllAPI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 60%, #020617 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    color: #f8fafc;
+    padding: 24px;
+  }
+  .card {
+    background: rgba(15, 23, 42, 0.75);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    padding: 44px 36px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7), 0 0 40px rgba(99, 102, 241, 0.15);
+  }
+  .logo {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .logo-icon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 26px;
+    box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.5);
+  }
+  h1 { font-size: 24px; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+  .subtitle { font-size: 14px; color: #94a3b8; margin-top: 6px; }
+  
+  .step { display: none; }
+  .step.active { display: block; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  label {
+    display: block;
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .phone-wrap {
+    display: flex;
+    gap: 10px;
+  }
+  .country-code {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    color: #cbd5e1;
+    padding: 14px 12px;
+    font-size: 15px;
+    font-weight: 600;
+    width: 80px;
+    text-align: center;
+    user-select: none;
+  }
+  input[type="tel"] {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    color: #fff;
+    padding: 14px 16px;
+    font-size: 15px;
+    outline: none;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  input[type="tel"]::placeholder { color: #64748b; }
+  input[type="tel"]:focus {
+    border-color: #6366f1;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+  }
+
+  .otp-box-wrap {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin: 16px 0;
+  }
+  .otp-digit {
+    width: 58px;
+    height: 64px;
+    text-align: center;
+    font-size: 26px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 14px;
+    color: #fff;
+    outline: none;
+    font-family: 'JetBrains Mono', monospace;
+    transition: all 0.2s;
+  }
+  .otp-digit:focus {
+    border-color: #a855f7;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.25);
+  }
+
+  .btn {
+    width: 100%;
+    background: linear-gradient(135deg, #6366f1, #a855f7);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 24px;
+    box-shadow: 0 8px 20px -4px rgba(99, 102, 241, 0.4);
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn:hover {
+    opacity: 0.95;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -4px rgba(99, 102, 241, 0.5);
+  }
+  .btn:active { transform: translateY(0); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .badge-hint {
+    display: inline-block;
+    background: rgba(99, 102, 241, 0.15);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    color: #c7d2fe;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    margin: 12px 0 6px;
+    text-align: center;
+  }
+  .badge-hint strong { color: #a5b4fc; }
+
+  .alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    margin-top: 14px;
+    display: none;
+  }
+  .alert.error {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+    display: block;
+  }
+
+  .links {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 13px;
+  }
+  .links a {
+    color: #94a3b8;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .links a:hover { color: #f8fafc; }
+  .resend-link {
+    color: #a5b4fc !important;
+    cursor: pointer;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <div class="logo-icon">✦</div>
+    <h1>AstroAllAPI</h1>
+    <div class="subtitle">Developer Access & Secret Key Portal</div>
+  </div>
+
+  <!-- Step 1: Mobile Input -->
+  <div class="step active" id="step-mobile">
+    <label>Mobile Number</label>
+    <div class="phone-wrap">
+      <div class="country-code">+91</div>
+      <input type="tel" id="mobile-input" placeholder="Enter 10-digit mobile" maxlength="10" autofocus autocomplete="tel">
+    </div>
+    <div class="alert" id="mobile-alert"></div>
+    <button class="btn" id="send-btn" onclick="handleSendOTP()">Get OTP & Continue →</button>
+    
+    <div class="links">
+      <a href="/api">← View Public API Documentation</a>
+    </div>
+  </div>
+
+  <!-- Step 2: OTP Input -->
+  <div class="step" id="step-otp">
+    <div style="text-align: center;">
+      <span class="badge-hint">Default Verification OTP: <strong>1234</strong></span>
+    </div>
+    <div style="text-align: center; margin: 10px 0 16px; font-size: 14px; color: #cbd5e1;">
+      Enter the 4-digit code sent to <b id="display-phone" style="color: #fff;"></b>
+    </div>
+
+    <div class="otp-box-wrap">
+      <input type="tel" maxlength="1" class="otp-digit" id="d1" oninput="handleDigit(this, 'd2')" onkeydown="handleBack(event, this, '')">
+      <input type="tel" maxlength="1" class="otp-digit" id="d2" oninput="handleDigit(this, 'd3')" onkeydown="handleBack(event, this, 'd1')">
+      <input type="tel" maxlength="1" class="otp-digit" id="d3" oninput="handleDigit(this, 'd4')" onkeydown="handleBack(event, this, 'd2')">
+      <input type="tel" maxlength="1" class="otp-digit" id="d4" oninput="handleDigit(this, '')" onkeydown="handleBack(event, this, 'd3')">
+    </div>
+
+    <div class="alert" id="otp-alert"></div>
+    <button class="btn" id="verify-btn" onclick="handleVerifyOTP()">Verify & Access Secret Key →</button>
+
+    <div class="links">
+      <span>Didn't get code? <a class="resend-link" onclick="handleSendOTP()">Resend OTP</a></span>
+      <div style="margin-top: 10px;">
+        <a href="javascript:void(0)" onclick="backToMobile()">← Change mobile number</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let enteredMobile = '';
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.className = 'alert error';
+    el.textContent = msg;
+  }
+
+  function hideError(id) {
+    const el = document.getElementById(id);
+    el.className = 'alert';
+    el.textContent = '';
+  }
+
+  async function handleSendOTP() {
+    const input = document.getElementById('mobile-input').value.trim();
+    if (!/^[6-9]\d{9}$/.test(input)) {
+      showError('mobile-alert', 'Please enter a valid 10-digit Indian mobile number.');
+      return;
+    }
+    hideError('mobile-alert');
+    enteredMobile = input;
+
+    const btn = document.getElementById('send-btn');
+    btn.disabled = true;
+    btn.textContent = 'Sending OTP...';
+
+    try {
+      const res = await fetch('/api/auth/send-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile: enteredMobile })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById('display-phone').textContent = '+91 ' + enteredMobile;
+        document.getElementById('step-mobile').classList.remove('active');
+        document.getElementById('step-otp').classList.add('active');
+        document.getElementById('d1').focus();
+      } else {
+        showError('mobile-alert', data.detail?.error || 'Unable to send OTP.');
+      }
+    } catch (e) {
+      showError('mobile-alert', 'Connection error. Please try again.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Get OTP & Continue →';
+    }
+  }
+
+  function handleDigit(el, nextId) {
+    el.value = el.value.replace(/[^0-9]/g, '');
+    if (el.value && nextId) {
+      document.getElementById(nextId).focus();
+    }
+    const full = ['d1', 'd2', 'd3', 'd4'].map(id => document.getElementById(id).value).join('');
+    if (full.length === 4) {
+      handleVerifyOTP();
+    }
+  }
+
+  function handleBack(e, el, prevId) {
+    if (e.key === 'Backspace' && !el.value && prevId) {
+      document.getElementById(prevId).focus();
+    }
+  }
+
+  async function handleVerifyOTP() {
+    const otp = ['d1', 'd2', 'd3', 'd4'].map(id => document.getElementById(id).value).join('');
+    if (otp.length !== 4) {
+      showError('otp-alert', 'Please enter the 4-digit OTP.');
+      return;
+    }
+    hideError('otp-alert');
+
+    const btn = document.getElementById('verify-btn');
+    btn.disabled = true;
+    btn.textContent = 'Verifying...';
+
+    try {
+      const res = await fetch('/api/auth/verify-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mobile: enteredMobile, otp: otp })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        const payload = data.response;
+        // Save auth data
+        localStorage.setItem('astro_user_id', payload.user_id);
+        localStorage.setItem('astro_api_key', payload.api_key);
+        // Redirect to user account
+        window.location.href = payload.redirect;
+      } else {
+        showError('otp-alert', data.detail?.error || 'Invalid OTP. Try 1234.');
+        ['d1', 'd2', 'd3', 'd4'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('d1').focus();
+      }
+    } catch (e) {
+      showError('otp-alert', 'Network error during verification.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Verify & Access Secret Key →';
+    }
+  }
+
+  function backToMobile() {
+    document.getElementById('step-otp').classList.remove('active');
+    document.getElementById('step-mobile').classList.add('active');
+    ['d1', 'd2', 'd3', 'd4'].forEach(id => document.getElementById(id).value = '');
+    hideError('otp-alert');
+  }
+
+  document.getElementById('mobile-input').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') handleSendOTP();
+  });
+</script>
+
+</body>
+</html>

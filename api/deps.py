@@ -1,11 +1,12 @@
 from fastapi import Header, Query, HTTPException, status
 from typing import Optional
+from core.auth_db import get_user_by_key, increment_request_count
 
-VALID_API_KEYS = {
-    "dev_secret_key_123",
+# Hardcoded master/system keys for internal services (e.g., MeraRashifal WordPress)
+SYSTEM_KEYS = {
     "8d9d828d-3f9b-531a-a640-88c00469c300",  # Compatibility with current VedicAstroAPI key in MeraRashifal
     "06b49eb1-a150-51a2-9374-11bd5aeb4d37",  # Tarot & Western testing key
-    "merarashifal_master_key"
+    "merarashifal_master_key",               # Internal master key
 }
 
 def verify_api_key(
@@ -16,11 +17,27 @@ def verify_api_key(
     if not key:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"status": 401, "error": "API Key is required. Please provide a valid 'api_key' query parameter or 'x-api-key' header."}
+            detail={
+                "status": 401,
+                "error": "API Key is required. Pass 'api_key' query parameter or 'x-api-key' header. Register at https://astroallapi.com/login to get your secret key."
+            }
         )
-    if key not in VALID_API_KEYS:
+    
+    # 1. Fast check for internal system keys
+    if key in SYSTEM_KEYS:
+        return key
+
+    # 2. Check registered user keys in database
+    user = get_user_by_key(key)
+    if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail={"status": 401, "error": "Invalid API key or subscription expired. Please verify your API credentials."}
+            detail={
+                "status": 401,
+                "error": "Invalid or expired API key. Please register at https://astroallapi.com/login to get your secret key."
+            }
         )
+    
+    # 3. Track request count
+    increment_request_count(key)
     return key

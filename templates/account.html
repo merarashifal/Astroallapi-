@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Developer Account & API Console — AstroAllAPI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #0b0f19;
+    --card: #111827;
+    --card-hover: #1f2937;
+    --border: #1f2937;
+    --border-light: rgba(255, 255, 255, 0.1);
+    --primary: #6366f1;
+    --primary-grad: linear-gradient(135deg, #6366f1, #a855f7);
+    --green: #10b981;
+    --text: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+  }
+  
+  /* Top Nav */
+  .navbar {
+    background: rgba(17, 24, 39, 0.8);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .nav-left { display: flex; align-items: center; gap: 14px; }
+  .logo-badge {
+    width: 36px;
+    height: 36px;
+    background: var(--primary-grad);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .nav-title { font-size: 17px; font-weight: 700; color: #fff; }
+  .nav-right { display: flex; align-items: center; gap: 16px; }
+  .nav-link {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-link:hover { color: #fff; }
+  .user-badge {
+    background: rgba(99, 102, 241, 0.15);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    color: #a5b4fc;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* Main Container */
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 36px 24px 64px;
+  }
+
+  /* Stats Cards */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+  }
+  .stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .stat-value.highlight { color: #818cf8; }
+  .stat-value.green { color: var(--green); }
+
+  /* Secret Key Box */
+  .key-section {
+    background: linear-gradient(180deg, rgba(30, 27, 75, 0.4) 0%, rgba(17, 24, 39, 0.9) 100%);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 32px;
+    box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.2);
+  }
+  .key-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .key-title { font-size: 18px; font-weight: 700; color: #fff; }
+  .key-sub { font-size: 13px; color: var(--text-muted); }
+  .key-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #030712;
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 14px 20px;
+  }
+  .key-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 15px;
+    color: var(--green);
+    letter-spacing: 0.5px;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .key-code.masked {
+    color: #64748b;
+    letter-spacing: 3px;
+  }
+  .btn-icon {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-light);
+    color: #fff;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+  .btn-icon:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.25);
+  }
+
+  /* API Tester Card */
+  .tester-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .tester-header {
+    padding: 24px 28px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .tester-title { font-size: 18px; font-weight: 700; color: #fff; }
+  .tester-body {
+    display: grid;
+    grid-template-columns: 460px 1fr;
+    min-height: 580px;
+  }
+  @media (max-width: 960px) {
+    .tester-body { grid-template-columns: 1fr; }
+  }
+
+  /* Left Controls */
+  .tester-controls {
+    padding: 24px 28px;
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  select, input.param-input {
+    width: 100%;
+    background: #030712;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    color: #fff;
+    padding: 10px 14px;
+    font-size: 14px;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.2s;
+  }
+  select:focus, input.param-input:focus {
+    border-color: var(--primary);
+  }
+  select option { background: #111827; }
+
+  .params-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .url-preview-box {
+    background: #030712;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #94a3b8;
+    word-break: break-all;
+    line-height: 1.5;
+  }
+  .url-preview-box .method {
+    color: var(--green);
+    font-weight: 700;
+    margin-right: 6px;
+  }
+
+  .btn-run {
+    background: var(--primary-grad);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 8px 20px -4px rgba(99, 102, 241, 0.4);
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .btn-run:hover {
+    opacity: 0.95;
+    transform: translateY(-1px);
+  }
+  .btn-run:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Right Response */
+  .tester-response {
+    padding: 24px 28px;
+    background: #070b14;
+    display: flex;
+    flex-direction: column;
+  }
+  .response-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .status-tag {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    display: none;
+  }
+  .status-tag.ok {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: var(--green);
+    display: inline-block;
+  }
+  .status-tag.err {
+    background: rgba(239, 68, 68, 0.15);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+    display: inline-block;
+  }
+
+  .code-viewer {
+    background: #030712;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    flex: 1;
+    overflow: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #e2e8f0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 520px;
+  }
+  .code-empty {
+    color: #64748b;
+    font-style: italic;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    min-height: 240px;
+  }
+
+  /* Syntax Highlighting */
+  .json-key { color: #818cf8; }
+  .json-str { color: #34d399; }
+  .json-num { color: #fbbf24; }
+  .json-bool { color: #f472b6; }
+  .json-null { color: #94a3b8; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--green);
+    color: #022c22;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.2s ease;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<!-- Navigation -->
+<nav class="navbar">
+  <div class="nav-left">
+    <div class="logo-badge">✦</div>
+    <span class="nav-title">AstroAllAPI</span>
+  </div>
+  <div class="nav-right">
+    <a href="/api" class="nav-link">API Catalog</a>
+    <span class="user-badge" id="user-mobile-badge">__USER_MOBILE__</span>
+    <a href="/login" class="nav-link" style="color: #ef4444;">Logout</a>
+  </div>
+</nav>
+
+<!-- Main Body -->
+<main class="container">
+
+  <!-- Overview Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Member Since</div>
+      <div class="stat-value highlight" style="font-size: 18px;">__USER_CREATED__</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total API Calls</div>
+      <div class="stat-value green" id="stat-requests">__USER_REQUESTS__</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Subscription Tier</div>
+      <div class="stat-value" style="font-size: 18px; color: #fbbf24;">Developer Sandbox</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Access Status</div>
+      <div class="stat-value green" style="font-size: 18px;">● Active & Live</div>
+    </div>
+  </div>
+
+  <!-- Secret Key Section -->
+  <div class="key-section">
+    <div class="key-header">
+      <div>
+        <div class="key-title">Your Live Secret API Key</div>
+        <div class="key-sub">This unique secret key is required to authenticate your real-time requests and test APIs.</div>
+      </div>
+      <div>
+        <span style="font-size: 12px; color: #a5b4fc; background: rgba(99,102,241,0.15); padding: 4px 10px; border-radius: 6px;">Keep this key secret</span>
+      </div>
+    </div>
+    <div class="key-box">
+      <div class="key-code masked" id="key-display">••••••••••••••••••••••••••••••••••••••••</div>
+      <button class="btn-icon" onclick="toggleSecretKey()" id="btn-toggle">👁 Show Key</button>
+      <button class="btn-icon" onclick="copySecretKey()">📋 Copy</button>
+    </div>
+  </div>
+
+  <!-- Real-Time Interactive API Tester -->
+  <div class="tester-card">
+    <div class="tester-header">
+      <div>
+        <div class="tester-title">🧪 Real-Time API Tester</div>
+        <div class="key-sub" style="margin-top: 4px;">Execute live calculations on the Swiss Ephemeris engine directly from your browser.</div>
+      </div>
+    </div>
+
+    <div class="tester-body">
+      <!-- Left Controls -->
+      <div class="tester-controls">
+        <div>
+          <label class="field-label">Select API Endpoint</label>
+          <select id="endpoint-dropdown" onchange="onSelectEndpoint()">
+            <option value="">Loading endpoints...</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label">Parameters</label>
+          <div class="params-wrap" id="params-container">
+            <!-- Dynamic fields -->
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label">Live Request URL</label>
+          <div class="url-preview-box" id="url-box">
+            <span class="method">GET</span> Select an endpoint above
+          </div>
+        </div>
+
+        <button class="btn-run" id="btn-execute" onclick="executeAPICall()">▶ Send Live Request</button>
+      </div>
+
+      <!-- Right Response -->
+      <div class="tester-response">
+        <div class="response-top">
+          <span style="font-size: 14px; font-weight: 600; color: #cbd5e1;">Live JSON Output</span>
+          <span class="status-tag" id="status-tag"></span>
+        </div>
+        <div class="code-viewer" id="code-output">
+          <div class="code-empty">Select an API on the left and click "Send Live Request" to view the response.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const USER_SECRET_KEY = '__USER_API_KEY__';
+  let isKeyVisible = false;
+  let fullCatalog = [];
+  let selectedEndpoint = null;
+
+  function toggleSecretKey() {
+    isKeyVisible = !isKeyVisible;
+    const el = document.getElementById('key-display');
+    const btn = document.getElementById('btn-toggle');
+    if (isKeyVisible) {
+      el.textContent = USER_SECRET_KEY;
+      el.classList.remove('masked');
+      btn.textContent = '🙈 Hide Key';
+    } else {
+      el.textContent = '••••••••••••••••••••••••••••••••••••••••';
+      el.classList.add('masked');
+      btn.textContent = '👁 Show Key';
+    }
+  }
+
+  function copySecretKey() {
+    navigator.clipboard.writeText(USER_SECRET_KEY).then(() => {
+      const toast = document.getElementById('toast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    });
+  }
+
+  // Load API Catalog
+  async function loadAPICatalog() {
+    try {
+      const res = await fetch('/api/portal-catalog');
+      const data = await res.json();
+      fullCatalog = data.endpoints || [];
+
+      const dropdown = document.getElementById('endpoint-dropdown');
+      dropdown.innerHTML = '<option value="">-- Choose an API Endpoint --</option>';
+
+      const groups = {};
+      fullCatalog.forEach(ep => {
+        const cat = ep.category || 'Vedic Astrology';
+        if (!groups[cat]) groups[cat] = [];
+        groups[cat].push(ep);
+      });
+
+      for (const [catName, list] of Object.entries(groups)) {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = catName;
+        list.forEach(ep => {
+          const opt = document.createElement('option');
+          opt.value = ep.path;
+          opt.textContent = ep.name || ep.path;
+          opt.dataset.ep = JSON.stringify(ep);
+          optgroup.appendChild(opt);
+        });
+        dropdown.appendChild(optgroup);
+      }
+    } catch (e) {
+      document.getElementById('endpoint-dropdown').innerHTML = '<option>Failed to load catalog</option>';
+    }
+  }
+
+  // Defaults map for standard parameters
+  const STANDARD_DEFAULTS = {
+    dob: '25/12/1995',
+    tob: '12:00',
+    lat: '28.6139',
+    lon: '77.2090',
+    tz: '5.5',
+    lang: 'en',
+    date: '28/11/2026',
+    time: '10:30',
+    boy_dob: '25/12/1990',
+    boy_tob: '10:00',
+    boy_lat: '28.6139',
+    boy_lon: '77.2090',
+    boy_tz: '5.5',
+    girl_dob: '15/06/1992',
+    girl_tob: '14:30',
+    girl_lat: '19.0760',
+    girl_lon: '72.8777',
+    girl_tz: '5.5',
+    num: '5',
+    zodiac: 'aries',
+    planet: 'jupiter',
+    question: 'Career growth in 2027'
+  };
+
+  function onSelectEndpoint() {
+    const dropdown = document.getElementById('endpoint-dropdown');
+    const opt = dropdown.options[dropdown.selectedIndex];
+    if (!opt || !opt.dataset.ep) {
+      selectedEndpoint = null;
+      document.getElementById('params-container').innerHTML = '';
+      document.getElementById('url-box').innerHTML = '<span class="method">GET</span> Select an endpoint above';
+      return;
+    }
+    selectedEndpoint = JSON.parse(opt.dataset.ep);
+    renderEndpointParameters(selectedEndpoint);
+    refreshURLBox();
+  }
+
+  function renderEndpointParameters(ep) {
+    const wrap = document.getElementById('params-container');
+    const params = (ep.params || []).filter(p => p.name !== 'api_key');
+    if (!params.length) {
+      wrap.innerHTML = '<div style="color: #64748b; font-size: 13px; grid-column: span 2;">No query parameters required.</div>';
+      return;
+    }
+
+    let html = '';
+    params.forEach(p => {
+      const defVal = STANDARD_DEFAULTS[p.name] || p.example || p.default || '';
+      if (p.name === 'lang') {
+        html += `
+          <div>
+            <label class="field-label">${p.name}</label>
+            <select class="param-input" id="inp-${p.name}" onchange="refreshURLBox()">
+              <option value="en">English (en)</option>
+              <option value="hi">Hindi (hi)</option>
+              <option value="ta">Tamil (ta)</option>
+              <option value="te">Telugu (te)</option>
+              <option value="ml">Malayalam (ml)</option>
+              <option value="mr">Marathi (mr)</option>
+              <option value="gu">Gujarati (gu)</option>
+              <option value="kn">Kannada (kn)</option>
+              <option value="bn">Bengali (bn)</option>
+              <option value="pa">Punjabi (pa)</option>
+              <option value="es">Spanish (es)</option>
+              <option value="fr">French (fr)</option>
+              <option value="de">German (de)</option>
+              <option value="ru">Russian (ru)</option>
+            </select>
+          </div>
+        `;
+      } else {
+        html += `
+          <div>
+            <label class="field-label">${p.name}</label>
+            <input type="text" class="param-input" id="inp-${p.name}" value="${defVal}" placeholder="${p.name}" oninput="refreshURLBox()">
+          </div>
+        `;
+      }
+    });
+    wrap.innerHTML = html;
+  }
+
+  function collectQueryParams() {
+    if (!selectedEndpoint) return {};
+    const params = (selectedEndpoint.params || []).filter(p => p.name !== 'api_key');
+    const out = { api_key: USER_SECRET_KEY };
+    params.forEach(p => {
+      const el = document.getElementById('inp-' + p.name);
+      if (el && el.value.trim() !== '') {
+        out[p.name] = el.value.trim();
+      }
+    });
+    return out;
+  }
+
+  function refreshURLBox() {
+    if (!selectedEndpoint) return;
+    const params = collectQueryParams();
+    const qs = Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+    const fullURL = `/v3-json${selectedEndpoint.path}?${qs}`;
+    document.getElementById('url-box').innerHTML = `<span class="method">GET</span> ${fullURL}`;
+  }
+
+  async function executeAPICall() {
+    if (!selectedEndpoint) return;
+    const btn = document.getElementById('btn-execute');
+    btn.disabled = true;
+    btn.textContent = 'Executing...';
+
+    const statusTag = document.getElementById('status-tag');
+    const outputBox = document.getElementById('code-output');
+    statusTag.style.display = 'none';
+    outputBox.innerHTML = '<div class="code-empty">Fetching calculation from Swiss Ephemeris engine...</div>';
+
+    const params = collectQueryParams();
+    const qs = Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+    const fullURL = `/v3-json${selectedEndpoint.path}?${qs}`;
+
+    const startTime = Date.now();
+    try {
+      const response = await fetch(fullURL);
+      const latency = Date.now() - startTime;
+      const json = await response.json();
+
+      statusTag.style.display = 'inline-block';
+      if (response.ok) {
+        statusTag.className = 'status-tag ok';
+        statusTag.textContent = `${response.status} OK · ${latency}ms`;
+        // Increment UI counter
+        const reqEl = document.getElementById('stat-requests');
+        if (reqEl) reqEl.textContent = parseInt(reqEl.textContent || '0') + 1;
+      } else {
+        statusTag.className = 'status-tag err';
+        statusTag.textContent = `${response.status} Error · ${latency}ms`;
+      }
+
+      outputBox.innerHTML = highlightJSON(JSON.stringify(json, null, 2));
+    } catch (err) {
+      statusTag.style.display = 'inline-block';
+      statusTag.className = 'status-tag err';
+      statusTag.textContent = 'Network Error';
+      outputBox.textContent = 'Request failed: ' + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '▶ Send Live Request';
+    }
+  }
+
+  function highlightJSON(jsonStr) {
+    jsonStr = jsonStr.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return jsonStr.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+      let cls = 'json-num';
+      if (/^"/.test(match)) {
+        if (/:$/.test(match)) {
+          cls = 'json-key';
+        } else {
+          cls = 'json-str';
+        }
+      } else if (/true|false/.test(match)) {
+        cls = 'json-bool';
+      } else if (/null/.test(match)) {
+        cls = 'json-null';
+      }
+      return '<span class="' + cls + '">' + match + '</span>';
+    });
+  }
+
+  // Initial load
+  loadAPICatalog();
+</script>
+
+</body>
+</html>
