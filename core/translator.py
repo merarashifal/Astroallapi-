@@ -198,9 +198,10 @@ def _translate_single_remote(text: str, lang: str) -> Tuple[str, str]:
     try:
         url = (
             "https://translate.googleapis.com/translate_a/single"
-            f"?client=gtx&sl=en&tl={urllib.parse.quote(lang)}&dt=t&q={urllib.parse.quote(text)}"
+            f"?client=gtx&sl=en&tl={urllib.parse.quote(lang)}&dt=t"
         )
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        body = urllib.parse.urlencode({"q": text}).encode("utf-8")
+        req = urllib.request.Request(url, data=body, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=6) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         translated = "".join(seg[0] for seg in data[0] if seg and seg[0])
@@ -209,8 +210,41 @@ def _translate_single_remote(text: str, lang: str) -> Tuple[str, str]:
         return text, text
 
 
+def _translate_chunk_remote(chunk: List[str], lang: str) -> Dict[str, str]:
+    """Translates a batch of strings in a single POST request, falling back per-item if delimiter splits mismatch."""
+    if len(chunk) == 1:
+        src, dst = _translate_single_remote(chunk[0], lang)
+        return {src: dst}
+    sep = "\n|||\n"
+    joined = sep.join(chunk)
+    try:
+        url = (
+            "https://translate.googleapis.com/translate_a/single"
+            f"?client=gtx&sl=en&tl={urllib.parse.quote(lang)}&dt=t"
+        )
+        body = urllib.parse.urlencode({"q": joined}).encode("utf-8")
+        req = urllib.request.Request(url, data=body, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        full_translated = "".join(seg[0] for seg in data[0] if seg and seg[0])
+        parts = [p.strip() for p in re.split(r"\s*\|\|\|\s*", full_translated)]
+        if len(parts) == len(chunk):
+            return {src: (dst or src) for src, dst in zip(chunk, parts)}
+    except Exception:
+        pass
+
+    # Fallback: concurrent per-item for this chunk
+    out: Dict[str, str] = {}
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        futures = [pool.submit(_translate_single_remote, t, lang) for t in chunk]
+        for fut in as_completed(futures):
+            src, dst = fut.result()
+            out[src] = dst
+    return out
+
+
 def translate_batch(texts: List[str], lang: str) -> Dict[str, str]:
-    """Translates a list of unique strings using locale JSON -> SQLite cache -> concurrent remote."""
+    """Translates a list of unique strings using locale JSON -> SQLite cache -> batched remote."""
     if not texts:
         return {}
 
@@ -232,12 +266,27 @@ def translate_batch(texts: List[str], lang: str) -> Dict[str, str]:
     to_fetch = [t for t in remaining if t not in cached]
 
     if to_fetch:
+        # Pack strings into ~2800-char chunks so 30+ strings translate in 1-2 HTTP calls
+        chunks: List[List[str]] = []
+        curr_chunk: List[str] = []
+        curr_len = 0
+        for t in to_fetch:
+            if curr_chunk and (curr_len + len(t) + 5 > 2800 or len(curr_chunk) >= 35):
+                chunks.append(curr_chunk)
+                curr_chunk = [t]
+                curr_len = len(t)
+            else:
+                curr_chunk.append(t)
+                curr_len += len(t) + 5
+        if curr_chunk:
+            chunks.append(curr_chunk)
+
         fetched: Dict[str, str] = {}
-        with ThreadPoolExecutor(max_workers=10) as pool:
-            futures = [pool.submit(_translate_single_remote, t, lang) for t in to_fetch]
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            futures = [pool.submit(_translate_chunk_remote, ch, lang) for ch in chunks]
             for fut in as_completed(futures):
-                src, dst = fut.result()
-                fetched[src] = dst
+                fetched.update(fut.result())
+
         _save_cached(lang, fetched)
         result.update(fetched)
 

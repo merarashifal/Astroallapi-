@@ -45,7 +45,7 @@ SMART_PARAM_DEFAULTS = {
     "lat": ("28.6139", "Decimal degrees (-90.0 to 90.0)"),
     "lon": ("77.2090", "Decimal degrees (-180.0 to 180.0)"),
     "tz": ("5.5", "UTC offset in hours (e.g. 5.5 for IST)"),
-    "lang": ("en", "en | hi | ta | te | ml | mr | gu | bn | kn | pa"),
+    "lang": ("en", "en | hi | ta | te | ml | mr | gu | kn | bn | pa | fr | de | ru | es | it | ja"),
     "zodiac": ("1", "1 (Aries) to 12 (Pisces)"),
     "sign": ("aries", "aries | taurus | gemini | ... | pisces"),
     "div": ("D1", "D1 | D2 | D3 | D4 | D7 | D9 | D10 | D12 | D16 | D20 | D24 | D27 | D30 | D40 | D45 | D60"),
@@ -177,6 +177,16 @@ def build_full_portal_catalog(app: Any, curated_data: Dict[str, Any]) -> Dict[st
                     "default": str(default_val),
                     "accepted_values": accepted,
                     "desc": p_desc or f"{pname} parameter",
+                })
+
+            if not any(p["name"] == "lang" for p in params_list):
+                params_list.append({
+                    "name": "lang",
+                    "type": "string",
+                    "required": False,
+                    "default": "en",
+                    "accepted_values": SMART_PARAM_DEFAULTS["lang"][1],
+                    "desc": "Output language code (all text translated; numbers & dates preserved)",
                 })
 
             ep_id = curated.get("id") or f"{tag.lower().replace(' ', '-')}-{clean_path.strip('/').replace('/', '-')}"
