@@ -438,7 +438,8 @@
             }
           });
           qs.append('api_key', this.apiKey);
-          return `${base}?${qs.toString()}`;
+          const queryStr = qs.toString().replace(/%2F/g, '/').replace(/%3A/g, ':');
+          return `${base}?${queryStr}`;
         },
 
         generatedCode() {

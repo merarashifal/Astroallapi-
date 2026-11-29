@@ -137,13 +137,22 @@ def build_full_portal_catalog(app: Any, curated_data: Dict[str, Any]) -> Dict[st
             curated = curated_by_path.get(clean_path, {})
             curated_params = {p["name"]: p for p in curated.get("params", [])}
 
+            raw_params = [p for p in details.get("parameters", []) if p.get("in") == "query" and p.get("name") != "api_key"]
+            raw_names = {p.get("name") for p in raw_params}
+            is_date_only_ep = clean_path.startswith("/panchang/") or clean_path.startswith("/prediction/daily-")
+
             params_list: List[Dict[str, Any]] = []
-            for p in details.get("parameters", []):
-                if p.get("in") != "query":
-                    continue
+            for p in raw_params:
                 pname = p.get("name", "")
-                if pname == "api_key":
+                p_desc_raw = p.get("description") or ""
+                # Hide internal backward-compatibility alias parameters from customer docs
+                if pname == "date" and "dob" in raw_names and not is_date_only_ep:
                     continue
+                if pname == "dob" and "date" in raw_names and is_date_only_ep:
+                    continue
+                if pname == "time" and "tob" in raw_names:
+                    continue
+
                 pschema = p.get("schema", {})
                 # Handle anyOf (Optional[str] etc.)
                 if "anyOf" in pschema:
@@ -153,7 +162,7 @@ def build_full_portal_catalog(app: Any, curated_data: Dict[str, Any]) -> Dict[st
 
                 ptype = pschema.get("type", "string")
                 p_required = bool(p.get("required", False))
-                p_desc = p.get("description") or curated_params.get(pname, {}).get("desc", "")
+                p_desc = p_desc_raw or curated_params.get(pname, {}).get("desc", "")
 
                 default_val = pschema.get("default")
                 if default_val is None:
