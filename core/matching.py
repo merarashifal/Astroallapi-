@@ -181,11 +181,25 @@ def calculate_ashtakoot_matching(boy_dob: str, boy_tob: str, boy_lat: float, boy
     total_score = varna_pts + vasya_pts + tara_pts + yoni_pts + maitri_pts + gana_pts + bhakoot_pts + nadi_pts
 
     if total_score >= 28:
-        bot_resp = f"Amazing!, Your score as per ashtakoot match is {total_score} out of 36,great match"
+        bot_resp = f"Amazing! Your score as per ashtakoot match is {total_score} out of 36, great match."
     elif total_score >= 18:
-        bot_resp = f"Good match!, Your score as per ashtakoot match is {total_score} out of 36,auspicious match"
+        bot_resp = f"Good match! Your score as per ashtakoot match is {total_score} out of 36, auspicious match."
     else:
         bot_resp = f"Moderate match. Your score as per ashtakoot match is {total_score} out of 36. Remedial consultation recommended."
+
+    # Structured interpretation highlights
+    pillars = [
+        ("Nadi", nadi_pts, 8),
+        ("Bhakoot", bhakoot_pts, 7),
+        ("Gana", gana_pts, 6),
+        ("Grahamaitri", maitri_pts, 5),
+        ("Yoni", yoni_pts, 4),
+        ("Tara", tara_pts, 3),
+        ("Vasya", vasya_pts, 2),
+        ("Varna", varna_pts, 1),
+    ]
+    strong_pillars = [f"{name} ({pts}/{mx})" for name, pts, mx in pillars if pts >= mx * 0.6]
+    watch_outs = [f"{name} ({pts}/{mx})" for name, pts, mx in pillars if pts <= mx * 0.5]
 
     # 1:1 match with VedicAstroAPI matching/ashtakoot schema
     return {
@@ -200,16 +214,16 @@ def calculate_ashtakoot_matching(boy_dob: str, boy_tob: str, boy_lat: float, boy
                 "full_score": 3
             },
             "gana": {
-                "boy_gana": b_gana,
-                "girl_gana": g_gana,
+                "boy_gana": b_gana.capitalize(),
+                "girl_gana": g_gana.capitalize(),
                 "gana": gana_pts,
                 "description": "Temperament",
                 "name": "Gana",
                 "full_score": 6
             },
             "yoni": {
-                "boy_yoni": b_yoni,
-                "girl_yoni": g_yoni,
+                "boy_yoni": b_yoni.capitalize(),
+                "girl_yoni": g_yoni.capitalize(),
                 "yoni": yoni_pts,
                 "description": "Intimacy",
                 "name": "Yoni",
@@ -218,19 +232,19 @@ def calculate_ashtakoot_matching(boy_dob: str, boy_tob: str, boy_lat: float, boy
             "bhakoot": {
                 "boy_rasi": b_sign + 1,
                 "girl_rasi": g_sign + 1,
-                "boy_rasi_name": SIGNS_EN[b_sign].lower(),
-                "girl_rasi_name": SIGNS_EN[g_sign].lower(),
+                "boy_rasi_name": SIGNS_EN[b_sign],
+                "girl_rasi_name": SIGNS_EN[g_sign],
                 "bhakoot": bhakoot_pts,
                 "description": "Constructive Ability / Constructivism / Society and Couple",
                 "name": "Rasi",
                 "full_score": 7
             },
             "grahamaitri": {
-                "boy_lord": b_lord.lower(),
-                "girl_lord": g_lord.lower(),
+                "boy_lord": b_lord,
+                "girl_lord": g_lord,
                 "grahamaitri": maitri_pts,
                 "description": "Friendship",
-                "name": "Rasi AdhiPathi",
+                "name": "Rasi Adhipathi",
                 "full_score": 5
             },
             "vasya": {
@@ -258,6 +272,10 @@ def calculate_ashtakoot_matching(boy_dob: str, boy_tob: str, boy_lat: float, boy
                 "full_score": 1
             },
             "score": int(total_score) if total_score == int(total_score) else round(total_score, 1),
-            "bot_response": bot_resp
+            "bot_response": bot_resp,
+            "highlights": {
+                "strong_pillars": strong_pillars,
+                "watch_outs": watch_outs
+            }
         }
     }

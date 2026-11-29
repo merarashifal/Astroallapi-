@@ -7,7 +7,7 @@ from core.ephemeris import (
     NAKSHATRAS_EN, NAKSHATRA_LORDS, format_degrees_dms
 )
 from core.i18n import translate_planet, translate_sign, translate_nakshatra
-from core.dashas import calculate_vimshottari_timeline
+from core.dashas import calculate_vimshottari_timeline, get_current_dasha_details
 from core.panchang import calculate_panchang
 from core.planet_meta import (
     PLANET_ABBRS, PLANET_NAMES_HI, AVASTHAS_EN, AVASTHAS_HI,
@@ -15,6 +15,21 @@ from core.planet_meta import (
     NAKSHATRA_SYLLABLES, NAKSHATRA_SYLLABLES_HI, LUCKY_PROFILES,
     get_basic_avastha, get_lord_status
 )
+
+SIGN_LUCKY_MAP = {
+    "Aries":       {"gem": ["red coral"], "gem_hi": ["मूंगा"], "num": [9], "colors": ["red"], "colors_hi": ["लाल"]},
+    "Taurus":      {"gem": ["diamond", "opal"], "gem_hi": ["हीरा", "ओपल"], "num": [6], "colors": ["white", "pink"], "colors_hi": ["सफेद", "गुलाबी"]},
+    "Gemini":      {"gem": ["emerald"], "gem_hi": ["पन्ना"], "num": [5], "colors": ["green"], "colors_hi": ["हरा"]},
+    "Cancer":      {"gem": ["pearl"], "gem_hi": ["मोती"], "num": [2], "colors": ["white", "silver"], "colors_hi": ["सफेद", "चांदी"]},
+    "Leo":         {"gem": ["ruby"], "gem_hi": ["माणिक्य"], "num": [1], "colors": ["orange", "gold"], "colors_hi": ["नारंगी", "सुनहरा"]},
+    "Virgo":       {"gem": ["emerald"], "gem_hi": ["पन्ना"], "num": [5], "colors": ["green"], "colors_hi": ["हरा"]},
+    "Libra":       {"gem": ["diamond", "opal"], "gem_hi": ["हीरा", "ओपल"], "num": [6], "colors": ["white", "light blue"], "colors_hi": ["सफेद", "हल्का नीला"]},
+    "Scorpio":     {"gem": ["red coral"], "gem_hi": ["मूंगा"], "num": [9], "colors": ["red", "maroon"], "colors_hi": ["लाल", "मैरून"]},
+    "Sagittarius": {"gem": ["yellow sapphire"], "gem_hi": ["पुखराज"], "num": [3], "colors": ["yellow"], "colors_hi": ["पीला"]},
+    "Capricorn":   {"gem": ["blue sapphire"], "gem_hi": ["नीलम"], "num": [8], "colors": ["blue", "black"], "colors_hi": ["नीला", "काला"]},
+    "Aquarius":    {"gem": ["blue sapphire"], "gem_hi": ["नीलम"], "num": [8], "colors": ["blue", "violet"], "colors_hi": ["नीला", "बैंगनी"]},
+    "Pisces":      {"gem": ["yellow sapphire"], "gem_hi": ["पुखराज"], "num": [3], "colors": ["yellow", "gold"], "colors_hi": ["पीला", "सुनहरा"]},
+}
 
 PLANETS_MAP = [
     (0, "Sun", swe.SUN),
@@ -86,9 +101,9 @@ def calculate_planet_details(dob: str, tob: str, lat: float, lon: float, tz: flo
     response["0"] = {
         "name": asc_name,
         "full_name": asc_full,
-        "local_degree": asc_norm,
-        "global_degree": asc_deg,
-        "progress_in_percentage": (asc_norm / 30.0) * 100.0,
+        "local_degree": round(asc_norm, 4),
+        "global_degree": round(asc_deg, 4),
+        "progress_in_percentage": round((asc_norm / 30.0) * 100.0, 4),
         "rasi_no": asc_sign_num + 1,
         "zodiac": asc_zodiac,
         "house": 1,
@@ -159,16 +174,16 @@ def calculate_planet_details(dob: str, tob: str, lat: float, lon: float, tz: flo
         p_obj = {
             "name": p_name,
             "full_name": p_full,
-            "local_degree": norm_deg,
-            "global_degree": p_deg,
-            "progress_in_percentage": (norm_deg / 30.0) * 100.0,
+            "local_degree": round(norm_deg, 4),
+            "global_degree": round(p_deg, 4),
+            "progress_in_percentage": round((norm_deg / 30.0) * 100.0, 4),
             "rasi_no": sign_num + 1,
             "zodiac": zodiac_name,
             "house": house,
         }
 
         if pname not in ["Rahu", "Ketu"]:
-            p_obj["speed_radians_per_day"] = abs(p_speed) / (86400.0 * 1000.0)
+            p_obj["speed_radians_per_day"] = round(abs(p_speed) / (86400.0 * 1000.0), 4)
 
         p_obj["retro"] = is_retro
         p_obj["nakshatra"] = nak_name
@@ -184,55 +199,55 @@ def calculate_planet_details(dob: str, tob: str, lat: float, lon: float, tz: flo
 
         response[key] = p_obj
 
-    # 3. Vimshottari Dasa Information
-    dasa_data = calculate_vimshottari_timeline(dob, tob, lat, lon, tz, lang)
-    dasa_timeline = dasa_data.get("timeline", [])
+    # 3. Vimshottari Dasa Information (per-chart astronomical calculation)
+    dasa_data = calculate_vimshottari_timeline(dob, tob, lat, lon, tz, "en")
+    dasa_timeline = dasa_data.get("response", {}).get("timeline", [])
     birth_dasa_str = "Saturn>Sa>Ke"
-    birth_dasa_date = "10/07/1946"
+    birth_dasa_date = dob
     current_dasa_str = "Ma>Ra>Ve"
     today_str = datetime.now().strftime("%d/%m/%Y")
 
     if dasa_timeline:
         first_d = dasa_timeline[0]
-        p_abbr = PLANET_ABBRS.get(first_d['planet'], first_d['planet'][:2])
-        birth_dasa_str = f"{first_d['planet']}>{p_abbr}>Ke"
-        birth_dasa_date = first_d.get('start_date', birth_dasa_date)
+        first_planet = first_d.get("planet_name", "Moon")
+        p_abbr = PLANET_ABBRS.get(first_planet, first_planet[:2])
+        birth_dasa_str = f"{first_planet}>{p_abbr}>{p_abbr}"
+        birth_dasa_date = first_d.get("start", dob)
 
-        now = datetime.now()
-        for d in dasa_timeline:
-            try:
-                s_dt = datetime.strptime(d['start_date'], "%d/%m/%Y")
-                e_dt = datetime.strptime(d['end_date'], "%d/%m/%Y")
-                if s_dt <= now <= e_dt:
-                    m_p = d['planet']
-                    current_dasa_str = f"{PLANET_ABBRS.get(m_p, m_p[:2])}>Ra>Ve"
-                    break
-            except Exception:
-                pass
-
-    if is_hi:
-        birth_dasa_str = "शनि>शनि>केतु"
-        current_dasa_str = "मं>राहु>शुक्र"
+    try:
+        curr_dasa = get_current_dasha_details(dob, tob, lat, lon, tz, "en").get("response", {})
+        maj = curr_dasa.get("mahadasha", {}).get("key", "")
+        min_p = curr_dasa.get("antardasha", {}).get("key", "")
+        sub_p = curr_dasa.get("paryantardasha", {}).get("key", "")
+        if maj and min_p and sub_p:
+            maj_a = PLANET_ABBRS.get(maj, maj[:2])
+            min_a = PLANET_ABBRS.get(min_p, min_p[:2])
+            sub_a = PLANET_ABBRS.get(sub_p, sub_p[:2])
+            current_dasa_str = f"{maj_a}>{min_a}>{sub_a}"
+    except Exception:
+        pass
 
     response["birth_dasa"] = birth_dasa_str
     response["current_dasa"] = current_dasa_str
     response["birth_dasa_time"] = birth_dasa_date
-    response["current_dasa_time"] = f" {today_str}"
+    response["current_dasa_time"] = today_str
 
-    # 4. Lucky profile
-    lucky_letters = ["H", "D"]
-    lucky_syllables = NAKSHATRA_SYLLABLES.get(moon_nak_name, ["Hoo", "He", "Ho", "Dah"])
-    lucky_gem = ["blue sapphire"]
-    lucky_colors = ["red"]
+    # 4. Dynamic Per-Chart Lucky Profile (based on Lagna Sign & Moon Nakshatra)
+    lagna_sign_name = SIGNS_EN[asc_sign_num]
+    lucky_cfg = SIGN_LUCKY_MAP.get(lagna_sign_name, SIGN_LUCKY_MAP["Aries"])
+    lucky_syllables = NAKSHATRA_SYLLABLES.get(moon_nak_name, ["O", "Va", "Vi", "Vu"])
+    lucky_letters = list(dict.fromkeys([s[0].upper() for s in lucky_syllables if s]))[:2] or ["A", "S"]
+    lucky_gem = lucky_cfg["gem"]
+    lucky_colors = lucky_cfg["colors"]
 
     if is_hi:
-        lucky_letters = ["एच", "डी"]
-        lucky_syllables = NAKSHATRA_SYLLABLES_HI.get(moon_nak_name, ["हू", "हे", "हो", "दाह"])
-        lucky_gem = ["नीला नीलम"]
-        lucky_colors = ["लाल"]
+        lucky_syllables = NAKSHATRA_SYLLABLES_HI.get(moon_nak_name, ["ओ", "वा", "वी", "वु"])
+        lucky_letters = list(dict.fromkeys([s[0] for s in lucky_syllables if s]))[:2] or ["अ", "स"]
+        lucky_gem = lucky_cfg["gem_hi"]
+        lucky_colors = lucky_cfg["colors_hi"]
 
     response["lucky_gem"] = lucky_gem
-    response["lucky_num"] = [8]
+    response["lucky_num"] = lucky_cfg["num"]
     response["lucky_colors"] = lucky_colors
     response["lucky_letters"] = lucky_letters
     response["lucky_name_start"] = lucky_syllables
@@ -246,7 +261,7 @@ def calculate_planet_details(dob: str, tob: str, lat: float, lon: float, tz: flo
     ss_str = p_data.get("sunset", "20:03:00")
 
     response["panchang"] = {
-        "ayanamsa": ayanamsa_val,
+        "ayanamsa": round(ayanamsa_val, 4),
         "ayanamsa_name": "Lahiri",
         "day_of_birth": "शुक्र" if is_hi else "Friday",
         "day_lord": "शुक्र" if is_hi else "Venus",

@@ -399,8 +399,8 @@ def build_matching_astro_details(dob: str, tob: str, lat: float, lon: float, tz:
     TATVA_HI = {"Jal (Water)": "जल", "Agni (Fire)": "अग्नि", "Prithvi (Earth)": "पृथ्वी", "Vayu (Air)": "वायु"}
 
     return {
-        "gana": GANA_HI.get(gana_en, gana_en) if is_hi else gana_en,
-        "yoni": YONI_HI.get(yoni_en, yoni_en) if is_hi else yoni_en,
+        "gana": GANA_HI.get(gana_en, gana_en) if is_hi else gana_en.capitalize(),
+        "yoni": YONI_HI.get(yoni_en, yoni_en) if is_hi else yoni_en.capitalize(),
         "vasya": VASYA_HI.get(vasya_en, vasya_en) if is_hi else vasya_en,
         "nadi": NADI_HI.get(nadi_en, nadi_en) if is_hi else nadi_en,
         "varna": VARNA_HI.get(varna_en, varna_en) if is_hi else varna_en,
@@ -443,11 +443,11 @@ def format_matching_planet_details(dob: str, tob: str, lat: float, lon: float, t
             res_eq, _ = swe.calc_ut(jd, swe_id, swe.FLG_EQUATORIAL)
             res_ecl, _ = swe.calc_ut(jd, swe_id)
             planets[k]["mean_values"] = {
-                "ra": res_eq[0],
-                "apogee": (res_ecl[0] + 90.0) % 360.0,
-                "trueLongitude": res_ecl[0],
-                "meanLongitude": (res_ecl[0] - 1.25) % 360.0,
-                "apogeeDistance": res_ecl[2]
+                "ra": round(res_eq[0], 4),
+                "apogee": round((res_ecl[0] + 90.0) % 360.0, 4),
+                "trueLongitude": round(res_ecl[0], 4),
+                "meanLongitude": round((res_ecl[0] - 1.25) % 360.0, 4),
+                "apogeeDistance": round(res_ecl[2], 4)
             }
     return planets
 
