@@ -1,17 +1,18 @@
 import json
 import os
 import uvicorn
+from typing import Optional
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.responses import HTMLResponse, JSONResponse, Response, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 from api.v1.router import router as v1_router
 from api.v1.auth_router import router as auth_router
 from core.portal_catalog import PORTAL_DATA
 from core.portal_builder import build_full_portal_catalog
 from core.translator import translate_payload
-from core.auth_db import init_db, get_user_by_id
+from core.auth_db import init_db, get_user_by_id, logout_user
 
 # Initialize user authentication database on startup
 init_db()
@@ -44,7 +45,7 @@ async def i18n_translation_middleware(request: Request, call_next):
     path = request.url.path
     skip_exact = {
         "/", "/api", "/portal", "/developer", "/docs/portal", "/docs", 
-        "/redoc", "/openapi.json", "/api/portal-catalog", "/health", "/login"
+        "/redoc", "/openapi.json", "/api/portal-catalog", "/health", "/login", "/logout"
     }
     if path in skip_exact or path.startswith("/reports") or path.startswith("/account/") or path.startswith("/api/auth/"):
         return response
@@ -102,6 +103,14 @@ def get_login_page():
         return f.read()
 
 
+# ─── Logout Endpoint ─────────────────────────────────────────────────────────
+@app.get("/logout", tags=["Authentication"])
+def logout_page(user_id: Optional[str] = None):
+    if user_id:
+        logout_user(user_id)
+    return RedirectResponse(url="/login?msg=logged_out", status_code=303)
+
+
 # ─── User Dashboard & Live API Tester with Secret Key ────────────────────────
 @app.get("/account/{user_id}", response_class=HTMLResponse, tags=["Authentication"])
 def get_account_page(user_id: str):
@@ -112,6 +121,11 @@ def get_account_page(user_id: str):
             <div style="text-align:center;"><h2>User Not Found</h2><p style="color:#94a3b8;margin:12px 0 24px;">No account registered with this ID.</p><a href="/login" style="background:#6366f1;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Go to Login</a></div></body></html>""",
             status_code=404
         )
+    
+    # If user has logged out, redirect them to login page
+    if not user.get("is_active"):
+        return RedirectResponse(url="/login?msg=logged_out", status_code=303)
+
     template_path = os.path.join(os.path.dirname(__file__), "templates", "account.html")
     with open(template_path, "r", encoding="utf-8") as f:
         html = f.read()

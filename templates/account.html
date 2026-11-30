@@ -378,7 +378,7 @@
   <div class="nav-right">
     <a href="/api" class="nav-link">API Catalog</a>
     <span class="user-badge" id="user-mobile-badge">__USER_MOBILE__</span>
-    <a href="/login" class="nav-link" style="color: #ef4444;">Logout</a>
+    <button onclick="performLogout()" class="nav-link" style="background:none; border:none; color: #ef4444; font-weight:600; cursor:pointer; padding:0; display:inline-flex; align-items:center; gap:4px;">Logout ↪</button>
   </div>
 </nav>
 
@@ -475,10 +475,29 @@
 </main>
 
 <script>
+  const USER_ID = '__USER_ID__';
   const USER_SECRET_KEY = '__USER_API_KEY__';
   let isKeyVisible = false;
   let fullCatalog = [];
   let selectedEndpoint = null;
+
+  async function performLogout() {
+    if (!confirm('Are you sure you want to log out? Your secret API key will be deactivated until you log in again.')) {
+      return;
+    }
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: USER_ID, api_key: USER_SECRET_KEY })
+      });
+    } catch (e) {
+      console.error('Logout failed:', e);
+    }
+    localStorage.removeItem('astro_api_key');
+    localStorage.removeItem('astro_user_id');
+    window.location.href = '/login?msg=logged_out';
+  }
 
   function toggleSecretKey() {
     isKeyVisible = !isKeyVisible;

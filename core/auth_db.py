@@ -2,6 +2,7 @@
 auth_db.py — SQLite-backed user/API key management for AstroAllAPI.
 Users register via mobile number. Default OTP is '1234'.
 Each registered user receives a unique API secret key.
+Keys are ACTIVE only while the user is logged in.
 """
 import sqlite3
 import uuid
@@ -73,7 +74,7 @@ def send_otp(mobile: str) -> Dict:
 
 
 def verify_otp_and_login(mobile: str, otp: str) -> Optional[Dict]:
-    """Verify OTP. If valid, register or login user and return user dict."""
+    """Verify OTP. If valid, register or login user (activate key) and return user dict."""
     mobile = normalize_mobile(mobile)
     with get_conn() as conn:
         row = conn.execute(
@@ -87,23 +88,40 @@ def verify_otp_and_login(mobile: str, otp: str) -> Optional[Dict]:
         
         # Retrieve or create user
         user = conn.execute("SELECT * FROM users WHERE mobile=?", (mobile,)).fetchone()
+        now = datetime.now().isoformat()
         if not user:
             user_id = str(uuid.uuid4())
-            # Format: ask_ + 32 hex chars
             api_key = "ask_" + uuid.uuid4().hex
-            now = datetime.now().isoformat()
             conn.execute("""
-                INSERT INTO users (id, mobile, api_key, created_at, last_seen)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO users (id, mobile, api_key, created_at, last_seen, is_active)
+                VALUES (?, ?, ?, ?, ?, 1)
             """, (user_id, mobile, api_key, now, now))
             conn.commit()
             user = conn.execute("SELECT * FROM users WHERE mobile=?", (mobile,)).fetchone()
         else:
-            conn.execute("UPDATE users SET last_seen=? WHERE mobile=?",
-                         (datetime.now().isoformat(), mobile))
+            # Re-activating user on login so their API key works!
+            conn.execute("UPDATE users SET is_active=1, last_seen=? WHERE mobile=?",
+                         (now, mobile))
             conn.commit()
+            user = conn.execute("SELECT * FROM users WHERE mobile=?", (mobile,)).fetchone()
             
         return dict(user)
+
+
+def logout_user(user_id: str) -> bool:
+    """Deactivate user session and their API key."""
+    with get_conn() as conn:
+        res = conn.execute("UPDATE users SET is_active=0 WHERE id=?", (user_id,))
+        conn.commit()
+        return res.rowcount > 0
+
+
+def logout_user_by_key(api_key: str) -> bool:
+    """Deactivate user session and API key by key string."""
+    with get_conn() as conn:
+        res = conn.execute("UPDATE users SET is_active=0 WHERE api_key=?", (api_key,))
+        conn.commit()
+        return res.rowcount > 0
 
 
 def get_user_by_id(user_id: str) -> Optional[Dict]:
@@ -113,8 +131,9 @@ def get_user_by_id(user_id: str) -> Optional[Dict]:
 
 
 def get_user_by_key(api_key: str) -> Optional[Dict]:
+    """Fetch user record by API key (caller checks is_active)."""
     with get_conn() as conn:
-        row = conn.execute("SELECT * FROM users WHERE api_key=? AND is_active=1", (api_key,)).fetchone()
+        row = conn.execute("SELECT * FROM users WHERE api_key=?", (api_key,)).fetchone()
         return dict(row) if row else None
 
 

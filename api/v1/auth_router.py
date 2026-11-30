@@ -1,10 +1,17 @@
 """
 auth_router.py — Authentication endpoints for AstroAllAPI.
-Supports mobile number + default OTP (1234) login/registration.
+Supports mobile number + default OTP (1234) login/registration and logout.
 """
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from core.auth_db import send_otp, verify_otp_and_login, get_user_by_id
+from typing import Optional
+from core.auth_db import (
+    send_otp,
+    verify_otp_and_login,
+    logout_user,
+    logout_user_by_key,
+    get_user_by_id,
+)
 
 router = APIRouter(tags=["Authentication"])
 
@@ -16,6 +23,11 @@ class OTPRequest(BaseModel):
 class OTPVerify(BaseModel):
     mobile: str
     otp: str
+
+
+class LogoutRequest(BaseModel):
+    user_id: Optional[str] = None
+    api_key: Optional[str] = None
 
 
 @router.post("/api/auth/send-otp")
@@ -42,6 +54,20 @@ def verify_otp_endpoint(body: OTPVerify):
     }
 
 
+@router.post("/api/auth/logout")
+def logout_endpoint(body: LogoutRequest):
+    if body.user_id:
+        logout_user(body.user_id)
+    elif body.api_key:
+        logout_user_by_key(body.api_key)
+    return {
+        "status": 200,
+        "response": {
+            "message": "Successfully logged out. Your API key has been deactivated."
+        }
+    }
+
+
 @router.get("/api/auth/user/{user_id}")
 def get_user_endpoint(user_id: str):
     user = get_user_by_id(user_id)
@@ -52,6 +78,7 @@ def get_user_endpoint(user_id: str):
         "response": {
             "user_id": user["id"],
             "mobile": user["mobile"],
+            "is_active": bool(user.get("is_active", 0)),
             "created_at": user["created_at"],
             "request_count": user["request_count"]
         }

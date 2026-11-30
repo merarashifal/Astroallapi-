@@ -34,10 +34,20 @@ def verify_api_key(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={
                 "status": 401,
-                "error": "Invalid or expired API key. Please register at https://astroallapi.com/login to get your secret key."
+                "error": "Invalid API key. Please register at https://astroallapi.com/login to get your secret key."
             }
         )
     
-    # 3. Track request count
+    # 3. Check if user is currently active (logged in)
+    if not user.get("is_active"):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail={
+                "status": 401,
+                "error": "Your API key is currently inactive because you are logged out. Please log in at https://astroallapi.com/login to activate your key."
+            }
+        )
+    
+    # 4. Track request count
     increment_request_count(key)
     return key
