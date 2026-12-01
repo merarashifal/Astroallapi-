@@ -10,7 +10,7 @@ Each card includes:
 - image_url (standard high-res card art)
 """
 
-BASE_IMG_URL = "https://raw.githubusercontent.com/tusharsinghal/tarot-assets/main/cards"
+BASE_IMG_URL = "https://astroallapi.com/static/tarot"
 
 MAJOR_ARCANA = [
     {

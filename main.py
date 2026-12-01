@@ -47,7 +47,7 @@ async def i18n_translation_middleware(request: Request, call_next):
         "/", "/api", "/portal", "/developer", "/docs/portal", "/docs", 
         "/redoc", "/openapi.json", "/api/portal-catalog", "/health", "/login", "/logout"
     }
-    if path in skip_exact or path.startswith("/reports") or path.startswith("/account/") or path.startswith("/api/auth/"):
+    if path in skip_exact or path.startswith("/reports") or path.startswith("/static/") or path.startswith("/account/") or path.startswith("/api/auth/"):
         return response
 
     content_type = response.headers.get("content-type", "")
@@ -75,6 +75,10 @@ async def i18n_translation_middleware(request: Request, call_next):
 reports_dir = os.path.join(os.path.dirname(__file__), "static", "reports")
 os.makedirs(reports_dir, exist_ok=True)
 app.mount("/reports", StaticFiles(directory=reports_dir), name="reports")
+
+tarot_dir = os.path.join(os.path.dirname(__file__), "static", "tarot")
+os.makedirs(tarot_dir, exist_ok=True)
+app.mount("/static/tarot", StaticFiles(directory=tarot_dir), name="tarot_images")
 
 _CACHED_CATALOG = None
 
