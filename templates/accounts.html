@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accounts, Usage &amp; Billing Console — AstroAllAPI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #070b14; color: #f8fafc; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .card { background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(148, 163, 184, 0.14); }
+    .json-key { color: #7dd3fc; } .json-str { color: #86efac; } .json-num { color: #fda4af; } .json-bool { color: #fcd34d; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold shadow-xl"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-[#070b14]/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="/" class="flex items-center space-x-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white font-bold text-sm">ॐ</div>
+          <span class="font-bold text-base text-white">AstroAllAPI</span>
+        </a>
+        <span class="hidden sm:inline text-xs text-slate-500">/</span>
+        <span class="hidden sm:inline text-xs font-semibold text-orange-400">Developer Accounts</span>
+      </div>
+
+      <div class="flex items-center space-x-4 text-xs font-medium">
+        <a href="/" class="hidden md:inline text-slate-400 hover:text-white">Home</a>
+        <a href="/pricing" class="hidden md:inline text-slate-400 hover:text-white">Pricing</a>
+        <a href="https://api.astroallapi.com" class="text-slate-300 hover:text-orange-400">API Docs ↗</a>
+        <span id="hdr-identity" class="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-semibold">Loading...</span>
+        <button onclick="performLogout()" class="text-rose-400 hover:text-rose-300 font-bold cursor-pointer">Logout ↪</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 flex-1 space-y-6">
+
+    <!-- KPI ROW -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card rounded-2xl p-5">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Credit Balance</div>
+        <div class="mt-2 text-2xl font-extrabold text-emerald-400" id="kpi-credits">—</div>
+        <div class="text-[11px] text-slate-500 mt-1" id="kpi-spent">0 credits spent</div>
+      </div>
+      <div class="card rounded-2xl p-5">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Active Plan</div>
+        <div class="mt-2 text-xl font-bold text-orange-400" id="kpi-plan">—</div>
+        <div class="text-[11px] text-slate-500 mt-1" id="kpi-plan-exp">Developer Tier</div>
+      </div>
+      <div class="card rounded-2xl p-5">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">API Calls (Today / Total)</div>
+        <div class="mt-2 text-2xl font-extrabold text-white" id="kpi-calls">—</div>
+        <div class="text-[11px] text-slate-500 mt-1" id="kpi-quota">Quota: —</div>
+      </div>
+      <div class="card rounded-2xl p-5">
+        <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Secret Key Status</div>
+        <div class="mt-2 text-lg font-bold text-emerald-400">● Active (Logged In)</div>
+        <div class="text-[11px] text-slate-500 mt-1">Deactivates on Logout</div>
+      </div>
+    </div>
+
+    <!-- NAVIGATION TABS -->
+    <div class="flex items-center space-x-1.5 overflow-x-auto border-b border-slate-800 pb-3 text-xs font-semibold">
+      <button onclick="openTab('overview', this)" class="acc-tab px-4 py-2 rounded-xl bg-orange-500 text-white shrink-0">Overview &amp; Key</button>
+      <button onclick="openTab('usage', this)" class="acc-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">API Usage &amp; Logs</button>
+      <button onclick="openTab('recharge', this)" class="acc-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">Recharge &amp; Plans</button>
+      <button onclick="openTab('ledger', this)" class="acc-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">Account Ledger</button>
+      <button onclick="openTab('invoices', this)" class="acc-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">Invoices</button>
+      <button onclick="openTab('tester', this)" class="acc-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">Live API Tester</button>
+      <button onclick="openTab('profile', this)" class="acc-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">Billing Profile</button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW & KEY -->
+    <section id="tab-overview" class="acc-pane space-y-6">
+      <div class="card rounded-2xl p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Your Secret API Key</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Pass as <code class="text-orange-300">?api_key=YOUR_KEY</code> or <code class="text-orange-300">x-api-key</code> header. Key stays active only while logged in.</p>
+          </div>
+          <button onclick="regenerateKey()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">
+            ↻ Regenerate Key
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+          <div id="key-text" class="flex-1 font-mono text-sm text-slate-400 tracking-widest truncate">••••••••••••••••••••••••••••••••••••</div>
+          <button onclick="toggleKey()" id="btn-toggle-key" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">👁 Show</button>
+          <button onclick="copyKey()" class="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-xs font-semibold text-white">📋 Copy</button>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="card rounded-2xl p-6">
+          <h3 class="font-bold text-white text-sm mb-3">Quick cURL Test</h3>
+          <pre id="quick-curl" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-emerald-300 overflow-x-auto"></pre>
+        </div>
+        <div class="card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="font-bold text-white text-sm mb-2">Interactive API Explorer</h3>
+            <p class="text-xs text-slate-400 leading-relaxed">Browse all 130+ endpoints, variables, accepted formats, and multi-language code snippets on our dedicated API Portal.</p>
+          </div>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <a href="https://api.astroallapi.com" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 text-xs font-bold text-white">Open api.astroallapi.com →</a>
+            <a href="/api-explorer" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">Local Preview</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: API USAGE & LOGS -->
+    <section id="tab-usage" class="acc-pane hidden space-y-6">
+      <div class="card rounded-2xl p-6">
+        <h3 class="font-bold text-white text-base mb-4">Top Endpoints Used</h3>
+        <div id="top-endpoints-box" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"></div>
+      </div>
+
+      <div class="card rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+          <h3 class="font-bold text-white text-base">Recent API Call Telemetry (Last 50)</h3>
+          <button onclick="loadSummary()" class="text-xs text-orange-400 hover:underline font-semibold">↻ Refresh</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/90 text-slate-400 uppercase">
+              <tr>
+                <th class="py-3 px-4">Time</th>
+                <th class="py-3 px-4">Endpoint</th>
+                <th class="py-3 px-4">Lang</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4">Latency</th>
+                <th class="py-3 px-4">Credits</th>
+              </tr>
+            </thead>
+            <tbody id="usage-tbody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: RECHARGE & PLANS -->
+    <section id="tab-recharge" class="acc-pane hidden space-y-8">
+      <div>
+        <h2 class="text-lg font-bold text-white mb-1">Instant Prepaid Credit Top-Up</h2>
+        <p class="text-xs text-slate-400 mb-4">Credits are added immediately to your wallet and generate a GST invoice.</p>
+        <div id="packs-grid" class="grid sm:grid-cols-3 gap-5"></div>
+
+        <div class="mt-5 card rounded-2xl p-5 flex flex-wrap items-end gap-4">
+          <div class="flex-1 min-w-[200px]">
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Custom Recharge Amount (INR · Min ₹100)</label>
+            <input type="number" id="custom-amt" min="100" value="500" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-orange-500 focus:outline-none">
+          </div>
+          <button onclick="rechargeCustom()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 text-xs font-bold text-white shadow-md">
+            Add Custom Credits →
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="text-lg font-bold text-white mb-1">Switch or Upgrade Monthly Plan</h2>
+        <p class="text-xs text-slate-400 mb-4">Includes 30-day quota boost + bundled credits.</p>
+        <div id="plans-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ACCOUNT LEDGER -->
+    <section id="tab-ledger" class="acc-pane hidden">
+      <div class="card rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-white text-base">Credit Wallet Ledger</h3>
+            <p class="text-xs text-slate-400">Complete transaction history of sign-up bonuses, wallet top-ups, and plan activations.</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/90 text-slate-400 uppercase">
+              <tr>
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Reference</th>
+                <th class="py-3 px-4">Category</th>
+                <th class="py-3 px-4">Description</th>
+                <th class="py-3 px-4">Credits</th>
+                <th class="py-3 px-4">Balance After</th>
+              </tr>
+            </thead>
+            <tbody id="ledger-tbody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: INVOICES -->
+    <section id="tab-invoices" class="acc-pane hidden">
+      <div class="card rounded-2xl overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-800">
+          <h3 class="font-bold text-white text-base">Tax Invoices (GST)</h3>
+          <p class="text-xs text-slate-400">Download or print itemized invoices for every recharge and plan purchase.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/90 text-slate-400 uppercase">
+              <tr>
+                <th class="py-3 px-4">Invoice #</th>
+                <th class="py-3 px-4">Date</th>
+                <th class="py-3 px-4">Item</th>
+                <th class="py-3 px-4">Subtotal</th>
+                <th class="py-3 px-4">GST (18%)</th>
+                <th class="py-3 px-4">Total Paid</th>
+                <th class="py-3 px-4">Action</th>
+              </tr>
+            </thead>
+            <tbody id="invoices-tbody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: LIVE API TESTER -->
+    <section id="tab-tester" class="acc-pane hidden">
+      <div class="card rounded-2xl overflow-hidden grid lg:grid-cols-2">
+        <div class="p-6 border-b lg:border-b-0 lg:border-r border-slate-800 space-y-4">
+          <h3 class="font-bold text-white text-base">🧪 Test Live Endpoint</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1.5">Endpoint</label>
+            <select id="ep-select" onchange="onEpChange()" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-white focus:border-orange-500 focus:outline-none"></select>
+          </div>
+          <div id="ep-params" class="grid sm:grid-cols-2 gap-3 max-h-72 overflow-y-auto pr-1"></div>
+          <div id="ep-url-preview" class="p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-slate-400 break-all">Select an endpoint</div>
+          <button onclick="runLiveCall()" id="btn-run-api" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 text-xs font-bold text-white">▶ Send Live Request</button>
+        </div>
+        <div class="p-6 bg-[#050810] flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-slate-300">Live Response</span>
+            <span id="tester-status" class="hidden text-[11px] font-mono px-2.5 py-0.5 rounded-full"></span>
+          </div>
+          <pre id="tester-output" class="flex-1 p-4 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-slate-200 overflow-auto max-h-[460px] whitespace-pre-wrap">Run a request to inspect live output.</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: BILLING PROFILE -->
+    <section id="tab-profile" class="acc-pane hidden">
+      <div class="card rounded-2xl p-6 max-w-2xl">
+        <h3 class="font-bold text-white text-base mb-1">Developer &amp; GST Billing Details</h3>
+        <p class="text-xs text-slate-400 mb-5">Appears on all future invoices generated for your account.</p>
+        <form onsubmit="saveProfile(event)" class="space-y-4 text-xs">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase mb-1">Full Name</label>
+              <input type="text" id="prof-name" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase mb-1">Billing Email</label>
+              <input type="email" id="prof-email" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white">
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase mb-1">Company / App Name</label>
+              <input type="text" id="prof-company" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase mb-1">GSTIN (Optional)</label>
+              <input type="text" id="prof-gstin" placeholder="22AAAAA0000A1Z5" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white uppercase">
+            </div>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-400 uppercase mb-1">Billing Address</label>
+            <textarea id="prof-addr" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white"></textarea>
+          </div>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 font-bold text-white">Save Profile →</button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+<script>
+  let SUMMARY = null;
+  let USER_KEY = '';
+  let keyShown = false;
+  let CATALOG = [];
+  let SELECTED_EP = null;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 2500);
+  }
+
+  function openTab(name, btn) {
+    document.querySelectorAll('.acc-pane').forEach(p => p.classList.add('hidden'));
+    document.getElementById('tab-' + name).classList.remove('hidden');
+    document.querySelectorAll('.acc-tab').forEach(b => {
+      b.className = 'acc-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0';
+    });
+    if (btn) btn.className = 'acc-tab px-4 py-2 rounded-xl bg-orange-500 text-white shrink-0';
+  }
+
+  async function loadSummary() {
+    const res = await fetch('/api/accounts/summary');
+    if (res.status === 401) {
+      window.location.href = '/login';
+      return;
+    }
+    const json = await res.json();
+    SUMMARY = json.response;
+    const u = SUMMARY.user;
+    USER_KEY = u.api_key;
+    localStorage.setItem('astro_api_key', USER_KEY);
+    localStorage.setItem('astro_user_id', u.id);
+
+    document.getElementById('hdr-identity').textContent = u.display_identity;
+    document.getElementById('kpi-credits').textContent = SUMMARY.stats.credit_balance.toLocaleString() + ' cr';
+    document.getElementById('kpi-spent').textContent = SUMMARY.stats.total_credits_spent.toLocaleString() + ' credits spent';
+    document.getElementById('kpi-plan').textContent = SUMMARY.plan.name;
+    document.getElementById('kpi-plan-exp').textContent = u.plan_expires_at ? ('Valid till ' + u.plan_expires_at) : SUMMARY.plan.rate_limit;
+    document.getElementById('kpi-calls').textContent = `${SUMMARY.stats.today_calls} / ${SUMMARY.stats.total_calls}`;
+    document.getElementById('kpi-quota').textContent = `Monthly quota: ${SUMMARY.stats.monthly_quota.toLocaleString()}`;
+
+    if (keyShown) document.getElementById('key-text').textContent = USER_KEY;
+    document.getElementById('quick-curl').textContent =
+      `curl -s "https://api.astroallapi.com/v3-json/panchang/panchang?dob=25/12/1995&tob=12:00&lat=28.6139&lon=77.2090&tz=5.5&lang=en&api_key=${USER_KEY}"`;
+
+    // Profile fields
+    document.getElementById('prof-name').value = u.name || '';
+    document.getElementById('prof-email').value = u.email || '';
+    document.getElementById('prof-company').value = u.company_name || '';
+    document.getElementById('prof-gstin').value = u.gstin || '';
+    document.getElementById('prof-addr').value = u.billing_address || '';
+
+    renderUsage();
+    renderRecharge();
+    renderLedger();
+    renderInvoices();
+    updateUrlPreview();
+  }
+
+  function renderUsage() {
+    const topBox = document.getElementById('top-endpoints-box');
+    const tops = SUMMARY.top_endpoints || [];
+    topBox.innerHTML = tops.length ? tops.map(t => `
+      <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between">
+        <div class="truncate pr-2">
+          <div class="font-mono text-white truncate">${t.endpoint}</div>
+          <div class="text-slate-500 mt-0.5">${t.avg_ms || 0} ms avg · ${t.credits} cr</div>
+        </div>
+        <span class="px-2 py-0.5 rounded bg-orange-500/15 text-orange-300 font-bold">${t.hits}</span>
+      </div>
+    `).join('') : '<div class="text-slate-500 col-span-3">No API requests logged yet. Run a request in the Live API Tester tab!</div>';
+
+    const tbody = document.getElementById('usage-tbody');
+    const logs = SUMMARY.usage_logs || [];
+    tbody.innerHTML = logs.length ? logs.map(l => `
+      <tr>
+        <td class="py-2.5 px-4 font-mono text-slate-400">${l.created_at.replace('T',' ').slice(0,19)}</td>
+        <td class="py-2.5 px-4 font-mono text-white">${l.endpoint}</td>
+        <td class="py-2.5 px-4 font-mono">${l.lang}</td>
+        <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${l.status_code < 400 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${l.status_code}</span></td>
+        <td class="py-2.5 px-4 font-mono">${l.latency_ms} ms</td>
+        <td class="py-2.5 px-4 font-bold text-amber-300">-${l.credits_used}</td>
+      </tr>
+    `).join('') : '<tr><td colspan="6" class="py-8 text-center text-slate-500">No requests recorded yet.</td></tr>';
+  }
+
+  function renderRecharge() {
+    document.getElementById('packs-grid').innerHTML = SUMMARY.recharge_packs.map(p => `
+      <div class="card rounded-2xl p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex justify-between items-center">
+            <span class="font-bold text-white text-sm">${p.label}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">${p.bonus}</span>
+          </div>
+          <div class="mt-3 text-2xl font-extrabold text-white">₹${p.amount_inr.toLocaleString()}</div>
+          <div class="text-xs text-orange-400 font-semibold mt-1">+${p.credits.toLocaleString()} Credits</div>
+        </div>
+        <button onclick="doRecharge({pack_id:'${p.id}'})" class="mt-4 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-orange-500 text-xs font-bold text-white transition">
+          Recharge ₹${p.amount_inr} →
+        </button>
+      </div>
+    `).join('');
+
+    document.getElementById('plans-grid').innerHTML = SUMMARY.plans_catalog.map(pl => {
+      const isCurrent = SUMMARY.user.plan_id === pl.id;
+      return `
+        <div class="card rounded-2xl p-5 flex flex-col justify-between ${isCurrent ? 'border-orange-500/70' : ''}">
+          <div>
+            <h4 class="font-bold text-white text-sm">${pl.name}</h4>
+            <div class="mt-2 text-2xl font-extrabold text-white">₹${pl.price_inr.toLocaleString()}<span class="text-xs text-slate-400 font-normal">/mo</span></div>
+            <div class="text-xs text-emerald-400 font-semibold mt-1">${pl.credits.toLocaleString()} Credits</div>
+          </div>
+          ${pl.price_inr === 0
+            ? `<div class="mt-4 text-center py-2 rounded-xl bg-slate-900 text-[11px] text-slate-400">${isCurrent ? 'Current Free Tier' : 'Base Tier'}</div>`
+            : `<button onclick="doRecharge({plan_id:'${pl.id}'})" class="mt-4 w-full py-2.5 rounded-xl ${isCurrent ? 'bg-emerald-600' : 'bg-gradient-to-r from-orange-500 to-amber-600'} text-xs font-bold text-white transition">${isCurrent ? 'Renew Plan (+Credits)' : 'Activate Plan →'}</button>`
+          }
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderLedger() {
+    const tbody = document.getElementById('ledger-tbody');
+    const rows = SUMMARY.ledger || [];
+    tbody.innerHTML = rows.length ? rows.map(r => `
+      <tr>
+        <td class="py-3 px-4 font-mono text-slate-400">${r.created_at.replace('T',' ').slice(0,19)}</td>
+        <td class="py-3 px-4 font-mono text-xs text-indigo-300">${r.reference_id || '—'}</td>
+        <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-bold">${r.category}</span></td>
+        <td class="py-3 px-4 text-white">${r.description}</td>
+        <td class="py-3 px-4 font-bold ${r.entry_type === 'CREDIT' ? 'text-emerald-400' : 'text-rose-400'}">${r.entry_type === 'CREDIT' ? '+' : '-'}${r.amount.toLocaleString()}</td>
+        <td class="py-3 px-4 font-mono text-white">${r.balance_after.toLocaleString()}</td>
+      </tr>
+    `).join('') : '<tr><td colspan="6" class="py-8 text-center text-slate-500">No ledger entries yet.</td></tr>';
+  }
+
+  function renderInvoices() {
+    const tbody = document.getElementById('invoices-tbody');
+    const invs = SUMMARY.invoices || [];
+    tbody.innerHTML = invs.length ? invs.map(i => `
+      <tr>
+        <td class="py-3 px-4 font-mono font-bold text-orange-300">${i.invoice_number}</td>
+        <td class="py-3 px-4 font-mono text-slate-400">${i.created_at.slice(0,10)}</td>
+        <td class="py-3 px-4 text-white">${i.item_title}</td>
+        <td class="py-3 px-4 font-mono">₹${i.subtotal.toFixed(2)}</td>
+        <td class="py-3 px-4 font-mono">₹${i.tax_amount.toFixed(2)}</td>
+        <td class="py-3 px-4 font-bold text-emerald-400">₹${i.total_amount.toFixed(2)}</td>
+        <td class="py-3 px-4">
+          <a href="/accounts/invoice/${i.id}" target="_blank" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">View / Print ↗</a>
+        </td>
+      </tr>
+    `).join('') : '<tr><td colspan="7" class="py-8 text-center text-slate-500">No invoices yet. Recharge or subscribe to generate your first GST invoice.</td></tr>';
+  }
+
+  async function doRecharge(payload) {
+    const res = await fetch('/api/accounts/recharge', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const d = await res.json();
+    if (res.ok) {
+      showToast(`Recharged! Invoice ${d.response.invoice.invoice_number} created.`);
+      await loadSummary();
+    } else {
+      alert(d.detail?.error || 'Recharge failed');
+    }
+  }
+
+  function rechargeCustom() {
+    const amt = parseFloat(document.getElementById('custom-amt').value || '0');
+    if (amt < 100) { alert('Minimum custom recharge is ₹100'); return; }
+    doRecharge({custom_amount_inr: amt});
+  }
+
+  function toggleKey() {
+    keyShown = !keyShown;
+    const el = document.getElementById('key-text');
+    const btn = document.getElementById('btn-toggle-key');
+    if (keyShown) {
+      el.textContent = USER_KEY;
+      el.classList.remove('tracking-widest', 'text-slate-400');
+      el.classList.add('text-emerald-400');
+      btn.textContent = '🙈 Hide';
+    } else {
+      el.textContent = '••••••••••••••••••••••••••••••••••••';
+      el.classList.add('tracking-widest', 'text-slate-400');
+      el.classList.remove('text-emerald-400');
+      btn.textContent = '👁 Show';
+    }
+  }
+
+  function copyKey() {
+    navigator.clipboard.writeText(USER_KEY).then(() => showToast('Secret API key copied!'));
+  }
+
+  async function regenerateKey() {
+    if (!confirm('Regenerate your API key? Any app using your old key will stop working immediately.')) return;
+    const res = await fetch('/api/accounts/regenerate-key', {method: 'POST'});
+    if (res.ok) {
+      showToast('New API key issued!');
+      await loadSummary();
+    }
+  }
+
+  async function saveProfile(e) {
+    e.preventDefault();
+    const res = await fetch('/api/accounts/profile', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        name: document.getElementById('prof-name').value,
+        email: document.getElementById('prof-email').value,
+        company_name: document.getElementById('prof-company').value,
+        gstin: document.getElementById('prof-gstin').value,
+        billing_address: document.getElementById('prof-addr').value,
+      })
+    });
+    if (res.ok) {
+      showToast('Billing profile updated!');
+      await loadSummary();
+    }
+  }
+
+  async function performLogout() {
+    if (!confirm('Log out now? Your secret API key will be deactivated until you log back in.')) return;
+    await fetch('/api/auth/logout', {method: 'POST'});
+    localStorage.removeItem('astro_api_key');
+    localStorage.removeItem('astro_user_id');
+    window.location.href = '/login?msg=logged_out';
+  }
+
+  // Tester
+  async function loadCatalog() {
+    const res = await fetch('/api/portal-catalog');
+    const data = await res.json();
+    CATALOG = data.endpoints || [];
+    const sel = document.getElementById('ep-select');
+    sel.innerHTML = '';
+    const groups = {};
+    CATALOG.forEach(ep => {
+      const cat = ep.category || 'General';
+      (groups[cat] = groups[cat] || []).push(ep);
+    });
+    Object.entries(groups).forEach(([cat, eps]) => {
+      const og = document.createElement('optgroup');
+      og.label = cat;
+      eps.forEach(ep => {
+        const opt = document.createElement('option');
+        opt.value = ep.path;
+        opt.textContent = `${ep.method} ${ep.name || ep.path}`;
+        opt.dataset.ep = JSON.stringify(ep);
+        og.appendChild(opt);
+      });
+      sel.appendChild(og);
+    });
+    onEpChange();
+  }
+
+  function onEpChange() {
+    const sel = document.getElementById('ep-select');
+    const opt = sel.options[sel.selectedIndex];
+    if (!opt || !opt.dataset.ep) return;
+    SELECTED_EP = JSON.parse(opt.dataset.ep);
+    const wrap = document.getElementById('ep-params');
+    const params = (SELECTED_EP.params || []).filter(p => p.name !== 'api_key');
+    wrap.innerHTML = params.map(p => `
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-400 uppercase mb-1">${p.name}</label>
+        <input type="text" id="tparam-${p.name}" value="${p.default ?? ''}" oninput="updateUrlPreview()" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs text-white font-mono">
+      </div>
+    `).join('') || '<div class="text-xs text-slate-500 col-span-2">No parameters required.</div>';
+    updateUrlPreview();
+  }
+
+  function buildTestUrl() {
+    if (!SELECTED_EP) return '';
+    const qs = new URLSearchParams();
+    (SELECTED_EP.params || []).filter(p => p.name !== 'api_key').forEach(p => {
+      const el = document.getElementById('tparam-' + p.name);
+      if (el && el.value.trim()) qs.append(p.name, el.value.trim());
+    });
+    qs.append('api_key', USER_KEY);
+    return `/v3-json${SELECTED_EP.path}?${qs.toString()}`;
+  }
+
+  function updateUrlPreview() {
+    const u = buildTestUrl();
+    if (u) document.getElementById('ep-url-preview').textContent = 'GET ' + u;
+  }
+
+  async function runLiveCall() {
+    const url = buildTestUrl();
+    if (!url) return;
+    const btn = document.getElementById('btn-run-api');
+    const st = document.getElementById('tester-status');
+    const out = document.getElementById('tester-output');
+    btn.disabled = true; btn.textContent = 'Running...';
+    const t0 = performance.now();
+    try {
+      const res = await fetch(url);
+      const ms = Math.round(performance.now() - t0);
+      const txt = await res.text();
+      st.classList.remove('hidden');
+      st.className = `text-[11px] font-mono px-2.5 py-0.5 rounded-full ${res.ok ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}`;
+      st.textContent = `${res.status} · ${ms} ms`;
+      try { out.textContent = JSON.stringify(JSON.parse(txt), null, 2); } catch { out.textContent = txt; }
+      await loadSummary();
+    } catch (e) {
+      out.textContent = 'Error: ' + e.message;
+    } finally {
+      btn.disabled = false; btn.textContent = '▶ Send Live Request';
+    }
+  }
+
+  loadSummary().then(loadCatalog);
+</script>
+</body>
+</html>

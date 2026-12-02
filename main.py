@@ -1,31 +1,47 @@
 import json
 import os
+import time
 import uvicorn
 from typing import Optional
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse, JSONResponse, Response, RedirectResponse
+from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
+
 from api.v1.router import router as v1_router
-from api.v1.auth_router import router as auth_router
+from api.v1.auth_router import router as auth_router, SESSION_COOKIE, _clear_session_cookie, _set_session_cookie
 from core.portal_catalog import PORTAL_DATA
 from core.portal_builder import build_full_portal_catalog
 from core.translator import translate_payload
-from core.auth_db import init_db, get_user_by_id, logout_user
-
-# Initialize user authentication database on startup
-init_db()
-
-app = FastAPI(
-    title="MeraRashifal Universal In-House Vedic Astrology API",
-    description="High-performance, standalone, platform-agnostic astronomical & Vedic calculation engine powered by Swiss Ephemeris and NASA JPL DE431 data.",
-    version="1.0.0",
-    docs_url="/docs",
-    redoc_url="/redoc"
+from core.auth_db import (
+    init_db,
+    PLANS_CATALOG,
+    RECHARGE_PACKS,
+    get_user_by_id,
+    get_user_by_session,
+    delete_session,
+    logout_user,
+    log_api_usage_and_deduct,
+    get_invoice_by_id,
 )
 
-# Enable CORS for universal cross-platform access (Web, Flutter Mobile, Laravel, React)
+# Initialize database schema on startup
+init_db()
+
+BASE_DIR = os.path.dirname(__file__)
+templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
+
+app = FastAPI(
+    title="AstroAllAPI — Universal Vedic, Western & Tarot Astrology API",
+    description="High-performance, standalone astronomical & astrological calculation engine powered by Swiss Ephemeris 2.10 and NASA JPL DE431 data.",
+    version="1.0.0",
+    docs_url="/docs",
+    redoc_url="/redoc",
+)
+
+# Enable CORS across astroallapi.com, api.astroallapi.com, and external client apps
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -35,19 +51,68 @@ app.add_middleware(
 )
 
 
+def _current_session_user(request: Request) -> Optional[dict]:
+    token = request.cookies.get(SESSION_COOKIE)
+    return get_user_by_session(token) if token else None
+
+
+def _page_ctx(request: Request, active_page: str, **extra) -> dict:
+    return {
+        "request": request,
+        "active_page": active_page,
+        "current_user": _current_session_user(request),
+        **extra,
+    }
+
+
 @app.middleware("http")
-async def i18n_translation_middleware(request: Request, call_next):
+async def metering_and_i18n_middleware(request: Request, call_next):
+    t0 = time.perf_counter()
     response = await call_next(request)
+    latency_ms = max(1, int((time.perf_counter() - t0) * 1000))
+
+    path = request.url.path
     lang = (request.query_params.get("lang") or "en").lower().strip()
+
+    # 1. Usage metering & credit deduction for authenticated API key calls
+    api_user_id = getattr(request.state, "api_user_id", None)
+    api_key = getattr(request.state, "api_key", None)
+    if api_user_id and api_key:
+        credits_used = 5.0 if ("/pdf/" in path or "ai-12-month-prediction" in path) else 1.0
+        client_ip = (request.headers.get("x-real-ip") or (request.client.host if request.client else ""))[:64]
+        await run_in_threadpool(
+            log_api_usage_and_deduct,
+            api_user_id,
+            api_key,
+            path,
+            request.method,
+            response.status_code,
+            latency_ms,
+            credits_used,
+            lang or "en",
+            client_ip,
+        )
+
+    # 2. Skip translation for English or non-API frontend/auth/static routes
     if lang in ("", "en", "english"):
         return response
 
-    path = request.url.path
     skip_exact = {
-        "/", "/api", "/portal", "/developer", "/docs/portal", "/docs", 
-        "/redoc", "/openapi.json", "/api/portal-catalog", "/health", "/login", "/logout"
+        "/", "/api", "/api-explorer", "/portal", "/developer", "/docs/portal",
+        "/docs", "/redoc", "/openapi.json", "/api/portal-catalog", "/health",
+        "/login", "/logout", "/accounts", "/products", "/pricing", "/about",
+        "/team", "/contact", "/terms", "/tnc", "/privacy", "/privacy-policy",
     }
-    if path in skip_exact or path.startswith("/reports") or path.startswith("/static/") or path.startswith("/account/") or path.startswith("/api/auth/"):
+    if (
+        path in skip_exact
+        or path.startswith("/reports")
+        or path.startswith("/static/")
+        or path.startswith("/account/")
+        or path.startswith("/accounts/")
+        or path.startswith("/api/auth/")
+        or path.startswith("/api/accounts/")
+        or path == "/api/contact"
+    ):
         return response
 
     content_type = response.headers.get("content-type", "")
@@ -72,76 +137,154 @@ async def i18n_translation_middleware(request: Request, call_next):
         return Response(content=body_bytes, status_code=response.status_code, headers=new_headers, media_type=content_type)
 
 
-reports_dir = os.path.join(os.path.dirname(__file__), "static", "reports")
+# ─── Static Mounts ────────────────────────────────────────────────────────────
+reports_dir = os.path.join(BASE_DIR, "static", "reports")
 os.makedirs(reports_dir, exist_ok=True)
 app.mount("/reports", StaticFiles(directory=reports_dir), name="reports")
 
-tarot_dir = os.path.join(os.path.dirname(__file__), "static", "tarot")
+tarot_dir = os.path.join(BASE_DIR, "static", "tarot")
 os.makedirs(tarot_dir, exist_ok=True)
 app.mount("/static/tarot", StaticFiles(directory=tarot_dir), name="tarot_images")
 
 _CACHED_CATALOG = None
 
 
-# ─── Auth Router ─────────────────────────────────────────────────────────────
+# ─── Auth & Accounts API Router ───────────────────────────────────────────────
 app.include_router(auth_router)
 
 
-# ─── Public API Showcase Portal (Static answers, parameters & structure) ─────
+# ─── Root Route: Host-aware (api.astroallapi.com -> Explorer, main -> SaaS) ──
+@app.get("/", response_class=HTMLResponse, tags=["Website"])
+def root_router(request: Request):
+    host = (request.headers.get("host") or "").split(":")[0].lower()
+    if host.startswith("api."):
+        with open(os.path.join(BASE_DIR, "templates", "portal.html"), "r", encoding="utf-8") as f:
+            return HTMLResponse(content=f.read())
+    return templates.TemplateResponse(
+        request,
+        "site_home.html",
+        _page_ctx(request, "home", plans=list(PLANS_CATALOG.values())),
+    )
+
+
+# ─── Public SaaS Website Pages (astroallapi.com) ──────────────────────────────
+@app.get("/products", response_class=HTMLResponse, tags=["Website"])
+def products_page(request: Request):
+    return templates.TemplateResponse(request, "site_products.html", _page_ctx(request, "products"))
+
+
+@app.get("/pricing", response_class=HTMLResponse, tags=["Website"])
+def pricing_page(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "site_pricing.html",
+        _page_ctx(request, "pricing", plans=list(PLANS_CATALOG.values()), packs=RECHARGE_PACKS),
+    )
+
+
+@app.get("/about", response_class=HTMLResponse, tags=["Website"])
+def about_page(request: Request):
+    return templates.TemplateResponse(request, "site_about.html", _page_ctx(request, "about"))
+
+
+@app.get("/team", response_class=HTMLResponse, tags=["Website"])
+def team_page(request: Request):
+    return templates.TemplateResponse(request, "site_team.html", _page_ctx(request, "team"))
+
+
+@app.get("/contact", response_class=HTMLResponse, tags=["Website"])
+def contact_page(request: Request):
+    return templates.TemplateResponse(request, "site_contact.html", _page_ctx(request, "contact"))
+
+
+@app.get("/terms", response_class=HTMLResponse, tags=["Website"])
+@app.get("/tnc", response_class=HTMLResponse, include_in_schema=False)
+def terms_page(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "site_legal.html",
+        _page_ctx(request, "terms", page_title="Terms & Conditions", legal_type="terms"),
+    )
+
+
+@app.get("/privacy", response_class=HTMLResponse, tags=["Website"])
+@app.get("/privacy-policy", response_class=HTMLResponse, include_in_schema=False)
+def privacy_page(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "site_legal.html",
+        _page_ctx(request, "privacy", page_title="Privacy Policy", legal_type="privacy"),
+    )
+
+
+# ─── Postman-Style API Explorer (api.astroallapi.com + preview fallbacks) ────
 @app.get("/api", response_class=HTMLResponse, tags=["Documentation"])
-@app.get("/", response_class=HTMLResponse, tags=["Documentation"])
+@app.get("/api-explorer", response_class=HTMLResponse, tags=["Documentation"])
 @app.get("/portal", response_class=HTMLResponse, tags=["Documentation"])
 @app.get("/developer", response_class=HTMLResponse, include_in_schema=False)
 @app.get("/docs/portal", response_class=HTMLResponse, include_in_schema=False)
 def get_developer_portal():
-    template_path = os.path.join(os.path.dirname(__file__), "templates", "portal.html")
-    with open(template_path, "r", encoding="utf-8") as f:
+    with open(os.path.join(BASE_DIR, "templates", "portal.html"), "r", encoding="utf-8") as f:
         return f.read()
 
 
-# ─── Mobile OTP Login & Registration ─────────────────────────────────────────
-@app.get("/login", response_class=HTMLResponse, tags=["Authentication"])
-def get_login_page():
-    template_path = os.path.join(os.path.dirname(__file__), "templates", "login.html")
-    with open(template_path, "r", encoding="utf-8") as f:
+# ─── Login / Logout / Accounts Portal ─────────────────────────────────────────
+@app.get("/login", response_class=HTMLResponse, tags=["Authentication & Accounts"])
+def get_login_page(request: Request):
+    if _current_session_user(request):
+        return RedirectResponse(url="/accounts", status_code=303)
+    with open(os.path.join(BASE_DIR, "templates", "login.html"), "r", encoding="utf-8") as f:
         return f.read()
 
 
-# ─── Logout Endpoint ─────────────────────────────────────────────────────────
-@app.get("/logout", tags=["Authentication"])
-def logout_page(user_id: Optional[str] = None):
+@app.get("/logout", tags=["Authentication & Accounts"])
+def logout_page(request: Request, user_id: Optional[str] = None):
+    token = request.cookies.get(SESSION_COOKIE)
+    if token:
+        sess_user = get_user_by_session(token)
+        if sess_user:
+            logout_user(sess_user["id"])
+        delete_session(token)
     if user_id:
         logout_user(user_id)
-    return RedirectResponse(url="/login?msg=logged_out", status_code=303)
+    resp = RedirectResponse(url="/login?msg=logged_out", status_code=303)
+    _clear_session_cookie(resp, request)
+    return resp
 
 
-# ─── User Dashboard & Live API Tester with Secret Key ────────────────────────
-@app.get("/account/{user_id}", response_class=HTMLResponse, tags=["Authentication"])
-def get_account_page(user_id: str):
-    user = get_user_by_id(user_id)
+@app.get("/accounts", response_class=HTMLResponse, tags=["Authentication & Accounts"])
+def get_accounts_page(request: Request):
+    user = _current_session_user(request)
     if not user:
-        return HTMLResponse(
-            content="""<!DOCTYPE html><html><body style="background:#0b0f19;color:#f8fafc;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;">
-            <div style="text-align:center;"><h2>User Not Found</h2><p style="color:#94a3b8;margin:12px 0 24px;">No account registered with this ID.</p><a href="/login" style="background:#6366f1;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:600;">Go to Login</a></div></body></html>""",
-            status_code=404
-        )
-    
-    # If user has logged out, redirect them to login page
-    if not user.get("is_active"):
+        return RedirectResponse(url="/login", status_code=303)
+    with open(os.path.join(BASE_DIR, "templates", "accounts.html"), "r", encoding="utf-8") as f:
+        return f.read()
+
+
+@app.get("/accounts/invoice/{invoice_id}", response_class=HTMLResponse, tags=["Authentication & Accounts"])
+def view_invoice_page(invoice_id: str, request: Request):
+    user = _current_session_user(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=303)
+    bundle = get_invoice_by_id(invoice_id)
+    if not bundle or bundle["invoice"]["user_id"] != user["id"]:
+        return HTMLResponse(content="<h1>Invoice not found</h1>", status_code=404)
+    return templates.TemplateResponse(
+        request,
+        "invoice.html",
+        {"invoice": bundle["invoice"], "user": bundle["user"]},
+    )
+
+
+@app.get("/account/{user_id}", response_class=HTMLResponse, include_in_schema=False)
+def legacy_account_redirect(user_id: str, request: Request):
+    user = get_user_by_id(user_id)
+    if not user or not user.get("is_active"):
         return RedirectResponse(url="/login?msg=logged_out", status_code=303)
-
-    template_path = os.path.join(os.path.dirname(__file__), "templates", "account.html")
-    with open(template_path, "r", encoding="utf-8") as f:
-        html = f.read()
-
-    # Dynamic server-side interpolation of user data
-    created_str = (user.get("created_at") or "")[:10]
-    html = html.replace("__USER_ID__", user["id"])
-    html = html.replace("__USER_MOBILE__", user["mobile"])
-    html = html.replace("__USER_API_KEY__", user["api_key"])
-    html = html.replace("__USER_CREATED__", created_str or "Today")
-    html = html.replace("__USER_REQUESTS__", str(user.get("request_count", 0)))
-    return html
+    resp = RedirectResponse(url="/accounts", status_code=303)
+    if not _current_session_user(request):
+        _set_session_cookie(resp, request, user["id"])
+    return resp
 
 
 # ─── API Catalog Endpoint ────────────────────────────────────────────────────
@@ -166,7 +309,7 @@ def health_check():
         "status": "online",
         "engine": "Swiss Ephemeris 2.10 (NASA JPL)",
         "ayanamsha": "Lahiri (Chitra Paksha)",
-        "mode": "standalone_microservice"
+        "mode": "standalone_microservice",
     }
 
 

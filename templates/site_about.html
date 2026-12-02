@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}About Us — AstroAllAPI{% endblock %}
+
+{% block content %}
+<section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+  <span class="text-xs font-bold uppercase tracking-wider text-orange-400">About AstroAllAPI</span>
+  <h1 class="mt-3 text-3xl sm:text-5xl font-extrabold text-white tracking-tight">Astronomical Precision Built for Builders</h1>
+  <p class="mt-5 text-base text-slate-300 leading-relaxed">
+    AstroAllAPI was engineered to solve a fundamental bottleneck for astrology startups, matrimony portals, and mobile app developers: unreliable third-party rate limits, inconsistent schemas, and expensive per-call markups.
+  </p>
+
+  <div class="mt-12 grid md:grid-cols-3 gap-6">
+    <div class="card-surface rounded-2xl p-6">
+      <div class="text-2xl font-extrabold text-orange-400">DE431</div>
+      <h3 class="mt-2 font-bold text-white">NASA JPL Ephemeris</h3>
+      <p class="mt-2 text-xs text-slate-400 leading-relaxed">Every planetary longitude, Nakshatra Pada, Ayanamsha (Lahiri Chitra Paksha), and Dasha balance is calculated natively via Swiss Ephemeris 2.10.</p>
+    </div>
+    <div class="card-surface rounded-2xl p-6">
+      <div class="text-2xl font-extrabold text-emerald-400">100%</div>
+      <h3 class="mt-2 font-bold text-white">In-House Ownership</h3>
+      <p class="mt-2 text-xs text-slate-400 leading-relaxed">Zero upstream proxy dependencies. Our engines run on dedicated high-speed FastAPI workers with persistent SQLite translation &amp; forecast caching.</p>
+    </div>
+    <div class="card-surface rounded-2xl p-6">
+      <div class="text-2xl font-extrabold text-purple-400">16</div>
+      <h3 class="mt-2 font-bold text-white">Regional &amp; Global Languages</h3>
+      <p class="mt-2 text-xs text-slate-400 leading-relaxed">Deliver authentic localized horoscopes in Hindi, Tamil, Telugu, Malayalam, Marathi, Gujarati, Bengali, Kannada, Punjabi, and major world languages.</p>
+    </div>
+  </div>
+
+  <div class="mt-12 card-surface rounded-2xl p-8">
+    <h2 class="text-xl font-bold text-white">Why Developers Switch to AstroAllAPI</h2>
+    <div class="mt-4 grid sm:grid-cols-2 gap-4 text-sm text-slate-300">
+      <div class="flex items-start gap-2.5"><span class="text-orange-400 font-bold">→</span><span>Drop-in <code class="text-orange-300">/v3-json</code> schema compatibility for existing WordPress, Laravel, Flutter &amp; React apps.</span></div>
+      <div class="flex items-start gap-2.5"><span class="text-orange-400 font-bold">→</span><span>Real-time usage metering, transparent wallet ledger, and downloadable GST invoices.</span></div>
+      <div class="flex items-start gap-2.5"><span class="text-orange-400 font-bold">→</span><span>Consistent 4-decimal rounding, verified combustion orbs, and individualized per-chart Dashas.</span></div>
+      <div class="flex items-start gap-2.5"><span class="text-orange-400 font-bold">→</span><span>Unified access to Vedic, Western, Panchang, Tarot (with 78 hosted images), Numerology &amp; PDFs.</span></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

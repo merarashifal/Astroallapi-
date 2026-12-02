@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — AstroAllAPI{% endblock %}
+
+{% block content %}
+<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+  <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Legal Documentation</span>
+  <h1 class="mt-3 text-3xl sm:text-4xl font-extrabold text-white tracking-tight">{{ page_title }}</h1>
+  <p class="mt-2 text-xs text-slate-400">Effective Date: December 2026 · AstroAllAPI Platform</p>
+
+  <div class="mt-8 card-surface rounded-2xl p-8 space-y-6 text-sm text-slate-300 leading-relaxed">
+    {% if legal_type == 'terms' %}
+      <div>
+        <h2 class="text-lg font-bold text-white mb-2">1. Acceptance of Terms</h2>
+        <p>By accessing <strong>astroallapi.com</strong>, <strong>api.astroallapi.com</strong>, or authenticating via an AstroAllAPI secret key, you agree to these Terms &amp; Conditions and our Privacy Policy.</p>
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-white mb-2">2. API Keys &amp; Account Security</h2>
+        <p>Your secret API key (<code class="text-orange-300">ask_...</code>) is strictly confidential and tied to your active developer account. Keys remain active while signed in and are deactivated upon explicit logout. Automated credential sharing or reselling raw API access without an Enterprise agreement is prohibited.</p>
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-white mb-2">3. Billing, Credits &amp; Refunds</h2>
+        <p>Standard JSON API calls consume 1 credit; PDF reports and AI 12-Month forecasts consume 5 credits. Prepaid wallet credits and monthly subscriptions generate GST-compliant invoices in your <a href="/accounts" class="text-orange-400 underline">Accounts</a> console. Once credits are provisioned, purchases are non-refundable unless caused by verifiable platform downtime.</p>
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-white mb-2">4. Fair Usage &amp; Rate Limits</h2>
+        <p>Rate limits apply based on your active tier (30–1,000 requests/minute). Scraping documentation portals or attempting to bypass authentication checks results in immediate key suspension.</p>
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-white mb-2">5. Astrological Disclaimer</h2>
+        <p>Astronomical calculations use Swiss Ephemeris and traditional Vedic/Western interpretive frameworks. Predictive texts, Tarot readings, and compatibility scores are provided for informational and entertainment applications only and do not constitute medical, legal, or financial advice.</p>
+      </div>
+    {% else %}
+      <div>
+        <h2 class="text-lg font-bold text-white mb-2">1. Information We Collect</h2>
+        <p>We collect account registration details you provide (mobile number, email address, name, optional GSTIN/company billing address) and API telemetry logs (endpoint path, HTTP status, latency, credits used, and timestamp) to operate your usage ledger and invoices.</p>
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-white mb-2">2. Birth Data &amp; Query Parameters</h2>
+        <p>Birth dates, times, and coordinates (<code class="text-orange-300">dob</code>, <code class="text-orange-300">tob</code>, <code class="text-orange-300">lat</code>, <code class="text-orange-300">lon</code>) sent in API calls are processed ephemerally in memory to compute astronomical positions and are never sold or shared with third-party data brokers.</p>
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-white mb-2">3. Cookies &amp; Authentication</h2>
+        <p>We use a secure <code class="text-orange-300">HttpOnly</code> session cookie (<code class="text-orange-300">astro_session</code>) across <code class="text-orange-300">*.astroallapi.com</code> to authenticate your developer session on both the main portal and <code class="text-orange-300">api.astroallapi.com</code>. Signing out clears your session and deactivates your API key.</p>
+      </div>
+      <div>
+        <h2 class="text-lg font-bold text-white mb-2">4. Data Retention &amp; Contact</h2>
+        <p>Billing invoices and ledger entries are retained as required by applicable tax regulations. For account deletion or privacy requests, reach out via our <a href="/contact" class="text-orange-400 underline">Contact Us</a> page or email <strong>support@astroallapi.com</strong>.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

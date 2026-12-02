@@ -30,13 +30,13 @@
   <!-- TOP HEADER (Postman Documenter Style) -->
   <header class="h-14 border-b border-slate-200 bg-white px-4 flex items-center justify-between shrink-0 z-30">
     <div class="flex items-center space-x-3">
-      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white font-bold text-sm shadow-sm">
+      <a href="https://astroallapi.com" class="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center text-white font-bold text-sm shadow-sm" title="AstroAllAPI Home">
         ॐ
-      </div>
+      </a>
       <div class="flex items-center space-x-2">
-        <span class="font-bold text-slate-900 text-sm sm:text-base tracking-tight">AstroAllAPI</span>
+        <a href="https://astroallapi.com" class="font-bold text-slate-900 text-sm sm:text-base tracking-tight hover:text-orange-600 transition">AstroAllAPI</a>
         <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-orange-50 text-orange-700 border border-orange-200">
-          v3-json (VedicAstroAPI Parity)
+          API Explorer
         </span>
         <span class="hidden lg:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200" x-text="totalEndpoints + ' Endpoints'"></span>
       </div>
@@ -67,8 +67,8 @@
         <input type="text" x-model="apiKey" class="bg-transparent font-mono text-xs text-slate-800 w-28 sm:w-36 focus:outline-none" />
       </div>
 
-      <a href="/login" class="inline-flex items-center px-3 py-1.5 rounded-md bg-gradient-to-r from-orange-500 to-amber-600 text-xs font-semibold text-white shadow-sm hover:opacity-90 transition">
-        Get API Key / Login →
+      <a :href="isAuthenticated ? 'https://astroallapi.com/accounts' : 'https://astroallapi.com/login'" class="inline-flex items-center px-3 py-1.5 rounded-md bg-gradient-to-r from-orange-500 to-amber-600 text-xs font-semibold text-white shadow-sm hover:opacity-90 transition">
+        <span x-text="isAuthenticated ? 'Accounts Console →' : 'Get API Key / Login →'"></span>
       </a>
 
       <a href="/docs" target="_blank" class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-md border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
@@ -342,7 +342,8 @@
         totalEndpoints: 0,
         searchQuery: '',
         apiPrefix: '/v3-json',
-        apiKey: localStorage.getItem('astro_api_key') || 'YOUR_API_KEY',
+        apiKey: 'YOUR_API_KEY',
+        isAuthenticated: false,
         openCategories: {},
         selectedCategory: null,
         selectedEndpoint: null,
@@ -365,6 +366,16 @@
 
         async init() {
           try {
+            try {
+              const meRes = await fetch('/api/auth/me', { credentials: 'include' });
+              if (meRes.ok) {
+                const meJson = await meRes.json();
+                if (meJson.response && meJson.response.authenticated && meJson.response.api_key) {
+                  this.isAuthenticated = true;
+                  this.apiKey = meJson.response.api_key;
+                }
+              }
+            } catch (e) {}
             const res = await fetch('/api/portal-catalog');
             this.catalog = await res.json();
             this.totalEndpoints = this.catalog.total_endpoints || 0;

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice {{ invoice.invoice_number }} — AstroAllAPI</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen py-10 px-4">
+  <div class="max-w-3xl mx-auto mb-4 flex justify-between items-center no-print">
+    <a href="/accounts" class="text-sm font-semibold text-slate-600 hover:text-slate-900">← Back to Accounts</a>
+    <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">🖨 Print / Save PDF</button>
+  </div>
+
+  <div class="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl p-8 sm:p-10 shadow-sm">
+    <div class="flex flex-wrap justify-between items-start gap-4 border-b border-slate-200 pb-6">
+      <div>
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 rounded-lg bg-orange-500 text-white font-bold flex items-center justify-center">ॐ</div>
+          <span class="text-xl font-extrabold text-slate-900">AstroAllAPI</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-2">MeraRashifal Universal Astrology Infrastructure<br>support@astroallapi.com · https://astroallapi.com</p>
+      </div>
+      <div class="text-right">
+        <div class="text-xs uppercase tracking-wider text-slate-400 font-bold">Tax Invoice</div>
+        <div class="text-xl font-extrabold text-slate-900 font-mono mt-1">{{ invoice.invoice_number }}</div>
+        <div class="text-xs text-slate-500 mt-1">Date: {{ invoice.created_at[:10] }}</div>
+        <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">{{ invoice.payment_status }}</span>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-6 py-6 border-b border-slate-200 text-xs">
+      <div>
+        <div class="text-slate-400 uppercase font-bold mb-1">Billed To</div>
+        <div class="font-bold text-slate-900 text-sm">{{ user.company_name or user.name or 'Developer Account' }}</div>
+        {% if user.email %}<div class="text-slate-600 mt-0.5">{{ user.email }}</div>{% endif %}
+        {% if user.mobile and not user.mobile.startswith('user:') %}<div class="text-slate-600">{{ user.mobile }}</div>{% endif %}
+        {% if user.gstin %}<div class="text-slate-700 font-mono mt-1">GSTIN: {{ user.gstin }}</div>{% endif %}
+        {% if user.billing_address %}<div class="text-slate-500 mt-1">{{ user.billing_address }}</div>{% endif %}
+      </div>
+      <div class="sm:text-right">
+        <div class="text-slate-400 uppercase font-bold mb-1">Payment Details</div>
+        <div class="text-slate-700">Method: <strong>{{ invoice.payment_method }}</strong></div>
+        <div class="text-slate-700 mt-1">Currency: <strong>{{ invoice.currency }}</strong></div>
+        <div class="text-slate-700 mt-1">Credits Provisioned: <strong>{{ "{:,.0f}".format(invoice.credits_added) }}</strong></div>
+      </div>
+    </div>
+
+    <table class="w-full text-left text-xs my-6">
+      <thead class="bg-slate-50 border-y border-slate-200 text-slate-500 uppercase">
+        <tr>
+          <th class="py-3 px-3">Description</th>
+          <th class="py-3 px-3 text-right">Amount ({{ invoice.currency }})</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr>
+          <td class="py-4 px-3 font-semibold text-slate-900">{{ invoice.item_title }}</td>
+          <td class="py-4 px-3 text-right font-mono">₹{{ "{:,.2f}".format(invoice.subtotal) }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="flex justify-end border-t border-slate-200 pt-4">
+      <div class="w-64 space-y-2 text-xs">
+        <div class="flex justify-between text-slate-600">
+          <span>Subtotal</span>
+          <span class="font-mono">₹{{ "{:,.2f}".format(invoice.subtotal) }}</span>
+        </div>
+        <div class="flex justify-between text-slate-600">
+          <span>IGST / GST ({{ invoice.tax_rate|int }}%)</span>
+          <span class="font-mono">₹{{ "{:,.2f}".format(invoice.tax_amount) }}</span>
+        </div>
+        <div class="flex justify-between text-base font-extrabold text-slate-900 border-t border-slate-200 pt-2">
+          <span>Total Paid</span>
+          <span class="font-mono">₹{{ "{:,.2f}".format(invoice.total_amount) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 pt-6 border-t border-slate-100 text-[11px] text-slate-400 text-center">
+      Computer-generated invoice from AstroAllAPI. For billing support, contact support@astroallapi.com.
+    </div>
+  </div>
+</body>
+</html>
