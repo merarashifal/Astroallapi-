@@ -28,7 +28,8 @@ SKIP_KEYS: Set[str] = {
     "status", "lucky_color_code", "zodiac_id", "rasi_no", "house", "pada",
     "number", "score", "total_score", "full_score", "start", "end", "date",
     "dob", "tob", "boy_dob", "boy_tob", "girl_dob", "girl_tob",
-    "url", "pdf_url", "report_url", "format", "svg", "week_number",
+    "url", "pdf_url", "report_url", "format", "svg", "base64", "image_url", "week_number",
+    "house_type", "zodiac_type",
     "ayanamsa", "id", "planetId", "planet_id", "nakshatra_no",
     "amanta_start", "amanta_end", "purnimanta_start", "purnimanta_end",
     "next_full_moon", "next_new_moon", "sun_rise", "sun_set",
@@ -49,7 +50,7 @@ SKIP_KEYS: Set[str] = {
 # Patterns that identify pure numbers, dates, timestamps, hex codes, or URLs
 _RE_PURE_NUM = re.compile(r"^[\d\s.,:%+\-/()°'\"\[\]]+$")
 _RE_HEX = re.compile(r"^#[0-9a-fA-F]{3,8}$")
-_RE_URL = re.compile(r"^(https?://|/|www\.)", re.IGNORECASE)
+_RE_URL = re.compile(r"^(https?://|/|www\.|data:image/)", re.IGNORECASE)
 _RE_DATE_SLASH_DASH = re.compile(r"^\d{1,4}[-/]\d{1,2}[-/]\d{1,4}(\s+\d{1,2}:\d{2}(:\d{2})?(\s*[APMapm]{2})?)?$")
 _RE_TIME_ONLY = re.compile(r"^\d{1,2}:\d{2}(:\d{2})?(\s*[APMapm]{2})?(\s+to\s+\d{1,2}:\d{2}(:\d{2})?(\s*[APMapm]{2})?)?$", re.IGNORECASE)
 _RE_ENG_DATE = re.compile(

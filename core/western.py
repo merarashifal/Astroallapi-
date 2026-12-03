@@ -83,52 +83,156 @@ ASPECTS_DEF = [
     {"name": "Sesquiquadrate", "angle": 135.0, "orb": 2.0, "type": "Minor", "nature": "Persistent Obstacle", "color": "#ea580c"}
 ]
 
+HOUSE_SYSTEMS = {
+    "placidus": (b"P", "Placidus"),
+    "koch": (b"K", "Koch"),
+    "campanus": (b"C", "Campanus"),
+    "whole-sign": (b"W", "Whole Sign"),
+    "equal-house": (b"E", "Equal House"),
+    "regiomontanus": (b"R", "Regiomontanus"),
+    "topocentric": (b"T", "Topocentric"),
+}
+
+HOUSE_TYPE_ALIASES = {
+    "whole_sign": "whole-sign",
+    "whole": "whole-sign",
+    "wholesign": "whole-sign",
+    "equal_house": "equal-house",
+    "equal": "equal-house",
+    "equalhouse": "equal-house",
+}
+
+ZODIAC_TYPES = {
+    "tropical": (0, "Tropical"),
+    "sidereal": (swe.FLG_SIDEREAL, "Sidereal (Lahiri)"),
+}
+
+ZODIAC_TYPE_ALIASES = {
+    "sayana": "tropical",
+    "nirayana": "sidereal",
+}
+
+CHART_FORMATS = {"both", "base64", "svg"}
+
+
+def normalize_house_type(house_type: Optional[str]) -> tuple[str, bytes, str]:
+    raw = (house_type or "placidus").strip().lower()
+    canonical = HOUSE_TYPE_ALIASES.get(raw, raw)
+    if canonical not in HOUSE_SYSTEMS:
+        valid = ", ".join(HOUSE_SYSTEMS.keys())
+        raise ValueError(f"Invalid house_type '{house_type}'. Accepted values: {valid}.")
+    code, label = HOUSE_SYSTEMS[canonical]
+    return canonical, code, label
+
+
+def normalize_zodiac_type(zodiac_type: Optional[str]) -> tuple[str, int, str]:
+    raw = (zodiac_type or "tropical").strip().lower()
+    canonical = ZODIAC_TYPE_ALIASES.get(raw, raw)
+    if canonical not in ZODIAC_TYPES:
+        raise ValueError(f"Invalid zodiac_type '{zodiac_type}'. Accepted values: tropical, sidereal.")
+    flag, label = ZODIAC_TYPES[canonical]
+    return canonical, flag, label
+
+
+def normalize_chart_format(fmt: Optional[str]) -> str:
+    raw = (fmt or "both").strip().lower()
+    if raw not in CHART_FORMATS:
+        raise ValueError(f"Invalid format '{fmt}'. Accepted values: base64, svg, both.")
+    return raw
+
+
+def validate_coordinates(lat: float, lon: float, tz: float) -> None:
+    if not (-90.0 <= float(lat) <= 90.0):
+        raise ValueError(f"Invalid latitude '{lat}'. Must be between -90.0 and 90.0.")
+    if not (-180.0 <= float(lon) <= 180.0):
+        raise ValueError(f"Invalid longitude '{lon}'. Must be between -180.0 and 180.0.")
+    if not (-14.0 <= float(tz) <= 14.0):
+        raise ValueError(f"Invalid timezone offset '{tz}'. Must be between -14.0 and 14.0.")
+
+
 def parse_datetime(date_str: str, time_str: str = "12:00"):
     """Parses date string (DD/MM/YYYY or YYYY-MM-DD) and time string."""
-    clean_date = date_str.replace("-", "/").strip()
-    parts = clean_date.split("/")
-    if len(parts[0]) == 4:
-        y, m, d = int(parts[0]), int(parts[1]), int(parts[2])
-    else:
-        d, m, y = int(parts[0]), int(parts[1]), int(parts[2])
+    try:
+        clean_date = date_str.replace("-", "/").strip()
+        parts = clean_date.split("/")
+        if len(parts) != 3:
+            raise ValueError("Date must have 3 components.")
+        if len(parts[0]) == 4:
+            y, m, d = int(parts[0]), int(parts[1]), int(parts[2])
+        else:
+            d, m, y = int(parts[0]), int(parts[1]), int(parts[2])
 
-    t_parts = time_str.strip().split(":")
-    hr = int(t_parts[0])
-    mn = int(t_parts[1]) if len(t_parts) > 1 else 0
-    sec = int(t_parts[2]) if len(t_parts) > 2 else 0
-    return y, m, d, hr, mn, sec
+        t_parts = time_str.strip().split(":")
+        hr = int(t_parts[0])
+        mn = int(t_parts[1]) if len(t_parts) > 1 else 0
+        sec = int(t_parts[2]) if len(t_parts) > 2 else 0
+        if not (0 <= hr <= 23 and 0 <= mn <= 59 and 0 <= sec <= 59):
+            raise ValueError("Time out of range.")
+        datetime(y, m, d)
+        return y, m, d, hr, mn, sec
+    except Exception as exc:
+        raise ValueError(f"Invalid date or time ('{date_str}', '{time_str}'). Expected DD/MM/YYYY and HH:MM (24h).") from exc
+
 
 def get_tropical_jd(date_str: str, time_str: str = "12:00", tz: float = 0.0) -> float:
-    """Calculates Universal Time Julian Day for Tropical ephemeris."""
+    """Calculates Universal Time Julian Day for ephemeris calculations."""
     y, m, d, hr, mn, sec = parse_datetime(date_str, time_str)
     dec_hour = hr + (mn / 60.0) + (sec / 3600.0) - tz
     return swe.julday(y, m, d, dec_hour)
 
-def safe_calc_ut(jd: float, p_id: int):
-    """Calculates planetary positions safely with Swiss Ephemeris / Moshier fallback."""
+
+def safe_calc_ut(jd: float, p_id: int, sid_flag: int = 0):
+    """Calculates planetary positions safely with Moshier / Swiss Ephemeris fallback."""
+    if sid_flag:
+        swe.set_sid_mode(swe.SIDM_LAHIRI)
     try:
-        res, _ = swe.calc_ut(jd, p_id, swe.FLG_MOSEPH)
+        res, _ = swe.calc_ut(jd, p_id, swe.FLG_MOSEPH | sid_flag)
         return res
     except Exception:
         try:
-            res, _ = swe.calc_ut(jd, p_id, swe.FLG_SWIEPH)
+            res, _ = swe.calc_ut(jd, p_id, swe.FLG_SWIEPH | sid_flag)
             return res
         except Exception:
             return None
 
-# 1. Western Planet Details (Tropical)
-def calculate_western_planets(dob: str, tob: str = "12:00", lat: float = 28.6139, lon: float = 77.2090, tz: float = 5.5) -> Dict[str, Any]:
-    """Calculates Tropical (Sayana) planetary positions, houses, signs, speeds, and retrogrades."""
+
+def _compute_houses(jd: float, lat: float, lon: float, h_code: bytes, sid_flag: int = 0):
+    """Computes house cusps with automatic Equal-House fallback at extreme polar latitudes."""
+    if sid_flag:
+        swe.set_sid_mode(swe.SIDM_LAHIRI)
+    try:
+        cusps, ascmc = swe.houses_ex(jd, lat, lon, h_code, sid_flag)
+        return cusps, ascmc, False
+    except Exception:
+        cusps, ascmc = swe.houses_ex(jd, lat, lon, b"E", sid_flag)
+        return cusps, ascmc, True
+
+
+# 1. Western Planet Details (Tropical or Sidereal, configurable house_type)
+def calculate_western_planets(
+    dob: str,
+    tob: str = "12:00",
+    lat: float = 28.6139,
+    lon: float = 77.2090,
+    tz: float = 5.5,
+    house_type: str = "placidus",
+    zodiac_type: str = "tropical",
+) -> Dict[str, Any]:
+    """Calculates Western planetary positions, houses, signs, speeds, and retrogrades."""
+    validate_coordinates(lat, lon, tz)
+    _, h_code, _ = normalize_house_type(house_type)
+    _, sid_flag, _ = normalize_zodiac_type(zodiac_type)
+
     jd = get_tropical_jd(dob, tob, tz)
-    # Placidus Tropical houses
-    cusps, ascmc = swe.houses_ex(jd, lat, lon, b'P', 0)
-    asc_deg = ascmc[0]
-    mc_deg = ascmc[1]
+    cusps, ascmc, _ = _compute_houses(jd, lat, lon, h_code, sid_flag)
+    asc_deg = ascmc[0] % 360.0
+    mc_deg = ascmc[1] % 360.0
 
     planets_data = {}
     for name, p_id in PLANET_BODIES:
-        res = safe_calc_ut(jd, p_id)
-        if res is None: continue
+        res = safe_calc_ut(jd, p_id, sid_flag)
+        if res is None:
+            continue
         g_deg = res[0] % 360.0
         speed = res[3]
         is_retro = speed < 0.0
@@ -137,11 +241,10 @@ def calculate_western_planets(dob: str, tob: str = "12:00", lat: float = 28.6139
         sign_name = ZODIAC_NAMES[sign_idx]
         local_deg = g_deg % 30.0
 
-        # House calculation relative to Placidus cusps (0-indexed: cusps[0] = H1, cusps[11] = H12)
         house = 12
         for h in range(12):
-            c1 = cusps[h]
-            c2 = cusps[(h + 1) % 12]
+            c1 = cusps[h] % 360.0
+            c2 = cusps[(h + 1) % 12] % 360.0
             if c1 <= c2:
                 if c1 <= g_deg < c2:
                     house = h + 1
@@ -165,7 +268,6 @@ def calculate_western_planets(dob: str, tob: str = "12:00", lat: float = 28.6139
             "degree_formatted": f"{int(local_deg)}° {int((local_deg % 1) * 60)}' {sign_name}"
         }
 
-    # Add Ascendant and Midheaven
     asc_sign_idx = int(asc_deg / 30.0) % 12
     mc_sign_idx = int(mc_deg / 30.0) % 12
     planets_data["ascendant"] = {
@@ -197,11 +299,25 @@ def calculate_western_planets(dob: str, tob: str = "12:00", lat: float = 28.6139
 
     return planets_data
 
+
 # 2. Western Cusps & Houses
-def calculate_western_cusps(dob: str, tob: str = "12:00", lat: float = 28.6139, lon: float = 77.2090, tz: float = 5.5) -> Dict[str, Any]:
-    """Calculates 12 Placidus tropical house cusps."""
+def calculate_western_cusps(
+    dob: str,
+    tob: str = "12:00",
+    lat: float = 28.6139,
+    lon: float = 77.2090,
+    tz: float = 5.5,
+    house_type: str = "placidus",
+    zodiac_type: str = "tropical",
+) -> Dict[str, Any]:
+    """Calculates 12 Western house cusps for any supported house_type and zodiac_type."""
+    validate_coordinates(lat, lon, tz)
+    h_key, h_code, h_label = normalize_house_type(house_type)
+    z_key, sid_flag, z_label = normalize_zodiac_type(zodiac_type)
+
     jd = get_tropical_jd(dob, tob, tz)
-    cusps, ascmc = swe.houses_ex(jd, lat, lon, b'P', 0)
+    cusps, _, polar_fallback = _compute_houses(jd, lat, lon, h_code, sid_flag)
+    effective_h_label = "Equal House (Polar Fallback)" if polar_fallback else h_label
 
     house_names = [
         "1st House (Ascendant)", "2nd House", "3rd House", "4th House (Imum Coeli)",
@@ -228,16 +344,27 @@ def calculate_western_cusps(dob: str, tob: str = "12:00", lat: float = 28.6139, 
         }
 
     return {
-        "house_system": "Placidus (Tropical)",
+        "house_system": f"{effective_h_label} ({z_label})",
+        "house_type": h_key,
+        "zodiac_type": z_key,
         "ascendant": houses_res["1"],
         "midheaven": houses_res["10"],
         "houses": houses_res
     }
 
+
 # 3. Western Aspects
-def calculate_western_aspects(dob: str, tob: str = "12:00", lat: float = 28.6139, lon: float = 77.2090, tz: float = 5.5) -> List[Dict[str, Any]]:
+def calculate_western_aspects(
+    dob: str,
+    tob: str = "12:00",
+    lat: float = 28.6139,
+    lon: float = 77.2090,
+    tz: float = 5.5,
+    house_type: str = "placidus",
+    zodiac_type: str = "tropical",
+) -> List[Dict[str, Any]]:
     """Calculates all active major and minor Western aspects between natal planets."""
-    planets = calculate_western_planets(dob, tob, lat, lon, tz)
+    planets = calculate_western_planets(dob, tob, lat, lon, tz, house_type=house_type, zodiac_type=zodiac_type)
     aspect_bodies = [
         "sun", "moon", "mercury", "venus", "mars",
         "jupiter", "saturn", "uranus", "neptune", "pluto", "ascendant", "midheaven"
@@ -250,7 +377,8 @@ def calculate_western_aspects(dob: str, tob: str = "12:00", lat: float = 28.6139
             p2_key = aspect_bodies[j]
             p1 = planets.get(p1_key)
             p2 = planets.get(p2_key)
-            if not p1 or not p2: continue
+            if not p1 or not p2:
+                continue
 
             deg1 = p1["global_degree"]
             deg2 = p2["global_degree"]
@@ -278,23 +406,39 @@ def calculate_western_aspects(dob: str, tob: str = "12:00", lat: float = 28.6139
 
     return sorted(aspects_found, key=lambda x: x["orb"])
 
-# 4. Western Natal Wheel SVG Chart
-def generate_western_natal_chart(dob: str, tob: str = "12:00", lat: float = 28.6139, lon: float = 77.2090, tz: float = 5.5) -> Dict[str, Any]:
-    """Generates an authentic circular Western astrological wheel chart in SVG format."""
-    planets = calculate_western_planets(dob, tob, lat, lon, tz)
-    cusps_data = calculate_western_cusps(dob, tob, lat, lon, tz)
-    aspects = calculate_western_aspects(dob, tob, lat, lon, tz)
 
+# 4. Western Natal Wheel SVG Chart
+def generate_western_natal_chart(
+    dob: str,
+    tob: str = "12:00",
+    lat: float = 28.6139,
+    lon: float = 77.2090,
+    tz: float = 5.5,
+    house_type: str = "placidus",
+    zodiac_type: str = "tropical",
+    size: int = 600,
+    format: str = "both",
+) -> Dict[str, Any]:
+    """Generates an authentic circular Western astrological wheel chart in SVG/Base64 format."""
+    h_key, _, h_label = normalize_house_type(house_type)
+    z_key, _, z_label = normalize_zodiac_type(zodiac_type)
+    fmt = normalize_chart_format(format)
+    if not (200 <= int(size) <= 2000):
+        raise ValueError(f"Invalid size '{size}'. Must be between 200 and 2000 pixels.")
+
+    planets = calculate_western_planets(dob, tob, lat, lon, tz, house_type=h_key, zodiac_type=z_key)
+    cusps_data = calculate_western_cusps(dob, tob, lat, lon, tz, house_type=h_key, zodiac_type=z_key)
+    aspects = calculate_western_aspects(dob, tob, lat, lon, tz, house_type=h_key, zodiac_type=z_key)
+
+    px_size = int(size)
     cx, cy, r_outer, r_inner = 300, 300, 260, 200
-    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="100%" height="100%">'
+    svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="{px_size}" height="{px_size}">'
     svg += '<defs><style>.txt{font-family:sans-serif;font-size:11px;fill:#1e293b}.pl{font-size:12px;font-weight:bold;fill:#0f172a}.aspect{stroke-width:1.2;opacity:0.65}</style></defs>'
-    # Background
     svg += f'<circle cx="{cx}" cy="{cy}" r="{r_outer+20}" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>'
     svg += f'<circle cx="{cx}" cy="{cy}" r="{r_outer}" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>'
     svg += f'<circle cx="{cx}" cy="{cy}" r="{r_inner}" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.5"/>'
     svg += f'<circle cx="{cx}" cy="{cy}" r="110" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>'
 
-    # Zodiac 12 sectors
     asc_deg = planets["ascendant"]["global_degree"]
     for i in range(12):
         angle = (i * 30.0 - asc_deg + 180.0) % 360.0
@@ -305,14 +449,12 @@ def generate_western_natal_chart(dob: str, tob: str = "12:00", lat: float = 28.6
         y2 = cy - r_outer * math.sin(rad)
         svg += f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="#cbd5e1" stroke-width="1"/>'
 
-        # Sign Label
         mid_angle = angle + 15.0
         mid_rad = math.radians(mid_angle)
         tx = cx + (r_inner + 30) * math.cos(mid_rad)
         ty = cy - (r_inner + 30) * math.sin(mid_rad)
         svg += f'<text x="{tx:.1f}" y="{ty:.1f}" class="txt" text-anchor="middle" dominant-baseline="central">{ZODIAC_NAMES[i][:3]}</text>'
 
-    # House Cusp Lines
     houses = cusps_data["houses"]
     for h_no, h in houses.items():
         g_deg = h["global_degree"]
@@ -326,20 +468,18 @@ def generate_western_natal_chart(dob: str, tob: str = "12:00", lat: float = 28.6
         stroke_w = "2" if h_no in ["1", "4", "7", "10"] else "1"
         svg += f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{stroke}" stroke-width="{stroke_w}"/>'
 
-    # Aspect Lines
     planet_coords = {}
     for p_key, p in planets.items():
-        if p_key in ["ascendant", "midheaven"]: continue
+        if p_key in ["ascendant", "midheaven"]:
+            continue
         g_deg = p["global_degree"]
         angle = (180.0 - (g_deg - asc_deg)) % 360.0
         rad = math.radians(angle)
         px = cx + 155 * math.cos(rad)
         py = cy - 155 * math.sin(rad)
         planet_coords[p["name"]] = (px, py)
-        # Planet text
         svg += f'<text x="{px:.1f}" y="{py:.1f}" class="pl" text-anchor="middle" dominant-baseline="central">{p["name"][:2]}</text>'
 
-    # Draw aspect lines
     for asp in aspects[:20]:
         p1_name = asp["planet_1"]
         p2_name = asp["planet_2"]
@@ -352,34 +492,63 @@ def generate_western_natal_chart(dob: str, tob: str = "12:00", lat: float = 28.6
     svg += '</svg>'
     b64 = base64.b64encode(svg.encode("utf-8")).decode("utf-8")
 
-    return {
-        "chart_type": "Western Tropical Natal Chart (Placidus)",
-        "svg": svg,
-        "base64": f"data:image/svg+xml;base64,{b64}",
+    result: Dict[str, Any] = {
+        "chart_type": f"Western {z_label} Natal Chart ({h_label})",
+        "house_type": h_key,
+        "zodiac_type": z_key,
+        "size": px_size,
+        "format": fmt,
         "planets_count": len(planets),
-        "aspects_count": len(aspects)
+        "aspects_count": len(aspects),
     }
+    if fmt in ("both", "svg"):
+        result["svg"] = svg
+    if fmt in ("both", "base64"):
+        result["base64"] = f"data:image/svg+xml;base64,{b64}"
+    return result
+
 
 # 5. Western Transit Chart
-def generate_western_transit_chart(dob: str, tob: str = "12:00", lat: float = 28.6139, lon: float = 77.2090, tz: float = 5.5, transit_date: Optional[str] = None) -> Dict[str, Any]:
+def generate_western_transit_chart(
+    dob: str,
+    tob: str = "12:00",
+    lat: float = 28.6139,
+    lon: float = 77.2090,
+    tz: float = 5.5,
+    transit_date: Optional[str] = None,
+    house_type: str = "placidus",
+    zodiac_type: str = "tropical",
+    size: int = 600,
+    format: str = "both",
+) -> Dict[str, Any]:
     """Dual-wheel chart: Inner wheel = Natal, Outer wheel = Transits."""
-    natal_chart = generate_western_natal_chart(dob, tob, lat, lon, tz)
+    h_key, _, h_label = normalize_house_type(house_type)
+    z_key, _, _ = normalize_zodiac_type(zodiac_type)
+    natal_chart = generate_western_natal_chart(
+        dob, tob, lat, lon, tz, house_type=h_key, zodiac_type=z_key, size=size, format=format
+    )
     t_date = transit_date or datetime.utcnow().strftime("%d/%m/%Y")
-    t_planets = calculate_transit_planets(t_date)
+    t_planets = calculate_transit_planets(t_date, zodiac_type=z_key)
     return {
         "chart_type": "Western Transit Wheel",
+        "house_type": h_key,
+        "zodiac_type": z_key,
         "transit_date": t_date,
         "natal_chart": natal_chart,
         "transit_planets": t_planets,
-        "bot_response": f"Transit wheel calculated for {t_date}. Outer ring transiting planets overlaid onto natal Placidus houses."
+        "bot_response": f"Transit wheel calculated for {t_date}. Outer ring transiting planets overlaid onto natal {h_label} houses."
     }
 
 # 6. Western Synastry Chart & Aspects
-def calculate_synastry_aspects(b_dob: str, b_tob: str, b_lat: float, b_lon: float, b_tz: float,
-                               g_dob: str, g_tob: str, g_lat: float, g_lon: float, g_tz: float) -> List[Dict[str, Any]]:
+def calculate_synastry_aspects(
+    b_dob: str, b_tob: str, b_lat: float, b_lon: float, b_tz: float,
+    g_dob: str, g_tob: str, g_lat: float, g_lon: float, g_tz: float,
+    house_type: str = "placidus",
+    zodiac_type: str = "tropical",
+) -> List[Dict[str, Any]]:
     """Calculates cross-chart inter-aspects between Partner A and Partner B."""
-    p_a = calculate_western_planets(b_dob, b_tob, b_lat, b_lon, b_tz)
-    p_b = calculate_western_planets(g_dob, g_tob, g_lat, g_lon, g_tz)
+    p_a = calculate_western_planets(b_dob, b_tob, b_lat, b_lon, b_tz, house_type=house_type, zodiac_type=zodiac_type)
+    p_b = calculate_western_planets(g_dob, g_tob, g_lat, g_lon, g_tz, house_type=house_type, zodiac_type=zodiac_type)
 
     cross_aspects = []
     major_keys = ["sun", "moon", "mercury", "venus", "mars", "jupiter", "saturn", "ascendant"]
@@ -388,7 +557,8 @@ def calculate_synastry_aspects(b_dob: str, b_tob: str, b_lat: float, b_lon: floa
         for k2 in major_keys:
             card1 = p_a.get(k1)
             card2 = p_b.get(k2)
-            if not card1 or not card2: continue
+            if not card1 or not card2:
+                continue
 
             deg1 = card1["global_degree"]
             deg2 = card2["global_degree"]
@@ -416,15 +586,24 @@ def calculate_synastry_aspects(b_dob: str, b_tob: str, b_lat: float, b_lon: floa
 
     return sorted(cross_aspects, key=lambda x: x["orb"])
 
-# 7. Western Synastry Predictions & Compatibility
-def calculate_synastry_predictions(b_dob: str, b_tob: str, b_lat: float, b_lon: float, b_tz: float,
-                                   g_dob: str, g_tob: str, g_lat: float, g_lon: float, g_tz: float) -> Dict[str, Any]:
-    """Generates detailed Synastry compatibility score and dimensional predictions."""
-    aspects = calculate_synastry_aspects(b_dob, b_tob, b_lat, b_lon, b_tz, g_dob, g_tob, g_lat, g_lon, g_tz)
-    p_a = calculate_western_planets(b_dob, b_tob, b_lat, b_lon, b_tz)
-    p_b = calculate_western_planets(g_dob, g_tob, g_lat, g_lon, g_tz)
 
-    # Score calculation
+# 7. Western Synastry Predictions & Compatibility
+def calculate_synastry_predictions(
+    b_dob: str, b_tob: str, b_lat: float, b_lon: float, b_tz: float,
+    g_dob: str, g_tob: str, g_lat: float, g_lon: float, g_tz: float,
+    house_type: str = "placidus",
+    zodiac_type: str = "tropical",
+) -> Dict[str, Any]:
+    """Generates detailed Synastry compatibility score and dimensional predictions."""
+    h_key, _, _ = normalize_house_type(house_type)
+    z_key, _, _ = normalize_zodiac_type(zodiac_type)
+    aspects = calculate_synastry_aspects(
+        b_dob, b_tob, b_lat, b_lon, b_tz, g_dob, g_tob, g_lat, g_lon, g_tz,
+        house_type=h_key, zodiac_type=z_key,
+    )
+    p_a = calculate_western_planets(b_dob, b_tob, b_lat, b_lon, b_tz, house_type=h_key, zodiac_type=z_key)
+    p_b = calculate_western_planets(g_dob, g_tob, g_lat, g_lon, g_tz, house_type=h_key, zodiac_type=z_key)
+
     base_score = 65
     for a in aspects:
         if a["aspect_type"] == "Harmonious":
@@ -441,6 +620,8 @@ def calculate_synastry_predictions(b_dob: str, b_tob: str, b_lat: float, b_lon: 
     moon_b = p_b.get("moon", {}).get("sign", "Leo")
 
     return {
+        "house_type": h_key,
+        "zodiac_type": z_key,
         "compatibility_score": comp_score,
         "verdict": verdict,
         "partner_a_zodiac": sun_a,
@@ -467,28 +648,54 @@ def calculate_synastry_predictions(b_dob: str, b_tob: str, b_lat: float, b_lon: 
         "bot_response": f"Synastry score between {sun_a} and {sun_b} is {comp_score}% ({verdict}). Supported by {len(aspects)} active cross-chart aspects."
     }
 
+
 # 8. Synastry Chart Image
-def generate_western_synastry_chart(b_dob: str, b_tob: str, b_lat: float, b_lon: float, b_tz: float,
-                                    g_dob: str, g_tob: str, g_lat: float, g_lon: float, g_tz: float) -> Dict[str, Any]:
+def generate_western_synastry_chart(
+    b_dob: str, b_tob: str, b_lat: float, b_lon: float, b_tz: float,
+    g_dob: str, g_tob: str, g_lat: float, g_lon: float, g_tz: float,
+    house_type: str = "placidus",
+    zodiac_type: str = "tropical",
+    size: int = 600,
+    format: str = "both",
+) -> Dict[str, Any]:
     """Generates dual-wheel synastry chart representation."""
-    chart_a = generate_western_natal_chart(b_dob, b_tob, b_lat, b_lon, b_tz)
-    preds = calculate_synastry_predictions(b_dob, b_tob, b_lat, b_lon, b_tz, g_dob, g_tob, g_lat, g_lon, g_tz)
+    h_key, _, _ = normalize_house_type(house_type)
+    z_key, _, _ = normalize_zodiac_type(zodiac_type)
+    chart_a = generate_western_natal_chart(
+        b_dob, b_tob, b_lat, b_lon, b_tz, house_type=h_key, zodiac_type=z_key, size=size, format=format
+    )
+    preds = calculate_synastry_predictions(
+        b_dob, b_tob, b_lat, b_lon, b_tz, g_dob, g_tob, g_lat, g_lon, g_tz,
+        house_type=h_key, zodiac_type=z_key,
+    )
     return {
         "chart_type": "Western Dual-Wheel Synastry Chart",
+        "house_type": h_key,
+        "zodiac_type": z_key,
         "partner_a": chart_a,
         "synastry_compatibility": preds
     }
 
+
 # 9. Transit Planets
-def calculate_transit_planets(date: Optional[str] = None, time: str = "12:00", tz: float = 0.0) -> Dict[str, Any]:
-    """Calculates Tropical positions of current or queried transit planets."""
+def calculate_transit_planets(
+    date: Optional[str] = None,
+    time: str = "12:00",
+    tz: float = 0.0,
+    zodiac_type: str = "tropical",
+) -> Dict[str, Any]:
+    """Calculates positions of current or queried transit planets (Tropical or Sidereal)."""
+    if not (-14.0 <= float(tz) <= 14.0):
+        raise ValueError(f"Invalid timezone offset '{tz}'. Must be between -14.0 and 14.0.")
+    z_key, sid_flag, _ = normalize_zodiac_type(zodiac_type)
     target_date = date or datetime.utcnow().strftime("%d/%m/%Y")
     jd = get_tropical_jd(target_date, time, tz)
 
     transits = {}
     for name, p_id in PLANET_BODIES:
-        res = safe_calc_ut(jd, p_id)
-        if res is None: continue
+        res = safe_calc_ut(jd, p_id, sid_flag)
+        if res is None:
+            continue
         g_deg = res[0] % 360.0
         speed = res[3]
         sign_idx = int(g_deg / 30.0) % 12
@@ -507,30 +714,46 @@ def calculate_transit_planets(date: Optional[str] = None, time: str = "12:00", t
         }
 
     return {
+        "zodiac_type": z_key,
         "transit_date": target_date,
         "transit_planets": transits
     }
 
+
 # 10. Daily Transit Prediction
-def calculate_daily_transit_prediction(dob: str, tob: str = "12:00", lat: float = 28.6139, lon: float = 77.2090, tz: float = 5.5, date: Optional[str] = None) -> Dict[str, Any]:
+def calculate_daily_transit_prediction(
+    dob: str,
+    tob: str = "12:00",
+    lat: float = 28.6139,
+    lon: float = 77.2090,
+    tz: float = 5.5,
+    date: Optional[str] = None,
+    house_type: str = "placidus",
+    zodiac_type: str = "tropical",
+) -> Dict[str, Any]:
     """Compares transiting planets against the native's natal chart to deliver daily transit forecasts."""
-    natal_planets = calculate_western_planets(dob, tob, lat, lon, tz)
+    h_key, _, _ = normalize_house_type(house_type)
+    z_key, _, _ = normalize_zodiac_type(zodiac_type)
+    natal_planets = calculate_western_planets(dob, tob, lat, lon, tz, house_type=h_key, zodiac_type=z_key)
     t_date = date or datetime.utcnow().strftime("%d/%m/%Y")
-    transits = calculate_transit_planets(t_date)["transit_planets"]
+    transits = calculate_transit_planets(t_date, zodiac_type=z_key)["transit_planets"]
 
     active_triggers = []
     for t_key in ["sun", "mars", "jupiter", "saturn", "venus", "mercury"]:
         t_p = transits.get(t_key)
-        if not t_p: continue
+        if not t_p:
+            continue
         for n_key in ["sun", "moon", "ascendant", "midheaven", "venus", "mars"]:
             n_p = natal_planets.get(n_key)
-            if not n_p: continue
+            if not n_p:
+                continue
 
             diff = abs(t_p["global_degree"] - n_p["global_degree"])
-            if diff > 180.0: diff = 360.0 - diff
+            if diff > 180.0:
+                diff = 360.0 - diff
 
-            for asp in ASPECTS_DEF[:5]:  # major aspects
-                if abs(diff - asp["angle"]) <= 3.5:  # tighter transit orb
+            for asp in ASPECTS_DEF[:5]:
+                if abs(diff - asp["angle"]) <= 3.5:
                     active_triggers.append({
                         "transit_planet": t_p["name"],
                         "natal_planet": n_p["name"],
@@ -549,20 +772,25 @@ def calculate_daily_transit_prediction(dob: str, tob: str = "12:00", lat: float 
         })
 
     return {
+        "house_type": h_key,
+        "zodiac_type": z_key,
         "date": t_date,
         "active_transit_triggers": active_triggers,
         "daily_theme": active_triggers[0]["effect"],
         "bot_response": f"Daily transit forecast for {t_date}: {active_triggers[0]['effect']}"
     }
 
+
 # 11. Daily Transits Overview
-def calculate_daily_transits(date: Optional[str] = None, tz: float = 0.0) -> Dict[str, Any]:
+def calculate_daily_transits(date: Optional[str] = None, tz: float = 0.0, zodiac_type: str = "tropical") -> Dict[str, Any]:
     """Overview of daily cosmic weather and major planetary interactions."""
+    z_key, _, _ = normalize_zodiac_type(zodiac_type)
     t_date = date or datetime.utcnow().strftime("%d/%m/%Y")
-    data = calculate_transit_planets(t_date, tz=tz)
+    data = calculate_transit_planets(t_date, tz=tz, zodiac_type=z_key)
     moon_sign = data["transit_planets"]["moon"]["sign"]
     sun_sign = data["transit_planets"]["sun"]["sign"]
     return {
+        "zodiac_type": z_key,
         "date": t_date,
         "sun_sign": sun_sign,
         "moon_sign": moon_sign,
@@ -570,9 +798,11 @@ def calculate_daily_transits(date: Optional[str] = None, tz: float = 0.0) -> Dic
         "planets": data["transit_planets"]
     }
 
+
 # 12. Weekly Transits
-def calculate_weekly_transits(date: Optional[str] = None, tz: float = 0.0) -> Dict[str, Any]:
+def calculate_weekly_transits(date: Optional[str] = None, tz: float = 0.0, zodiac_type: str = "tropical") -> Dict[str, Any]:
     """7-day transit outlook with key astrological shifts."""
+    z_key, _, _ = normalize_zodiac_type(zodiac_type)
     t_date = date or datetime.utcnow().strftime("%d/%m/%Y")
     y, m, d, _, _, _ = parse_datetime(t_date)
     start_dt = datetime(y, m, d)
@@ -581,7 +811,7 @@ def calculate_weekly_transits(date: Optional[str] = None, tz: float = 0.0) -> Di
     for i in range(7):
         curr = start_dt + timedelta(days=i)
         d_str = curr.strftime("%d/%m/%Y")
-        t_data = calculate_transit_planets(d_str, tz=tz)
+        t_data = calculate_transit_planets(d_str, tz=tz, zodiac_type=z_key)
         m_s = t_data["transit_planets"]["moon"]["sign"]
         days.append({
             "date": d_str,
@@ -591,15 +821,23 @@ def calculate_weekly_transits(date: Optional[str] = None, tz: float = 0.0) -> Di
         })
 
     return {
+        "zodiac_type": z_key,
         "start_date": t_date,
         "weekly_schedule": days,
         "weekly_theme": "A dynamic week of cosmic realignment, encouraging steady progress over hasty impulsive moves."
     }
 
+
 # 13. Monthly Transits
-def calculate_monthly_transits(month: int = 11, year: int = 2026, tz: float = 0.0) -> Dict[str, Any]:
+def calculate_monthly_transits(month: int = 11, year: int = 2026, tz: float = 0.0, zodiac_type: str = "tropical") -> Dict[str, Any]:
     """30-day transit calendar with key ingress dates and lunar phases."""
+    z_key, _, _ = normalize_zodiac_type(zodiac_type)
+    if not (1 <= int(month) <= 12):
+        raise ValueError(f"Invalid month '{month}'. Must be between 1 and 12.")
+    if not (1800 <= int(year) <= 2200):
+        raise ValueError(f"Invalid year '{year}'. Must be between 1800 and 2200.")
     return {
+        "zodiac_type": z_key,
         "month": month,
         "year": year,
         "key_ingresses": [
@@ -609,6 +847,7 @@ def calculate_monthly_transits(month: int = 11, year: int = 2026, tz: float = 0.
         "full_moon": {"date": f"10/{month:02d}/{year}", "sign": "Taurus", "theme": "Culmination of material goals"},
         "new_moon": {"date": f"25/{month:02d}/{year}", "sign": "Scorpio", "theme": "Seeding deep personal transformations"}
     }
+
 
 # 14. Daily Sun Horoscope (Western)
 def calculate_western_daily_sun(zodiac: Union[int, str], date: Optional[str] = None) -> Dict[str, Any]:
@@ -621,6 +860,8 @@ def calculate_western_daily_sun(zodiac: Union[int, str], date: Optional[str] = N
 
     sign = ZODIAC_NAMES[z_idx]
     t_date = date or datetime.utcnow().strftime("%d/%m/%Y")
+    if date:
+        parse_datetime(t_date)
     elem = ELEMENTS[sign]
 
     return {
@@ -635,6 +876,7 @@ def calculate_western_daily_sun(zodiac: Union[int, str], date: Optional[str] = N
         "lucky_color": "Gold" if elem == "Fire" else ("Emerald Green" if elem == "Earth" else ("Azure Blue" if elem == "Air" else "Silver")),
         "bot_response": f"Daily horoscope for {sign} on {t_date}: Focus on constructive momentum and authentic connection."
     }
+
 
 # 15. Weekly Sun Horoscope (Western)
 def calculate_western_weekly_sun(zodiac: Union[int, str], week: str = "thisweek") -> Dict[str, Any]:
@@ -655,6 +897,7 @@ def calculate_western_weekly_sun(zodiac: Union[int, str], week: str = "thisweek"
         "financial_outlook": "Stable cash flow; exercise thoughtful discretion on luxury discretionary purchases.",
         "wellness_advice": "Balance high-output work sessions with intentional mental pauses."
     }
+
 
 # 16. Yearly Sun Horoscope (Western)
 def calculate_western_yearly_sun(zodiac: Union[int, str], year: int = 2026) -> Dict[str, Any]:
@@ -678,41 +921,55 @@ def calculate_western_yearly_sun(zodiac: Union[int, str], year: int = 2026) -> D
         }
     }
 
+
 # 17. Planet Transit Dates
-def calculate_planet_transit_dates(year: int = 2026, planet: str = "Jupiter") -> List[Dict[str, Any]]:
-    """Dates when specified planet enters Tropical signs during queried year."""
-    p_map = {"Jupiter": swe.JUPITER, "Saturn": swe.SATURN, "Mars": swe.MARS, "Venus": swe.VENUS}
-    p_id = p_map.get(planet.capitalize(), swe.JUPITER)
+def calculate_planet_transit_dates(year: int = 2026, planet: str = "Jupiter", zodiac_type: str = "tropical") -> List[Dict[str, Any]]:
+    """Dates when specified planet enters signs during queried year (Tropical or Sidereal)."""
+    z_key, sid_flag, _ = normalize_zodiac_type(zodiac_type)
+    if not (1800 <= int(year) <= 2200):
+        raise ValueError(f"Invalid year '{year}'. Must be between 1800 and 2200.")
+
+    p_map = {
+        "Sun": swe.SUN, "Moon": swe.MOON, "Mercury": swe.MERCURY, "Venus": swe.VENUS,
+        "Mars": swe.MARS, "Jupiter": swe.JUPITER, "Saturn": swe.SATURN,
+        "Uranus": swe.URANUS, "Neptune": swe.NEPTUNE, "Pluto": swe.PLUTO,
+    }
+    p_name = planet.strip().capitalize()
+    if p_name not in p_map:
+        raise ValueError(f"Invalid planet '{planet}'. Accepted values: {', '.join(p_map.keys())}.")
+    p_id = p_map[p_name]
 
     ingresses = []
-    # Sample every 5 days through year
     prev_sign = -1
     for day_of_year in range(1, 366, 4):
         dt = datetime(year, 1, 1) + timedelta(days=day_of_year - 1)
         jd = swe.julday(year, dt.month, dt.day, 12.0)
-        res = safe_calc_ut(jd, p_id)
-        if res is None: continue
+        res = safe_calc_ut(jd, p_id, sid_flag)
+        if res is None:
+            continue
         deg = res[0] % 360.0
         sign_idx = int(deg / 30.0) % 12
         if prev_sign != -1 and sign_idx != prev_sign:
             ingresses.append({
-                "planet": planet.capitalize(),
+                "planet": p_name,
+                "zodiac_type": z_key,
                 "entered_sign": ZODIAC_NAMES[sign_idx],
                 "date": dt.strftime("%d/%m/%Y"),
                 "degree": round(deg % 30.0, 2)
             })
         prev_sign = sign_idx
 
-    if not ingresses:
-        # Stationary or slow-moving
+    if not ingresses and prev_sign != -1:
         ingresses.append({
-            "planet": planet.capitalize(),
+            "planet": p_name,
+            "zodiac_type": z_key,
             "entered_sign": ZODIAC_NAMES[prev_sign],
             "date": f"01/01/{year}",
             "degree": 0.0
         })
 
     return ingresses
+
 
 # 18. Simple Compatibility (Western)
 def calculate_simple_compatibility(boy_sign: Union[int, str], girl_sign: Union[int, str]) -> Dict[str, Any]:
@@ -759,17 +1016,34 @@ def calculate_simple_compatibility(boy_sign: Union[int, str], girl_sign: Union[i
         "bot_response": f"{b_sign} and {g_sign} share a compatibility score of {score}% ({relationship_aspect})."
     }
 
+
 # 19. Detailed Planet Report
-def calculate_detailed_planet_report(dob: str, tob: str = "12:00", lat: float = 28.6139, lon: float = 77.2090, tz: float = 5.5, planet: str = "Sun") -> Dict[str, Any]:
+def calculate_detailed_planet_report(
+    dob: str,
+    tob: str = "12:00",
+    lat: float = 28.6139,
+    lon: float = 77.2090,
+    tz: float = 5.5,
+    planet: str = "Sun",
+    house_type: str = "placidus",
+    zodiac_type: str = "tropical",
+) -> Dict[str, Any]:
     """In-depth psychological and astrological analysis for queried Western planet."""
-    planets = calculate_western_planets(dob, tob, lat, lon, tz)
-    p_key = planet.lower().replace(" ", "_")
-    p_data = planets.get(p_key, planets["sun"])
+    h_key, _, _ = normalize_house_type(house_type)
+    z_key, _, _ = normalize_zodiac_type(zodiac_type)
+    planets = calculate_western_planets(dob, tob, lat, lon, tz, house_type=h_key, zodiac_type=z_key)
+    p_key = planet.strip().lower().replace(" ", "_")
+    if p_key not in planets:
+        valid_planets = ", ".join(p["name"] for p in planets.values())
+        raise ValueError(f"Invalid planet '{planet}'. Accepted values: {valid_planets}.")
+    p_data = planets[p_key]
 
     sign = p_data["sign"]
     house = p_data["house"]
 
     return {
+        "house_type": h_key,
+        "zodiac_type": z_key,
         "planet": p_data["name"],
         "sign": sign,
         "house": house,

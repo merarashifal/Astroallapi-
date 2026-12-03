@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from typing import Optional, Union
 from api.deps import verify_api_key
 from core.planets import calculate_planet_details
@@ -36,7 +36,8 @@ from core.extended_predictions import (
     calculate_yearly_prediction
 )
 from core.horoscope_reports import (
-    calculate_find_signs, calculate_western_planets, calculate_planets_in_houses,
+    calculate_find_signs, calculate_western_planets as calculate_horoscope_western_planets,
+    calculate_planets_in_houses,
     calculate_planetary_aspects, calculate_ascendant_report, calculate_planet_report,
     calculate_personal_characteristics
 )
@@ -863,7 +864,7 @@ def get_western_planets(
 ):
     target_dob = dob or date or "01/01/2000"
     target_tob = time or tob or "12:00"
-    return calculate_western_planets(target_dob, target_tob, lat, lon, tz, lang)
+    return calculate_horoscope_western_planets(target_dob, target_tob, lat, lon, tz, lang)
 
 @router.get("/horoscope/planets-in-houses", tags=["Horoscope"])
 def get_planets_in_houses(
@@ -1506,6 +1507,21 @@ def get_tarot_celtic_cross_endpoint():
     return {"status": 200, "response": tarot_celtic_cross()}
 
 # 8. Western Astrology Endpoints
+_HOUSE_TYPE_DESC = (
+    "House system: placidus, koch, campanus, whole-sign, equal-house, regiomontanus, topocentric"
+)
+_ZODIAC_TYPE_DESC = "Zodiac type: tropical or sidereal"
+_LANG_DESC = "Output language code (e.g. en, hi)"
+
+
+def _run_western(fn, *args, **kwargs):
+    """Execute a Western calculation function and map ValueError to HTTP 400."""
+    try:
+        return {"status": 200, "response": fn(*args, **kwargs)}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+
+
 @router.get("/western/west-planet-details", tags=["Western"])
 @router.get("/western/planet-details", tags=["Western"], include_in_schema=False)
 def get_western_planet_details(
@@ -1515,11 +1531,18 @@ def get_western_planet_details(
     time: Optional[str] = Query(None, description="Alternative time param"),
     lat: float = Query(28.6139, description="Latitude"),
     lon: float = Query(77.2090, description="Longitude"),
-    tz: float = Query(5.5, description="Timezone offset")
+    tz: float = Query(5.5, description="Timezone offset"),
+    house_type: str = Query("placidus", description=_HOUSE_TYPE_DESC),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
     target_dob = dob or date or "01/01/2000"
     target_tob = time or tob or "12:00"
-    return {"status": 200, "response": calculate_western_planets(target_dob, target_tob, lat, lon, tz)}
+    return _run_western(
+        calculate_western_planets,
+        target_dob, target_tob, lat, lon, tz, house_type, zodiac_type
+    )
+
 
 @router.get("/western/cusps-details", tags=["Western"])
 def get_western_cusps_details(
@@ -1529,11 +1552,18 @@ def get_western_cusps_details(
     time: Optional[str] = Query(None, description="Alternative time param"),
     lat: float = Query(28.6139, description="Latitude"),
     lon: float = Query(77.2090, description="Longitude"),
-    tz: float = Query(5.5, description="Timezone offset")
+    tz: float = Query(5.5, description="Timezone offset"),
+    house_type: str = Query("placidus", description=_HOUSE_TYPE_DESC),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
     target_dob = dob or date or "01/01/2000"
     target_tob = time or tob or "12:00"
-    return {"status": 200, "response": calculate_western_cusps(target_dob, target_tob, lat, lon, tz)}
+    return _run_western(
+        calculate_western_cusps,
+        target_dob, target_tob, lat, lon, tz, house_type, zodiac_type
+    )
+
 
 @router.get("/western/west-aspects", tags=["Western"])
 @router.get("/western/aspects", tags=["Western"], include_in_schema=False)
@@ -1544,11 +1574,18 @@ def get_western_aspects(
     time: Optional[str] = Query(None, description="Alternative time param"),
     lat: float = Query(28.6139, description="Latitude"),
     lon: float = Query(77.2090, description="Longitude"),
-    tz: float = Query(5.5, description="Timezone offset")
+    tz: float = Query(5.5, description="Timezone offset"),
+    house_type: str = Query("placidus", description=_HOUSE_TYPE_DESC),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
     target_dob = dob or date or "01/01/2000"
     target_tob = time or tob or "12:00"
-    return {"status": 200, "response": calculate_western_aspects(target_dob, target_tob, lat, lon, tz)}
+    return _run_western(
+        calculate_western_aspects,
+        target_dob, target_tob, lat, lon, tz, house_type, zodiac_type
+    )
+
 
 @router.get("/western/natal-chart", tags=["Western"])
 def get_western_natal_chart(
@@ -1558,11 +1595,20 @@ def get_western_natal_chart(
     time: Optional[str] = Query(None, description="Alternative time param"),
     lat: float = Query(28.6139, description="Latitude"),
     lon: float = Query(77.2090, description="Longitude"),
-    tz: float = Query(5.5, description="Timezone offset")
+    tz: float = Query(5.5, description="Timezone offset"),
+    house_type: str = Query("placidus", description=_HOUSE_TYPE_DESC),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    size: int = Query(600, description="SVG chart size in px (200 to 2000)"),
+    format: str = Query("both", description="Output format: both, base64, svg"),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
     target_dob = dob or date or "01/01/2000"
     target_tob = time or tob or "12:00"
-    return {"status": 200, "response": generate_western_natal_chart(target_dob, target_tob, lat, lon, tz)}
+    return _run_western(
+        generate_western_natal_chart,
+        target_dob, target_tob, lat, lon, tz, house_type, zodiac_type, size, format
+    )
+
 
 @router.get("/western/transit-chart", tags=["Western"])
 def get_western_transit_chart(
@@ -1573,11 +1619,20 @@ def get_western_transit_chart(
     lat: float = Query(28.6139, description="Latitude"),
     lon: float = Query(77.2090, description="Longitude"),
     tz: float = Query(5.5, description="Timezone offset"),
-    transit_date: Optional[str] = Query(None, description="Transit date DD/MM/YYYY")
+    transit_date: Optional[str] = Query(None, description="Transit date DD/MM/YYYY"),
+    house_type: str = Query("placidus", description=_HOUSE_TYPE_DESC),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    size: int = Query(600, description="SVG chart size in px (200 to 2000)"),
+    format: str = Query("both", description="Output format: both, base64, svg"),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
     target_dob = dob or date or "01/01/2000"
     target_tob = time or tob or "12:00"
-    return {"status": 200, "response": generate_western_transit_chart(target_dob, target_tob, lat, lon, tz, transit_date)}
+    return _run_western(
+        generate_western_transit_chart,
+        target_dob, target_tob, lat, lon, tz, transit_date, house_type, zodiac_type, size, format
+    )
+
 
 @router.get("/western/synastry-aspects", tags=["Western"])
 def get_western_synastry_aspects(
@@ -1600,7 +1655,10 @@ def get_western_synastry_aspects(
     girl_lon: float = Query(77.2090, description="Partner B's Longitude"),
     p2_lon: Optional[float] = Query(None, description="Alternative Partner B Longitude"),
     girl_tz: float = Query(5.5, description="Partner B's Timezone"),
-    p2_tz: Optional[float] = Query(None, description="Alternative Partner B Timezone")
+    p2_tz: Optional[float] = Query(None, description="Alternative Partner B Timezone"),
+    house_type: str = Query("placidus", description=_HOUSE_TYPE_DESC),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
     b_dob = boy_dob or p1_dob or "24/05/1995"
     b_tob = p1_tob or boy_tob or "12:00"
@@ -1614,10 +1672,13 @@ def get_western_synastry_aspects(
     g_lon = p2_lon if p2_lon is not None else girl_lon
     g_tz = p2_tz if p2_tz is not None else girl_tz
 
-    return {"status": 200, "response": calculate_synastry_aspects(
+    return _run_western(
+        calculate_synastry_aspects,
         b_dob, b_tob, b_lat, b_lon, b_tz,
-        g_dob, g_tob, g_lat, g_lon, g_tz
-    )}
+        g_dob, g_tob, g_lat, g_lon, g_tz,
+        house_type, zodiac_type
+    )
+
 
 @router.get("/western/synastry-predictions", tags=["Western"])
 @router.get("/western/synastry", tags=["Western"], include_in_schema=False)
@@ -1641,7 +1702,10 @@ def get_western_synastry_predictions(
     girl_lon: float = Query(77.2090, description="Partner B's Longitude"),
     p2_lon: Optional[float] = Query(None, description="Alternative Partner B Longitude"),
     girl_tz: float = Query(5.5, description="Partner B's Timezone"),
-    p2_tz: Optional[float] = Query(None, description="Alternative Partner B Timezone")
+    p2_tz: Optional[float] = Query(None, description="Alternative Partner B Timezone"),
+    house_type: str = Query("placidus", description=_HOUSE_TYPE_DESC),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
     b_dob = boy_dob or p1_dob or "24/05/1995"
     b_tob = p1_tob or boy_tob or "12:00"
@@ -1655,10 +1719,13 @@ def get_western_synastry_predictions(
     g_lon = p2_lon if p2_lon is not None else girl_lon
     g_tz = p2_tz if p2_tz is not None else girl_tz
 
-    return {"status": 200, "response": calculate_synastry_predictions(
+    return _run_western(
+        calculate_synastry_predictions,
         b_dob, b_tob, b_lat, b_lon, b_tz,
-        g_dob, g_tob, g_lat, g_lon, g_tz
-    )}
+        g_dob, g_tob, g_lat, g_lon, g_tz,
+        house_type, zodiac_type
+    )
+
 
 @router.get("/western/synastry-chart", tags=["Western"])
 def get_western_synastry_chart(
@@ -1681,7 +1748,12 @@ def get_western_synastry_chart(
     girl_lon: float = Query(77.2090, description="Partner B's Longitude"),
     p2_lon: Optional[float] = Query(None, description="Alternative Partner B Longitude"),
     girl_tz: float = Query(5.5, description="Partner B's Timezone"),
-    p2_tz: Optional[float] = Query(None, description="Alternative Partner B Timezone")
+    p2_tz: Optional[float] = Query(None, description="Alternative Partner B Timezone"),
+    house_type: str = Query("placidus", description=_HOUSE_TYPE_DESC),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    size: int = Query(600, description="SVG chart size in px (200 to 2000)"),
+    format: str = Query("both", description="Output format: both, base64, svg"),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
     b_dob = boy_dob or p1_dob or "24/05/1995"
     b_tob = p1_tob or boy_tob or "12:00"
@@ -1695,18 +1767,24 @@ def get_western_synastry_chart(
     g_lon = p2_lon if p2_lon is not None else girl_lon
     g_tz = p2_tz if p2_tz is not None else girl_tz
 
-    return {"status": 200, "response": generate_western_synastry_chart(
+    return _run_western(
+        generate_western_synastry_chart,
         b_dob, b_tob, b_lat, b_lon, b_tz,
-        g_dob, g_tob, g_lat, g_lon, g_tz
-    )}
+        g_dob, g_tob, g_lat, g_lon, g_tz,
+        house_type, zodiac_type, size, format
+    )
+
 
 @router.get("/western/transit-planets", tags=["Western"])
 def get_western_transit_planets(
     date: Optional[str] = Query(None, description="Transit date DD/MM/YYYY"),
     time: Optional[str] = Query("12:00", description="Transit time HH:MM"),
-    tz: float = Query(0.0, description="Timezone offset")
+    tz: float = Query(0.0, description="Timezone offset"),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
-    return {"status": 200, "response": calculate_transit_planets(date, time or "12:00", tz)}
+    return _run_western(calculate_transit_planets, date, time or "12:00", tz, zodiac_type)
+
 
 @router.get("/western/daily-transit-prediction", tags=["Western"])
 def get_western_daily_transit_prediction(
@@ -1716,72 +1794,99 @@ def get_western_daily_transit_prediction(
     time: Optional[str] = Query(None, description="Alternative time"),
     lat: float = Query(28.6139, description="Latitude"),
     lon: float = Query(77.2090, description="Longitude"),
-    tz: float = Query(5.5, description="Timezone offset")
+    tz: float = Query(5.5, description="Timezone offset"),
+    house_type: str = Query("placidus", description=_HOUSE_TYPE_DESC),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
     target_dob = dob or "01/01/2000"
     target_tob = time or tob or "12:00"
     target_date = date if (dob and date) else None
-    return {"status": 200, "response": calculate_daily_transit_prediction(target_dob, target_tob, lat, lon, tz, target_date)}
+    return _run_western(
+        calculate_daily_transit_prediction,
+        target_dob, target_tob, lat, lon, tz, target_date, house_type, zodiac_type
+    )
+
 
 @router.get("/western/daily-transits", tags=["Western"])
 def get_western_daily_transits(
     date: Optional[str] = Query(None, description="Date in DD/MM/YYYY"),
-    tz: float = Query(0.0, description="Timezone offset")
+    tz: float = Query(0.0, description="Timezone offset"),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
-    return {"status": 200, "response": calculate_daily_transits(date, tz)}
+    return _run_western(calculate_daily_transits, date, tz, zodiac_type)
+
 
 @router.get("/western/weekly-transits", tags=["Western"])
 def get_western_weekly_transits(
     date: Optional[str] = Query(None, description="Start date in DD/MM/YYYY"),
-    tz: float = Query(0.0, description="Timezone offset")
+    tz: float = Query(0.0, description="Timezone offset"),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
-    return {"status": 200, "response": calculate_weekly_transits(date, tz)}
+    return _run_western(calculate_weekly_transits, date, tz, zodiac_type)
+
 
 @router.get("/western/monthly-transits", tags=["Western"])
 def get_western_monthly_transits(
     month: int = Query(11, description="Month 1-12"),
     year: int = Query(2026, description="Year"),
-    tz: float = Query(0.0, description="Timezone offset")
+    tz: float = Query(0.0, description="Timezone offset"),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
-    return {"status": 200, "response": calculate_monthly_transits(month, year, tz)}
+    return _run_western(calculate_monthly_transits, month, year, tz, zodiac_type)
+
 
 @router.get("/western/daily-sun", tags=["Western"])
 @router.get("/western/daily-horoscope", tags=["Western"], include_in_schema=False)
 def get_western_daily_sun(
     zodiac: Union[int, str] = Query(1, description="Zodiac sign number 1-12 or name"),
-    date: Optional[str] = Query(None, description="Date in DD/MM/YYYY")
+    date: Optional[str] = Query(None, description="Date in DD/MM/YYYY"),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
-    return {"status": 200, "response": calculate_western_daily_sun(zodiac, date)}
+    return _run_western(calculate_western_daily_sun, zodiac, date)
+
 
 @router.get("/western/weekly-sun", tags=["Western"])
 @router.get("/western/weekly-horoscope", tags=["Western"], include_in_schema=False)
 def get_western_weekly_sun(
     zodiac: Union[int, str] = Query(1, description="Zodiac sign number 1-12 or name"),
-    week: str = Query("thisweek", description="Week identifier")
+    week: str = Query("thisweek", description="Week identifier"),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
-    return {"status": 200, "response": calculate_western_weekly_sun(zodiac, week)}
+    return _run_western(calculate_western_weekly_sun, zodiac, week)
+
 
 @router.get("/western/yearly", tags=["Western"])
 @router.get("/western/yearly-horoscope", tags=["Western"], include_in_schema=False)
 def get_western_yearly_sun(
     zodiac: Union[int, str] = Query(1, description="Zodiac sign number 1-12 or name"),
-    year: int = Query(2026, description="Year")
+    year: int = Query(2026, description="Year"),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
-    return {"status": 200, "response": calculate_western_yearly_sun(zodiac, year)}
+    return _run_western(calculate_western_yearly_sun, zodiac, year)
+
 
 @router.get("/western/planet-transit-dates", tags=["Western"])
 def get_western_planet_transit_dates(
     year: int = Query(2026, description="Year"),
-    planet: str = Query("Jupiter", description="Planet name")
+    planet: str = Query("Jupiter", description="Planet name"),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
-    return {"status": 200, "response": calculate_planet_transit_dates(year, planet)}
+    return _run_western(calculate_planet_transit_dates, year, planet, zodiac_type)
+
 
 @router.get("/western/simple-compatibility", tags=["Western"])
 def get_western_simple_compatibility(
     boy_sign: Union[int, str] = Query(5, description="Partner A's Sun sign 1-12 or name"),
-    girl_sign: Union[int, str] = Query(7, description="Partner B's Sun sign 1-12 or name")
+    girl_sign: Union[int, str] = Query(7, description="Partner B's Sun sign 1-12 or name"),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
-    return {"status": 200, "response": calculate_simple_compatibility(boy_sign, girl_sign)}
+    return _run_western(calculate_simple_compatibility, boy_sign, girl_sign)
+
 
 @router.get("/western/detailed-planet-report", tags=["Western"])
 def get_western_detailed_planet_report(
@@ -1792,11 +1897,17 @@ def get_western_detailed_planet_report(
     lat: float = Query(28.6139, description="Latitude"),
     lon: float = Query(77.2090, description="Longitude"),
     tz: float = Query(5.5, description="Timezone offset"),
-    planet: str = Query("Sun", description="Planet name")
+    planet: str = Query("Sun", description="Planet name"),
+    house_type: str = Query("placidus", description=_HOUSE_TYPE_DESC),
+    zodiac_type: str = Query("tropical", description=_ZODIAC_TYPE_DESC),
+    lang: str = Query("en", description=_LANG_DESC),
 ):
     target_dob = dob or date or "01/01/2000"
     target_tob = time or tob or "12:00"
-    return {"status": 200, "response": calculate_detailed_planet_report(target_dob, target_tob, lat, lon, tz, planet)}
+    return _run_western(
+        calculate_detailed_planet_report,
+        target_dob, target_tob, lat, lon, tz, planet, house_type, zodiac_type
+    )
 
 
 # ============================================================================
