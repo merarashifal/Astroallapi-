@@ -292,6 +292,53 @@ def oauth_google_start(request: Request):
     return resp
 
 
+async def _oauth_http(
+    method: str,
+    url: str,
+    *,
+    data: Optional[dict] = None,
+    headers: Optional[dict] = None,
+) -> tuple[int, dict]:
+    """Resilient OAuth HTTP call with User-Agent, retries, and stdlib urllib fallback."""
+    import json as _json
+    import urllib.request as _ureq
+    from starlette.concurrency import run_in_threadpool
+
+    req_headers = {"User-Agent": "AstroAllAPI/1.0", **(headers or {})}
+    last_exc: Optional[Exception] = None
+
+    try:
+        transport = httpx.AsyncHTTPTransport(retries=1)
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(12.0, connect=5.0),
+            transport=transport,
+            follow_redirects=True,
+        ) as client:
+            if method.upper() == "POST":
+                r = await client.post(url, data=data, headers=req_headers)
+            else:
+                r = await client.get(url, headers=req_headers)
+            try:
+                return r.status_code, r.json()
+            except Exception:
+                return r.status_code, {}
+    except Exception as exc:
+        last_exc = exc
+
+    # Fast fallback to stdlib urllib in threadpool if async transport hits ConnectTimeout
+    def _sync_urllib() -> tuple[int, dict]:
+        body = urllib.parse.urlencode(data).encode("utf-8") if data is not None else None
+        req = _ureq.Request(url, data=body, headers=req_headers, method=method.upper())
+        with _ureq.urlopen(req, timeout=15) as resp:
+            raw = resp.read().decode("utf-8")
+            return resp.status, (_json.loads(raw) if raw else {})
+
+    try:
+        return await run_in_threadpool(_sync_urllib)
+    except Exception as exc:
+        raise last_exc or exc
+
+
 @router.get("/api/auth/oauth/google/callback")
 async def oauth_google_callback(request: Request, code: Optional[str] = None, state: Optional[str] = None):
     cid = os.getenv("GOOGLE_CLIENT_ID", "").strip()
@@ -299,8 +346,9 @@ async def oauth_google_callback(request: Request, code: Optional[str] = None, st
     if not cid or not csec or not code:
         return RedirectResponse(url="/login?err=oauth_failed", status_code=303)
     redirect_uri = f"{_base_url(request)}/api/auth/oauth/google/callback"
-    async with httpx.AsyncClient(timeout=15) as client:
-        tok_r = await client.post(
+    try:
+        st, tok = await _oauth_http(
+            "POST",
             "https://oauth2.googleapis.com/token",
             data={
                 "code": code,
@@ -310,17 +358,22 @@ async def oauth_google_callback(request: Request, code: Optional[str] = None, st
                 "grant_type": "authorization_code",
             },
         )
-        if tok_r.status_code != 200:
+        access_token = tok.get("access_token") if st == 200 else None
+        if not access_token:
             return RedirectResponse(url="/login?err=oauth_token_failed", status_code=303)
-        access_token = tok_r.json().get("access_token")
-        prof_r = await client.get(
+
+        pst, prof = await _oauth_http(
+            "GET",
             "https://www.googleapis.com/oauth2/v2/userinfo",
             headers={"Authorization": f"Bearer {access_token}"},
         )
-        if prof_r.status_code != 200:
+        if pst != 200:
             return RedirectResponse(url="/login?err=oauth_profile_failed", status_code=303)
-        prof = prof_r.json()
-    user = upsert_oauth_user("google", prof.get("id", ""), prof.get("email", ""), prof.get("name", ""))
+    except Exception as exc:
+        print(f"[OAuth Google Error] {type(exc).__name__}: {exc}")
+        return RedirectResponse(url="/login?err=oauth_network_timeout", status_code=303)
+
+    user = upsert_oauth_user("google", str(prof.get("id", "")), prof.get("email", ""), prof.get("name", ""))
     resp = RedirectResponse(url="/accounts", status_code=303)
     _set_session_cookie(resp, request, user["id"])
     return resp
@@ -353,24 +406,32 @@ async def oauth_github_callback(request: Request, code: Optional[str] = None, st
     csec = os.getenv("GITHUB_CLIENT_SECRET", "").strip()
     if not cid or not csec or not code:
         return RedirectResponse(url="/login?err=oauth_failed", status_code=303)
-    async with httpx.AsyncClient(timeout=15) as client:
-        tok_r = await client.post(
+    try:
+        st, tok = await _oauth_http(
+            "POST",
             "https://github.com/login/oauth/access_token",
             data={"client_id": cid, "client_secret": csec, "code": code},
             headers={"Accept": "application/json"},
         )
-        access_token = tok_r.json().get("access_token") if tok_r.status_code == 200 else None
+        access_token = tok.get("access_token") if st == 200 else None
         if not access_token:
             return RedirectResponse(url="/login?err=oauth_token_failed", status_code=303)
-        headers = {"Authorization": f"Bearer {access_token}", "Accept": "application/json"}
-        prof_r = await client.get("https://api.github.com/user", headers=headers)
-        prof = prof_r.json() if prof_r.status_code == 200 else {}
+
+        gh_headers = {"Authorization": f"Bearer {access_token}", "Accept": "application/json"}
+        pst, prof = await _oauth_http("GET", "https://api.github.com/user", headers=gh_headers)
+        if pst != 200 or not isinstance(prof, dict):
+            return RedirectResponse(url="/login?err=oauth_profile_failed", status_code=303)
+
         email = prof.get("email") or ""
         if not email:
-            em_r = await client.get("https://api.github.com/user/emails", headers=headers)
-            if em_r.status_code == 200:
-                primary = next((e["email"] for e in em_r.json() if e.get("primary")), "")
-                email = primary or (em_r.json()[0]["email"] if em_r.json() else "")
+            est, emails = await _oauth_http("GET", "https://api.github.com/user/emails", headers=gh_headers)
+            if est == 200 and isinstance(emails, list) and emails:
+                primary = next((e.get("email", "") for e in emails if isinstance(e, dict) and e.get("primary")), "")
+                email = primary or (emails[0].get("email", "") if isinstance(emails[0], dict) else "")
+    except Exception as exc:
+        print(f"[OAuth GitHub Error] {type(exc).__name__}: {exc}")
+        return RedirectResponse(url="/login?err=oauth_network_timeout", status_code=303)
+
     user = upsert_oauth_user("github", str(prof.get("id", "")), email, prof.get("name") or prof.get("login") or "")
     resp = RedirectResponse(url="/accounts", status_code=303)
     _set_session_cookie(resp, request, user["id"])

@@ -300,8 +300,14 @@
       b.textContent = '🔒 You have signed out. Your API key is deactivated until you sign back in.';
       b.classList.remove('hidden');
     } else if (p.get('err')) {
+      const errMap = {
+        oauth_network_timeout: 'Temporary timeout contacting the OAuth provider. Please click Sign In again.',
+        oauth_token_failed: 'Could not verify OAuth authorization code. Please try again.',
+        oauth_profile_failed: 'Could not fetch profile details from OAuth provider. Please try again.',
+        oauth_failed: 'OAuth sign-in was cancelled or misconfigured.'
+      };
       b.className = 'mb-5 px-4 py-3 rounded-xl text-xs bg-rose-500/15 border border-rose-500/30 text-rose-200';
-      b.textContent = 'Authentication link invalid or expired. Please try again.';
+      b.textContent = errMap[p.get('err')] || 'Authentication failed or expired. Please try again.';
       b.classList.remove('hidden');
     }
     document.getElementById('mobile-input').addEventListener('keypress', e => {
