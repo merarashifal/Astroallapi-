@@ -16,6 +16,12 @@ from core.auth_db import (
     verify_otp_and_login,
     register_email_user,
     authenticate_email_user,
+    get_user_by_email,
+    can_resend_verification,
+    create_email_verification_token,
+    verify_email_token,
+    create_password_reset_token,
+    reset_password_with_token,
     create_magic_link,
     verify_magic_link,
     upsert_oauth_user,
@@ -30,6 +36,12 @@ from core.auth_db import (
     recharge_account,
     get_account_summary,
     save_contact_message,
+)
+from core.email_service import (
+    validate_and_standardize_email,
+    send_verification_email,
+    send_password_reset_email,
+    send_magic_link_email,
 )
 
 try:
@@ -109,6 +121,19 @@ class MagicLinkRequest(BaseModel):
     email: str
 
 
+class ResendVerificationRequest(BaseModel):
+    email: str
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
+
+
 class LogoutRequest(BaseModel):
     user_id: Optional[str] = None
     api_key: Optional[str] = None
@@ -167,32 +192,50 @@ def verify_otp_endpoint(body: OTPVerify, request: Request):
     return resp
 
 
-# ─── Email + Password Auth ────────────────────────────────────────────────────
+# ─── Email + Password Auth, Verification & Password Reset ────────────────────
+
+def _dispatch_verification_email(request: Request, user: dict) -> dict:
+    token = create_email_verification_token(user["id"], user["email"], hours=24)
+    verify_url = f"{_base_url(request)}/api/auth/verify-email?token={urllib.parse.quote(token)}"
+    return send_verification_email(user["email"], verify_url, user.get("name", ""))
+
 
 @router.post("/api/auth/register-email")
 def register_email_endpoint(body: EmailRegisterRequest, request: Request):
-    if "@" not in body.email or len(body.password) < 6:
+    if not body.password or len(body.password) < 6:
         raise HTTPException(
             status_code=400,
-            detail={"status": 400, "error": "Enter a valid email and a password of at least 6 characters."},
+            detail={"status": 400, "error": "Password must be at least 6 characters long."},
         )
     try:
         user = register_email_user(body.email, body.password, body.name)
     except ValueError as exc:
-        raise HTTPException(status_code=409, detail={"status": 409, "error": str(exc)})
-    resp = JSONResponse(
-        content={
-            "status": 200,
-            "response": {
-                "user_id": user["id"],
-                "email": user["email"],
-                "api_key": user["api_key"],
-                "redirect": "/accounts",
-            },
-        }
-    )
-    _set_session_cookie(resp, request, user["id"])
-    return resp
+        msg = str(exc)
+        code = 409 if "already exists" in msg.lower() else 400
+        raise HTTPException(status_code=code, detail={"status": code, "error": msg})
+
+    mail_res = _dispatch_verification_email(request, user)
+    email_sent = bool(mail_res.get("sent"))
+    if email_sent:
+        notice = (
+            f"Account created! A verification email has been sent to {user['email']} from "
+            "noreply@astroallapi.com. Please verify your email before signing in."
+        )
+    else:
+        notice = (
+            f"Account created for {user['email']}, but verification email delivery failed "
+            f"({mail_res.get('error', 'SMTP error')}). Click 'Resend verification email' once SMTP is active."
+        )
+
+    return {
+        "status": 200,
+        "response": {
+            "requires_verification": True,
+            "email": user["email"],
+            "email_sent": email_sent,
+            "message": notice,
+        },
+    }
 
 
 @router.post("/api/auth/login-email")
@@ -200,6 +243,29 @@ def login_email_endpoint(body: EmailLoginRequest, request: Request):
     user = authenticate_email_user(body.email, body.password)
     if not user:
         raise HTTPException(status_code=401, detail={"status": 401, "error": "Invalid email or password."})
+
+    if int(user.get("email_verified") or 0) != 1:
+        email_sent = False
+        if can_resend_verification(user["id"], cooldown_seconds=30):
+            mail_res = _dispatch_verification_email(request, user)
+            email_sent = bool(mail_res.get("sent"))
+        err_msg = (
+            f"Email verification required before signing in. We sent a fresh verification link to "
+            f"{user['email']} from noreply@astroallapi.com — please verify and try again."
+            if email_sent
+            else f"Email verification required before signing in. Please open the verification email sent from noreply@astroallapi.com to {user['email']}."
+        )
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "status": 403,
+                "requires_verification": True,
+                "email": user["email"],
+                "email_sent": email_sent,
+                "error": err_msg,
+            },
+        )
+
     resp = JSONResponse(
         content={
             "status": 200,
@@ -215,20 +281,133 @@ def login_email_endpoint(body: EmailLoginRequest, request: Request):
     return resp
 
 
+@router.get("/api/auth/verify-email")
+def verify_email_endpoint(token: str):
+    user = verify_email_token(token)
+    if not user:
+        return RedirectResponse(url="/login?err=invalid_verification_link", status_code=303)
+    em_q = urllib.parse.quote(user.get("email") or "")
+    return RedirectResponse(url=f"/login?msg=email_verified&email={em_q}", status_code=303)
+
+
+@router.post("/api/auth/resend-verification")
+def resend_verification_endpoint(body: ResendVerificationRequest, request: Request):
+    try:
+        email_clean, _ = validate_and_standardize_email(body.email)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+
+    user = get_user_by_email(email_clean)
+    if not user:
+        return {
+            "status": 200,
+            "response": {
+                "message": f"If an unverified account exists for {email_clean}, a verification link has been sent from noreply@astroallapi.com."
+            },
+        }
+    if int(user.get("email_verified") or 0) == 1:
+        return {
+            "status": 200,
+            "response": {
+                "already_verified": True,
+                "message": "Your email is already verified. You can sign in now.",
+            },
+        }
+    if not can_resend_verification(user["id"], cooldown_seconds=45):
+        raise HTTPException(
+            status_code=429,
+            detail={"status": 429, "error": "Please wait 45 seconds before requesting another verification email."},
+        )
+
+    mail_res = _dispatch_verification_email(request, user)
+    if not mail_res.get("sent"):
+        raise HTTPException(
+            status_code=503,
+            detail={"status": 503, "error": f"Unable to send email via noreply@astroallapi.com: {mail_res.get('error', 'SMTP error')}"},
+        )
+    return {
+        "status": 200,
+        "response": {
+            "email_sent": True,
+            "message": f"Verification email resent to {user['email']} from noreply@astroallapi.com.",
+        },
+    }
+
+
+@router.post("/api/auth/forgot-password")
+def forgot_password_endpoint(body: ForgotPasswordRequest, request: Request):
+    try:
+        email_clean, _ = validate_and_standardize_email(body.email)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+
+    user = get_user_by_email(email_clean)
+    email_sent = True
+    if user:
+        token = create_password_reset_token(user["id"], user["email"], minutes=30)
+        reset_url = f"{_base_url(request)}/reset-password?token={urllib.parse.quote(token)}"
+        mail_res = send_password_reset_email(user["email"], reset_url, user.get("name", ""))
+        email_sent = bool(mail_res.get("sent"))
+        if not email_sent and mail_res.get("reason") == "smtp_send_failed":
+            raise HTTPException(
+                status_code=503,
+                detail={"status": 503, "error": f"Could not send reset email via noreply@astroallapi.com: {mail_res.get('error', 'SMTP error')}"},
+            )
+
+    return {
+        "status": 200,
+        "response": {
+            "email_sent": email_sent,
+            "message": f"If an account exists for {email_clean}, a password reset link has been sent from noreply@astroallapi.com.",
+        },
+    }
+
+
+@router.post("/api/auth/reset-password")
+def reset_password_endpoint(body: ResetPasswordRequest):
+    if not body.new_password or len(body.new_password) < 6:
+        raise HTTPException(
+            status_code=400,
+            detail={"status": 400, "error": "New password must be at least 6 characters long."},
+        )
+    user = reset_password_with_token(body.token, body.new_password)
+    if not user:
+        raise HTTPException(
+            status_code=400,
+            detail={"status": 400, "error": "Invalid or expired password reset link. Please request a new one."},
+        )
+    return {
+        "status": 200,
+        "response": {
+            "message": "Your password has been updated. You can now sign in.",
+            "redirect": "/login?msg=password_reset",
+        },
+    }
+
+
 # ─── Passwordless Magic Link ──────────────────────────────────────────────────
 
 @router.post("/api/auth/magic-link")
 def request_magic_link(body: MagicLinkRequest, request: Request):
-    if "@" not in body.email:
-        raise HTTPException(status_code=400, detail={"status": 400, "error": "Please enter a valid email address."})
-    token = create_magic_link(body.email)
+    try:
+        token, email_clean = create_magic_link(body.email)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
     verify_url = f"{_base_url(request)}/api/auth/magic-verify?token={urllib.parse.quote(token)}"
-    # In production with SMTP configured, email verify_url; in sandbox mode, return preview link for immediate testing
+    mail_res = send_magic_link_email(email_clean, verify_url)
+    if not mail_res.get("sent"):
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "status": 503,
+                "error": f"Could not send magic link from noreply@astroallapi.com ({mail_res.get('error', 'SMTP unavailable')}). Please use Email & Password or OAuth.",
+            },
+        )
     return {
         "status": 200,
         "response": {
-            "message": f"Magic sign-in link generated for {body.email.strip().lower()}.",
-            "sandbox_verify_url": verify_url,
+            "email_sent": True,
+            "message": f"Magic sign-in link sent to {email_clean} from noreply@astroallapi.com. Please check your inbox.",
         },
     }
 
@@ -533,14 +712,17 @@ def account_regenerate_key_endpoint(request: Request):
 @router.post("/api/accounts/profile")
 def account_profile_endpoint(body: ProfileUpdateRequest, request: Request):
     user = _require_session_user(request)
-    updated = update_user_profile(
-        user["id"],
-        body.name,
-        body.email,
-        body.company_name,
-        body.gstin,
-        body.billing_address,
-    )
+    try:
+        updated = update_user_profile(
+            user["id"],
+            body.name,
+            body.email,
+            body.company_name,
+            body.gstin,
+            body.billing_address,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
     if updated:
         updated.pop("password_hash", None)
     return {"status": 200, "response": updated}

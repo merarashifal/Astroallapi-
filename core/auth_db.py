@@ -10,7 +10,9 @@ import hashlib
 import hmac
 import secrets
 from datetime import datetime, timedelta
-from typing import Optional, Dict, List, Any
+from typing import Optional, Dict, List, Any, Tuple
+
+from core.email_service import canonicalize_email, validate_and_standardize_email
 
 DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "users.db")
 
@@ -87,11 +89,13 @@ def get_conn():
     return conn
 
 
-def _ensure_column(conn: sqlite3.Connection, table: str, col_def: str) -> None:
+def _ensure_column(conn: sqlite3.Connection, table: str, col_def: str) -> bool:
     col_name = col_def.split()[0]
     existing = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}
     if col_name not in existing:
         conn.execute(f"ALTER TABLE {table} ADD COLUMN {col_def}")
+        return True
+    return False
 
 
 def init_db():
@@ -103,6 +107,8 @@ def init_db():
                 mobile TEXT DEFAULT '',
                 name TEXT DEFAULT '',
                 email TEXT DEFAULT '',
+                canonical_email TEXT DEFAULT '',
+                email_verified INTEGER DEFAULT 0,
                 password_hash TEXT DEFAULT '',
                 auth_provider TEXT DEFAULT 'mobile',
                 provider_id TEXT DEFAULT '',
@@ -120,7 +126,10 @@ def init_db():
                 billing_address TEXT DEFAULT ''
             )
         """)
+        added_cols = set()
         for col_def in [
+            "canonical_email TEXT DEFAULT ''",
+            "email_verified INTEGER DEFAULT 0",
             "password_hash TEXT DEFAULT ''",
             "auth_provider TEXT DEFAULT 'mobile'",
             "provider_id TEXT DEFAULT ''",
@@ -132,7 +141,25 @@ def init_db():
             "gstin TEXT DEFAULT ''",
             "billing_address TEXT DEFAULT ''",
         ]:
-            _ensure_column(conn, "users", col_def)
+            if _ensure_column(conn, "users", col_def):
+                added_cols.add(col_def.split()[0])
+
+        if "email_verified" in added_cols:
+            # OAuth, mobile, and magic-link providers are already identity-verified
+            conn.execute(
+                "UPDATE users SET email_verified=1 WHERE auth_provider IN ('google', 'github', 'mobile', 'magic_link')"
+            )
+        if "canonical_email" in added_cols:
+            rows = conn.execute("SELECT id, email FROM users WHERE COALESCE(email, '') != ''").fetchall()
+            for r in rows:
+                em = (r["email"] or "").strip().lower()
+                if "@" in em:
+                    try:
+                        conn.execute("UPDATE users SET canonical_email=? WHERE id=?", (canonicalize_email(em), r["id"]))
+                    except Exception:
+                        pass
+
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_users_canonical_email ON users(canonical_email)")
 
         conn.execute("""
             CREATE TABLE IF NOT EXISTS otp_sessions (
@@ -159,6 +186,28 @@ def init_db():
                 used INTEGER DEFAULT 0
             )
         """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS email_verifications (
+                token_hash TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                email TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                expires_at TEXT NOT NULL,
+                used INTEGER DEFAULT 0
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_ev_user ON email_verifications(user_id, created_at DESC)")
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS password_resets (
+                token_hash TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                email TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                expires_at TEXT NOT NULL,
+                used INTEGER DEFAULT 0
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_pr_user ON password_resets(user_id, created_at DESC)")
         conn.execute("""
             CREATE TABLE IF NOT EXISTS api_usage_logs (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -254,11 +303,18 @@ def _grant_signup_bonus(conn: sqlite3.Connection, user_id: str, now: str) -> Non
     )
 
 
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
 def _create_user_record(
     conn: sqlite3.Connection,
     *,
     mobile: str = "",
     email: str = "",
+    canonical_email: str = "",
+    email_verified: int = 0,
+    is_active: int = 1,
     name: str = "",
     password_hash: str = "",
     auth_provider: str = "mobile",
@@ -267,17 +323,23 @@ def _create_user_record(
     user_id = str(uuid.uuid4())
     api_key = "ask_" + uuid.uuid4().hex
     now = datetime.now().isoformat()
+    email_clean = (email or "").lower().strip()
+    canon = canonical_email or (canonicalize_email(email_clean) if "@" in email_clean else "")
     # Ensure mobile keeps unique constraint happy if multiple email/oauth users have empty mobile
     db_mobile = mobile if mobile else f"user:{user_id[:12]}"
     conn.execute(
         """
         INSERT INTO users (
-            id, mobile, name, email, password_hash, auth_provider, provider_id,
+            id, mobile, name, email, canonical_email, email_verified,
+            password_hash, auth_provider, provider_id,
             api_key, created_at, last_seen, is_active, plan_id, credit_balance, monthly_quota
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'free', 100.0, 500)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'free', 100.0, 500)
         """,
-        (user_id, db_mobile, name, email.lower().strip(), password_hash, auth_provider, provider_id, api_key, now, now),
+        (
+            user_id, db_mobile, name, email_clean, canon, int(email_verified),
+            password_hash, auth_provider, provider_id, api_key, now, now, int(is_active),
+        ),
     )
     _grant_signup_bonus(conn, user_id, now)
     conn.commit()
@@ -312,22 +374,28 @@ def verify_otp_and_login(mobile: str, otp: str) -> Optional[Dict]:
         user = conn.execute("SELECT * FROM users WHERE mobile=?", (mobile,)).fetchone()
         now = datetime.now().isoformat()
         if not user:
-            return _create_user_record(conn, mobile=mobile, auth_provider="mobile")
+            return _create_user_record(conn, mobile=mobile, auth_provider="mobile", email_verified=1, is_active=1)
         conn.execute("UPDATE users SET is_active=1, last_seen=? WHERE id=?", (now, user["id"]))
         conn.commit()
         return dict(conn.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone())
 
 
 def register_email_user(email: str, password: str, name: str = "") -> Dict:
-    email_clean = email.lower().strip()
+    email_clean, canonical = validate_and_standardize_email(email)
     with get_conn() as conn:
-        existing = conn.execute("SELECT * FROM users WHERE lower(email)=?", (email_clean,)).fetchone()
+        existing = conn.execute(
+            "SELECT * FROM users WHERE lower(email)=? OR (canonical_email != '' AND canonical_email=?)",
+            (email_clean, canonical),
+        ).fetchone()
         if existing:
             raise ValueError("An account with this email already exists. Please sign in instead.")
         pw_hash = _hash_password(password)
         return _create_user_record(
             conn,
             email=email_clean,
+            canonical_email=canonical,
+            email_verified=0,
+            is_active=0,
             name=name.strip() or email_clean.split("@")[0],
             password_hash=pw_hash,
             auth_provider="email",
@@ -335,19 +403,157 @@ def register_email_user(email: str, password: str, name: str = "") -> Dict:
 
 
 def authenticate_email_user(email: str, password: str) -> Optional[Dict]:
-    email_clean = email.lower().strip()
+    email_clean = (email or "").lower().strip()
+    if "@" not in email_clean:
+        return None
+    canonical = canonicalize_email(email_clean)
     with get_conn() as conn:
         user = conn.execute("SELECT * FROM users WHERE lower(email)=?", (email_clean,)).fetchone()
+        if not user and canonical:
+            user = conn.execute("SELECT * FROM users WHERE canonical_email=?", (canonical,)).fetchone()
         if not user or not _verify_password(password, user["password_hash"] or ""):
             return None
+        # Do NOT activate or log in an unverified account
+        if int(user["email_verified"] or 0) != 1:
+            return dict(user)
         now = datetime.now().isoformat()
         conn.execute("UPDATE users SET is_active=1, last_seen=? WHERE id=?", (now, user["id"]))
         conn.commit()
         return dict(conn.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone())
 
 
-def create_magic_link(email: str) -> str:
-    email_clean = email.lower().strip()
+def get_user_by_email(email: str) -> Optional[Dict]:
+    email_clean = (email or "").lower().strip()
+    if "@" not in email_clean:
+        return None
+    canonical = canonicalize_email(email_clean)
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM users WHERE lower(email)=?", (email_clean,)).fetchone()
+        if not row and canonical:
+            row = conn.execute("SELECT * FROM users WHERE canonical_email=?", (canonical,)).fetchone()
+        return dict(row) if row else None
+
+
+def can_resend_verification(user_id: str, cooldown_seconds: int = 45) -> bool:
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT created_at FROM email_verifications WHERE user_id=? ORDER BY created_at DESC LIMIT 1",
+            (user_id,),
+        ).fetchone()
+        if not row:
+            return True
+        try:
+            elapsed = (datetime.now() - datetime.fromisoformat(row["created_at"])).total_seconds()
+            return elapsed >= cooldown_seconds
+        except Exception:
+            return True
+
+
+def create_email_verification_token(user_id: str, email: str, hours: int = 24) -> str:
+    token = secrets.token_urlsafe(32)
+    token_hash = _hash_token(token)
+    now = datetime.now()
+    expires = now + timedelta(hours=hours)
+    with get_conn() as conn:
+        conn.execute("UPDATE email_verifications SET used=1 WHERE user_id=? AND used=0", (user_id,))
+        conn.execute(
+            """
+            INSERT INTO email_verifications (token_hash, user_id, email, created_at, expires_at, used)
+            VALUES (?, ?, ?, ?, ?, 0)
+            """,
+            (token_hash, user_id, email.lower().strip(), now.isoformat(), expires.isoformat()),
+        )
+        conn.commit()
+    return token
+
+
+def verify_email_token(token: str) -> Optional[Dict]:
+    if not token:
+        return None
+    token_hash = _hash_token(token)
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM email_verifications WHERE token_hash=? AND used=0",
+            (token_hash,),
+        ).fetchone()
+        if not row:
+            return None
+        if datetime.fromisoformat(row["expires_at"]) < datetime.now():
+            return None
+        conn.execute("UPDATE email_verifications SET used=1 WHERE token_hash=?", (token_hash,))
+        now = datetime.now().isoformat()
+        conn.execute(
+            "UPDATE users SET email_verified=1, is_active=1, last_seen=? WHERE id=?",
+            (now, row["user_id"]),
+        )
+        conn.commit()
+        user = conn.execute("SELECT * FROM users WHERE id=?", (row["user_id"],)).fetchone()
+        return dict(user) if user else None
+
+
+def create_password_reset_token(user_id: str, email: str, minutes: int = 30) -> str:
+    token = secrets.token_urlsafe(32)
+    token_hash = _hash_token(token)
+    now = datetime.now()
+    expires = now + timedelta(minutes=minutes)
+    with get_conn() as conn:
+        conn.execute("UPDATE password_resets SET used=1 WHERE user_id=? AND used=0", (user_id,))
+        conn.execute(
+            """
+            INSERT INTO password_resets (token_hash, user_id, email, created_at, expires_at, used)
+            VALUES (?, ?, ?, ?, ?, 0)
+            """,
+            (token_hash, user_id, email.lower().strip(), now.isoformat(), expires.isoformat()),
+        )
+        conn.commit()
+    return token
+
+
+def validate_password_reset_token(token: str) -> Optional[Dict]:
+    if not token:
+        return None
+    token_hash = _hash_token(token)
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM password_resets WHERE token_hash=? AND used=0",
+            (token_hash,),
+        ).fetchone()
+        if not row:
+            return None
+        if datetime.fromisoformat(row["expires_at"]) < datetime.now():
+            return None
+        return dict(row)
+
+
+def reset_password_with_token(token: str, new_password: str) -> Optional[Dict]:
+    if not token:
+        return None
+    token_hash = _hash_token(token)
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM password_resets WHERE token_hash=? AND used=0",
+            (token_hash,),
+        ).fetchone()
+        if not row:
+            return None
+        if datetime.fromisoformat(row["expires_at"]) < datetime.now():
+            return None
+        pw_hash = _hash_password(new_password)
+        now = datetime.now().isoformat()
+        conn.execute("UPDATE password_resets SET used=1 WHERE token_hash=?", (token_hash,))
+        conn.execute(
+            "UPDATE users SET password_hash=?, email_verified=1, is_active=1, last_seen=? WHERE id=?",
+            (pw_hash, now, row["user_id"]),
+        )
+        # Invalidate prior sessions for security after password change
+        conn.execute("DELETE FROM sessions WHERE user_id=?", (row["user_id"],))
+        conn.commit()
+        user = conn.execute("SELECT * FROM users WHERE id=?", (row["user_id"],)).fetchone()
+        return dict(user) if user else None
+
+
+def create_magic_link(email: str) -> Tuple[str, str]:
+    email_clean, _ = validate_and_standardize_email(email)
     token = secrets.token_urlsafe(32)
     now = datetime.now()
     expires = now + timedelta(minutes=20)
@@ -357,7 +563,7 @@ def create_magic_link(email: str) -> str:
             (token, email_clean, now.isoformat(), expires.isoformat()),
         )
         conn.commit()
-    return token
+    return token, email_clean
 
 
 def verify_magic_link(token: str) -> Optional[Dict]:
@@ -369,22 +575,30 @@ def verify_magic_link(token: str) -> Optional[Dict]:
             return None
         conn.execute("UPDATE magic_links SET used=1 WHERE token=?", (token,))
         email_clean = row["email"].lower().strip()
-        user = conn.execute("SELECT * FROM users WHERE lower(email)=?", (email_clean,)).fetchone()
+        canonical = canonicalize_email(email_clean) if "@" in email_clean else ""
+        user = conn.execute(
+            "SELECT * FROM users WHERE lower(email)=? OR (canonical_email != '' AND canonical_email=?)",
+            (email_clean, canonical),
+        ).fetchone()
         now = datetime.now().isoformat()
         if not user:
             return _create_user_record(
                 conn,
                 email=email_clean,
+                canonical_email=canonical,
+                email_verified=1,
+                is_active=1,
                 name=email_clean.split("@")[0],
                 auth_provider="magic_link",
             )
-        conn.execute("UPDATE users SET is_active=1, last_seen=? WHERE id=?", (now, user["id"]))
+        conn.execute("UPDATE users SET email_verified=1, is_active=1, last_seen=? WHERE id=?", (now, user["id"]))
         conn.commit()
         return dict(conn.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone())
 
 
 def upsert_oauth_user(provider: str, provider_id: str, email: str, name: str = "") -> Dict:
     email_clean = (email or "").lower().strip()
+    canonical = canonicalize_email(email_clean) if "@" in email_clean else ""
     with get_conn() as conn:
         user = None
         if provider_id:
@@ -393,18 +607,24 @@ def upsert_oauth_user(provider: str, provider_id: str, email: str, name: str = "
                 (provider, str(provider_id)),
             ).fetchone()
         if not user and email_clean:
-            user = conn.execute("SELECT * FROM users WHERE lower(email)=?", (email_clean,)).fetchone()
+            user = conn.execute(
+                "SELECT * FROM users WHERE lower(email)=? OR (canonical_email != '' AND canonical_email=?)",
+                (email_clean, canonical),
+            ).fetchone()
         now = datetime.now().isoformat()
         if not user:
             return _create_user_record(
                 conn,
                 email=email_clean,
+                canonical_email=canonical,
+                email_verified=1,
+                is_active=1,
                 name=name or (email_clean.split("@")[0] if email_clean else f"{provider.title()} Developer"),
                 auth_provider=provider,
                 provider_id=str(provider_id),
             )
         conn.execute(
-            "UPDATE users SET is_active=1, last_seen=?, name=COALESCE(NULLIF(name,''), ?), provider_id=COALESCE(NULLIF(provider_id,''), ?) WHERE id=?",
+            "UPDATE users SET email_verified=1, is_active=1, last_seen=?, name=COALESCE(NULLIF(name,''), ?), provider_id=COALESCE(NULLIF(provider_id,''), ?) WHERE id=?",
             (now, name, str(provider_id), user["id"]),
         )
         conn.commit()
@@ -492,14 +712,41 @@ def regenerate_api_key(user_id: str) -> Optional[str]:
 
 
 def update_user_profile(user_id: str, name: str, email: str, company_name: str, gstin: str, billing_address: str) -> Optional[Dict]:
+    email_raw = (email or "").strip()
+    email_clean = ""
+    canonical = ""
+    if email_raw:
+        email_clean, canonical = validate_and_standardize_email(email_raw)
+
     with get_conn() as conn:
+        current = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+        if not current:
+            return None
+        if email_clean:
+            clash = conn.execute(
+                "SELECT id FROM users WHERE id != ? AND (lower(email)=? OR (canonical_email != '' AND canonical_email=?))",
+                (user_id, email_clean, canonical),
+            ).fetchone()
+            if clash:
+                raise ValueError("This email address is already linked to another account.")
+        email_changed = email_clean and (email_clean != (current["email"] or "").lower().strip())
+        new_verified = 0 if email_changed else int(current["email_verified"] or 0)
         conn.execute(
             """
             UPDATE users
-            SET name=?, email=?, company_name=?, gstin=?, billing_address=?
+            SET name=?, email=?, canonical_email=?, email_verified=?, company_name=?, gstin=?, billing_address=?
             WHERE id=?
             """,
-            (name.strip(), email.strip().lower(), company_name.strip(), gstin.strip().upper(), billing_address.strip(), user_id),
+            (
+                name.strip(),
+                email_clean,
+                canonical,
+                new_verified,
+                company_name.strip(),
+                gstin.strip().upper(),
+                billing_address.strip(),
+                user_id,
+            ),
         )
         conn.commit()
         row = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()

@@ -25,6 +25,7 @@ from core.auth_db import (
     logout_user,
     log_api_usage_and_deduct,
     get_invoice_by_id,
+    validate_password_reset_token,
 )
 
 # Initialize database schema on startup
@@ -100,8 +101,9 @@ async def metering_and_i18n_middleware(request: Request, call_next):
     skip_exact = {
         "/", "/api", "/api-explorer", "/portal", "/developer", "/docs/portal",
         "/docs", "/redoc", "/openapi.json", "/api/portal-catalog", "/health",
-        "/login", "/logout", "/accounts", "/products", "/pricing", "/about",
-        "/team", "/contact", "/terms", "/tnc", "/privacy", "/privacy-policy",
+        "/login", "/logout", "/reset-password", "/verify-email", "/accounts",
+        "/products", "/pricing", "/about", "/team", "/contact", "/terms",
+        "/tnc", "/privacy", "/privacy-policy",
     }
     if (
         path in skip_exact
@@ -235,6 +237,16 @@ def get_login_page(request: Request):
         return RedirectResponse(url="/accounts", status_code=303)
     with open(os.path.join(BASE_DIR, "templates", "login.html"), "r", encoding="utf-8") as f:
         return f.read()
+
+
+@app.get("/reset-password", response_class=HTMLResponse, tags=["Authentication & Accounts"])
+def reset_password_page(request: Request, token: str = ""):
+    valid = bool(token and validate_password_reset_token(token))
+    return templates.TemplateResponse(
+        request,
+        "reset_password.html",
+        {"valid_token": valid, "token": token},
+    )
 
 
 @app.get("/logout", tags=["Authentication & Accounts"])

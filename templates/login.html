@@ -91,26 +91,54 @@
 
     <!-- TAB 2: EMAIL + PASSWORD -->
     <div id="pane-email" class="hidden space-y-3.5">
-      <div class="flex justify-between items-center text-xs">
-        <span class="font-semibold text-slate-300" id="email-mode-title">Sign In with Email</span>
-        <button onclick="toggleEmailMode()" id="email-mode-toggle" class="text-orange-400 hover:underline font-semibold">Create new account</button>
+      <div id="email-main-form" class="space-y-3.5">
+        <div class="flex justify-between items-center text-xs">
+          <span class="font-semibold text-slate-300" id="email-mode-title">Sign In with Email</span>
+          <button onclick="toggleEmailMode()" id="email-mode-toggle" class="text-orange-400 hover:underline font-semibold">Create new account</button>
+        </div>
+        <div id="email-name-wrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Full Name</label>
+          <input type="text" id="email-name" placeholder="Rahul Sharma" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-orange-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Email Address</label>
+          <input type="email" id="email-addr" placeholder="you@company.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-orange-500 focus:outline-none">
+        </div>
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-semibold text-slate-400">Password</label>
+            <button type="button" id="forgot-pass-link" onclick="showForgotPassword()" class="text-[11px] text-orange-400 hover:underline font-semibold">Forgot password?</button>
+          </div>
+          <input type="password" id="email-pass" placeholder="Min. 6 characters" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-orange-500 focus:outline-none">
+        </div>
+        <div id="email-info" class="hidden text-xs rounded-xl px-3.5 py-3 space-y-2"></div>
+        <div id="email-err" class="hidden text-xs text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-lg px-3 py-2"></div>
+        <div id="resend-wrap" class="hidden">
+          <button type="button" id="resend-verify-btn" onclick="resendVerificationEmail()" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 transition">
+            Resend Verification Email from noreply@astroallapi.com
+          </button>
+        </div>
+        <button id="email-submit-btn" onclick="submitEmailAuth()" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 text-sm font-bold text-white shadow-md hover:opacity-95 transition">
+          Sign In →
+        </button>
       </div>
-      <div id="email-name-wrap" class="hidden">
-        <label class="block text-xs font-semibold text-slate-400 mb-1">Full Name</label>
-        <input type="text" id="email-name" placeholder="Rahul Sharma" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-orange-500 focus:outline-none">
+
+      <!-- Forgot Password Sub-Panel -->
+      <div id="email-forgot-form" class="hidden space-y-3.5">
+        <div class="flex justify-between items-center text-xs">
+          <span class="font-semibold text-slate-300">Reset Password</span>
+          <button type="button" onclick="hideForgotPassword()" class="text-orange-400 hover:underline font-semibold">← Back to Sign In</button>
+        </div>
+        <p class="text-xs text-slate-400">Enter your registered email address and we will send a password reset link from <span class="text-slate-200 font-semibold">noreply@astroallapi.com</span>.</p>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Registered Email Address</label>
+          <input type="email" id="forgot-email" placeholder="you@company.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-orange-500 focus:outline-none">
+        </div>
+        <div id="forgot-status" class="hidden text-xs rounded-xl px-3.5 py-2.5"></div>
+        <button type="button" id="forgot-submit-btn" onclick="submitForgotPassword()" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 text-sm font-bold text-white shadow-md hover:opacity-95 transition">
+          Send Password Reset Link →
+        </button>
       </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-400 mb-1">Email Address</label>
-        <input type="email" id="email-addr" placeholder="you@company.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-orange-500 focus:outline-none">
-      </div>
-      <div>
-        <label class="block text-xs font-semibold text-slate-400 mb-1">Password</label>
-        <input type="password" id="email-pass" placeholder="Min. 6 characters" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-orange-500 focus:outline-none">
-      </div>
-      <div id="email-err" class="hidden text-xs text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-lg px-3 py-2"></div>
-      <button id="email-submit-btn" onclick="submitEmailAuth()" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 text-sm font-bold text-white shadow-md hover:opacity-95 transition">
-        Sign In →
-      </button>
     </div>
 
     <!-- TAB 3: MAGIC LINK -->
@@ -225,17 +253,48 @@
     }
   }
 
+  let pendingVerificationEmail = '';
+
+  function showEmailInfo(msg, isAmber = false) {
+    const el = document.getElementById('email-info');
+    el.className = isAmber
+      ? 'text-xs rounded-xl px-3.5 py-3 bg-amber-500/15 border border-amber-500/30 text-amber-200 leading-relaxed'
+      : 'text-xs rounded-xl px-3.5 py-3 bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 leading-relaxed';
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  function clearEmailNotices() {
+    hideErr('email-err');
+    document.getElementById('email-info').classList.add('hidden');
+    document.getElementById('resend-wrap').classList.add('hidden');
+  }
+
   function toggleEmailMode() {
     isSignup = !isSignup;
     document.getElementById('email-name-wrap').classList.toggle('hidden', !isSignup);
+    document.getElementById('forgot-pass-link').classList.toggle('hidden', isSignup);
     document.getElementById('email-mode-title').textContent = isSignup ? 'Create Developer Account' : 'Sign In with Email';
     document.getElementById('email-mode-toggle').textContent = isSignup ? 'Already have an account?' : 'Create new account';
     document.getElementById('email-submit-btn').textContent = isSignup ? 'Create Account →' : 'Sign In →';
-    hideErr('email-err');
+    clearEmailNotices();
+  }
+
+  function showForgotPassword() {
+    const currEmail = document.getElementById('email-addr').value.trim();
+    if (currEmail) document.getElementById('forgot-email').value = currEmail;
+    document.getElementById('email-main-form').classList.add('hidden');
+    document.getElementById('email-forgot-form').classList.remove('hidden');
+    document.getElementById('forgot-status').classList.add('hidden');
+  }
+
+  function hideForgotPassword() {
+    document.getElementById('email-forgot-form').classList.add('hidden');
+    document.getElementById('email-main-form').classList.remove('hidden');
   }
 
   async function submitEmailAuth() {
-    hideErr('email-err');
+    clearEmailNotices();
     const email = document.getElementById('email-addr').value.trim();
     const password = document.getElementById('email-pass').value;
     const name = document.getElementById('email-name').value.trim();
@@ -250,11 +309,33 @@
       });
       const data = await res.json();
       if (res.ok) {
+        if (data.response && data.response.requires_verification) {
+          pendingVerificationEmail = data.response.email || email;
+          showEmailInfo(data.response.message, !data.response.email_sent);
+          document.getElementById('resend-wrap').classList.remove('hidden');
+          // Switch back to Sign In mode so user can log in after verifying email
+          if (isSignup) {
+            isSignup = false;
+            document.getElementById('email-name-wrap').classList.add('hidden');
+            document.getElementById('forgot-pass-link').classList.remove('hidden');
+            document.getElementById('email-mode-title').textContent = 'Sign In with Email';
+            document.getElementById('email-mode-toggle').textContent = 'Create new account';
+            document.getElementById('email-submit-btn').textContent = 'Sign In →';
+          }
+          return;
+        }
         localStorage.setItem('astro_user_id', data.response.user_id);
         localStorage.setItem('astro_api_key', data.response.api_key);
         window.location.href = '/accounts';
       } else {
-        showErr('email-err', data.detail?.error || 'Authentication failed.');
+        const detail = data.detail || {};
+        if (detail.requires_verification) {
+          pendingVerificationEmail = detail.email || email;
+          showEmailInfo(detail.error || 'Please verify your email before signing in.', true);
+          document.getElementById('resend-wrap').classList.remove('hidden');
+        } else {
+          showErr('email-err', detail.error || 'Authentication failed.');
+        }
       }
     } catch(e) {
       showErr('email-err', 'Network error.');
@@ -263,11 +344,67 @@
     }
   }
 
+  async function resendVerificationEmail() {
+    const email = pendingVerificationEmail || document.getElementById('email-addr').value.trim();
+    if (!email) { showErr('email-err', 'Enter your email address first.'); return; }
+    const btn = document.getElementById('resend-verify-btn');
+    btn.disabled = true;
+    btn.textContent = 'Sending verification email...';
+    try {
+      const res = await fetch('/api/auth/resend-verification', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email})
+      });
+      const data = await res.json();
+      if (res.ok) {
+        showEmailInfo(data.response.message, false);
+      } else {
+        showErr('email-err', data.detail?.error || 'Could not resend verification email.');
+      }
+    } catch(e) {
+      showErr('email-err', 'Network error.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Resend Verification Email from noreply@astroallapi.com';
+    }
+  }
+
+  async function submitForgotPassword() {
+    const email = document.getElementById('forgot-email').value.trim();
+    const st = document.getElementById('forgot-status');
+    const btn = document.getElementById('forgot-submit-btn');
+    st.classList.add('hidden');
+    btn.disabled = true;
+    btn.textContent = 'Sending Reset Link...';
+    try {
+      const res = await fetch('/api/auth/forgot-password', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email})
+      });
+      const data = await res.json();
+      st.classList.remove('hidden');
+      if (res.ok) {
+        st.className = 'text-xs rounded-xl px-3.5 py-2.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-200';
+        st.textContent = data.response.message;
+      } else {
+        st.className = 'text-xs rounded-xl px-3.5 py-2.5 bg-rose-500/15 border border-rose-500/30 text-rose-300';
+        st.textContent = data.detail?.error || 'Could not send reset link.';
+      }
+    } catch(e) {
+      st.classList.remove('hidden');
+      st.className = 'text-xs rounded-xl px-3.5 py-2.5 bg-rose-500/15 border border-rose-500/30 text-rose-300';
+      st.textContent = 'Network error.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send Password Reset Link →';
+    }
+  }
+
   async function sendMagicLink() {
     const email = document.getElementById('magic-email').value.trim();
     const st = document.getElementById('magic-status');
     const btn = document.getElementById('magic-btn');
-    btn.disabled = true; btn.textContent = 'Generating...';
+    btn.disabled = true; btn.textContent = 'Sending...';
     try {
       const res = await fetch('/api/auth/magic-link', {
         method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -276,12 +413,11 @@
       const data = await res.json();
       st.classList.remove('hidden');
       if (res.ok) {
-        st.className = 'text-xs rounded-xl px-3.5 py-3 bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 space-y-2';
-        st.innerHTML = `<div>✓ ${data.response.message}</div>
-          <a href="${data.response.sandbox_verify_url}" class="inline-block mt-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Click to Sign In Instantly →</a>`;
+        st.className = 'text-xs rounded-xl px-3.5 py-3 bg-emerald-500/15 border border-emerald-500/30 text-emerald-200';
+        st.textContent = '✓ ' + data.response.message;
       } else {
         st.className = 'text-xs rounded-xl px-3.5 py-3 bg-rose-500/15 border border-rose-500/30 text-rose-300';
-        st.textContent = data.detail?.error || 'Failed to generate magic link.';
+        st.textContent = data.detail?.error || 'Failed to send magic link.';
       }
     } catch(e) {
       st.classList.remove('hidden');
@@ -295,17 +431,36 @@
   document.addEventListener('DOMContentLoaded', () => {
     const p = new URLSearchParams(window.location.search);
     const b = document.getElementById('banner-msg');
-    if (p.get('msg') === 'logged_out') {
+    const msg = p.get('msg');
+    const emailPrefill = p.get('email');
+    if (emailPrefill) {
+      document.getElementById('email-addr').value = emailPrefill;
+      switchTab('email');
+    }
+    if (msg === 'logged_out') {
       b.className = 'mb-5 px-4 py-3 rounded-xl text-xs bg-indigo-500/15 border border-indigo-500/30 text-indigo-200';
       b.textContent = '🔒 You have signed out. Your API key is deactivated until you sign back in.';
+      b.classList.remove('hidden');
+    } else if (msg === 'email_verified') {
+      switchTab('email');
+      b.className = 'mb-5 px-4 py-3 rounded-xl text-xs bg-emerald-500/15 border border-emerald-500/30 text-emerald-200';
+      b.textContent = '✓ Your email is verified! Please sign in with your email and password.';
+      b.classList.remove('hidden');
+    } else if (msg === 'password_reset') {
+      switchTab('email');
+      b.className = 'mb-5 px-4 py-3 rounded-xl text-xs bg-emerald-500/15 border border-emerald-500/30 text-emerald-200';
+      b.textContent = '✓ Your password has been updated. Please sign in with your new password.';
       b.classList.remove('hidden');
     } else if (p.get('err')) {
       const errMap = {
         oauth_network_timeout: 'Temporary timeout contacting the OAuth provider. Please click Sign In again.',
         oauth_token_failed: 'Could not verify OAuth authorization code. Please try again.',
         oauth_profile_failed: 'Could not fetch profile details from OAuth provider. Please try again.',
-        oauth_failed: 'OAuth sign-in was cancelled or misconfigured.'
+        oauth_failed: 'OAuth sign-in was cancelled or misconfigured.',
+        invalid_verification_link: 'Verification link is invalid or expired. Sign in with your email/password to receive a new link from noreply@astroallapi.com.',
+        invalid_magic_link: 'Magic sign-in link is invalid or expired. Please request a fresh one.'
       };
+      if (p.get('err') === 'invalid_verification_link') switchTab('email');
       b.className = 'mb-5 px-4 py-3 rounded-xl text-xs bg-rose-500/15 border border-rose-500/30 text-rose-200';
       b.textContent = errMap[p.get('err')] || 'Authentication failed or expired. Please try again.';
       b.classList.remove('hidden');
