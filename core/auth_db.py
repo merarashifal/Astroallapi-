@@ -245,16 +245,56 @@ def init_db():
                 user_id TEXT NOT NULL,
                 item_title TEXT NOT NULL,
                 subtotal REAL NOT NULL,
-                tax_rate REAL DEFAULT 18.0,
+                tax_rate REAL DEFAULT 0.0,
                 tax_amount REAL NOT NULL,
                 total_amount REAL NOT NULL,
                 currency TEXT DEFAULT 'INR',
                 credits_added REAL DEFAULT 0.0,
-                payment_method TEXT DEFAULT 'Sandbox / Test',
+                payment_method TEXT DEFAULT 'Razorpay',
                 payment_status TEXT DEFAULT 'PAID',
+                gateway TEXT DEFAULT '',
+                gateway_order_id TEXT DEFAULT '',
+                gateway_payment_id TEXT DEFAULT '',
                 created_at TEXT NOT NULL
             )
         """)
+        for col_def in [
+            "gateway TEXT DEFAULT ''",
+            "gateway_order_id TEXT DEFAULT ''",
+            "gateway_payment_id TEXT DEFAULT ''",
+        ]:
+            _ensure_column(conn, "invoices", col_def)
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS payment_orders (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                gateway TEXT NOT NULL DEFAULT 'razorpay',
+                gateway_order_id TEXT UNIQUE NOT NULL,
+                gateway_payment_id TEXT DEFAULT '',
+                pack_id TEXT DEFAULT '',
+                plan_id TEXT DEFAULT '',
+                item_title TEXT NOT NULL,
+                category TEXT DEFAULT 'RECHARGE',
+                subtotal REAL NOT NULL,
+                tax_rate REAL DEFAULT 0.0,
+                tax_amount REAL NOT NULL,
+                total_amount REAL NOT NULL,
+                currency TEXT DEFAULT 'INR',
+                credits_to_grant REAL NOT NULL,
+                new_plan_id TEXT DEFAULT '',
+                new_plan_expires_at TEXT DEFAULT '',
+                new_monthly_quota INTEGER DEFAULT 0,
+                status TEXT DEFAULT 'CREATED',
+                return_to TEXT DEFAULT '',
+                created_at TEXT NOT NULL,
+                paid_at TEXT DEFAULT ''
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_po_user ON payment_orders(user_id, created_at DESC)")
+        conn.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_po_gw_pay ON payment_orders(gateway_payment_id) WHERE gateway_payment_id != ''"
+        )
         conn.execute("""
             CREATE TABLE IF NOT EXISTS contact_messages (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -798,6 +838,312 @@ def log_api_usage_and_deduct(
         pass
 
 
+def get_invoice_tax_rate() -> float:
+    try:
+        return max(0.0, float(os.getenv("INVOICE_TAX_RATE", "0.0") or "0.0"))
+    except Exception:
+        return 0.0
+
+
+def _compute_purchase_quote(
+    user_row: sqlite3.Row,
+    *,
+    pack_id: Optional[str] = None,
+    plan_id: Optional[str] = None,
+    custom_amount_inr: Optional[float] = None,
+) -> Dict[str, Any]:
+    now_dt = datetime.now()
+    credits_to_add = 0.0
+    subtotal = 0.0
+    item_title = ""
+    new_plan_id = user_row["plan_id"] or "free"
+    new_plan_exp = user_row["plan_expires_at"] or ""
+    new_quota = int(user_row["monthly_quota"] or 500)
+    category = "RECHARGE"
+
+    if plan_id and plan_id in PLANS_CATALOG and plan_id != "free":
+        plan = PLANS_CATALOG[plan_id]
+        subtotal = float(plan["price_inr"])
+        credits_to_add = float(plan["credits"])
+        item_title = f"{plan['name']} Subscription ({int(credits_to_add):,} Credits / 30 Days)"
+        new_plan_id = plan["id"]
+        new_plan_exp = (now_dt + timedelta(days=30)).strftime("%Y-%m-%d")
+        new_quota = int(plan["monthly_quota"])
+        category = "PLAN_PURCHASE"
+    elif pack_id:
+        pack = next((p for p in RECHARGE_PACKS if p["id"] == pack_id), None)
+        if not pack:
+            raise ValueError("Invalid recharge pack selected")
+        subtotal = float(pack["amount_inr"])
+        credits_to_add = float(pack["credits"])
+        item_title = f"Prepaid Credit Top-Up — {pack['label']} ({int(credits_to_add):,} Credits)"
+    elif custom_amount_inr and custom_amount_inr >= 100:
+        subtotal = round(float(custom_amount_inr), 2)
+        credits_to_add = round(subtotal * 20.0, 0)
+        item_title = f"Custom Prepaid Wallet Recharge ({int(credits_to_add):,} Credits)"
+    else:
+        raise ValueError("Please choose a valid plan, pack, or amount >= ₹100")
+
+    tax_rate = get_invoice_tax_rate()
+    tax_amount = round(subtotal * (tax_rate / 100.0), 2)
+    total_amount = round(subtotal + tax_amount, 2)
+    return {
+        "pack_id": pack_id or "",
+        "plan_id": plan_id or "",
+        "item_title": item_title,
+        "category": category,
+        "subtotal": subtotal,
+        "tax_rate": tax_rate,
+        "tax_amount": tax_amount,
+        "total_amount": total_amount,
+        "credits_to_grant": credits_to_add,
+        "new_plan_id": new_plan_id,
+        "new_plan_expires_at": new_plan_exp,
+        "new_monthly_quota": new_quota,
+    }
+
+
+def _apply_credit_and_invoice(
+    conn: sqlite3.Connection,
+    user: sqlite3.Row,
+    *,
+    quote: Dict[str, Any],
+    payment_method: str,
+    gateway: str = "",
+    gateway_order_id: str = "",
+    gateway_payment_id: str = "",
+) -> Dict[str, Any]:
+    now_dt = datetime.now()
+    now = now_dt.isoformat()
+    curr_bal = float(user["credit_balance"] or 0.0)
+    credits_to_add = float(quote["credits_to_grant"])
+    new_bal = round(curr_bal + credits_to_add, 2)
+
+    inv_id = str(uuid.uuid4())
+    inv_seq = conn.execute("SELECT COUNT(*) AS c FROM invoices").fetchone()["c"] + 1
+    invoice_number = f"INV-{now_dt.strftime('%Y%m')}-{inv_seq:04d}"
+
+    conn.execute(
+        """
+        UPDATE users
+        SET credit_balance=?, plan_id=?, plan_expires_at=?, monthly_quota=?
+        WHERE id=?
+        """,
+        (new_bal, quote["new_plan_id"], quote["new_plan_expires_at"], quote["new_monthly_quota"], user["id"]),
+    )
+    conn.execute(
+        """
+        INSERT INTO invoices (
+            id, invoice_number, user_id, item_title, subtotal, tax_rate, tax_amount,
+            total_amount, currency, credits_added, payment_method, payment_status,
+            gateway, gateway_order_id, gateway_payment_id, created_at
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, 'PAID', ?, ?, ?, ?)
+        """,
+        (
+            inv_id,
+            invoice_number,
+            user["id"],
+            quote["item_title"],
+            quote["subtotal"],
+            quote["tax_rate"],
+            quote["tax_amount"],
+            quote["total_amount"],
+            credits_to_add,
+            payment_method,
+            gateway,
+            gateway_order_id,
+            gateway_payment_id,
+            now,
+        ),
+    )
+    tax_note = f"incl. {int(quote['tax_rate'])}% GST" if quote["tax_rate"] > 0 else "No GST"
+    conn.execute(
+        """
+        INSERT INTO ledger_entries (user_id, entry_type, category, amount, balance_after, description, reference_id, created_at)
+        VALUES (?, 'CREDIT', ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            user["id"],
+            quote["category"],
+            credits_to_add,
+            new_bal,
+            f"{quote['item_title']} (₹{quote['total_amount']:,.2f} · {tax_note})",
+            invoice_number,
+            now,
+        ),
+    )
+    return {
+        "invoice_id": inv_id,
+        "new_bal": new_bal,
+    }
+
+
+def prepare_payment_quote(
+    user_id: str,
+    *,
+    pack_id: Optional[str] = None,
+    plan_id: Optional[str] = None,
+    custom_amount_inr: Optional[float] = None,
+) -> Dict[str, Any]:
+    with get_conn() as conn:
+        user = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+        if not user:
+            raise ValueError("User not found")
+        return _compute_purchase_quote(user, pack_id=pack_id, plan_id=plan_id, custom_amount_inr=custom_amount_inr)
+
+
+def save_payment_order(
+    user_id: str,
+    *,
+    gateway: str,
+    gateway_order_id: str,
+    quote: Dict[str, Any],
+    return_to: str = "",
+) -> Dict[str, Any]:
+    po_id = str(uuid.uuid4())
+    now = datetime.now().isoformat()
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO payment_orders (
+                id, user_id, gateway, gateway_order_id, pack_id, plan_id,
+                item_title, category, subtotal, tax_rate, tax_amount, total_amount,
+                currency, credits_to_grant, new_plan_id, new_plan_expires_at,
+                new_monthly_quota, status, return_to, created_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, ?, ?, 'CREATED', ?, ?)
+            """,
+            (
+                po_id,
+                user_id,
+                gateway,
+                gateway_order_id,
+                quote["pack_id"],
+                quote["plan_id"],
+                quote["item_title"],
+                quote["category"],
+                quote["subtotal"],
+                quote["tax_rate"],
+                quote["tax_amount"],
+                quote["total_amount"],
+                quote["credits_to_grant"],
+                quote["new_plan_id"],
+                quote["new_plan_expires_at"],
+                quote["new_monthly_quota"],
+                return_to,
+                now,
+            ),
+        )
+        conn.commit()
+        return dict(conn.execute("SELECT * FROM payment_orders WHERE id=?", (po_id,)).fetchone())
+
+
+def get_payment_order_by_gateway_order_id(gateway_order_id: str) -> Optional[Dict[str, Any]]:
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM payment_orders WHERE gateway_order_id=?", (gateway_order_id,)).fetchone()
+        return dict(row) if row else None
+
+
+def finalize_paid_order(
+    *,
+    gateway_order_id: str,
+    gateway_payment_id: str,
+    payment_method: str = "Razorpay",
+    expected_user_id: Optional[str] = None,
+) -> Dict[str, Any]:
+    """
+    Atomically & idempotently mark a payment_order PAID, credit the wallet,
+    and generate an invoice + ledger entry. Safe against duplicate verify + webhook calls.
+    """
+    now = datetime.now().isoformat()
+    conn = get_conn()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        order = conn.execute(
+            "SELECT * FROM payment_orders WHERE gateway_order_id=?",
+            (gateway_order_id,),
+        ).fetchone()
+        if not order:
+            raise ValueError("Payment order not found.")
+        if expected_user_id and order["user_id"] != expected_user_id:
+            raise ValueError("Payment order does not belong to the signed-in user.")
+
+        user = conn.execute("SELECT * FROM users WHERE id=?", (order["user_id"],)).fetchone()
+        if not user:
+            raise ValueError("Account no longer exists.")
+
+        # Idempotent return if already finalized
+        if order["status"] == "PAID":
+            inv = conn.execute(
+                "SELECT * FROM invoices WHERE gateway_order_id=? ORDER BY created_at DESC LIMIT 1",
+                (gateway_order_id,),
+            ).fetchone()
+            conn.commit()
+            return {
+                "already_processed": True,
+                "invoice": dict(inv) if inv else None,
+                "user": dict(user),
+                "credit_balance": round(float(user["credit_balance"] or 0.0), 2),
+                "plan_id": user["plan_id"],
+                "plan_expires_at": user["plan_expires_at"],
+                "return_to": order["return_to"] or "",
+            }
+
+        # Guard if payment_id already recorded elsewhere
+        dup_pay = conn.execute(
+            "SELECT id FROM payment_orders WHERE gateway_payment_id=? AND gateway_order_id != ?",
+            (gateway_payment_id, gateway_order_id),
+        ).fetchone()
+        if dup_pay:
+            raise ValueError("Duplicate payment ID detected.")
+
+        quote = {
+            "item_title": order["item_title"],
+            "category": order["category"],
+            "subtotal": float(order["subtotal"]),
+            "tax_rate": float(order["tax_rate"]),
+            "tax_amount": float(order["tax_amount"]),
+            "total_amount": float(order["total_amount"]),
+            "credits_to_grant": float(order["credits_to_grant"]),
+            "new_plan_id": order["new_plan_id"] or user["plan_id"] or "free",
+            "new_plan_expires_at": order["new_plan_expires_at"] or user["plan_expires_at"] or "",
+            "new_monthly_quota": int(order["new_monthly_quota"] or user["monthly_quota"] or 500),
+        }
+        applied = _apply_credit_and_invoice(
+            conn,
+            user,
+            quote=quote,
+            payment_method=payment_method,
+            gateway=order["gateway"],
+            gateway_order_id=gateway_order_id,
+            gateway_payment_id=gateway_payment_id,
+        )
+        conn.execute(
+            "UPDATE payment_orders SET status='PAID', gateway_payment_id=?, paid_at=? WHERE id=?",
+            (gateway_payment_id, now, order["id"]),
+        )
+        conn.commit()
+
+        inv_row = dict(conn.execute("SELECT * FROM invoices WHERE id=?", (applied["invoice_id"],)).fetchone())
+        updated_user = dict(conn.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone())
+        updated_user.pop("password_hash", None)
+        return {
+            "already_processed": False,
+            "invoice": inv_row,
+            "user": updated_user,
+            "credit_balance": applied["new_bal"],
+            "plan_id": quote["new_plan_id"],
+            "plan_expires_at": quote["new_plan_expires_at"],
+            "return_to": order["return_to"] or "",
+        }
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
 def recharge_account(
     user_id: str,
     *,
@@ -806,85 +1152,25 @@ def recharge_account(
     custom_amount_inr: Optional[float] = None,
     payment_method: str = "Instant Sandbox Pay",
 ) -> Dict[str, Any]:
-    now_dt = datetime.now()
-    now = now_dt.isoformat()
-
     with get_conn() as conn:
         user = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
         if not user:
             raise ValueError("User not found")
-
-        credits_to_add = 0.0
-        subtotal = 0.0
-        item_title = ""
-        new_plan_id = user["plan_id"] or "free"
-        new_plan_exp = user["plan_expires_at"] or ""
-        new_quota = user["monthly_quota"] or 500
-        category = "RECHARGE"
-
-        if plan_id and plan_id in PLANS_CATALOG and plan_id != "free":
-            plan = PLANS_CATALOG[plan_id]
-            subtotal = float(plan["price_inr"])
-            credits_to_add = float(plan["credits"])
-            item_title = f"{plan['name']} Subscription ({int(credits_to_add):,} Credits / 30 Days)"
-            new_plan_id = plan["id"]
-            new_plan_exp = (now_dt + timedelta(days=30)).strftime("%Y-%m-%d")
-            new_quota = int(plan["monthly_quota"])
-            category = "PLAN_PURCHASE"
-        elif pack_id:
-            pack = next((p for p in RECHARGE_PACKS if p["id"] == pack_id), None)
-            if not pack:
-                raise ValueError("Invalid recharge pack selected")
-            subtotal = float(pack["amount_inr"])
-            credits_to_add = float(pack["credits"])
-            item_title = f"Prepaid Credit Top-Up — {pack['label']} ({int(credits_to_add):,} Credits)"
-        elif custom_amount_inr and custom_amount_inr >= 100:
-            subtotal = round(float(custom_amount_inr), 2)
-            credits_to_add = round(subtotal * 20.0, 0)
-            item_title = f"Custom Prepaid Wallet Recharge ({int(credits_to_add):,} Credits)"
-        else:
-            raise ValueError("Please choose a valid plan, pack, or amount >= ₹100")
-
-        tax_rate = 18.0
-        tax_amount = round(subtotal * (tax_rate / 100.0), 2)
-        total_amount = round(subtotal + tax_amount, 2)
-
-        curr_bal = float(user["credit_balance"] or 0.0)
-        new_bal = round(curr_bal + credits_to_add, 2)
-
-        inv_id = str(uuid.uuid4())
-        inv_seq = conn.execute("SELECT COUNT(*) AS c FROM invoices").fetchone()["c"] + 1
-        invoice_number = f"INV-{now_dt.strftime('%Y%m')}-{inv_seq:04d}"
-
-        conn.execute(
-            """
-            UPDATE users
-            SET credit_balance=?, plan_id=?, plan_expires_at=?, monthly_quota=?
-            WHERE id=?
-            """,
-            (new_bal, new_plan_id, new_plan_exp, new_quota, user_id),
-        )
-        conn.execute(
-            """
-            INSERT INTO invoices (id, invoice_number, user_id, item_title, subtotal, tax_rate, tax_amount, total_amount, currency, credits_added, payment_method, payment_status, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, 'PAID', ?)
-            """,
-            (inv_id, invoice_number, user_id, item_title, subtotal, tax_rate, tax_amount, total_amount, credits_to_add, payment_method, now),
-        )
-        conn.execute(
-            """
-            INSERT INTO ledger_entries (user_id, entry_type, category, amount, balance_after, description, reference_id, created_at)
-            VALUES (?, 'CREDIT', ?, ?, ?, ?, ?, ?)
-            """,
-            (user_id, category, credits_to_add, new_bal, f"{item_title} (₹{total_amount:,.2f} incl. GST)", invoice_number, now),
+        quote = _compute_purchase_quote(user, pack_id=pack_id, plan_id=plan_id, custom_amount_inr=custom_amount_inr)
+        applied = _apply_credit_and_invoice(
+            conn,
+            user,
+            quote=quote,
+            payment_method=payment_method,
+            gateway="sandbox",
         )
         conn.commit()
-        inv_row = dict(conn.execute("SELECT * FROM invoices WHERE id=?", (inv_id,)).fetchone())
+        inv_row = dict(conn.execute("SELECT * FROM invoices WHERE id=?", (applied["invoice_id"],)).fetchone())
         return {
             "invoice": inv_row,
-            "credit_balance": new_bal,
-            "plan_id": new_plan_id,
-            "plan_expires_at": new_plan_exp,
+            "credit_balance": applied["new_bal"],
+            "plan_id": quote["new_plan_id"],
+            "plan_expires_at": quote["new_plan_expires_at"],
         }
 
 
@@ -966,6 +1252,11 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
             "invoices": invoices,
             "plans_catalog": list(PLANS_CATALOG.values()),
             "recharge_packs": RECHARGE_PACKS,
+            "billing_config": {
+                "tax_rate": get_invoice_tax_rate(),
+                "razorpay_enabled": bool((os.getenv("RAZORPAY_KEY_ID") or "").strip() and (os.getenv("RAZORPAY_KEY_SECRET") or "").strip()),
+                "payment_mode": (os.getenv("PAYMENT_MODE") or "").strip().lower() or ("live" if ((os.getenv("RAZORPAY_KEY_ID") or "").strip() and (os.getenv("RAZORPAY_KEY_SECRET") or "").strip()) else "sandbox"),
+            },
         }
 
 

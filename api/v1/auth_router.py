@@ -34,6 +34,9 @@ from core.auth_db import (
     regenerate_api_key,
     update_user_profile,
     recharge_account,
+    prepare_payment_quote,
+    save_payment_order,
+    finalize_paid_order,
     get_account_summary,
     save_contact_message,
 )
@@ -42,6 +45,17 @@ from core.email_service import (
     send_verification_email,
     send_password_reset_email,
     send_magic_link_email,
+    send_invoice_email,
+)
+from core.payments import (
+    create_razorpay_order,
+    fetch_razorpay_payment,
+    generate_invoice_pdf_bytes,
+    get_razorpay_config,
+    is_razorpay_configured,
+    is_sandbox_recharge_allowed,
+    verify_razorpay_checkout_signature,
+    verify_razorpay_webhook_signature,
 )
 
 try:
@@ -146,6 +160,19 @@ class RechargeRequest(BaseModel):
     payment_method: str = "Instant Sandbox Pay"
 
 
+class CreateOrderRequest(BaseModel):
+    pack_id: Optional[str] = None
+    plan_id: Optional[str] = None
+    custom_amount_inr: Optional[float] = None
+    return_to: str = ""
+
+
+class VerifyPaymentRequest(BaseModel):
+    razorpay_order_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+
+
 class ProfileUpdateRequest(BaseModel):
     name: str = ""
     email: str = ""
@@ -162,34 +189,22 @@ class ContactFormRequest(BaseModel):
     message: str
 
 
-# ─── Mobile OTP Login ─────────────────────────────────────────────────────────
+# ─── Mobile OTP Login (Disabled) ──────────────────────────────────────────────
 
 @router.post("/api/auth/send-otp")
 def send_otp_endpoint(body: OTPRequest):
-    if not body.mobile or len(body.mobile.strip()) < 10:
-        raise HTTPException(status_code=400, detail={"status": 400, "error": "Invalid mobile number."})
-    result = send_otp(body.mobile)
-    return {"status": 200, "response": result}
+    raise HTTPException(
+        status_code=410,
+        detail={"status": 410, "error": "Mobile OTP sign-in is disabled. Please sign in with Email, Magic Link, Google, or GitHub."},
+    )
 
 
 @router.post("/api/auth/verify-otp")
 def verify_otp_endpoint(body: OTPVerify, request: Request):
-    user = verify_otp_and_login(body.mobile, body.otp)
-    if not user:
-        raise HTTPException(status_code=401, detail={"status": 401, "error": "Invalid OTP. Please try again."})
-    resp = JSONResponse(
-        content={
-            "status": 200,
-            "response": {
-                "user_id": user["id"],
-                "mobile": user["mobile"],
-                "api_key": user["api_key"],
-                "redirect": "/accounts",
-            },
-        }
+    raise HTTPException(
+        status_code=410,
+        detail={"status": 410, "error": "Mobile OTP sign-in is disabled. Please sign in with Email, Magic Link, Google, or GitHub."},
     )
-    _set_session_cookie(resp, request, user["id"])
-    return resp
 
 
 # ─── Email + Password Auth, Verification & Password Reset ────────────────────
@@ -684,9 +699,43 @@ def account_summary_endpoint(request: Request):
     return {"status": 200, "response": summary}
 
 
+def _safe_return_to(raw_url: str) -> str:
+    val = (raw_url or "").strip()
+    if not val:
+        return ""
+    try:
+        parsed = urllib.parse.urlparse(val)
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme in ("http", "https") and (host == "astroallapi.com" or host.endswith(".astroallapi.com")):
+            return val
+    except Exception:
+        pass
+    return ""
+
+
+def _send_receipt_email_safe(invoice: dict, user: dict, base_url: str) -> bool:
+    to_email = (user.get("email") or "").strip()
+    if not to_email or not invoice:
+        return False
+    try:
+        pdf_bytes = generate_invoice_pdf_bytes(invoice, user)
+        res = send_invoice_email(to_email, invoice, pdf_bytes, base_url=base_url, name=user.get("name", ""))
+        return bool(res.get("sent"))
+    except Exception:
+        return False
+
+
 @router.post("/api/accounts/recharge")
 def account_recharge_endpoint(body: RechargeRequest, request: Request):
     user = _require_session_user(request)
+    if not is_sandbox_recharge_allowed():
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "status": 403,
+                "error": "Direct sandbox recharge is disabled in live mode. Please complete payment via Razorpay checkout.",
+            },
+        )
     try:
         result = recharge_account(
             user["id"],
@@ -698,6 +747,154 @@ def account_recharge_endpoint(body: RechargeRequest, request: Request):
     except ValueError as exc:
         raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
     return {"status": 200, "response": result}
+
+
+@router.post("/api/payments/create-order")
+def create_payment_order_endpoint(body: CreateOrderRequest, request: Request):
+    user = _require_session_user(request)
+    if not is_razorpay_configured():
+        raise HTTPException(
+            status_code=503,
+            detail={"status": 503, "error": "Razorpay keys are not configured on the server yet."},
+        )
+    try:
+        quote = prepare_payment_quote(
+            user["id"],
+            pack_id=body.pack_id,
+            plan_id=body.plan_id,
+            custom_amount_inr=body.custom_amount_inr,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+
+    amount_paise = int(round(quote["total_amount"] * 100))
+    receipt_ref = f"astro_{user['id'][:8]}_{secrets.token_hex(4)}"
+    safe_ret = _safe_return_to(body.return_to)
+
+    try:
+        rzp_order = create_razorpay_order(
+            amount_paise=amount_paise,
+            currency="INR",
+            receipt=receipt_ref,
+            notes={
+                "user_id": user["id"],
+                "email": user.get("email") or "",
+                "item_title": quote["item_title"],
+                "pack_id": quote["pack_id"],
+                "plan_id": quote["plan_id"],
+            },
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail={"status": 502, "error": str(exc)})
+
+    save_payment_order(
+        user["id"],
+        gateway="razorpay",
+        gateway_order_id=rzp_order["id"],
+        quote=quote,
+        return_to=safe_ret,
+    )
+    cfg = get_razorpay_config()
+    return {
+        "status": 200,
+        "response": {
+            "key_id": cfg["key_id"],
+            "order_id": rzp_order["id"],
+            "amount": amount_paise,
+            "currency": "INR",
+            "name": "AstroAllAPI",
+            "description": quote["item_title"],
+            "quote": {
+                "subtotal": quote["subtotal"],
+                "tax_rate": quote["tax_rate"],
+                "tax_amount": quote["tax_amount"],
+                "total_amount": quote["total_amount"],
+                "credits": int(quote["credits_to_grant"]),
+            },
+            "prefill": {
+                "name": user.get("company_name") or user.get("name") or "",
+                "email": user.get("email") or "",
+            },
+        },
+    }
+
+
+@router.post("/api/payments/verify")
+def verify_payment_endpoint(body: VerifyPaymentRequest, request: Request):
+    user = _require_session_user(request)
+    if not verify_razorpay_checkout_signature(
+        body.razorpay_order_id,
+        body.razorpay_payment_id,
+        body.razorpay_signature,
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail={"status": 400, "error": "Payment signature verification failed. No credits were added."},
+        )
+
+    pay_details = fetch_razorpay_payment(body.razorpay_payment_id)
+    pay_method = "Razorpay Online"
+    if pay_details and pay_details.get("method"):
+        pay_method = f"Razorpay ({str(pay_details['method']).upper()})"
+
+    try:
+        result = finalize_paid_order(
+            gateway_order_id=body.razorpay_order_id,
+            gateway_payment_id=body.razorpay_payment_id,
+            payment_method=pay_method,
+            expected_user_id=user["id"],
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+
+    receipt_emailed = False
+    if not result.get("already_processed") and result.get("invoice"):
+        receipt_emailed = _send_receipt_email_safe(result["invoice"], result["user"], _base_url(request))
+
+    return {
+        "status": 200,
+        "response": {
+            "invoice": result["invoice"],
+            "credit_balance": result["credit_balance"],
+            "plan_id": result["plan_id"],
+            "plan_expires_at": result["plan_expires_at"],
+            "return_to": result.get("return_to") or "",
+            "receipt_emailed": receipt_emailed,
+        },
+    }
+
+
+@router.post("/api/payments/webhook")
+async def razorpay_webhook_endpoint(request: Request):
+    raw_body = await request.body()
+    sig = request.headers.get("x-razorpay-signature", "")
+    if not verify_razorpay_webhook_signature(raw_body, sig):
+        raise HTTPException(status_code=400, detail={"status": 400, "error": "Invalid webhook signature."})
+
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": "Invalid webhook payload."})
+
+    event = payload.get("event", "")
+    if event in ("payment.captured", "order.paid"):
+        pay_ent = (payload.get("payload") or {}).get("payment", {}).get("entity", {}) or {}
+        ord_ent = (payload.get("payload") or {}).get("order", {}).get("entity", {}) or {}
+        order_id = pay_ent.get("order_id") or ord_ent.get("id") or ""
+        payment_id = pay_ent.get("id") or ""
+        method = pay_ent.get("method") or "online"
+        if order_id and payment_id:
+            try:
+                res = finalize_paid_order(
+                    gateway_order_id=order_id,
+                    gateway_payment_id=payment_id,
+                    payment_method=f"Razorpay ({str(method).upper()})",
+                )
+                if not res.get("already_processed") and res.get("invoice"):
+                    _send_receipt_email_safe(res["invoice"], res["user"], _base_url(request))
+            except ValueError:
+                pass
+    return {"status": "ok"}
 
 
 @router.post("/api/accounts/regenerate-key")

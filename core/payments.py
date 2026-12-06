@@ -1,0 +1,338 @@
+"""
+payments.py — Razorpay Checkout Integration (Orders, HMAC Signature Verification, Webhooks)
+and Server-Side ReportLab PDF Invoice / Receipt Generator with AstroAllAPI Logo.
+"""
+from __future__ import annotations
+
+import hmac
+import hashlib
+import io
+import os
+from typing import Any, Dict, Optional
+
+import httpx
+from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.units import mm
+from reportlab.platypus import (
+    HRFlowable,
+    Image as RLImage,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
+
+try:
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env"))
+except Exception:
+    pass
+
+BASE_DIR = os.path.dirname(os.path.dirname(__file__))
+LOGO_PNG_PATH = os.path.join(BASE_DIR, "static", "img", "logo.png")
+
+
+def get_razorpay_config() -> Dict[str, str]:
+    return {
+        "key_id": (os.getenv("RAZORPAY_KEY_ID") or "").strip(),
+        "key_secret": (os.getenv("RAZORPAY_KEY_SECRET") or "").strip(),
+        "webhook_secret": (os.getenv("RAZORPAY_WEBHOOK_SECRET") or "").strip(),
+        "payment_mode": (os.getenv("PAYMENT_MODE") or "").strip().lower(),
+    }
+
+
+def is_razorpay_configured() -> bool:
+    cfg = get_razorpay_config()
+    return bool(cfg["key_id"] and cfg["key_secret"])
+
+
+def is_sandbox_recharge_allowed() -> bool:
+    cfg = get_razorpay_config()
+    if cfg["payment_mode"] == "sandbox":
+        return True
+    if cfg["payment_mode"] == "live" or is_razorpay_configured():
+        return False
+    return True
+
+
+def create_razorpay_order(
+    *,
+    amount_paise: int,
+    currency: str = "INR",
+    receipt: str,
+    notes: Optional[Dict[str, str]] = None,
+) -> Dict[str, Any]:
+    cfg = get_razorpay_config()
+    if not cfg["key_id"] or not cfg["key_secret"]:
+        raise RuntimeError("Razorpay keys are not configured on the server.")
+    if amount_paise < 100:
+        raise ValueError("Order amount must be at least ₹1.00 (100 paise).")
+
+    payload: Dict[str, Any] = {
+        "amount": int(amount_paise),
+        "currency": currency,
+        "receipt": receipt[:40],
+        "payment_capture": 1,
+    }
+    if notes:
+        payload["notes"] = {str(k): str(v)[:200] for k, v in notes.items()}
+
+    with httpx.Client(timeout=15.0) as client:
+        resp = client.post(
+            "https://api.razorpay.com/v1/orders",
+            json=payload,
+            auth=(cfg["key_id"], cfg["key_secret"]),
+        )
+    if resp.status_code >= 400:
+        try:
+            err_msg = resp.json().get("error", {}).get("description") or resp.text
+        except Exception:
+            err_msg = resp.text
+        raise RuntimeError(f"Razorpay order creation failed ({resp.status_code}): {err_msg}")
+    return resp.json()
+
+
+def fetch_razorpay_payment(payment_id: str) -> Optional[Dict[str, Any]]:
+    cfg = get_razorpay_config()
+    if not cfg["key_id"] or not cfg["key_secret"] or not payment_id:
+        return None
+    try:
+        with httpx.Client(timeout=10.0) as client:
+            resp = client.get(
+                f"https://api.razorpay.com/v1/payments/{payment_id}",
+                auth=(cfg["key_id"], cfg["key_secret"]),
+            )
+        if resp.status_code == 200:
+            return resp.json()
+    except Exception:
+        pass
+    return None
+
+
+def verify_razorpay_checkout_signature(order_id: str, payment_id: str, signature: str) -> bool:
+    cfg = get_razorpay_config()
+    if not cfg["key_secret"] or not order_id or not payment_id or not signature:
+        return False
+    msg = f"{order_id}|{payment_id}".encode("utf-8")
+    expected = hmac.new(cfg["key_secret"].encode("utf-8"), msg, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature.strip())
+
+
+def verify_razorpay_webhook_signature(raw_body: bytes, signature: str) -> bool:
+    cfg = get_razorpay_config()
+    secret = cfg["webhook_secret"]
+    if not secret or not signature:
+        return False
+    expected = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature.strip())
+
+
+# ─── PDF Invoice / Receipt Generator ──────────────────────────────────────────
+
+def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) -> bytes:
+    """
+    Generate a publication-grade A4 PDF Invoice / Payment Receipt using ReportLab
+    with the AstroAllAPI logo. Uses ASCII 'INR' currency prefix to guarantee clean glyph rendering.
+    """
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(
+        buf,
+        pagesize=A4,
+        leftMargin=18 * mm,
+        rightMargin=18 * mm,
+        topMargin=16 * mm,
+        bottomMargin=16 * mm,
+        title=f"Invoice {invoice.get('invoice_number', '')}",
+        author="AstroAllAPI",
+    )
+
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle(
+        "InvBrand",
+        parent=styles["Heading1"],
+        fontSize=17,
+        leading=21,
+        textColor=colors.HexColor("#0f172a"),
+        fontName="Helvetica-Bold",
+        spaceAfter=2,
+    )
+    muted_style = ParagraphStyle(
+        "InvMuted",
+        parent=styles["Normal"],
+        fontSize=9,
+        leading=13,
+        textColor=colors.HexColor("#475569"),
+    )
+    label_style = ParagraphStyle(
+        "InvLabel",
+        parent=styles["Normal"],
+        fontSize=8,
+        leading=11,
+        textColor=colors.HexColor("#64748b"),
+        fontName="Helvetica-Bold",
+    )
+    val_style = ParagraphStyle(
+        "InvVal",
+        parent=styles["Normal"],
+        fontSize=9.5,
+        leading=13.5,
+        textColor=colors.HexColor("#0f172a"),
+    )
+    right_val = ParagraphStyle(
+        "InvRightVal",
+        parent=val_style,
+        alignment=2,
+    )
+
+    tax_rate = float(invoice.get("tax_rate") or 0.0)
+    has_tax = tax_rate > 0.0
+    doc_heading = "TAX INVOICE" if has_tax else "INVOICE / PAYMENT RECEIPT"
+    currency = invoice.get("currency") or "INR"
+    seller_name = (os.getenv("INVOICE_SELLER_NAME") or "AstroAllAPI").strip()
+    seller_sub = (os.getenv("INVOICE_SELLER_SUBTITLE") or "Universal Vedic, Western & AI Astrology Infrastructure").strip()
+    seller_email = (os.getenv("INVOICE_SELLER_EMAIL") or "support@astroallapi.com").strip()
+    seller_gstin = (os.getenv("INVOICE_SELLER_GSTIN") or "").strip()
+
+    story = []
+
+    # Header with Logo + Brand on left, Invoice meta on right
+    brand_cells = []
+    if os.path.exists(LOGO_PNG_PATH):
+        logo_img = RLImage(LOGO_PNG_PATH, width=40, height=40)
+        brand_cells.append(logo_img)
+    else:
+        brand_cells.append(Paragraph("<b>AstroAllAPI</b>", title_style))
+
+    seller_lines = f"<b>{seller_name}</b><br/><font size='8.5' color='#475569'>{seller_sub}<br/>{seller_email} | https://astroallapi.com</font>"
+    if seller_gstin:
+        seller_lines += f"<br/><font size='8' color='#334155'>GSTIN: {seller_gstin}</font>"
+    brand_text = Paragraph(seller_lines, ParagraphStyle("SellerTxt", parent=styles["Normal"], fontSize=14, leading=14))
+
+    left_hdr = Table([[brand_cells[0], brand_text]], colWidths=[46, 250])
+    left_hdr.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+    ]))
+
+    inv_num = invoice.get("invoice_number", "")
+    inv_date = str(invoice.get("created_at", ""))[:10]
+    inv_status = invoice.get("payment_status", "PAID")
+    right_hdr = Paragraph(
+        f"<font size='8' color='#64748b'><b>{doc_heading}</b></font><br/>"
+        f"<font size='13' color='#0f172a'><b>{inv_num}</b></font><br/>"
+        f"<font size='8.5' color='#475569'>Date: {inv_date}</font><br/>"
+        f"<font size='8.5' color='#059669'><b>Status: {inv_status}</b></font>",
+        right_val,
+    )
+
+    hdr_tbl = Table([[left_hdr, right_hdr]], colWidths=[305, 185])
+    hdr_tbl.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+    ]))
+    story.append(hdr_tbl)
+    story.append(Spacer(1, 10))
+    story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#cbd5e1")))
+    story.append(Spacer(1, 12))
+
+    # Billed To + Payment Meta
+    cust_name = user.get("company_name") or user.get("name") or "Developer Account"
+    cust_lines = [f"<b>{cust_name}</b>"]
+    if user.get("email"):
+        cust_lines.append(user["email"])
+    mob = str(user.get("mobile") or "")
+    if mob and not mob.startswith("user:"):
+        cust_lines.append(mob)
+    if user.get("gstin"):
+        cust_lines.append(f"Customer GSTIN: {user['gstin']}")
+    if user.get("billing_address"):
+        cust_lines.append(user["billing_address"])
+
+    pay_lines = [
+        f"<b>Method:</b> {invoice.get('payment_method', 'Razorpay')}",
+        f"<b>Currency:</b> {currency}",
+        f"<b>Credits Provisioned:</b> {int(float(invoice.get('credits_added') or 0)):,}",
+    ]
+    if invoice.get("gateway_payment_id"):
+        pay_lines.append(f"<b>Payment ID:</b> {invoice['gateway_payment_id']}")
+    if invoice.get("gateway_order_id"):
+        pay_lines.append(f"<b>Order ID:</b> {invoice['gateway_order_id']}")
+
+    meta_tbl = Table(
+        [
+            [Paragraph("BILLED TO", label_style), Paragraph("PAYMENT DETAILS", ParagraphStyle("RLabel", parent=label_style, alignment=2))],
+            [Paragraph("<br/>".join(cust_lines), val_style), Paragraph("<br/>".join(pay_lines), right_val)],
+        ],
+        colWidths=[260, 230],
+    )
+    meta_tbl.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 0),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, 0), 4),
+    ]))
+    story.append(meta_tbl)
+    story.append(Spacer(1, 16))
+
+    # Line items table
+    subtotal = float(invoice.get("subtotal") or 0.0)
+    tax_amount = float(invoice.get("tax_amount") or 0.0)
+    total_amount = float(invoice.get("total_amount") or 0.0)
+    item_title = invoice.get("item_title") or "API Credits Purchase"
+
+    items_tbl = Table(
+        [
+            [Paragraph("<b>DESCRIPTION</b>", label_style), Paragraph("<b>AMOUNT</b>", ParagraphStyle("RTH", parent=label_style, alignment=2))],
+            [Paragraph(item_title, val_style), Paragraph(f"{currency} {subtotal:,.2f}", right_val)],
+        ],
+        colWidths=[370, 120],
+    )
+    items_tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f8fafc")),
+        ("LINEABOVE", (0, 0), (-1, 0), 0.75, colors.HexColor("#cbd5e1")),
+        ("LINEBELOW", (0, 0), (-1, 0), 0.75, colors.HexColor("#cbd5e1")),
+        ("LINEBELOW", (0, 1), (-1, -1), 0.5, colors.HexColor("#e2e8f0")),
+        ("TOPPADDING", (0, 0), (-1, -1), 9),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+    ]))
+    story.append(items_tbl)
+    story.append(Spacer(1, 12))
+
+    # Totals summary aligned right
+    tax_label = f"GST ({int(tax_rate)}%)" if has_tax else "Tax (No GST Applicable)"
+    totals_tbl = Table(
+        [
+            ["", Paragraph("Subtotal", muted_style), Paragraph(f"{currency} {subtotal:,.2f}", right_val)],
+            ["", Paragraph(tax_label, muted_style), Paragraph(f"{currency} {tax_amount:,.2f}", right_val)],
+            ["", Paragraph("<b>Total Paid</b>", val_style), Paragraph(f"<b>{currency} {total_amount:,.2f}</b>", right_val)],
+        ],
+        colWidths=[250, 130, 110],
+    )
+    totals_tbl.setStyle(TableStyle([
+        ("LINEABOVE", (1, 2), (2, 2), 1, colors.HexColor("#0f172a")),
+        ("TOPPADDING", (0, 0), (-1, -1), 5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+        ("LEFTPADDING", (1, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (1, 0), (-1, -1), 4),
+    ]))
+    story.append(totals_tbl)
+    story.append(Spacer(1, 28))
+    story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor("#e2e8f0")))
+    story.append(Spacer(1, 8))
+    story.append(
+        Paragraph(
+            "Computer-generated receipt from AstroAllAPI (https://astroallapi.com). "
+            "No physical signature required. For billing inquiries contact support@astroallapi.com.",
+            ParagraphStyle("InvFoot", parent=muted_style, fontSize=8, alignment=1),
+        )
+    )
+
+    doc.build(story)
+    return buf.getvalue()

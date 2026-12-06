@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Invoice {{ invoice.invoice_number }} — AstroAllAPI</title>
+  <link rel="icon" type="image/x-icon" href="/static/img/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @media print {
@@ -15,20 +17,23 @@
 <body class="bg-slate-100 text-slate-900 min-h-screen py-10 px-4">
   <div class="max-w-3xl mx-auto mb-4 flex justify-between items-center no-print">
     <a href="/accounts" class="text-sm font-semibold text-slate-600 hover:text-slate-900">← Back to Accounts</a>
-    <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">🖨 Print / Save PDF</button>
+    <div class="flex items-center gap-2">
+      <a href="/accounts/invoice/{{ invoice.id }}/pdf" class="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">⬇ Download PDF</a>
+      <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">🖨 Print</button>
+    </div>
   </div>
 
   <div class="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl p-8 sm:p-10 shadow-sm">
     <div class="flex flex-wrap justify-between items-start gap-4 border-b border-slate-200 pb-6">
       <div>
-        <div class="flex items-center space-x-2">
-          <div class="w-8 h-8 rounded-lg bg-orange-500 text-white font-bold flex items-center justify-center">ॐ</div>
+        <div class="flex items-center space-x-2.5">
+          <img src="/static/img/logo.png" alt="AstroAllAPI" class="w-10 h-10 rounded-xl object-cover shadow-sm border border-slate-200">
           <span class="text-xl font-extrabold text-slate-900">AstroAllAPI</span>
         </div>
-        <p class="text-xs text-slate-500 mt-2">MeraRashifal Universal Astrology Infrastructure<br>support@astroallapi.com · https://astroallapi.com</p>
+        <p class="text-xs text-slate-500 mt-2">Universal Vedic, Western &amp; AI Astrology Infrastructure<br>support@astroallapi.com · https://astroallapi.com</p>
       </div>
       <div class="text-right">
-        <div class="text-xs uppercase tracking-wider text-slate-400 font-bold">Tax Invoice</div>
+        <div class="text-xs uppercase tracking-wider text-slate-400 font-bold">{% if (invoice.tax_rate or 0) > 0 %}Tax Invoice{% else %}Invoice / Payment Receipt{% endif %}</div>
         <div class="text-xl font-extrabold text-slate-900 font-mono mt-1">{{ invoice.invoice_number }}</div>
         <div class="text-xs text-slate-500 mt-1">Date: {{ invoice.created_at[:10] }}</div>
         <span class="inline-block mt-2 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-bold">{{ invoice.payment_status }}</span>
@@ -47,6 +52,7 @@
       <div class="sm:text-right">
         <div class="text-slate-400 uppercase font-bold mb-1">Payment Details</div>
         <div class="text-slate-700">Method: <strong>{{ invoice.payment_method }}</strong></div>
+        {% if invoice.gateway_payment_id %}<div class="text-slate-700 mt-1 font-mono text-[11px]">Ref: <strong>{{ invoice.gateway_payment_id }}</strong></div>{% endif %}
         <div class="text-slate-700 mt-1">Currency: <strong>{{ invoice.currency }}</strong></div>
         <div class="text-slate-700 mt-1">Credits Provisioned: <strong>{{ "{:,.0f}".format(invoice.credits_added) }}</strong></div>
       </div>
@@ -74,7 +80,7 @@
           <span class="font-mono">₹{{ "{:,.2f}".format(invoice.subtotal) }}</span>
         </div>
         <div class="flex justify-between text-slate-600">
-          <span>IGST / GST ({{ invoice.tax_rate|int }}%)</span>
+          <span>{% if (invoice.tax_rate or 0) > 0 %}GST ({{ invoice.tax_rate|int }}%){% else %}Tax (No GST Applicable){% endif %}</span>
           <span class="font-mono">₹{{ "{:,.2f}".format(invoice.tax_amount) }}</span>
         </div>
         <div class="flex justify-between text-base font-extrabold text-slate-900 border-t border-slate-200 pt-2">

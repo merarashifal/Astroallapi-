@@ -6,7 +6,7 @@ from typing import Optional
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import HTMLResponse, JSONResponse, Response, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
@@ -15,6 +15,7 @@ from api.v1.auth_router import router as auth_router, SESSION_COOKIE, _clear_ses
 from core.portal_catalog import PORTAL_DATA
 from core.portal_builder import build_full_portal_catalog
 from core.translator import translate_payload
+from core.payments import generate_invoice_pdf_bytes
 from core.auth_db import (
     init_db,
     PLANS_CATALOG,
@@ -107,12 +108,14 @@ async def metering_and_i18n_middleware(request: Request, call_next):
     }
     if (
         path in skip_exact
+        or path == "/favicon.ico"
         or path.startswith("/reports")
         or path.startswith("/static/")
         or path.startswith("/account/")
         or path.startswith("/accounts/")
         or path.startswith("/api/auth/")
         or path.startswith("/api/accounts/")
+        or path.startswith("/api/payments/")
         or path == "/api/contact"
     ):
         return response
@@ -147,6 +150,18 @@ app.mount("/reports", StaticFiles(directory=reports_dir), name="reports")
 tarot_dir = os.path.join(BASE_DIR, "static", "tarot")
 os.makedirs(tarot_dir, exist_ok=True)
 app.mount("/static/tarot", StaticFiles(directory=tarot_dir), name="tarot_images")
+
+img_dir = os.path.join(BASE_DIR, "static", "img")
+os.makedirs(img_dir, exist_ok=True)
+app.mount("/static/img", StaticFiles(directory=img_dir), name="brand_images")
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    ico_path = os.path.join(img_dir, "favicon.ico")
+    if os.path.exists(ico_path):
+        return FileResponse(ico_path, media_type="image/x-icon")
+    return Response(status_code=204)
 
 _CACHED_CATALOG = None
 
@@ -285,6 +300,23 @@ def view_invoice_page(invoice_id: str, request: Request):
         request,
         "invoice.html",
         {"invoice": bundle["invoice"], "user": bundle["user"]},
+    )
+
+
+@app.get("/accounts/invoice/{invoice_id}/pdf", tags=["Authentication & Accounts"])
+def download_invoice_pdf(invoice_id: str, request: Request):
+    user = _current_session_user(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=303)
+    bundle = get_invoice_by_id(invoice_id)
+    if not bundle or bundle["invoice"]["user_id"] != user["id"]:
+        return HTMLResponse(content="<h1>Invoice not found</h1>", status_code=404)
+    pdf_bytes = generate_invoice_pdf_bytes(bundle["invoice"], bundle["user"])
+    inv_num = bundle["invoice"].get("invoice_number") or invoice_id
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="AstroAllAPI-{inv_num}.pdf"'},
     )
 
 

@@ -11,7 +11,7 @@ import smtplib
 import html as html_lib
 from email.message import EmailMessage
 from email.utils import formataddr
-from typing import Any, Dict, Set, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 try:
     from dotenv import load_dotenv
@@ -321,7 +321,13 @@ def is_smtp_configured() -> bool:
     return bool(cfg["host"] and cfg["user"] and cfg["password"])
 
 
-def send_email(to_email: str, subject: str, html_body: str, text_body: str) -> Dict[str, Any]:
+def send_email(
+    to_email: str,
+    subject: str,
+    html_body: str,
+    text_body: str,
+    attachments: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
     """
     Send transactional email via Zoho Mail SMTP (noreply@astroallapi.com).
     Supports port 465 (SSL) and 587 (STARTTLS).
@@ -341,6 +347,13 @@ def send_email(to_email: str, subject: str, html_body: str, text_body: str) -> D
     msg["Reply-To"] = cfg["from_email"]
     msg.set_content(text_body)
     msg.add_alternative(html_body, subtype="html")
+    for att in attachments or []:
+        msg.add_attachment(
+            att["data"],
+            maintype=att.get("maintype", "application"),
+            subtype=att.get("subtype", "pdf"),
+            filename=att.get("filename", "attachment.pdf"),
+        )
 
     port = int(cfg["port"] or "465")
     timeout_sec = float(os.getenv("SMTP_TIMEOUT", "15"))
@@ -490,3 +503,47 @@ def send_magic_link_email(to_email: str, magic_url: str) -> Dict[str, Any]:
     )
     text_body = f"{greet}\n\n{intro}\n\nSign in here: {magic_url}\n\n{footer}\n\n— AstroAllAPI"
     return send_email(to_email, subject, html_body, text_body)
+
+
+def send_invoice_email(
+    to_email: str,
+    invoice: Dict[str, Any],
+    pdf_bytes: bytes,
+    base_url: str = "https://astroallapi.com",
+    name: str = "",
+) -> Dict[str, Any]:
+    inv_num = invoice.get("invoice_number", "INV")
+    total_amt = float(invoice.get("total_amount") or 0.0)
+    credits_added = int(float(invoice.get("credits_added") or 0))
+    item_title = invoice.get("item_title") or "API Credits Purchase"
+    view_url = f"{base_url.rstrip('/')}/accounts/invoice/{invoice.get('id', '')}"
+
+    greet = f"Hi {name.strip() or 'Developer'},"
+    subject = f"Payment Receipt & Invoice {inv_num} — AstroAllAPI"
+    intro = (
+        f"Thank you for your payment of ₹{total_amt:,.2f} for {item_title}. "
+        f"{credits_added:,} API credits have been added to your AstroAllAPI wallet "
+        f"(usable across astroallapi.com, api.astroallapi.com, and chat.astroallapi.com). "
+        f"Your PDF receipt is attached to this email."
+    )
+    footer = f"Invoice Number: {inv_num} | Questions? Contact support@astroallapi.com"
+    html_body = _brand_email_html(
+        f"Payment Confirmed — {inv_num}",
+        f"Receipt for ₹{total_amt:,.2f} ({credits_added:,} credits)",
+        greet,
+        intro,
+        "View Invoice Online",
+        view_url,
+        footer,
+    )
+    text_body = f"{greet}\n\n{intro}\n\nView online: {view_url}\n\n{footer}\n\n— AstroAllAPI"
+    attachments = [
+        {
+            "data": pdf_bytes,
+            "maintype": "application",
+            "subtype": "pdf",
+            "filename": f"AstroAllAPI-{inv_num}.pdf",
+        }
+    ] if pdf_bytes else None
+    return send_email(to_email, subject, html_body, text_body, attachments=attachments)
+

@@ -7,7 +7,7 @@
     <span class="text-xs font-bold uppercase tracking-wider text-orange-400">Simple, Transparent Billing</span>
     <h1 class="mt-2 text-3xl sm:text-5xl font-extrabold text-white tracking-tight">Monthly Subscriptions &amp; Prepaid Credits</h1>
     <p class="mt-4 text-sm sm:text-base text-slate-300">
-      Choose a recurring monthly plan or top up prepaid wallet credits that never expire while your account is active. GST tax invoices generated automatically.
+      Choose a recurring monthly plan or top up prepaid wallet credits that never expire while your account is active. Instant PDF payment receipts generated automatically.
     </p>
   </div>
 
@@ -29,8 +29,8 @@
             <li class="flex items-start gap-2"><span class="text-orange-400">✓</span><span>{{ feat }}</span></li>
           {% endfor %}
         </ul>
-        <a href="/accounts" class="mt-6 w-full text-center py-2.5 rounded-xl {% if plan.popular %}bg-gradient-to-r from-orange-500 to-amber-600 text-white{% else %}bg-slate-800 hover:bg-slate-700 text-slate-200{% endif %} text-xs font-bold transition">
-          {% if plan.price_inr == 0 %}Start Free Sandbox{% else %}Activate in Console →{% endif %}
+        <a href="{% if plan.price_inr == 0 %}/login{% else %}/accounts?tab=recharge{% endif %}" class="mt-6 w-full text-center py-2.5 rounded-xl {% if plan.popular %}bg-gradient-to-r from-orange-500 to-amber-600 text-white{% else %}bg-slate-800 hover:bg-slate-700 text-slate-200{% endif %} text-xs font-bold transition">
+          {% if plan.price_inr == 0 %}Start Free Sandbox{% else %}Activate with Razorpay →{% endif %}
         </a>
       </div>
     {% endfor %}
@@ -41,7 +41,7 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
       <div>
         <h2 class="text-2xl font-bold text-white">Prepaid Wallet Recharge Packs</h2>
-        <p class="text-xs text-slate-400 mt-1">Pay-as-you-go flexibility — stack extra credits onto any plan anytime.</p>
+        <p class="text-xs text-slate-400 mt-1">Pay-as-you-go flexibility — stack extra credits onto any plan anytime (usable across AstroAllAPI &amp; Astro Chat).</p>
       </div>
       <span class="text-xs text-slate-400">Custom top-up also available from ₹100 (20 credits / ₹1)</span>
     </div>
@@ -57,7 +57,7 @@
             <div class="mt-4 text-3xl font-extrabold text-white">₹{{ "{:,}".format(pack.amount_inr) }}</div>
             <div class="mt-1 text-sm font-semibold text-orange-400">+{{ "{:,}".format(pack.credits) }} API Credits</div>
           </div>
-          <a href="/accounts" class="mt-6 w-full text-center py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">
+          <a href="/accounts?tab=recharge" class="mt-6 w-full text-center py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">
             Recharge Wallet →
           </a>
         </div>
