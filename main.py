@@ -108,7 +108,7 @@ async def metering_and_i18n_middleware(request: Request, call_next):
     skip_exact = {
         "/", "/api", "/api-explorer", "/portal", "/developer", "/docs/portal",
         "/docs", "/redoc", "/openapi.json", "/api/portal-catalog", "/health",
-        "/login", "/logout", "/reset-password", "/verify-email", "/accounts", "/admin",
+        "/login", "/logout", "/reset-password", "/verify-email", "/accounts", "/checkout", "/admin",
         "/products", "/pricing", "/about", "/team", "/contact", "/terms",
         "/tnc", "/privacy", "/privacy-policy",
     }
@@ -298,6 +298,17 @@ def get_accounts_page(request: Request):
         return f.read()
 
 
+@app.get("/checkout", response_class=HTMLResponse, tags=["Authentication & Accounts"])
+def get_checkout_page(request: Request):
+    user = _current_session_user(request)
+    if not user:
+        target = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+        import urllib.parse as _up
+        return RedirectResponse(url=f"/login?next={_up.quote(target, safe='')}", status_code=303)
+    with open(os.path.join(BASE_DIR, "templates", "checkout.html"), "r", encoding="utf-8") as f:
+        return f.read()
+
+
 @app.get("/admin", response_class=HTMLResponse, tags=["Super Admin"])
 def get_admin_page(request: Request):
     user = _current_session_user(request)
@@ -325,12 +336,12 @@ def view_invoice_page(invoice_id: str, request: Request):
     if not user:
         return RedirectResponse(url="/login", status_code=303)
     bundle = get_invoice_by_id(invoice_id)
-    if not bundle or bundle["invoice"]["user_id"] != user["id"]:
+    if not bundle or (bundle["invoice"]["user_id"] != user["id"] and not is_admin_user(user)):
         return HTMLResponse(content="<h1>Invoice not found</h1>", status_code=404)
     return templates.TemplateResponse(
         request,
         "invoice.html",
-        {"invoice": bundle["invoice"], "user": bundle["user"]},
+        {"invoice": bundle["invoice"], "user": bundle["user"], "seller": bundle.get("seller") or {}},
     )
 
 
@@ -340,7 +351,7 @@ def download_invoice_pdf(invoice_id: str, request: Request):
     if not user:
         return RedirectResponse(url="/login", status_code=303)
     bundle = get_invoice_by_id(invoice_id)
-    if not bundle or bundle["invoice"]["user_id"] != user["id"]:
+    if not bundle or (bundle["invoice"]["user_id"] != user["id"] and not is_admin_user(user)):
         return HTMLResponse(content="<h1>Invoice not found</h1>", status_code=404)
     pdf_bytes = generate_invoice_pdf_bytes(bundle["invoice"], bundle["user"])
     inv_num = bundle["invoice"].get("invoice_number") or invoice_id

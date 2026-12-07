@@ -504,96 +504,14 @@
   async function doRecharge(payload) {
     const qs = new URLSearchParams(window.location.search);
     const returnTo = qs.get('return_to') || '';
-    const billingCfg = SUMMARY?.billing_config || {};
     const couponCode = getPromoCode();
-    const reqPayload = couponCode ? { ...payload, coupon_code: couponCode } : { ...payload };
-
-    // Record checkout intent for abandoned cart recovery tracking
-    const itemId = payload.plan_id || payload.pack_id || 'custom_recharge';
-    let itemTitle = itemId;
-    let itemAmt = payload.custom_amount_inr || 0;
-    if (payload.plan_id) {
-      const pl = (SUMMARY?.plans_catalog || []).find(x => x.id === payload.plan_id);
-      if (pl) { itemTitle = pl.name; itemAmt = pl.price_inr; }
-    } else if (payload.pack_id) {
-      const pk = (SUMMARY?.recharge_packs || []).find(x => x.id === payload.pack_id);
-      if (pk) { itemTitle = pk.label; itemAmt = pk.amount_inr; }
-    }
-    fetch('/api/cart/intent', {
-      method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ product_area: 'api', item_id: itemId, item_title: itemTitle, amount_inr: itemAmt, coupon_code: couponCode })
-    }).catch(() => {});
-
-    if (!billingCfg.razorpay_enabled && billingCfg.payment_mode === 'sandbox') {
-      const res = await fetch('/api/accounts/recharge', {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(reqPayload)
-      });
-      const d = await res.json();
-      if (res.ok) {
-        showToast(`Recharged! Invoice ${d.response.invoice.invoice_number} created.`);
-        await loadSummary();
-      } else {
-        alert(d.detail?.error || 'Recharge failed');
-      }
-      return;
-    }
-
-    if (typeof window.Razorpay === 'undefined') {
-      alert('Payment gateway script could not load. Please disable any script blocker and refresh.');
-      return;
-    }
-
-    const ordRes = await fetch('/api/payments/create-order', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ ...reqPayload, return_to: returnTo })
-    });
-    const ordJson = await ordRes.json();
-    if (!ordRes.ok) {
-      alert(ordJson.detail?.error || 'Could not initiate Razorpay checkout.');
-      return;
-    }
-
-    const ord = ordJson.response;
-    const options = {
-      key: ord.key_id,
-      amount: ord.amount,
-      currency: ord.currency,
-      name: ord.name || 'AstroAllAPI',
-      description: ord.description,
-      image: window.location.origin + '/static/img/logo.png',
-      order_id: ord.order_id,
-      prefill: ord.prefill || {},
-      theme: { color: '#f97316' },
-      handler: async function (response) {
-        const verRes = await fetch('/api/payments/verify', {
-          method: 'POST',
-          headers: {'Content-Type': 'application/json'},
-          body: JSON.stringify({
-            razorpay_order_id: response.razorpay_order_id,
-            razorpay_payment_id: response.razorpay_payment_id,
-            razorpay_signature: response.razorpay_signature
-          })
-        });
-        const verJson = await verRes.json();
-        if (verRes.ok) {
-          const invNum = verJson.response.invoice?.invoice_number || '';
-          showToast(`Payment confirmed! Receipt ${invNum} generated.`);
-          await loadSummary();
-          if (verJson.response.return_to) {
-            setTimeout(() => { window.location.href = verJson.response.return_to; }, 1200);
-          }
-        } else {
-          alert(verJson.detail?.error || 'Payment verification failed. Contact support@astroallapi.com if amount was debited.');
-        }
-      }
-    };
-    const rzp = new window.Razorpay(options);
-    rzp.on('payment.failed', function (resp) {
-      alert('Payment failed: ' + (resp.error?.description || 'Please try again.'));
-    });
-    rzp.open();
+    const nextQs = new URLSearchParams();
+    if (payload.plan_id) nextQs.set('plan_id', payload.plan_id);
+    else if (payload.pack_id) nextQs.set('pack_id', payload.pack_id);
+    else if (payload.custom_amount_inr) nextQs.set('amount', String(payload.custom_amount_inr));
+    if (couponCode) nextQs.set('coupon', couponCode);
+    if (returnTo) nextQs.set('return_to', returnTo);
+    window.location.href = '/checkout?' + nextQs.toString();
   }
 
   function rechargeCustom() {

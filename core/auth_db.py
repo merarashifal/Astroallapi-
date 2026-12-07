@@ -270,6 +270,12 @@ def init_db():
             "coupon_code TEXT DEFAULT ''",
             "discount_amount REAL DEFAULT 0.0",
             "original_subtotal REAL DEFAULT 0.0",
+            "external_bill_no TEXT DEFAULT ''",
+            "billed_to_name TEXT DEFAULT ''",
+            "billed_to_email TEXT DEFAULT ''",
+            "billed_to_company TEXT DEFAULT ''",
+            "billed_to_gstin TEXT DEFAULT ''",
+            "billed_to_address TEXT DEFAULT ''",
         ]:
             _ensure_column(conn, "invoices", col_def)
 
@@ -300,6 +306,11 @@ def init_db():
                 original_subtotal REAL DEFAULT 0.0,
                 recovery_sent_at TEXT DEFAULT '',
                 recovery_count INTEGER DEFAULT 0,
+                billed_to_name TEXT DEFAULT '',
+                billed_to_email TEXT DEFAULT '',
+                billed_to_company TEXT DEFAULT '',
+                billed_to_gstin TEXT DEFAULT '',
+                billed_to_address TEXT DEFAULT '',
                 created_at TEXT NOT NULL,
                 paid_at TEXT DEFAULT ''
             )
@@ -310,6 +321,11 @@ def init_db():
             "original_subtotal REAL DEFAULT 0.0",
             "recovery_sent_at TEXT DEFAULT ''",
             "recovery_count INTEGER DEFAULT 0",
+            "billed_to_name TEXT DEFAULT ''",
+            "billed_to_email TEXT DEFAULT ''",
+            "billed_to_company TEXT DEFAULT ''",
+            "billed_to_gstin TEXT DEFAULT ''",
+            "billed_to_address TEXT DEFAULT ''",
         ]:
             _ensure_column(conn, "payment_orders", col_def)
 
@@ -386,6 +402,13 @@ def init_db():
         """)
         conn.execute("CREATE INDEX IF NOT EXISTS idx_cart_user_status ON cart_events(user_id, status, updated_at DESC)")
         conn.execute("""
+            CREATE TABLE IF NOT EXISTS billing_settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+        """)
+        conn.execute("""
             CREATE TABLE IF NOT EXISTS contact_messages (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
@@ -442,6 +465,27 @@ def init_db():
                         now_iso,
                     ),
                 )
+
+        # Seed provisional MeraRashifal Technologies billing settings if missing
+        inv_existing = conn.execute("SELECT COUNT(*) AS c FROM invoices").fetchone()["c"]
+        default_bsettings = {
+            "invoice_prefix": (os.getenv("INVOICE_PREFIX") or "TMP-MRAPI-").strip(),
+            "invoice_next_seq": str(max(1, inv_existing + 1)),
+            "seller_name": (os.getenv("INVOICE_SELLER_NAME") or "MeraRashifal Technologies").strip(),
+            "seller_subtitle": (
+                os.getenv("INVOICE_SELLER_SUBTITLE")
+                or "AstroAllAPI — Universal Vedic, Western & AI Astrology Infrastructure"
+            ).strip(),
+            "seller_email": (os.getenv("INVOICE_SELLER_EMAIL") or "support@astroallapi.com").strip(),
+            "seller_gstin": (os.getenv("INVOICE_SELLER_GSTIN") or "").strip(),
+            "seller_address": (os.getenv("INVOICE_SELLER_ADDRESS") or "").strip(),
+            "bill_mode_note": "Temporary provisional bill numbers until consolidated with MeraRashifal.com billing.",
+        }
+        for k, v in default_bsettings.items():
+            conn.execute(
+                "INSERT OR IGNORE INTO billing_settings (key, value, updated_at) VALUES (?, ?, ?)",
+                (k, v, now_iso),
+            )
 
         # Keep API keys active 24/7 for all email-verified accounts (clears legacy logout deactivations)
         conn.execute("UPDATE users SET is_active=1 WHERE is_active=0 AND email_verified=1")
@@ -1254,6 +1298,61 @@ def _compute_purchase_quote(
     }
 
 
+def get_billing_settings(conn: Optional[sqlite3.Connection] = None) -> Dict[str, str]:
+    defaults = {
+        "invoice_prefix": (os.getenv("INVOICE_PREFIX") or "TMP-MRAPI-").strip(),
+        "invoice_next_seq": "1",
+        "seller_name": (os.getenv("INVOICE_SELLER_NAME") or "MeraRashifal Technologies").strip(),
+        "seller_subtitle": (
+            os.getenv("INVOICE_SELLER_SUBTITLE")
+            or "AstroAllAPI — Universal Vedic, Western & AI Astrology Infrastructure"
+        ).strip(),
+        "seller_email": (os.getenv("INVOICE_SELLER_EMAIL") or "support@astroallapi.com").strip(),
+        "seller_gstin": (os.getenv("INVOICE_SELLER_GSTIN") or "").strip(),
+        "seller_address": (os.getenv("INVOICE_SELLER_ADDRESS") or "").strip(),
+        "bill_mode_note": "Temporary provisional bill numbers until consolidated with MeraRashifal.com billing.",
+    }
+    own_conn = conn is None
+    c = conn or get_conn()
+    try:
+        rows = c.execute("SELECT key, value FROM billing_settings").fetchall()
+        for r in rows:
+            defaults[r["key"]] = r["value"]
+    except Exception:
+        pass
+    finally:
+        if own_conn:
+            c.close()
+    return defaults
+
+
+def _next_invoice_number(conn: sqlite3.Connection, now_dt: datetime) -> str:
+    bset = get_billing_settings(conn)
+    prefix = (bset.get("invoice_prefix") or "TMP-MRAPI-").strip()
+    try:
+        seq = max(1, int(bset.get("invoice_next_seq") or "1"))
+    except ValueError:
+        seq = conn.execute("SELECT COUNT(*) AS c FROM invoices").fetchone()["c"] + 1
+
+    ym = now_dt.strftime("%Y%m")
+    while True:
+        candidate = f"{prefix}{ym}-{seq:04d}"
+        exists = conn.execute("SELECT 1 FROM invoices WHERE invoice_number=?", (candidate,)).fetchone()
+        if not exists:
+            break
+        seq += 1
+
+    conn.execute(
+        """
+        INSERT INTO billing_settings (key, value, updated_at)
+        VALUES ('invoice_next_seq', ?, ?)
+        ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at
+        """,
+        (str(seq + 1), now_dt.isoformat()),
+    )
+    return candidate
+
+
 def _apply_credit_and_invoice(
     conn: sqlite3.Connection,
     user: sqlite3.Row,
@@ -1264,6 +1363,7 @@ def _apply_credit_and_invoice(
     gateway_order_id: str = "",
     gateway_payment_id: str = "",
     order_id: str = "",
+    billing_snapshot: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Any]:
     now_dt = datetime.now()
     now = now_dt.isoformat()
@@ -1272,8 +1372,14 @@ def _apply_credit_and_invoice(
     new_bal = round(curr_bal + credits_to_add, 2)
 
     inv_id = str(uuid.uuid4())
-    inv_seq = conn.execute("SELECT COUNT(*) AS c FROM invoices").fetchone()["c"] + 1
-    invoice_number = f"INV-{now_dt.strftime('%Y%m')}-{inv_seq:04d}"
+    invoice_number = _next_invoice_number(conn, now_dt)
+
+    snap = billing_snapshot or {}
+    b_name = (snap.get("name") or user["name"] or "").strip()
+    b_email = (snap.get("email") or user["email"] or "").strip()
+    b_company = (snap.get("company_name") or user["company_name"] or "").strip()
+    b_gstin = (snap.get("gstin") or user["gstin"] or "").strip()
+    b_addr = (snap.get("billing_address") or user["billing_address"] or "").strip()
 
     conn.execute(
         """
@@ -1288,9 +1394,10 @@ def _apply_credit_and_invoice(
         INSERT INTO invoices (
             id, invoice_number, user_id, item_title, subtotal, tax_rate, tax_amount,
             total_amount, currency, credits_added, payment_method, payment_status,
-            gateway, gateway_order_id, gateway_payment_id, coupon_code, discount_amount, original_subtotal, created_at
+            gateway, gateway_order_id, gateway_payment_id, coupon_code, discount_amount, original_subtotal,
+            billed_to_name, billed_to_email, billed_to_company, billed_to_gstin, billed_to_address, created_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, 'PAID', ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, 'PAID', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             inv_id,
@@ -1309,6 +1416,11 @@ def _apply_credit_and_invoice(
             quote.get("coupon_code") or "",
             float(quote.get("discount_amount") or 0.0),
             float(quote.get("original_subtotal") or quote["subtotal"]),
+            b_name,
+            b_email,
+            b_company,
+            b_gstin,
+            b_addr,
             now,
         ),
     )
@@ -1385,9 +1497,11 @@ def save_payment_order(
     gateway_order_id: str,
     quote: Dict[str, Any],
     return_to: str = "",
+    billing_snapshot: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Any]:
     po_id = str(uuid.uuid4())
     now = datetime.now().isoformat()
+    snap = billing_snapshot or {}
     with get_conn() as conn:
         conn.execute(
             """
@@ -1395,9 +1509,10 @@ def save_payment_order(
                 id, user_id, gateway, gateway_order_id, pack_id, plan_id,
                 item_title, category, subtotal, tax_rate, tax_amount, total_amount,
                 currency, credits_to_grant, new_plan_id, new_plan_expires_at,
-                new_monthly_quota, status, return_to, coupon_code, discount_amount, original_subtotal, created_at
+                new_monthly_quota, status, return_to, coupon_code, discount_amount, original_subtotal,
+                billed_to_name, billed_to_email, billed_to_company, billed_to_gstin, billed_to_address, created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, ?, ?, 'CREATED', ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, ?, ?, 'CREATED', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 po_id,
@@ -1420,6 +1535,11 @@ def save_payment_order(
                 quote.get("coupon_code") or "",
                 float(quote.get("discount_amount") or 0.0),
                 float(quote.get("original_subtotal") or quote["subtotal"]),
+                (snap.get("name") or "").strip(),
+                (snap.get("email") or "").strip(),
+                (snap.get("company_name") or "").strip(),
+                (snap.get("gstin") or "").strip(),
+                (snap.get("billing_address") or "").strip(),
                 now,
             ),
         )
@@ -1461,16 +1581,21 @@ def finalize_paid_order(
         if not user:
             raise ValueError("Account no longer exists.")
 
+        bset = get_billing_settings(conn)
+
         # Idempotent return if already finalized
         if order["status"] == "PAID":
             inv = conn.execute(
                 "SELECT * FROM invoices WHERE gateway_order_id=? ORDER BY created_at DESC LIMIT 1",
                 (gateway_order_id,),
             ).fetchone()
+            inv_d = dict(inv) if inv else None
+            if inv_d is not None:
+                inv_d.update({k: bset[k] for k in ("seller_name", "seller_subtitle", "seller_email", "seller_gstin", "seller_address") if k in bset})
             conn.commit()
             return {
                 "already_processed": True,
-                "invoice": dict(inv) if inv else None,
+                "invoice": inv_d,
                 "user": dict(user),
                 "credit_balance": round(float(user["credit_balance"] or 0.0), 2),
                 "plan_id": user["plan_id"],
@@ -1501,6 +1626,13 @@ def finalize_paid_order(
             "new_plan_expires_at": order["new_plan_expires_at"] or user["plan_expires_at"] or "",
             "new_monthly_quota": int(order["new_monthly_quota"] or user["monthly_quota"] or 500),
         }
+        snap = {
+            "name": order["billed_to_name"] or user["name"] or "",
+            "email": order["billed_to_email"] or user["email"] or "",
+            "company_name": order["billed_to_company"] or user["company_name"] or "",
+            "gstin": order["billed_to_gstin"] or user["gstin"] or "",
+            "billing_address": order["billed_to_address"] or user["billing_address"] or "",
+        }
         applied = _apply_credit_and_invoice(
             conn,
             user,
@@ -1510,6 +1642,7 @@ def finalize_paid_order(
             gateway_order_id=gateway_order_id,
             gateway_payment_id=gateway_payment_id,
             order_id=order["id"],
+            billing_snapshot=snap,
         )
         conn.execute(
             "UPDATE payment_orders SET status='PAID', gateway_payment_id=?, paid_at=? WHERE id=?",
@@ -1518,6 +1651,7 @@ def finalize_paid_order(
         conn.commit()
 
         inv_row = dict(conn.execute("SELECT * FROM invoices WHERE id=?", (applied["invoice_id"],)).fetchone())
+        inv_row.update({k: bset[k] for k in ("seller_name", "seller_subtitle", "seller_email", "seller_gstin", "seller_address") if k in bset})
         updated_user = dict(conn.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone())
         updated_user.pop("password_hash", None)
         return {
@@ -1544,11 +1678,13 @@ def recharge_account(
     custom_amount_inr: Optional[float] = None,
     coupon_code: Optional[str] = None,
     payment_method: str = "Instant Sandbox Pay",
+    billing_snapshot: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Any]:
     with get_conn() as conn:
         user = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
         if not user:
             raise ValueError("User not found")
+        bset = get_billing_settings(conn)
         quote = _compute_purchase_quote(
             conn,
             user,
@@ -1563,9 +1699,11 @@ def recharge_account(
             quote=quote,
             payment_method=payment_method,
             gateway="sandbox",
+            billing_snapshot=billing_snapshot,
         )
         conn.commit()
         inv_row = dict(conn.execute("SELECT * FROM invoices WHERE id=?", (applied["invoice_id"],)).fetchone())
+        inv_row.update({k: bset[k] for k in ("seller_name", "seller_subtitle", "seller_email", "seller_gstin", "seller_address") if k in bset})
         return {
             "invoice": inv_row,
             "credit_balance": applied["new_bal"],
@@ -1683,9 +1821,15 @@ def get_invoice_by_id(invoice_id: str) -> Optional[Dict[str, Any]]:
         if not inv:
             return None
         user = conn.execute("SELECT * FROM users WHERE id=?", (inv["user_id"],)).fetchone()
+        bset = get_billing_settings(conn)
+        inv_d = dict(inv)
+        for k in ("seller_name", "seller_subtitle", "seller_email", "seller_gstin", "seller_address"):
+            if k in bset:
+                inv_d[k] = bset[k]
         return {
-            "invoice": dict(inv),
+            "invoice": inv_d,
             "user": dict(user) if user else {},
+            "seller": bset,
         }
 
 

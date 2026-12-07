@@ -5,7 +5,7 @@ Session Management, Account Billing/Recharge, Ledger, Invoices, and Contact APIs
 import os
 import secrets
 import urllib.parse
-from typing import Optional
+from typing import Dict, Optional
 import httpx
 from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -155,12 +155,21 @@ class LogoutRequest(BaseModel):
     api_key: Optional[str] = None
 
 
+class BillingDetailsInput(BaseModel):
+    name: str = ""
+    email: str = ""
+    company_name: str = ""
+    gstin: str = ""
+    billing_address: str = ""
+
+
 class RechargeRequest(BaseModel):
     pack_id: Optional[str] = None
     plan_id: Optional[str] = None
     custom_amount_inr: Optional[float] = None
     coupon_code: Optional[str] = None
     payment_method: str = "Instant Sandbox Pay"
+    billing_details: Optional[BillingDetailsInput] = None
 
 
 class CreateOrderRequest(BaseModel):
@@ -169,6 +178,7 @@ class CreateOrderRequest(BaseModel):
     custom_amount_inr: Optional[float] = None
     coupon_code: Optional[str] = None
     return_to: str = ""
+    billing_details: Optional[BillingDetailsInput] = None
 
 
 class QuotePreviewRequest(BaseModel):
@@ -735,15 +745,44 @@ def _safe_return_to(raw_url: str) -> str:
 
 
 def _send_receipt_email_safe(invoice: dict, user: dict, base_url: str) -> bool:
-    to_email = (user.get("email") or "").strip()
+    to_email = ((invoice or {}).get("billed_to_email") or user.get("email") or "").strip()
     if not to_email or not invoice:
         return False
     try:
         pdf_bytes = generate_invoice_pdf_bytes(invoice, user)
-        res = send_invoice_email(to_email, invoice, pdf_bytes, base_url=base_url, name=user.get("name", ""))
+        recipient_name = (invoice.get("billed_to_name") or user.get("name") or "").strip()
+        res = send_invoice_email(to_email, invoice, pdf_bytes, base_url=base_url, name=recipient_name)
         return bool(res.get("sent"))
     except Exception:
         return False
+
+
+def _sync_billing_snapshot(user: dict, billing: Optional[BillingDetailsInput]) -> Dict[str, str]:
+    if billing is None:
+        return {
+            "name": user.get("name") or "",
+            "email": user.get("email") or "",
+            "company_name": user.get("company_name") or "",
+            "gstin": user.get("gstin") or "",
+            "billing_address": user.get("billing_address") or "",
+        }
+    snap = {
+        "name": (billing.name or user.get("name") or "").strip(),
+        "email": (billing.email or user.get("email") or "").strip(),
+        "company_name": (billing.company_name or "").strip(),
+        "gstin": (billing.gstin or "").strip().upper(),
+        "billing_address": (billing.billing_address or "").strip(),
+    }
+    if any(snap.values()):
+        update_user_profile(
+            user["id"],
+            name=snap["name"],
+            email=snap["email"],
+            company_name=snap["company_name"],
+            gstin=snap["gstin"],
+            billing_address=snap["billing_address"],
+        )
+    return snap
 
 
 @router.post("/api/cart/intent")
@@ -787,6 +826,7 @@ def account_recharge_endpoint(body: RechargeRequest, request: Request):
                 "error": "Direct sandbox recharge is disabled in live mode. Please complete payment via Razorpay checkout.",
             },
         )
+    snap = _sync_billing_snapshot(user, body.billing_details)
     try:
         result = recharge_account(
             user["id"],
@@ -795,6 +835,7 @@ def account_recharge_endpoint(body: RechargeRequest, request: Request):
             custom_amount_inr=body.custom_amount_inr,
             coupon_code=body.coupon_code,
             payment_method=body.payment_method,
+            billing_snapshot=snap,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
@@ -809,6 +850,7 @@ def create_payment_order_endpoint(body: CreateOrderRequest, request: Request):
             status_code=503,
             detail={"status": 503, "error": "Razorpay keys are not configured on the server yet."},
         )
+    snap = _sync_billing_snapshot(user, body.billing_details)
     try:
         quote = prepare_payment_quote(
             user["id"],
@@ -831,7 +873,7 @@ def create_payment_order_endpoint(body: CreateOrderRequest, request: Request):
             receipt=receipt_ref,
             notes={
                 "user_id": user["id"],
-                "email": user.get("email") or "",
+                "email": snap.get("email") or user.get("email") or "",
                 "item_title": quote["item_title"],
                 "pack_id": quote["pack_id"],
                 "plan_id": quote["plan_id"],
@@ -847,6 +889,7 @@ def create_payment_order_endpoint(body: CreateOrderRequest, request: Request):
         gateway_order_id=rzp_order["id"],
         quote=quote,
         return_to=safe_ret,
+        billing_snapshot=snap,
     )
     cfg = get_razorpay_config()
     return {
@@ -856,7 +899,7 @@ def create_payment_order_endpoint(body: CreateOrderRequest, request: Request):
             "order_id": rzp_order["id"],
             "amount": amount_paise,
             "currency": "INR",
-            "name": "AstroAllAPI",
+            "name": "MeraRashifal Technologies (AstroAllAPI)",
             "description": quote["item_title"],
             "quote": {
                 "original_subtotal": quote["original_subtotal"],
@@ -869,8 +912,8 @@ def create_payment_order_endpoint(body: CreateOrderRequest, request: Request):
                 "credits": int(quote["credits_to_grant"]),
             },
             "prefill": {
-                "name": user.get("company_name") or user.get("name") or "",
-                "email": user.get("email") or "",
+                "name": snap.get("company_name") or snap.get("name") or "",
+                "email": snap.get("email") or user.get("email") or "",
             },
         },
     }

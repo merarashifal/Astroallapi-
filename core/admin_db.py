@@ -959,3 +959,74 @@ def chat_update_tenant(
         raise
     finally:
         conn.close()
+
+
+# ─── Billing Sequence & MeraRashifal Merge Settings ───────────────────────────
+
+def admin_get_billing_settings() -> Dict[str, str]:
+    from core.auth_db import get_billing_settings
+    return get_billing_settings()
+
+
+def admin_update_billing_settings(updates: Dict[str, Any]) -> Dict[str, str]:
+    from core.auth_db import get_billing_settings
+
+    allowed = {
+        "invoice_prefix",
+        "invoice_next_seq",
+        "seller_name",
+        "seller_subtitle",
+        "seller_email",
+        "seller_gstin",
+        "seller_address",
+        "bill_mode_note",
+    }
+    now = datetime.now().isoformat()
+    with get_conn() as conn:
+        for k, val in (updates or {}).items():
+            if k not in allowed or val is None:
+                continue
+            v = str(val).strip()
+            if k == "invoice_next_seq":
+                try:
+                    v = str(max(1, int(v)))
+                except ValueError:
+                    raise ValueError("Next sequence number must be a positive integer.")
+            if k == "invoice_prefix" and not v:
+                raise ValueError("Invoice prefix cannot be empty.")
+            conn.execute(
+                """
+                INSERT INTO billing_settings (key, value, updated_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at
+                """,
+                (k, v, now),
+            )
+        conn.commit()
+    return get_billing_settings()
+
+
+def admin_set_invoice_external_bill(invoice_id: str, external_bill_no: str) -> Dict[str, Any]:
+    with get_conn() as conn:
+        res = conn.execute(
+            "UPDATE invoices SET external_bill_no=? WHERE id=?",
+            ((external_bill_no or "").strip(), invoice_id.strip()),
+        )
+        conn.commit()
+        if res.rowcount == 0:
+            raise ValueError("Invoice not found.")
+        return dict(conn.execute("SELECT * FROM invoices WHERE id=?", (invoice_id.strip(),)).fetchone())
+
+
+def admin_export_invoices_rows() -> List[Dict[str, Any]]:
+    with get_conn() as conn:
+        rows = conn.execute(
+            """
+            SELECT i.*, u.email AS account_email, u.name AS account_name
+            FROM invoices i
+            LEFT JOIN users u ON u.id = i.user_id
+            ORDER BY i.created_at DESC
+            """
+        ).fetchall()
+    return [dict(r) for r in rows]
+

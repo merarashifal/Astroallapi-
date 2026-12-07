@@ -3,21 +3,27 @@ admin_router.py — Unified Super Admin API router for AstroAllAPI + Chat SaaS.
 """
 from __future__ import annotations
 
+import csv
+import io
 from typing import Any, Dict, List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
 from core.admin_db import (
     admin_delete_catalog_item,
     admin_delete_coupon,
     admin_dismiss_cart,
+    admin_export_invoices_rows,
+    admin_get_billing_settings,
     admin_get_user_detail,
     admin_list_abandoned_carts,
     admin_list_catalog,
     admin_list_coupons,
     admin_list_users,
     admin_send_cart_recovery,
+    admin_set_invoice_external_bill,
+    admin_update_billing_settings,
     admin_update_user,
     admin_upsert_catalog_item,
     admin_upsert_coupon,
@@ -397,3 +403,92 @@ def admin_chat_update_tenant_endpoint(
         raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail={"status": 503, "error": str(exc)})
+
+
+# ─── Billing Sequence & MeraRashifal Merge ────────────────────────────────────
+
+class BillingSettingsUpdateRequest(BaseModel):
+    invoice_prefix: Optional[str] = None
+    invoice_next_seq: Optional[int] = Field(None, ge=1)
+    seller_name: Optional[str] = None
+    seller_subtitle: Optional[str] = None
+    seller_email: Optional[str] = None
+    seller_gstin: Optional[str] = None
+    seller_address: Optional[str] = None
+    bill_mode_note: Optional[str] = None
+
+
+class ExternalBillRequest(BaseModel):
+    external_bill_no: str = ""
+
+
+@router.get("/billing-settings")
+def admin_get_billing_settings_endpoint(admin: Dict[str, Any] = Depends(require_admin_user)):
+    return {"status": 200, "response": admin_get_billing_settings()}
+
+
+@router.post("/billing-settings")
+def admin_update_billing_settings_endpoint(
+    body: BillingSettingsUpdateRequest,
+    admin: Dict[str, Any] = Depends(require_admin_user),
+):
+    try:
+        updated = admin_update_billing_settings(body.model_dump(exclude_none=True))
+        return {"status": 200, "response": updated}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+
+
+@router.post("/invoices/{invoice_id}/external-bill")
+def admin_set_external_bill_endpoint(
+    invoice_id: str,
+    body: ExternalBillRequest,
+    admin: Dict[str, Any] = Depends(require_admin_user),
+):
+    try:
+        updated = admin_set_invoice_external_bill(invoice_id, body.external_bill_no)
+        return {"status": 200, "response": updated}
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail={"status": 404, "error": str(exc)})
+
+
+@router.get("/invoices/export-csv")
+def admin_export_invoices_csv_endpoint(admin: Dict[str, Any] = Depends(require_admin_user)):
+    rows = admin_export_invoices_rows()
+    buf = io.StringIO()
+    cols = [
+        "invoice_number",
+        "external_bill_no",
+        "created_at",
+        "payment_status",
+        "account_email",
+        "billed_to_name",
+        "billed_to_email",
+        "billed_to_company",
+        "billed_to_gstin",
+        "billed_to_address",
+        "item_title",
+        "original_subtotal",
+        "coupon_code",
+        "discount_amount",
+        "subtotal",
+        "tax_rate",
+        "tax_amount",
+        "total_amount",
+        "currency",
+        "credits_added",
+        "payment_method",
+        "gateway",
+        "gateway_order_id",
+        "gateway_payment_id",
+    ]
+    writer = csv.DictWriter(buf, fieldnames=cols, extrasaction="ignore")
+    writer.writeheader()
+    for r in rows:
+        writer.writerow(r)
+    return Response(
+        content=buf.getvalue(),
+        media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="MeraRashifal-AstroAllAPI-Invoices-Merge.csv"'},
+    )
+

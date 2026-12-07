@@ -29,8 +29,8 @@
             <li class="flex items-start gap-2"><span class="text-orange-400">✓</span><span>{{ feat }}</span></li>
           {% endfor %}
         </ul>
-        <a href="{% if plan.price_inr == 0 %}/login{% else %}/accounts?tab=recharge{% endif %}" class="mt-6 w-full text-center py-2.5 rounded-xl {% if plan.popular %}bg-gradient-to-r from-orange-500 to-amber-600 text-white{% else %}bg-slate-800 hover:bg-slate-700 text-slate-200{% endif %} text-xs font-bold transition">
-          {% if plan.price_inr == 0 %}Start Free Sandbox{% else %}Activate with Razorpay →{% endif %}
+        <a href="{% if plan.price_inr == 0 %}/login{% else %}/checkout?plan_id={{ plan.id }}{% endif %}" class="mt-6 w-full text-center py-2.5 rounded-xl {% if plan.popular %}bg-gradient-to-r from-orange-500 to-amber-600 text-white{% else %}bg-slate-800 hover:bg-slate-700 text-slate-200{% endif %} text-xs font-bold transition">
+          {% if plan.price_inr == 0 %}Start Free Sandbox{% else %}Proceed to Checkout →{% endif %}
         </a>
       </div>
     {% endfor %}
@@ -57,8 +57,8 @@
             <div class="mt-4 text-3xl font-extrabold text-white">₹{{ "{:,}".format(pack.amount_inr) }}</div>
             <div class="mt-1 text-sm font-semibold text-orange-400">+{{ "{:,}".format(pack.credits) }} API Credits</div>
           </div>
-          <a href="/accounts?tab=recharge" class="mt-6 w-full text-center py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">
-            Recharge Wallet →
+          <a href="/checkout?pack_id={{ pack.id }}" class="mt-6 w-full text-center py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">
+            Buy Pack →
           </a>
         </div>
       {% endfor %}

@@ -191,10 +191,15 @@ def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) ->
     has_tax = tax_rate > 0.0
     doc_heading = "TAX INVOICE" if has_tax else "INVOICE / PAYMENT RECEIPT"
     currency = invoice.get("currency") or "INR"
-    seller_name = (os.getenv("INVOICE_SELLER_NAME") or "AstroAllAPI").strip()
-    seller_sub = (os.getenv("INVOICE_SELLER_SUBTITLE") or "Universal Vedic, Western & AI Astrology Infrastructure").strip()
-    seller_email = (os.getenv("INVOICE_SELLER_EMAIL") or "support@astroallapi.com").strip()
-    seller_gstin = (os.getenv("INVOICE_SELLER_GSTIN") or "").strip()
+    seller_name = (invoice.get("seller_name") or os.getenv("INVOICE_SELLER_NAME") or "MeraRashifal Technologies").strip()
+    seller_sub = (
+        invoice.get("seller_subtitle")
+        or os.getenv("INVOICE_SELLER_SUBTITLE")
+        or "AstroAllAPI — Universal Vedic, Western & AI Astrology Infrastructure"
+    ).strip()
+    seller_email = (invoice.get("seller_email") or os.getenv("INVOICE_SELLER_EMAIL") or "support@astroallapi.com").strip()
+    seller_gstin = (invoice.get("seller_gstin") or os.getenv("INVOICE_SELLER_GSTIN") or "").strip()
+    seller_address = (invoice.get("seller_address") or os.getenv("INVOICE_SELLER_ADDRESS") or "").strip()
 
     story = []
 
@@ -204,12 +209,14 @@ def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) ->
         logo_img = RLImage(LOGO_PNG_PATH, width=40, height=40)
         brand_cells.append(logo_img)
     else:
-        brand_cells.append(Paragraph("<b>AstroAllAPI</b>", title_style))
+        brand_cells.append(Paragraph("<b>MeraRashifal Technologies</b>", title_style))
 
     seller_lines = f"<b>{seller_name}</b><br/><font size='8.5' color='#475569'>{seller_sub}<br/>{seller_email} | https://astroallapi.com</font>"
+    if seller_address:
+        seller_lines += f"<br/><font size='8' color='#475569'>{seller_address}</font>"
     if seller_gstin:
         seller_lines += f"<br/><font size='8' color='#334155'>GSTIN: {seller_gstin}</font>"
-    brand_text = Paragraph(seller_lines, ParagraphStyle("SellerTxt", parent=styles["Normal"], fontSize=14, leading=14))
+    brand_text = Paragraph(seller_lines, ParagraphStyle("SellerTxt", parent=styles["Normal"], fontSize=13, leading=14))
 
     left_hdr = Table([[brand_cells[0], brand_text]], colWidths=[46, 250])
     left_hdr.setStyle(TableStyle([
@@ -219,17 +226,24 @@ def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) ->
     ]))
 
     inv_num = invoice.get("invoice_number", "")
+    ext_bill = (invoice.get("external_bill_no") or "").strip()
     inv_date = str(invoice.get("created_at", ""))[:10]
     inv_status = invoice.get("payment_status", "PAID")
+    is_temp_bill = str(inv_num).upper().startswith("TMP-")
+    bill_subline = f"<font size='7.5' color='#b45309'>Provisional Temp Bill No.</font><br/>" if is_temp_bill else ""
+    if ext_bill:
+        bill_subline += f"<font size='8' color='#334155'>MeraRashifal Bill: <b>{ext_bill}</b></font><br/>"
+
     right_hdr = Paragraph(
         f"<font size='8' color='#64748b'><b>{doc_heading}</b></font><br/>"
-        f"<font size='13' color='#0f172a'><b>{inv_num}</b></font><br/>"
+        f"<font size='12' color='#0f172a'><b>{inv_num}</b></font><br/>"
+        f"{bill_subline}"
         f"<font size='8.5' color='#475569'>Date: {inv_date}</font><br/>"
         f"<font size='8.5' color='#059669'><b>Status: {inv_status}</b></font>",
         right_val,
     )
 
-    hdr_tbl = Table([[left_hdr, right_hdr]], colWidths=[305, 185])
+    hdr_tbl = Table([[left_hdr, right_hdr]], colWidths=[300, 190])
     hdr_tbl.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
@@ -240,20 +254,28 @@ def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) ->
     story.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor("#cbd5e1")))
     story.append(Spacer(1, 12))
 
-    # Billed To + Payment Meta
-    cust_name = user.get("company_name") or user.get("name") or "Developer Account"
-    cust_lines = [f"<b>{cust_name}</b>"]
-    if user.get("email"):
-        cust_lines.append(user["email"])
+    # Billed To (prefer frozen invoice snapshot, fallback to user profile) + Payment Meta
+    b_name = invoice.get("billed_to_company") or invoice.get("billed_to_name") or user.get("company_name") or user.get("name") or "Developer Account"
+    b_person = invoice.get("billed_to_name") or user.get("name") or ""
+    b_email = invoice.get("billed_to_email") or user.get("email") or ""
+    b_gstin = invoice.get("billed_to_gstin") or user.get("gstin") or ""
+    b_addr = invoice.get("billed_to_address") or user.get("billing_address") or ""
+
+    cust_lines = [f"<b>{b_name}</b>"]
+    if b_person and b_person != b_name:
+        cust_lines.append(f"Attn: {b_person}")
+    if b_email:
+        cust_lines.append(b_email)
     mob = str(user.get("mobile") or "")
     if mob and not mob.startswith("user:"):
         cust_lines.append(mob)
-    if user.get("gstin"):
-        cust_lines.append(f"Customer GSTIN: {user['gstin']}")
-    if user.get("billing_address"):
-        cust_lines.append(user["billing_address"])
+    if b_gstin:
+        cust_lines.append(f"Customer GSTIN: {b_gstin}")
+    if b_addr:
+        cust_lines.append(b_addr)
 
     pay_lines = [
+        f"<b>Billing Entity:</b> {seller_name}",
         f"<b>Method:</b> {invoice.get('payment_method', 'Razorpay')}",
         f"<b>Currency:</b> {currency}",
         f"<b>Credits Provisioned:</b> {int(float(invoice.get('credits_added') or 0)):,}",
@@ -281,6 +303,9 @@ def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) ->
 
     # Line items table
     subtotal = float(invoice.get("subtotal") or 0.0)
+    discount_amount = float(invoice.get("discount_amount") or 0.0)
+    original_subtotal = float(invoice.get("original_subtotal") or subtotal)
+    coupon_code = (invoice.get("coupon_code") or "").strip()
     tax_amount = float(invoice.get("tax_amount") or 0.0)
     total_amount = float(invoice.get("total_amount") or 0.0)
     item_title = invoice.get("item_title") or "API Credits Purchase"
@@ -288,7 +313,7 @@ def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) ->
     items_tbl = Table(
         [
             [Paragraph("<b>DESCRIPTION</b>", label_style), Paragraph("<b>AMOUNT</b>", ParagraphStyle("RTH", parent=label_style, alignment=2))],
-            [Paragraph(item_title, val_style), Paragraph(f"{currency} {subtotal:,.2f}", right_val)],
+            [Paragraph(item_title, val_style), Paragraph(f"{currency} {original_subtotal:,.2f}", right_val)],
         ],
         colWidths=[370, 120],
     )
@@ -307,16 +332,19 @@ def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) ->
 
     # Totals summary aligned right
     tax_label = f"GST ({int(tax_rate)}%)" if has_tax else "Tax (No GST Applicable)"
-    totals_tbl = Table(
-        [
-            ["", Paragraph("Subtotal", muted_style), Paragraph(f"{currency} {subtotal:,.2f}", right_val)],
-            ["", Paragraph(tax_label, muted_style), Paragraph(f"{currency} {tax_amount:,.2f}", right_val)],
-            ["", Paragraph("<b>Total Paid</b>", val_style), Paragraph(f"<b>{currency} {total_amount:,.2f}</b>", right_val)],
-        ],
-        colWidths=[250, 130, 110],
-    )
+    tot_rows = []
+    if discount_amount > 0:
+        tot_rows.append(["", Paragraph("Original Amount", muted_style), Paragraph(f"{currency} {original_subtotal:,.2f}", right_val)])
+        cpn_lbl = f"Discount ({coupon_code})" if coupon_code else "Promo Discount"
+        tot_rows.append(["", Paragraph(cpn_lbl, muted_style), Paragraph(f"- {currency} {discount_amount:,.2f}", right_val)])
+    tot_rows.append(["", Paragraph("Subtotal", muted_style), Paragraph(f"{currency} {subtotal:,.2f}", right_val)])
+    tot_rows.append(["", Paragraph(tax_label, muted_style), Paragraph(f"{currency} {tax_amount:,.2f}", right_val)])
+    tot_rows.append(["", Paragraph("<b>Total Paid</b>", val_style), Paragraph(f"<b>{currency} {total_amount:,.2f}</b>", right_val)])
+
+    tot_idx = len(tot_rows) - 1
+    totals_tbl = Table(tot_rows, colWidths=[250, 130, 110])
     totals_tbl.setStyle(TableStyle([
-        ("LINEABOVE", (1, 2), (2, 2), 1, colors.HexColor("#0f172a")),
+        ("LINEABOVE", (1, tot_idx), (2, tot_idx), 1, colors.HexColor("#0f172a")),
         ("TOPPADDING", (0, 0), (-1, -1), 5),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
         ("LEFTPADDING", (1, 0), (-1, -1), 4),
@@ -326,10 +354,14 @@ def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) ->
     story.append(Spacer(1, 28))
     story.append(HRFlowable(width="100%", thickness=0.5, color=colors.HexColor("#e2e8f0")))
     story.append(Spacer(1, 8))
+    foot_note = (
+        f"Billing issued by {seller_name} (AstroAllAPI — https://astroallapi.com). "
+        + ("Provisional bill number pending consolidation with MeraRashifal.com billing. " if is_temp_bill else "")
+        + "Computer-generated receipt; no physical signature required. Contact support@astroallapi.com."
+    )
     story.append(
         Paragraph(
-            "Computer-generated receipt from AstroAllAPI (https://astroallapi.com). "
-            "No physical signature required. For billing inquiries contact support@astroallapi.com.",
+            foot_note,
             ParagraphStyle("InvFoot", parent=muted_style, fontSize=8, alignment=1),
         )
     )

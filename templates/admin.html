@@ -72,17 +72,54 @@
         </div>
 
         <div class="card rounded-2xl overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-slate-800">
+          <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
             <h2 class="text-sm font-bold text-white">Recent Paid Invoices (0% GST)</h2>
+            <a href="/api/admin/invoices/export-csv" class="text-[11px] font-bold text-emerald-400 hover:underline">⬇ Export Merge CSV</a>
           </div>
           <div class="overflow-x-auto max-h-96">
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
-                <tr><th class="py-2.5 px-3">Invoice</th><th class="py-2.5 px-3">User</th><th class="py-2.5 px-3">Credits</th><th class="py-2.5 px-3">Coupon</th><th class="py-2.5 px-3">Total</th></tr>
+                <tr><th class="py-2.5 px-3">Temp Bill #</th><th class="py-2.5 px-3">MeraRashifal Bill #</th><th class="py-2.5 px-3">User</th><th class="py-2.5 px-3">Coupon</th><th class="py-2.5 px-3">Total</th></tr>
               </thead>
               <tbody id="ov-invoices-body" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
             </table>
           </div>
+        </div>
+      </div>
+
+      <!-- Billing Sequence & MeraRashifal Merge Settings -->
+      <div class="card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-white">MeraRashifal Technologies Billing Prefix &amp; Merge Settings</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">Currently using provisional sequence (<code class="text-amber-300">TMP-MRAPI-YYYYMM-NNNN</code>). Update prefix/sequence anytime to consolidate with MeraRashifal.com billing.</p>
+          </div>
+          <a href="/api/admin/invoices/export-csv" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold hover:bg-emerald-600/30">⬇ Download Billing Merge CSV</a>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Invoice Prefix</label>
+            <input id="bs-prefix" placeholder="TMP-MRAPI-" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Next Sequence #</label>
+            <input id="bs-seq" type="number" min="1" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Issuing Entity Name</label>
+            <input id="bs-seller" placeholder="MeraRashifal Technologies" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Seller GSTIN (if applicable)</label>
+            <input id="bs-gstin" placeholder="Optional" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono uppercase">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Seller Address</label>
+            <input id="bs-addr" placeholder="Registered office address" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button onclick="saveBillingSettings()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Save Billing Settings</button>
         </div>
       </div>
     </section>
@@ -533,13 +570,52 @@
 
       document.getElementById('ov-invoices-body').innerHTML = (ov.recent_invoices || []).map(i => `
         <tr>
-          <td class="py-2 px-3 font-mono text-orange-300">${i.invoice_number}</td>
-          <td class="py-2 px-3 truncate max-w-[130px]">${i.user_email || i.user_id}</td>
-          <td class="py-2 px-3">${Number(i.credits_added || 0).toLocaleString()}</td>
+          <td class="py-2 px-3 font-mono text-orange-300"><a href="/accounts/invoice/${i.id}" target="_blank" class="hover:underline">${i.invoice_number}</a></td>
+          <td class="py-2 px-3 font-mono text-[11px]"><button onclick="setExternalBill('${i.id}', '${(i.external_bill_no || '').replace(/'/g, '')}')" class="text-slate-300 hover:text-amber-300 underline decoration-dotted">${i.external_bill_no || '+ Map Bill #'}</button></td>
+          <td class="py-2 px-3 truncate max-w-[130px]">${i.billed_to_email || i.user_email || i.user_id}</td>
           <td class="py-2 px-3 font-mono text-amber-300">${i.coupon_code || '—'}</td>
           <td class="py-2 px-3 font-bold text-emerald-400">₹${Number(i.total_amount || 0).toFixed(0)}</td>
         </tr>
       `).join('') || '<tr><td colspan="5" class="py-6 text-center text-slate-500">No invoices yet.</td></tr>';
+
+      const bs = await apiCall('/api/admin/billing-settings');
+      document.getElementById('bs-prefix').value = bs.invoice_prefix || 'TMP-MRAPI-';
+      document.getElementById('bs-seq').value = bs.invoice_next_seq || '1';
+      document.getElementById('bs-seller').value = bs.seller_name || 'MeraRashifal Technologies';
+      document.getElementById('bs-gstin').value = bs.seller_gstin || '';
+      document.getElementById('bs-addr').value = bs.seller_address || '';
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function saveBillingSettings() {
+    try {
+      await apiCall('/api/admin/billing-settings', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          invoice_prefix: document.getElementById('bs-prefix').value.trim(),
+          invoice_next_seq: parseInt(document.getElementById('bs-seq').value || '1', 10),
+          seller_name: document.getElementById('bs-seller').value.trim(),
+          seller_gstin: document.getElementById('bs-gstin').value.trim().toUpperCase(),
+          seller_address: document.getElementById('bs-addr').value.trim(),
+        }),
+      });
+      toast('Billing prefix & seller settings updated!');
+      loadOverview();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function setExternalBill(invId, currentVal) {
+    const val = prompt('Enter final MeraRashifal.com Bill Number for consolidation:', currentVal || '');
+    if (val === null) return;
+    try {
+      await apiCall(`/api/admin/invoices/${encodeURIComponent(invId)}/external-bill`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ external_bill_no: val.trim() }),
+      });
+      toast('MeraRashifal bill number mapped!');
+      loadOverview();
     } catch (e) { errToast(e.message); }
   }
 

@@ -218,7 +218,9 @@
         }
         localStorage.setItem('astro_user_id', data.response.user_id);
         localStorage.setItem('astro_api_key', data.response.api_key);
-        window.location.href = '/accounts';
+        const nxt = new URLSearchParams(window.location.search).get('next') || '';
+        const safeNext = (nxt.startsWith('/') && !nxt.startsWith('//')) ? nxt : '/accounts';
+        window.location.href = safeNext;
       } else {
         const detail = data.detail || {};
         if (detail.requires_verification) {
