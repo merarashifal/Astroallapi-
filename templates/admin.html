@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unified Super Admin Console — AstroAllAPI &amp; Chat SaaS</title>
+  <link rel="icon" type="image/x-icon" href="/static/img/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #070b14; color: #f8fafc; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .card { background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(148, 163, 184, 0.14); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold shadow-xl"></div>
+  <div id="err-toast" class="fixed bottom-6 left-6 z-50 hidden px-4 py-2.5 rounded-xl bg-rose-500 text-white text-xs font-bold shadow-xl"></div>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-[#070b14]/90 backdrop-blur-md border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <a href="/" class="flex items-center space-x-2.5">
+          <img src="/static/img/logo.png" alt="AstroAllAPI" class="w-8 h-8 rounded-lg object-cover ring-1 ring-amber-400/30">
+          <span class="font-bold text-base text-white">AstroAllAPI</span>
+        </a>
+        <span class="text-slate-600">/</span>
+        <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-[11px] font-bold text-amber-300">Unified Super Admin</span>
+      </div>
+      <div class="flex items-center space-x-4 text-xs font-medium">
+        <a href="/pricing" class="hidden md:inline text-slate-400 hover:text-white">Live Pricing ↗</a>
+        <a href="/accounts" class="text-slate-300 hover:text-orange-400">Developer Console ↗</a>
+        <span class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[11px]">{{ admin_user.email }}</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 flex-1 space-y-6">
+
+    <!-- NAVIGATION TABS -->
+    <div class="flex items-center space-x-1.5 overflow-x-auto border-b border-slate-800 pb-3 text-xs font-semibold">
+      <button data-tab="overview" onclick="openAdminTab('overview', this)" class="adm-tab px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold shrink-0">Overview &amp; Orders</button>
+      <button data-tab="users" onclick="openAdminTab('users', this)" class="adm-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">API Users &amp; Validity</button>
+      <button data-tab="catalog" onclick="openAdminTab('catalog', this)" class="adm-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">API Plans &amp; Packs</button>
+      <button data-tab="coupons" onclick="openAdminTab('coupons', this)" class="adm-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">Discount Coupons</button>
+      <button data-tab="carts" onclick="openAdminTab('carts', this)" class="adm-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">Abandoned Carts</button>
+      <button data-tab="chat" onclick="openAdminTab('chat', this)" class="adm-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">Chat SaaS Module</button>
+    </div>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="adm-pane space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-6 gap-4" id="ov-kpis"></div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="card rounded-2xl overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-white">Recent Razorpay Orders</h2>
+            <button onclick="loadOverview()" class="text-[11px] text-amber-400 hover:underline">↻ Refresh</button>
+          </div>
+          <div class="overflow-x-auto max-h-96">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+                <tr><th class="py-2.5 px-3">Date</th><th class="py-2.5 px-3">User</th><th class="py-2.5 px-3">Item</th><th class="py-2.5 px-3">Amount</th><th class="py-2.5 px-3">Status</th></tr>
+              </thead>
+              <tbody id="ov-orders-body" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card rounded-2xl overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-800">
+            <h2 class="text-sm font-bold text-white">Recent Paid Invoices (0% GST)</h2>
+          </div>
+          <div class="overflow-x-auto max-h-96">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+                <tr><th class="py-2.5 px-3">Invoice</th><th class="py-2.5 px-3">User</th><th class="py-2.5 px-3">Credits</th><th class="py-2.5 px-3">Coupon</th><th class="py-2.5 px-3">Total</th></tr>
+              </thead>
+              <tbody id="ov-invoices-body" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: API USERS & VALIDITY -->
+    <section id="tab-users" class="adm-pane hidden space-y-5">
+      <div class="card rounded-2xl p-4 flex flex-wrap items-center gap-3">
+        <input id="usr-q" oninput="debouncedLoadUsers()" placeholder="Search email, name, API key, user ID..." class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-amber-500 focus:outline-none">
+        <select id="usr-status" onchange="loadUsers()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+          <option value="all">All Users</option>
+          <option value="verified">Email Verified</option>
+          <option value="unverified">Unverified</option>
+          <option value="suspended">Suspended (Blocked)</option>
+          <option value="paid">Paid Plan Users</option>
+        </select>
+        <button onclick="loadUsers()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Search</button>
+      </div>
+
+      <div class="card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+              <tr>
+                <th class="py-3 px-4">Developer</th>
+                <th class="py-3 px-4">Plan &amp; Validity</th>
+                <th class="py-3 px-4">Credits</th>
+                <th class="py-3 px-4">Calls</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4">API Key</th>
+                <th class="py-3 px-4">Action</th>
+              </tr>
+            </thead>
+            <tbody id="usr-tbody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: API PLANS & PACKS CATALOG -->
+    <section id="tab-catalog" class="adm-pane hidden space-y-6">
+      <div class="card rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-white">Create / Edit API Plan or Top-Up Pack</h2>
+          <button onclick="resetCatalogForm()" class="text-xs text-slate-400 hover:text-white">Reset Form</button>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">ID (blank = auto)</label>
+            <input id="cat-id" placeholder="e.g. pack_999" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Type</label>
+            <select id="cat-kind" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+              <option value="pack">Prepaid Top-Up Pack</option>
+              <option value="plan">Subscription Plan</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Display Name</label>
+            <input id="cat-name" placeholder="Festival Pack" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Price (INR ₹)</label>
+            <input id="cat-price" type="number" min="0" step="1" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Credits Granted</label>
+            <input id="cat-credits" type="number" min="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Monthly Quota (Plans)</label>
+            <input id="cat-quota" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Validity Days (Plans)</label>
+            <input id="cat-days" type="number" min="0" value="30" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Badge / Bonus Label</label>
+            <input id="cat-badge" placeholder="+40% bonus" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Rate Limit Label</label>
+            <input id="cat-rate" placeholder="300 req/min" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Sort Order</label>
+            <input id="cat-sort" type="number" value="50" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Features (one per line, for plans)</label>
+            <textarea id="cat-features" rows="2" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"></textarea>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-5 text-xs">
+            <label class="inline-flex items-center gap-2"><input id="cat-active" type="checkbox" checked class="accent-amber-500"> Active on Pricing &amp; Checkout</label>
+            <label class="inline-flex items-center gap-2"><input id="cat-popular" type="checkbox" class="accent-amber-500"> Highlight as Popular</label>
+          </div>
+          <button onclick="saveCatalogItem()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">Save Plan / Pack Live</button>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+              <tr><th class="py-3 px-4">ID</th><th class="py-3 px-4">Type</th><th class="py-3 px-4">Name</th><th class="py-3 px-4">Price</th><th class="py-3 px-4">Credits</th><th class="py-3 px-4">Validity</th><th class="py-3 px-4">Status</th><th class="py-3 px-4">Action</th></tr>
+            </thead>
+            <tbody id="cat-tbody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: DISCOUNT COUPONS -->
+    <section id="tab-coupons" class="adm-pane hidden space-y-6">
+      <div class="card rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-white">Create / Edit Discount Coupon</h2>
+          <button onclick="resetCouponForm()" class="text-xs text-slate-400 hover:text-white">Reset Form</button>
+        </div>
+        <input type="hidden" id="cpn-id">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Coupon Code</label>
+            <input id="cpn-code" placeholder="LAUNCH25" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white uppercase font-mono">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Scope</label>
+            <select id="cpn-scope" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+              <option value="all">All (API + Chat)</option>
+              <option value="api">API Only</option>
+              <option value="chat">Chat SaaS Only</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Discount Type</label>
+            <select id="cpn-type" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+              <option value="percent">Percentage (%)</option>
+              <option value="flat">Flat Amount (₹)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Discount Value</label>
+            <input id="cpn-value" type="number" step="0.01" placeholder="20" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Max Discount Cap (₹, 0=none)</label>
+            <input id="cpn-max" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Min Order (₹)</label>
+            <input id="cpn-min" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Global Max Uses (0=unlimited)</label>
+            <input id="cpn-max-uses" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Per-User Limit (0=unlimited)</label>
+            <input id="cpn-per-user" type="number" min="0" value="1" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Expires At (YYYY-MM-DD)</label>
+            <input id="cpn-expires" type="date" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Applicable IDs (comma-sep, optional)</label>
+            <input id="cpn-items" placeholder="starter,growth,pack_1499" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Description</label>
+            <input id="cpn-desc" placeholder="20% off Launch Offer" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <label class="inline-flex items-center gap-2 text-xs"><input id="cpn-active" type="checkbox" checked class="accent-amber-500"> Active</label>
+          <button onclick="saveCoupon()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">Save Coupon</button>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+              <tr><th class="py-3 px-4">Code</th><th class="py-3 px-4">Scope</th><th class="py-3 px-4">Discount</th><th class="py-3 px-4">Min Order</th><th class="py-3 px-4">Used / Limit</th><th class="py-3 px-4">Expires</th><th class="py-3 px-4">Status</th><th class="py-3 px-4">Action</th></tr>
+            </thead>
+            <tbody id="cpn-tbody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ABANDONED CARTS -->
+    <section id="tab-carts" class="adm-pane hidden space-y-5">
+      <div class="card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="cart-age" onchange="loadCarts()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">
+            <option value="0">All Abandoned Checkouts</option>
+            <option value="15">Older than 15 min</option>
+            <option value="60">Older than 1 hour</option>
+            <option value="1440">Older than 24 hours</option>
+          </select>
+          <label class="inline-flex items-center gap-2 text-slate-300">
+            <input id="cart-dismissed" type="checkbox" onchange="loadCarts()" class="accent-amber-500"> Show Dismissed
+          </label>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-slate-400">Attach Recovery Coupon:</span>
+          <select id="cart-recovery-cpn" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono">
+            <option value="">No Coupon</option>
+          </select>
+          <button onclick="loadCarts()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+              <tr><th class="py-3 px-4">Abandoned At</th><th class="py-3 px-4">Source</th><th class="py-3 px-4">User</th><th class="py-3 px-4">Item</th><th class="py-3 px-4">Amount</th><th class="py-3 px-4">Reminders Sent</th><th class="py-3 px-4">Action</th></tr>
+            </thead>
+            <tbody id="carts-tbody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: CHAT SAAS MODULE -->
+    <section id="tab-chat" class="adm-pane hidden space-y-6">
+      <div id="chat-status-banner" class="card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs"></div>
+
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 card rounded-2xl p-5 space-y-3">
+          <h2 class="text-base font-bold text-white">Chat Credit Consumption Matrix</h2>
+          <div id="chat-matrix-list" class="space-y-2.5 text-xs"></div>
+          <button onclick="saveChatMatrix()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">Save Chat Matrix Live</button>
+        </div>
+
+        <div class="lg:col-span-7 card rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-white">Chat Cumulative Credit Packs</h2>
+            <button onclick="resetChatPackForm()" class="text-xs text-slate-400 hover:text-white">Reset</button>
+          </div>
+          <input type="hidden" id="chat-pk-id">
+          <div class="grid sm:grid-cols-3 gap-2.5 text-xs">
+            <input id="chat-pk-name" placeholder="Pack Name" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <input id="chat-pk-credits" type="number" placeholder="Credits" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <input id="chat-pk-inr" type="number" placeholder="Price INR" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <input id="chat-pk-usd" type="number" placeholder="Price USD" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <input id="chat-pk-days" type="number" value="365" placeholder="Validity Days" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <input id="chat-pk-badge" placeholder="Badge (Popular)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <label class="inline-flex items-center gap-2"><input id="chat-pk-active" type="checkbox" checked class="accent-amber-500"> Active</label>
+            <button onclick="saveChatPack()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold">Save Chat Pack</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="text-slate-400 border-b border-slate-800"><tr><th class="py-2">Pack</th><th class="py-2">Credits</th><th class="py-2">INR / USD</th><th class="py-2">Validity</th><th class="py-2">Action</th></tr></thead>
+              <tbody id="chat-packs-tbody" class="divide-y divide-slate-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base font-bold text-white">Chat B2B Tenants &amp; Validity</h2>
+          <div class="flex items-center gap-2">
+            <input id="chat-q" oninput="loadChatAdmin()" placeholder="Filter email / tenant..." class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+              <tr><th class="py-2.5 px-3">Tenant</th><th class="py-2.5 px-3">Kundli</th><th class="py-2.5 px-3">Credits</th><th class="py-2.5 px-3">Expires</th><th class="py-2.5 px-3">Status</th><th class="py-2.5 px-3">Action</th></tr>
+            </thead>
+            <tbody id="chat-tenants-tbody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- API USER MODAL -->
+  <div id="user-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0f172a] border border-slate-700 rounded-2xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white" id="um-title">Manage User</h3>
+          <div class="text-[11px] font-mono text-slate-400" id="um-sub"></div>
+        </div>
+        <button onclick="closeModal('user-modal')" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <input type="hidden" id="um-id">
+      <div class="grid sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block text-[10px] text-slate-400 uppercase mb-1">Credit Adjustment (+/- Delta)</label>
+          <input id="um-delta" type="number" step="1" placeholder="e.g. 5000 or -500" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 uppercase mb-1">Audit Note</label>
+          <input id="um-note" value="Admin manual credit/validity update" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 uppercase mb-1">Plan Tier</label>
+          <select id="um-plan" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"></select>
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 uppercase mb-1">Plan Validity (YYYY-MM-DD)</label>
+          <div class="flex gap-1.5">
+            <input id="um-exp" type="date" class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <button type="button" onclick="extendUserDays(30)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 font-bold">+30d</button>
+            <button type="button" onclick="extendUserDays(365)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 font-bold">+1y</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 uppercase mb-1">Monthly Quota</label>
+          <input id="um-quota" type="number" min="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+        </div>
+        <div class="flex items-end gap-4 pb-1">
+          <label class="inline-flex items-center gap-2"><input id="um-active" type="checkbox" class="accent-emerald-500"> API Key Active</label>
+          <label class="inline-flex items-center gap-2"><input id="um-verified" type="checkbox" class="accent-amber-500"> Email Verified</label>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('user-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">Cancel</button>
+        <button onclick="saveUserModal()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Save Changes</button>
+      </div>
+      <div class="border-t border-slate-800 pt-3">
+        <div class="text-[11px] font-bold text-slate-300 mb-2">Recent Invoices &amp; Ledger</div>
+        <div id="um-history" class="text-[11px] text-slate-400 space-y-1 max-h-40 overflow-y-auto font-mono"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT TENANT MODAL -->
+  <div id="chat-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#0f172a] border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white" id="cm-title">Manage Chat Tenant</h3>
+        <button onclick="closeModal('chat-modal')" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <input type="hidden" id="cm-id">
+      <div class="grid sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block text-[10px] text-slate-400 uppercase mb-1">Credit Delta (+/-)</label>
+          <input id="cm-delta" type="number" step="1" placeholder="e.g. 1000" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+        </div>
+        <div>
+          <label class="block text-[10px] text-slate-400 uppercase mb-1">Kundli Provider</label>
+          <select id="cm-provider" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <option value="astroallapi">astroallapi</option>
+            <option value="vedicastroapi">vedicastroapi</option>
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="block text-[10px] text-slate-400 uppercase mb-1">Validity Expiry (ISO / Date)</label>
+          <div class="flex gap-1.5">
+            <input id="cm-exp" placeholder="YYYY-MM-DD" class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono">
+            <button type="button" onclick="extendChatDays(30)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-violet-300 font-bold">+30d</button>
+            <button type="button" onclick="extendChatDays(365)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-violet-300 font-bold">+1y</button>
+          </div>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="inline-flex items-center gap-2"><input id="cm-active" type="checkbox" class="accent-violet-500"> Tenant Active</label>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('chat-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">Cancel</button>
+        <button onclick="saveChatTenantModal()" class="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">Save Tenant</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  let CATALOG_ITEMS = [];
+  let COUPONS = [];
+  let CHAT_DATA = null;
+  let userTimer = null;
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.remove('hidden');
+    setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+  function errToast(msg) {
+    const el = document.getElementById('err-toast');
+    el.textContent = msg; el.classList.remove('hidden');
+    setTimeout(() => el.classList.add('hidden'), 3500);
+  }
+  async function apiCall(url, opts = {}) {
+    const res = await fetch(url, opts);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.detail?.error || data.error || ('HTTP ' + res.status));
+    return data.response;
+  }
+
+  function openAdminTab(name, btn) {
+    document.querySelectorAll('.adm-pane').forEach(p => p.classList.add('hidden'));
+    document.getElementById('tab-' + name).classList.remove('hidden');
+    document.querySelectorAll('.adm-tab').forEach(b => {
+      b.className = 'adm-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0';
+    });
+    if (btn) btn.className = 'adm-tab px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold shrink-0';
+    if (name === 'users') loadUsers();
+    if (name === 'catalog') loadCatalog();
+    if (name === 'coupons') loadCoupons();
+    if (name === 'carts') loadCarts();
+    if (name === 'chat') loadChatAdmin();
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+  async function loadOverview() {
+    try {
+      const ov = await apiCall('/api/admin/overview');
+      const a = ov.api || {};
+      const c = ov.chat || {};
+      const cards = [
+        ['API Revenue', '₹' + (a.total_revenue_inr || 0).toLocaleString(), `${a.paid_invoices_count || 0} paid invoices`, 'text-emerald-400'],
+        ['Developers', a.total_users || 0, `${a.paid_plan_users || 0} paid · ${a.suspended_users || 0} suspended`, 'text-white'],
+        ['API Credits Held', (a.total_credits_outstanding || 0).toLocaleString(), `${(a.total_api_calls || 0).toLocaleString()} total calls`, 'text-orange-400'],
+        ['Abandoned Carts', (a.abandoned_orders_count || 0) + (a.open_cart_intents_count || 0), `₹${(a.abandoned_orders_value_inr || 0).toLocaleString()} unpaid checkouts`, 'text-rose-400'],
+        ['Active Coupons', a.active_coupons_count || 0, `₹${(a.total_discount_inr || 0).toLocaleString()} redeemed`, 'text-amber-300'],
+        ['Chat SaaS', c.connected ? `${c.total_tenants} Tenants` : 'Offline', c.connected ? `${(c.total_chat_credits || 0).toLocaleString()} chat cr` : 'DB not local', 'text-violet-400'],
+      ];
+      document.getElementById('ov-kpis').innerHTML = cards.map(([t, v, s, col]) => `
+        <div class="card rounded-2xl p-4">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">${t}</div>
+          <div class="mt-1.5 text-xl font-extrabold ${col}">${v}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">${s}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('ov-orders-body').innerHTML = (ov.recent_orders || []).map(o => `
+        <tr>
+          <td class="py-2 px-3 font-mono text-[11px] text-slate-400">${(o.created_at || '').slice(0, 16).replace('T',' ')}</td>
+          <td class="py-2 px-3 truncate max-w-[140px]">${o.user_email || o.user_id}</td>
+          <td class="py-2 px-3 truncate max-w-[150px]">${o.item_title}</td>
+          <td class="py-2 px-3 font-mono">₹${Number(o.total_amount || 0).toFixed(0)}</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${o.status === 'PAID' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">${o.status}</span></td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="py-6 text-center text-slate-500">No orders yet.</td></tr>';
+
+      document.getElementById('ov-invoices-body').innerHTML = (ov.recent_invoices || []).map(i => `
+        <tr>
+          <td class="py-2 px-3 font-mono text-orange-300">${i.invoice_number}</td>
+          <td class="py-2 px-3 truncate max-w-[130px]">${i.user_email || i.user_id}</td>
+          <td class="py-2 px-3">${Number(i.credits_added || 0).toLocaleString()}</td>
+          <td class="py-2 px-3 font-mono text-amber-300">${i.coupon_code || '—'}</td>
+          <td class="py-2 px-3 font-bold text-emerald-400">₹${Number(i.total_amount || 0).toFixed(0)}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="py-6 text-center text-slate-500">No invoices yet.</td></tr>';
+    } catch (e) { errToast(e.message); }
+  }
+
+  function debouncedLoadUsers() { clearTimeout(userTimer); userTimer = setTimeout(loadUsers, 260); }
+  async function loadUsers() {
+    try {
+      const q = encodeURIComponent(document.getElementById('usr-q').value.trim());
+      const st = encodeURIComponent(document.getElementById('usr-status').value);
+      const rows = await apiCall(`/api/admin/users?q=${q}&status=${st}`);
+      document.getElementById('usr-tbody').innerHTML = rows.map(u => `
+        <tr>
+          <td class="py-2.5 px-4"><div class="font-semibold text-white">${u.name || 'Developer'}</div><div class="text-[11px] text-slate-400 font-mono">${u.email || u.id}</div></td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-800 font-mono text-[10px]">${u.plan_id || 'free'}</span><div class="text-[10px] text-slate-400 mt-0.5">${u.plan_expires_at || 'No expiry'}</div></td>
+          <td class="py-2.5 px-4 font-bold text-emerald-400">${Number(u.credit_balance || 0).toLocaleString()}</td>
+          <td class="py-2.5 px-4 font-mono">${Number(u.request_count || 0).toLocaleString()}</td>
+          <td class="py-2.5 px-4 space-x-1">
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.is_active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${u.is_active ? 'Active' : 'Inactive'}</span>
+            <span class="px-2 py-0.5 rounded text-[10px] ${u.email_verified ? 'bg-indigo-500/15 text-indigo-300' : 'bg-amber-500/15 text-amber-300'}">${u.email_verified ? 'Verified' : 'Unverified'}</span>
+          </td>
+          <td class="py-2.5 px-4 font-mono text-[11px] text-slate-400">${(u.api_key || '').slice(0, 14)}…</td>
+          <td class="py-2.5 px-4"><button onclick="openUserModal('${u.id}')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 font-bold transition">Manage</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="py-8 text-center text-slate-500">No matching users.</td></tr>';
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function openUserModal(uid) {
+    try {
+      if (!CATALOG_ITEMS.length) await loadCatalog();
+      const d = await apiCall('/api/admin/users/' + uid);
+      const u = d.user;
+      document.getElementById('um-id').value = u.id;
+      document.getElementById('um-title').textContent = `${u.name || 'Developer'} (${u.email || u.id})`;
+      document.getElementById('um-sub').textContent = `Balance: ${u.credit_balance} cr · Key: ${u.api_key}`;
+      document.getElementById('um-delta').value = '';
+      document.getElementById('um-exp').value = (u.plan_expires_at || '').slice(0, 10);
+      document.getElementById('um-quota').value = u.monthly_quota || 500;
+      document.getElementById('um-active').checked = !!u.is_active;
+      document.getElementById('um-verified').checked = !!u.email_verified;
+
+      const plans = CATALOG_ITEMS.filter(i => i.kind === 'plan');
+      document.getElementById('um-plan').innerHTML = (plans.length ? plans : [{id:'free', name:'free'},{id:'starter', name:'starter'},{id:'growth', name:'growth'},{id:'enterprise', name:'enterprise'}])
+        .map(p => `<option value="${p.id}" ${p.id === (u.plan_id || 'free') ? 'selected' : ''}>${p.name} (${p.id})</option>`).join('');
+
+      const histLines = [
+        ...(d.invoices || []).map(i => `INV ${i.invoice_number} | ₹${i.total_amount} | +${i.credits_added} cr | ${i.created_at.slice(0,10)}`),
+        ...(d.ledger || []).slice(0, 10).map(l => `${l.entry_type} ${l.amount} cr | ${l.category} | ${l.description}`),
+      ];
+      document.getElementById('um-history').innerHTML = histLines.map(x => `<div>${x}</div>`).join('') || '<div>No billing history yet.</div>';
+      document.getElementById('user-modal').classList.remove('hidden');
+    } catch (e) { errToast(e.message); }
+  }
+
+  function extendUserDays(days) {
+    const inp = document.getElementById('um-exp');
+    const base = inp.value ? new Date(inp.value + 'T00:00:00') : new Date();
+    const now = new Date();
+    const start = base > now ? base : now;
+    start.setDate(start.getDate() + days);
+    inp.value = start.toISOString().slice(0, 10);
+  }
+
+  async function saveUserModal() {
+    try {
+      const uid = document.getElementById('um-id').value;
+      const deltaRaw = document.getElementById('um-delta').value.trim();
+      await apiCall(`/api/admin/users/${uid}/update`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          credit_delta: deltaRaw ? parseFloat(deltaRaw) : null,
+          plan_id: document.getElementById('um-plan').value,
+          plan_expires_at: document.getElementById('um-exp').value,
+          monthly_quota: parseInt(document.getElementById('um-quota').value || '500', 10),
+          is_active: document.getElementById('um-active').checked,
+          email_verified: document.getElementById('um-verified').checked,
+          note: document.getElementById('um-note').value,
+        }),
+      });
+      toast('User updated!');
+      closeModal('user-modal');
+      loadUsers();
+      loadOverview();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function loadCatalog() {
+    try {
+      CATALOG_ITEMS = await apiCall('/api/admin/catalog');
+      document.getElementById('cat-tbody').innerHTML = CATALOG_ITEMS.map(item => `
+        <tr>
+          <td class="py-2.5 px-4 font-mono text-amber-300">${item.id}</td>
+          <td class="py-2.5 px-4 uppercase text-[10px] font-bold">${item.kind}</td>
+          <td class="py-2.5 px-4 font-semibold text-white">${item.name} ${item.badge ? `<span class="text-[10px] text-emerald-300">[${item.badge}]</span>` : ''}</td>
+          <td class="py-2.5 px-4 font-mono">₹${item.price_inr}</td>
+          <td class="py-2.5 px-4 font-bold text-emerald-400">${Number(item.credits).toLocaleString()}</td>
+          <td class="py-2.5 px-4 text-slate-400">${item.validity_days ? item.validity_days + 'd' : 'No expiry'}</td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] ${item.active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${item.active ? 'Active' : 'Hidden'}</span></td>
+          <td class="py-2.5 px-4 space-x-2">
+            <button onclick='editCatalogItem(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="text-amber-400 hover:underline">Edit</button>
+            ${item.id !== 'free' ? `<button onclick="deleteCatalogItem('${item.id}')" class="text-rose-400 hover:underline">Delete</button>` : ''}
+          </td>
+        </tr>
+      `).join('');
+    } catch (e) { errToast(e.message); }
+  }
+
+  function editCatalogItem(it) {
+    document.getElementById('cat-id').value = it.id || '';
+    document.getElementById('cat-kind').value = it.kind || 'pack';
+    document.getElementById('cat-name').value = it.name || '';
+    document.getElementById('cat-price').value = it.price_inr ?? 0;
+    document.getElementById('cat-credits').value = it.credits ?? 0;
+    document.getElementById('cat-quota').value = it.monthly_quota ?? 0;
+    document.getElementById('cat-days').value = it.validity_days ?? 30;
+    document.getElementById('cat-badge').value = it.badge || '';
+    document.getElementById('cat-rate').value = it.rate_limit || '';
+    document.getElementById('cat-sort').value = it.sort_order ?? 50;
+    document.getElementById('cat-features').value = (it.features || []).join('\n');
+    document.getElementById('cat-active').checked = !!it.active;
+    document.getElementById('cat-popular').checked = !!it.popular;
+  }
+
+  function resetCatalogForm() {
+    ['cat-id','cat-name','cat-price','cat-credits','cat-badge','cat-rate','cat-features'].forEach(i => document.getElementById(i).value = '');
+    document.getElementById('cat-quota').value = '0';
+    document.getElementById('cat-days').value = '30';
+    document.getElementById('cat-sort').value = '50';
+    document.getElementById('cat-active').checked = true;
+    document.getElementById('cat-popular').checked = false;
+  }
+
+  async function saveCatalogItem() {
+    try {
+      await apiCall('/api/admin/catalog', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          id: document.getElementById('cat-id').value.trim() || null,
+          kind: document.getElementById('cat-kind').value,
+          name: document.getElementById('cat-name').value.trim(),
+          price_inr: parseFloat(document.getElementById('cat-price').value || '0'),
+          credits: parseInt(document.getElementById('cat-credits').value || '0', 10),
+          monthly_quota: parseInt(document.getElementById('cat-quota').value || '0', 10),
+          validity_days: parseInt(document.getElementById('cat-days').value || '0', 10),
+          rate_limit: document.getElementById('cat-rate').value.trim(),
+          badge: document.getElementById('cat-badge').value.trim(),
+          features: document.getElementById('cat-features').value.split('\n').map(s => s.trim()).filter(Boolean),
+          popular: document.getElementById('cat-popular').checked,
+          active: document.getElementById('cat-active').checked,
+          sort_order: parseInt(document.getElementById('cat-sort').value || '50', 10),
+        }),
+      });
+      toast('Catalog updated live!');
+      resetCatalogForm();
+      loadCatalog();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function deleteCatalogItem(id) {
+    if (!confirm('Delete catalog item ' + id + '?')) return;
+    try {
+      await apiCall('/api/admin/catalog/' + encodeURIComponent(id), { method: 'DELETE' });
+      toast('Deleted ' + id);
+      loadCatalog();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function loadCoupons() {
+    try {
+      COUPONS = await apiCall('/api/admin/coupons');
+      document.getElementById('cpn-tbody').innerHTML = COUPONS.map(c => `
+        <tr>
+          <td class="py-2.5 px-4 font-mono font-bold text-amber-300">${c.code}</td>
+          <td class="py-2.5 px-4 uppercase text-[10px]">${c.scope}</td>
+          <td class="py-2.5 px-4 font-bold text-emerald-400">${c.discount_type === 'percent' ? c.discount_value + '%' : '₹' + c.discount_value}${c.max_discount_inr > 0 ? ` (max ₹${c.max_discount_inr})` : ''}</td>
+          <td class="py-2.5 px-4 font-mono">₹${c.min_order_inr || 0}</td>
+          <td class="py-2.5 px-4 font-mono">${c.times_used || 0} / ${c.max_uses || '∞'}</td>
+          <td class="py-2.5 px-4 font-mono text-[11px]">${c.expires_at || 'Never'}</td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] ${c.active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${c.active ? 'Active' : 'Paused'}</span></td>
+          <td class="py-2.5 px-4 space-x-2">
+            <button onclick='editCoupon(${JSON.stringify(c).replace(/'/g, "&#39;")})' class="text-amber-400 hover:underline">Edit</button>
+            <button onclick="deleteCoupon('${c.id}')" class="text-rose-400 hover:underline">Delete</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="8" class="py-8 text-center text-slate-500">No coupons created yet.</td></tr>';
+
+      const sel = document.getElementById('cart-recovery-cpn');
+      sel.innerHTML = '<option value="">No Coupon</option>' + COUPONS.filter(c => c.active).map(c =>
+        `<option value="${c.code}">${c.code} (${c.discount_type === 'percent' ? c.discount_value + '%' : '₹' + c.discount_value})</option>`
+      ).join('');
+    } catch (e) { errToast(e.message); }
+  }
+
+  function editCoupon(c) {
+    document.getElementById('cpn-id').value = c.id || '';
+    document.getElementById('cpn-code').value = c.code || '';
+    document.getElementById('cpn-scope').value = c.scope || 'all';
+    document.getElementById('cpn-type').value = c.discount_type || 'percent';
+    document.getElementById('cpn-value').value = c.discount_value ?? '';
+    document.getElementById('cpn-max').value = c.max_discount_inr ?? 0;
+    document.getElementById('cpn-min').value = c.min_order_inr ?? 0;
+    document.getElementById('cpn-max-uses').value = c.max_uses ?? 0;
+    document.getElementById('cpn-per-user').value = c.per_user_limit ?? 1;
+    document.getElementById('cpn-expires').value = (c.expires_at || '').slice(0, 10);
+    document.getElementById('cpn-items').value = c.applicable_items || '';
+    document.getElementById('cpn-desc').value = c.description || '';
+    document.getElementById('cpn-active').checked = !!c.active;
+  }
+
+  function resetCouponForm() {
+    ['cpn-id','cpn-code','cpn-value','cpn-expires','cpn-items','cpn-desc'].forEach(i => document.getElementById(i).value = '');
+    document.getElementById('cpn-max').value = '0';
+    document.getElementById('cpn-min').value = '0';
+    document.getElementById('cpn-max-uses').value = '0';
+    document.getElementById('cpn-per-user').value = '1';
+    document.getElementById('cpn-active').checked = true;
+  }
+
+  async function saveCoupon() {
+    try {
+      await apiCall('/api/admin/coupons', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          id: document.getElementById('cpn-id').value || null,
+          code: document.getElementById('cpn-code').value,
+          scope: document.getElementById('cpn-scope').value,
+          discount_type: document.getElementById('cpn-type').value,
+          discount_value: parseFloat(document.getElementById('cpn-value').value || '0'),
+          max_discount_inr: parseFloat(document.getElementById('cpn-max').value || '0'),
+          min_order_inr: parseFloat(document.getElementById('cpn-min').value || '0'),
+          max_uses: parseInt(document.getElementById('cpn-max-uses').value || '0', 10),
+          per_user_limit: parseInt(document.getElementById('cpn-per-user').value || '1', 10),
+          expires_at: document.getElementById('cpn-expires').value,
+          applicable_items: document.getElementById('cpn-items').value,
+          description: document.getElementById('cpn-desc').value,
+          active: document.getElementById('cpn-active').checked,
+        }),
+      });
+      toast('Coupon saved!');
+      resetCouponForm();
+      loadCoupons();
+      loadOverview();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function deleteCoupon(id) {
+    if (!confirm('Delete this coupon?')) return;
+    try {
+      await apiCall('/api/admin/coupons/' + encodeURIComponent(id), { method: 'DELETE' });
+      toast('Coupon deleted');
+      loadCoupons();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function loadCarts() {
+    try {
+      if (!COUPONS.length) await loadCoupons();
+      const age = document.getElementById('cart-age').value;
+      const dis = document.getElementById('cart-dismissed').checked;
+      const carts = await apiCall(`/api/admin/abandoned-carts?min_age_minutes=${age}&include_dismissed=${dis}`);
+      document.getElementById('carts-tbody').innerHTML = carts.map(c => `
+        <tr>
+          <td class="py-2.5 px-4 font-mono text-[11px] text-slate-400">${(c.created_at || '').slice(0,16).replace('T',' ')}<div class="text-[10px]">${c.age_minutes}m ago</div></td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono">${c.source}</span></td>
+          <td class="py-2.5 px-4"><div class="text-white font-semibold">${c.name || 'Developer'}</div><div class="text-[11px] font-mono text-slate-400">${c.email || c.user_id}</div></td>
+          <td class="py-2.5 px-4">${c.item_title} ${c.coupon_code ? `<span class="text-amber-300 font-mono">[${c.coupon_code}]</span>` : ''}</td>
+          <td class="py-2.5 px-4 font-bold text-orange-300">₹${Number(c.amount_inr || 0).toFixed(0)}</td>
+          <td class="py-2.5 px-4 font-mono">${c.recovery_count || 0} ${c.recovery_sent_at ? `<span class="text-[10px] text-slate-400">(${c.recovery_sent_at.slice(0,10)})</span>` : ''}</td>
+          <td class="py-2.5 px-4 space-x-2">
+            <button onclick="sendCartRecovery('${c.cart_ref}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Send Recovery Mail</button>
+            <button onclick="dismissCart('${c.cart_ref}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white">Dismiss</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" class="py-8 text-center text-slate-500">No abandoned carts found.</td></tr>';
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function sendCartRecovery(ref) {
+    try {
+      const cpn = document.getElementById('cart-recovery-cpn').value;
+      const res = await apiCall('/api/admin/abandoned-carts/recover', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ cart_ref: ref, recovery_coupon: cpn }),
+      });
+      toast('Recovery email sent to ' + res.to);
+      loadCarts();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function dismissCart(ref) {
+    try {
+      await apiCall('/api/admin/abandoned-carts/dismiss', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ cart_ref: ref }),
+      });
+      toast('Cart dismissed');
+      loadCarts();
+      loadOverview();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function loadChatAdmin() {
+    try {
+      const q = encodeURIComponent((document.getElementById('chat-q')?.value || '').trim());
+      CHAT_DATA = await apiCall('/api/admin/chat/overview?q=' + q);
+      const banner = document.getElementById('chat-status-banner');
+      if (!CHAT_DATA.connected) {
+        banner.innerHTML = `<span class="text-rose-300 font-semibold">Chat DB not connected at <code class="font-mono">${CHAT_DATA.db_path}</code>. (Connected automatically in production VPS when both services share the server.)</span>`;
+        document.getElementById('chat-matrix-list').innerHTML = '';
+        document.getElementById('chat-packs-tbody').innerHTML = '';
+        document.getElementById('chat-tenants-tbody').innerHTML = '';
+        return;
+      }
+      banner.innerHTML = `<span class="text-emerald-300 font-bold">● Connected to Chat SaaS DB (<code class="font-mono">${CHAT_DATA.db_path}</code>)</span><a href="https://chat.astroallapi.com/admin" target="_blank" class="text-violet-300 hover:underline">Open Native Chat TTS Admin ↗</a>`;
+
+      document.getElementById('chat-matrix-list').innerHTML = (CHAT_DATA.matrix || []).map((m, idx) => `
+        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
+          <div class="flex-1">
+            <div class="font-mono text-[10px] text-violet-400">${m.action_key}</div>
+            <input data-mx-label="${idx}" value="${m.label}" class="mt-0.5 w-full bg-transparent text-white font-semibold border-b border-slate-800 focus:outline-none">
+          </div>
+          <input data-mx-cost="${idx}" type="number" min="0" value="${m.credits_cost}" class="w-20 px-2 py-1 rounded bg-slate-950 border border-slate-700 text-center font-bold text-white">
+        </div>
+      `).join('');
+
+      document.getElementById('chat-packs-tbody').innerHTML = (CHAT_DATA.packs || []).map(p => `
+        <tr>
+          <td class="py-2 font-semibold text-white">${p.name} ${p.badge ? `<span class="text-[10px] text-violet-300">[${p.badge}]</span>` : ''}</td>
+          <td class="py-2 text-violet-300 font-bold">${p.credits}</td>
+          <td class="py-2 font-mono">₹${p.price_inr} / $${p.price_usd}</td>
+          <td class="py-2 text-slate-400">${p.validity_days}d</td>
+          <td class="py-2 space-x-2">
+            <button onclick='editChatPack(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="text-violet-400 hover:underline">Edit</button>
+            <button onclick="deleteChatPack('${p.id}')" class="text-rose-400 hover:underline">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+
+      document.getElementById('chat-tenants-tbody').innerHTML = (CHAT_DATA.tenants || []).map(t => `
+        <tr>
+          <td class="py-2.5 px-3"><div class="text-white font-semibold">${t.name || t.company_name || 'Tenant'}</div><div class="text-[11px] font-mono text-slate-400">${t.email || t.id}</div></td>
+          <td class="py-2.5 px-3 font-mono">${t.kundli_provider}</td>
+          <td class="py-2.5 px-3 font-bold text-emerald-400">${t.cumulative_credits}</td>
+          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-400">${(t.credits_expires_at || '—').slice(0,10)}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] ${t.is_active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${t.is_active ? 'Active' : 'Suspended'}</span></td>
+          <td class="py-2.5 px-3"><button onclick='openChatModal(${JSON.stringify(t).replace(/'/g, "&#39;")})' class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-violet-600 font-bold text-white">Manage</button></td>
+        </tr>
+      `).join('');
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function saveChatMatrix() {
+    try {
+      const items = (CHAT_DATA?.matrix || []).map((m, idx) => ({
+        action_key: m.action_key,
+        label: document.querySelector(`[data-mx-label="${idx}"]`).value,
+        credits_cost: parseInt(document.querySelector(`[data-mx-cost="${idx}"]`).value || '0', 10),
+      }));
+      await apiCall('/api/admin/chat/matrix', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ items }) });
+      toast('Chat matrix updated!');
+      loadChatAdmin();
+    } catch (e) { errToast(e.message); }
+  }
+
+  function editChatPack(p) {
+    document.getElementById('chat-pk-id').value = p.id || '';
+    document.getElementById('chat-pk-name').value = p.name || '';
+    document.getElementById('chat-pk-credits').value = p.credits ?? 1000;
+    document.getElementById('chat-pk-inr').value = p.price_inr ?? 0;
+    document.getElementById('chat-pk-usd').value = p.price_usd ?? 0;
+    document.getElementById('chat-pk-days').value = p.validity_days ?? 365;
+    document.getElementById('chat-pk-badge').value = p.badge || '';
+    document.getElementById('chat-pk-active').checked = !!p.active;
+  }
+
+  function resetChatPackForm() {
+    ['chat-pk-id','chat-pk-name','chat-pk-credits','chat-pk-inr','chat-pk-usd','chat-pk-badge'].forEach(i => document.getElementById(i).value = '');
+    document.getElementById('chat-pk-days').value = '365';
+    document.getElementById('chat-pk-active').checked = true;
+  }
+
+  async function saveChatPack() {
+    try {
+      await apiCall('/api/admin/chat/packs', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          id: document.getElementById('chat-pk-id').value || null,
+          name: document.getElementById('chat-pk-name').value,
+          credits: parseInt(document.getElementById('chat-pk-credits').value || '100', 10),
+          price_inr: parseFloat(document.getElementById('chat-pk-inr').value || '0'),
+          price_usd: parseFloat(document.getElementById('chat-pk-usd').value || '0'),
+          validity_days: parseInt(document.getElementById('chat-pk-days').value || '365', 10),
+          badge: document.getElementById('chat-pk-badge').value,
+          active: document.getElementById('chat-pk-active').checked,
+        }),
+      });
+      toast('Chat pack saved!');
+      resetChatPackForm();
+      loadChatAdmin();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function deleteChatPack(id) {
+    if (!confirm('Delete chat pack ' + id + '?')) return;
+    try {
+      await apiCall('/api/admin/chat/packs/' + encodeURIComponent(id), { method:'DELETE' });
+      toast('Chat pack deleted');
+      loadChatAdmin();
+    } catch (e) { errToast(e.message); }
+  }
+
+  function openChatModal(t) {
+    document.getElementById('cm-id').value = t.id;
+    document.getElementById('cm-title').textContent = `Manage Tenant: ${t.email || t.id}`;
+    document.getElementById('cm-delta').value = '';
+    document.getElementById('cm-provider').value = t.kundli_provider || 'astroallapi';
+    document.getElementById('cm-exp').value = (t.credits_expires_at || '').slice(0, 10);
+    document.getElementById('cm-active').checked = !!t.is_active;
+    document.getElementById('chat-modal').classList.remove('hidden');
+  }
+
+  function extendChatDays(days) {
+    const inp = document.getElementById('cm-exp');
+    const base = inp.value ? new Date(inp.value.slice(0,10) + 'T00:00:00') : new Date();
+    const now = new Date();
+    const start = base > now ? base : now;
+    start.setDate(start.getDate() + days);
+    inp.value = start.toISOString().slice(0, 10);
+  }
+
+  async function saveChatTenantModal() {
+    try {
+      const tid = document.getElementById('cm-id').value;
+      const deltaRaw = document.getElementById('cm-delta').value.trim();
+      const expVal = document.getElementById('cm-exp').value.trim();
+      await apiCall(`/api/admin/chat/tenants/${encodeURIComponent(tid)}/update`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          credits_delta: deltaRaw ? parseInt(deltaRaw, 10) : null,
+          kundli_provider: document.getElementById('cm-provider').value,
+          credits_expires_at: expVal ? (expVal.length === 10 ? expVal + 'T23:59:59' : expVal) : '',
+          is_active: document.getElementById('cm-active').checked,
+        }),
+      });
+      toast('Chat tenant updated!');
+      closeModal('chat-modal');
+      loadChatAdmin();
+      loadOverview();
+    } catch (e) { errToast(e.message); }
+  }
+
+  loadOverview();
+</script>
+</body>
+</html>

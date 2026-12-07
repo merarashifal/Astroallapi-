@@ -12,6 +12,8 @@ from starlette.concurrency import run_in_threadpool
 
 from api.v1.router import router as v1_router
 from api.v1.auth_router import router as auth_router, SESSION_COOKIE, _clear_session_cookie, _set_session_cookie
+from api.v1.admin_router import router as admin_router
+from core.admin_db import is_admin_user
 from core.portal_catalog import PORTAL_DATA
 from core.portal_builder import build_full_portal_catalog
 from core.translator import translate_payload
@@ -20,6 +22,8 @@ from core.auth_db import (
     init_db,
     PLANS_CATALOG,
     RECHARGE_PACKS,
+    get_active_plans_list,
+    get_active_packs_list,
     get_user_by_id,
     get_user_by_session,
     delete_session,
@@ -59,10 +63,12 @@ def _current_session_user(request: Request) -> Optional[dict]:
 
 
 def _page_ctx(request: Request, active_page: str, **extra) -> dict:
+    u = _current_session_user(request)
     return {
         "request": request,
         "active_page": active_page,
-        "current_user": _current_session_user(request),
+        "current_user": u,
+        "is_admin": is_admin_user(u),
         **extra,
     }
 
@@ -102,7 +108,7 @@ async def metering_and_i18n_middleware(request: Request, call_next):
     skip_exact = {
         "/", "/api", "/api-explorer", "/portal", "/developer", "/docs/portal",
         "/docs", "/redoc", "/openapi.json", "/api/portal-catalog", "/health",
-        "/login", "/logout", "/reset-password", "/verify-email", "/accounts",
+        "/login", "/logout", "/reset-password", "/verify-email", "/accounts", "/admin",
         "/products", "/pricing", "/about", "/team", "/contact", "/terms",
         "/tnc", "/privacy", "/privacy-policy",
     }
@@ -113,9 +119,12 @@ async def metering_and_i18n_middleware(request: Request, call_next):
         or path.startswith("/static/")
         or path.startswith("/account/")
         or path.startswith("/accounts/")
+        or path.startswith("/admin")
         or path.startswith("/api/auth/")
         or path.startswith("/api/accounts/")
         or path.startswith("/api/payments/")
+        or path.startswith("/api/admin/")
+        or path.startswith("/api/cart/")
         or path == "/api/contact"
     ):
         return response
@@ -166,8 +175,9 @@ def favicon():
 _CACHED_CATALOG = None
 
 
-# ─── Auth & Accounts API Router ───────────────────────────────────────────────
+# ─── Auth, Accounts & Admin API Routers ───────────────────────────────────────
 app.include_router(auth_router)
+app.include_router(admin_router)
 
 
 # ─── Root Route: Host-aware (api.astroallapi.com -> Explorer, main -> SaaS) ──
@@ -180,7 +190,7 @@ def root_router(request: Request):
     return templates.TemplateResponse(
         request,
         "site_home.html",
-        _page_ctx(request, "home", plans=list(PLANS_CATALOG.values())),
+        _page_ctx(request, "home", plans=get_active_plans_list()),
     )
 
 
@@ -195,7 +205,7 @@ def pricing_page(request: Request):
     return templates.TemplateResponse(
         request,
         "site_pricing.html",
-        _page_ctx(request, "pricing", plans=list(PLANS_CATALOG.values()), packs=RECHARGE_PACKS),
+        _page_ctx(request, "pricing", plans=get_active_plans_list(), packs=get_active_packs_list()),
     )
 
 
@@ -245,7 +255,7 @@ def get_developer_portal():
         return f.read()
 
 
-# ─── Login / Logout / Accounts Portal ─────────────────────────────────────────
+# ─── Login / Logout / Accounts / Admin Portal ─────────────────────────────────
 @app.get("/login", response_class=HTMLResponse, tags=["Authentication & Accounts"])
 def get_login_page(request: Request):
     if _current_session_user(request):
@@ -286,6 +296,27 @@ def get_accounts_page(request: Request):
         return RedirectResponse(url="/login", status_code=303)
     with open(os.path.join(BASE_DIR, "templates", "accounts.html"), "r", encoding="utf-8") as f:
         return f.read()
+
+
+@app.get("/admin", response_class=HTMLResponse, tags=["Super Admin"])
+def get_admin_page(request: Request):
+    user = _current_session_user(request)
+    if not user:
+        return RedirectResponse(url="/login", status_code=303)
+    if not is_admin_user(user):
+        return HTMLResponse(
+            content=(
+                "<!doctype html><html><body style='background:#070b14;color:#f8fafc;font-family:sans-serif;"
+                "display:flex;align-items:center;justify-content:center;min-height:100vh'>"
+                "<div style='max-width:440px;padding:28px;border:1px solid #334155;border-radius:16px;background:#0f172a'>"
+                "<h2 style='margin:0 0 8px;color:#fb7185'>403 — Super Admin Access Required</h2>"
+                "<p style='color:#94a3b8;font-size:14px'>Your signed-in account does not have Super Admin privileges.</p>"
+                "<a href='/accounts' style='display:inline-block;margin-top:12px;color:#fb923c;font-weight:bold'>← Back to Console</a>"
+                "</div></body></html>"
+            ),
+            status_code=403,
+        )
+    return templates.TemplateResponse(request, "admin.html", {"request": request, "admin_user": user})
 
 
 @app.get("/accounts/invoice/{invoice_id}", response_class=HTMLResponse, tags=["Authentication & Accounts"])

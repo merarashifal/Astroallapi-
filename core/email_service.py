@@ -547,3 +547,38 @@ def send_invoice_email(
     ] if pdf_bytes else None
     return send_email(to_email, subject, html_body, text_body, attachments=attachments)
 
+
+def send_abandoned_cart_email(
+    to_email: str,
+    *,
+    item_title: str,
+    amount_inr: float,
+    checkout_url: str,
+    coupon_code: str = "",
+    name: str = "",
+) -> Dict[str, Any]:
+    greet = f"Hi {name.strip() or 'Developer'},"
+    clean_coupon = (coupon_code or "").strip().upper()
+    subject = f"Complete your AstroAllAPI checkout — {item_title}"
+    coupon_note = (
+        f" Use promo code {clean_coupon} at checkout to unlock a special discount on your order."
+        if clean_coupon
+        else ""
+    )
+    intro = (
+        f"We noticed you started checking out {item_title} (₹{float(amount_inr):,.2f}) on AstroAllAPI, "
+        f"but your payment was not completed.{coupon_note} Click below to jump right back to your Recharge & Plans console."
+    )
+    footer = "Your API keys and account data remain safe. Need help with billing? Reply to support@astroallapi.com."
+    html_body = _brand_email_html(
+        "Complete Your Checkout",
+        f"Finish activating {item_title}",
+        greet,
+        intro,
+        "Complete Checkout Now",
+        checkout_url,
+        footer,
+    )
+    text_body = f"{greet}\n\n{intro}\n\nContinue here: {checkout_url}\n\n{footer}\n\n— AstroAllAPI"
+    return send_email(to_email, subject, html_body, text_body)
+

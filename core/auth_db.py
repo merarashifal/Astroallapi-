@@ -6,6 +6,7 @@ import sqlite3
 import uuid
 import os
 import re
+import json
 import hashlib
 import hmac
 import secrets
@@ -266,6 +267,9 @@ def init_db():
             "gateway TEXT DEFAULT ''",
             "gateway_order_id TEXT DEFAULT ''",
             "gateway_payment_id TEXT DEFAULT ''",
+            "coupon_code TEXT DEFAULT ''",
+            "discount_amount REAL DEFAULT 0.0",
+            "original_subtotal REAL DEFAULT 0.0",
         ]:
             _ensure_column(conn, "invoices", col_def)
 
@@ -291,14 +295,96 @@ def init_db():
                 new_monthly_quota INTEGER DEFAULT 0,
                 status TEXT DEFAULT 'CREATED',
                 return_to TEXT DEFAULT '',
+                coupon_code TEXT DEFAULT '',
+                discount_amount REAL DEFAULT 0.0,
+                original_subtotal REAL DEFAULT 0.0,
+                recovery_sent_at TEXT DEFAULT '',
+                recovery_count INTEGER DEFAULT 0,
                 created_at TEXT NOT NULL,
                 paid_at TEXT DEFAULT ''
             )
         """)
+        for col_def in [
+            "coupon_code TEXT DEFAULT ''",
+            "discount_amount REAL DEFAULT 0.0",
+            "original_subtotal REAL DEFAULT 0.0",
+            "recovery_sent_at TEXT DEFAULT ''",
+            "recovery_count INTEGER DEFAULT 0",
+        ]:
+            _ensure_column(conn, "payment_orders", col_def)
+
         conn.execute("CREATE INDEX IF NOT EXISTS idx_po_user ON payment_orders(user_id, created_at DESC)")
         conn.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS idx_po_gw_pay ON payment_orders(gateway_payment_id) WHERE gateway_payment_id != ''"
         )
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS billing_catalog (
+                id TEXT PRIMARY KEY,
+                kind TEXT NOT NULL,
+                name TEXT NOT NULL,
+                price_inr REAL NOT NULL DEFAULT 0.0,
+                credits INTEGER NOT NULL DEFAULT 0,
+                monthly_quota INTEGER NOT NULL DEFAULT 0,
+                validity_days INTEGER NOT NULL DEFAULT 30,
+                rate_limit TEXT DEFAULT '',
+                badge TEXT DEFAULT '',
+                features_json TEXT DEFAULT '[]',
+                popular INTEGER DEFAULT 0,
+                active INTEGER DEFAULT 1,
+                sort_order INTEGER DEFAULT 10,
+                updated_at TEXT NOT NULL
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS discount_coupons (
+                id TEXT PRIMARY KEY,
+                code TEXT UNIQUE NOT NULL,
+                description TEXT DEFAULT '',
+                scope TEXT NOT NULL DEFAULT 'all',
+                discount_type TEXT NOT NULL DEFAULT 'percent',
+                discount_value REAL NOT NULL DEFAULT 0.0,
+                max_discount_inr REAL DEFAULT 0.0,
+                min_order_inr REAL DEFAULT 0.0,
+                applicable_items TEXT DEFAULT '',
+                max_uses INTEGER DEFAULT 0,
+                per_user_limit INTEGER DEFAULT 1,
+                times_used INTEGER DEFAULT 0,
+                expires_at TEXT DEFAULT '',
+                active INTEGER DEFAULT 1,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS coupon_redemptions (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                coupon_id TEXT NOT NULL,
+                coupon_code TEXT NOT NULL,
+                user_id TEXT NOT NULL,
+                order_id TEXT DEFAULT '',
+                invoice_id TEXT DEFAULT '',
+                discount_amount REAL NOT NULL DEFAULT 0.0,
+                created_at TEXT NOT NULL
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_cr_coupon_user ON coupon_redemptions(coupon_id, user_id)")
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS cart_events (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                product_area TEXT DEFAULT 'api',
+                item_id TEXT DEFAULT '',
+                item_title TEXT DEFAULT '',
+                amount_inr REAL DEFAULT 0.0,
+                coupon_code TEXT DEFAULT '',
+                status TEXT DEFAULT 'OPEN',
+                recovery_sent_at TEXT DEFAULT '',
+                recovery_count INTEGER DEFAULT 0,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+        """)
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_cart_user_status ON cart_events(user_id, status, updated_at DESC)")
         conn.execute("""
             CREATE TABLE IF NOT EXISTS contact_messages (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -310,6 +396,53 @@ def init_db():
                 created_at TEXT NOT NULL
             )
         """)
+
+        # Seed default API plans & packs once when billing_catalog is empty
+        now_iso = datetime.now().isoformat()
+        cat_count = conn.execute("SELECT COUNT(*) AS c FROM billing_catalog").fetchone()["c"]
+        if cat_count == 0:
+            for idx, p in enumerate(PLANS_CATALOG.values(), start=1):
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO billing_catalog (
+                        id, kind, name, price_inr, credits, monthly_quota, validity_days,
+                        rate_limit, badge, features_json, popular, active, sort_order, updated_at
+                    ) VALUES (?, 'plan', ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+                    """,
+                    (
+                        p["id"],
+                        p["name"],
+                        float(p["price_inr"]),
+                        int(p["credits"]),
+                        int(p["monthly_quota"]),
+                        30 if p["price_inr"] > 0 else 0,
+                        p.get("rate_limit", ""),
+                        "Most Popular" if p.get("popular") else "",
+                        json.dumps(p.get("features") or []),
+                        1 if p.get("popular") else 0,
+                        idx * 10,
+                        now_iso,
+                    ),
+                )
+            for idx, pk in enumerate(RECHARGE_PACKS, start=1):
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO billing_catalog (
+                        id, kind, name, price_inr, credits, monthly_quota, validity_days,
+                        rate_limit, badge, features_json, popular, active, sort_order, updated_at
+                    ) VALUES (?, 'pack', ?, ?, ?, 0, 0, '', ?, '[]', 0, 1, ?, ?)
+                    """,
+                    (
+                        pk["id"],
+                        pk["label"],
+                        float(pk["amount_inr"]),
+                        int(pk["credits"]),
+                        pk.get("bonus", ""),
+                        100 + idx * 10,
+                        now_iso,
+                    ),
+                )
+
         # Keep API keys active 24/7 for all email-verified accounts (clears legacy logout deactivations)
         conn.execute("UPDATE users SET is_active=1 WHERE is_active=0 AND email_verified=1")
         conn.commit()
@@ -852,44 +985,250 @@ def get_invoice_tax_rate() -> float:
         return 0.0
 
 
+def _format_catalog_row(row: sqlite3.Row) -> Dict[str, Any]:
+    try:
+        features = json.loads(row["features_json"] or "[]")
+    except Exception:
+        features = []
+    badge = row["badge"] or ""
+    price_val = float(row["price_inr"] or 0.0)
+    price_clean = int(price_val) if price_val.is_integer() else round(price_val, 2)
+    return {
+        "id": row["id"],
+        "kind": row["kind"],
+        "name": row["name"],
+        "label": row["name"],
+        "price_inr": price_clean,
+        "amount_inr": price_clean,
+        "credits": int(row["credits"] or 0),
+        "monthly_quota": int(row["monthly_quota"] or 0),
+        "validity_days": int(row["validity_days"] or 0),
+        "rate_limit": row["rate_limit"] or "",
+        "badge": badge,
+        "bonus": badge,
+        "features": features if isinstance(features, list) else [],
+        "popular": bool(row["popular"]),
+        "active": bool(row["active"]),
+        "sort_order": int(row["sort_order"] or 0),
+        "updated_at": row["updated_at"],
+    }
+
+
+def list_billing_catalog(kind: Optional[str] = None, active_only: bool = True) -> List[Dict[str, Any]]:
+    clauses: List[str] = []
+    params: List[Any] = []
+    if kind:
+        clauses.append("kind=?")
+        params.append(kind)
+    if active_only:
+        clauses.append("active=1")
+    where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
+    with get_conn() as conn:
+        rows = conn.execute(
+            f"SELECT * FROM billing_catalog {where} ORDER BY sort_order ASC, price_inr ASC, id ASC",
+            tuple(params),
+        ).fetchall()
+    return [_format_catalog_row(r) for r in rows]
+
+
+def get_active_plans_list() -> List[Dict[str, Any]]:
+    items = list_billing_catalog(kind="plan", active_only=True)
+    return items if items else list(PLANS_CATALOG.values())
+
+
+def get_active_packs_list() -> List[Dict[str, Any]]:
+    items = list_billing_catalog(kind="pack", active_only=True)
+    return items if items else list(RECHARGE_PACKS)
+
+
+def validate_and_apply_coupon(
+    conn: sqlite3.Connection,
+    *,
+    user_id: str,
+    coupon_code: Optional[str],
+    original_subtotal: float,
+    item_id: str = "",
+    scope: str = "api",
+) -> Dict[str, Any]:
+    clean_code = (coupon_code or "").strip().upper()
+    if not clean_code:
+        return {"coupon_id": "", "coupon_code": "", "discount_amount": 0.0, "description": ""}
+
+    row = conn.execute("SELECT * FROM discount_coupons WHERE code=?", (clean_code,)).fetchone()
+    if not row or not int(row["active"] or 0):
+        raise ValueError(f"Coupon '{clean_code}' is invalid or inactive.")
+
+    c_scope = (row["scope"] or "all").lower()
+    if c_scope not in ("all", scope.lower()):
+        raise ValueError(f"Coupon '{clean_code}' is not valid for {scope.upper()} purchases.")
+
+    exp = (row["expires_at"] or "").strip()
+    if exp:
+        try:
+            exp_dt = datetime.fromisoformat(exp if len(exp) > 10 else f"{exp}T23:59:59")
+            if exp_dt < datetime.now():
+                raise ValueError(f"Coupon '{clean_code}' has expired.")
+        except ValueError as exc:
+            if "expired" in str(exc).lower():
+                raise
+
+    min_order = float(row["min_order_inr"] or 0.0)
+    if original_subtotal < min_order:
+        raise ValueError(f"Coupon '{clean_code}' requires a minimum order of ₹{min_order:,.0f}.")
+
+    app_items = [x.strip() for x in (row["applicable_items"] or "").split(",") if x.strip()]
+    if app_items and item_id not in app_items:
+        raise ValueError(f"Coupon '{clean_code}' does not apply to the selected plan or pack.")
+
+    max_uses = int(row["max_uses"] or 0)
+    times_used = int(row["times_used"] or 0)
+    if max_uses > 0 and times_used >= max_uses:
+        raise ValueError(f"Coupon '{clean_code}' usage limit has been reached.")
+
+    per_user = int(row["per_user_limit"] or 0)
+    if per_user > 0 and user_id:
+        user_uses = conn.execute(
+            "SELECT COUNT(*) AS c FROM coupon_redemptions WHERE coupon_id=? AND user_id=?",
+            (row["id"], user_id),
+        ).fetchone()["c"]
+        if user_uses >= per_user:
+            raise ValueError(f"You have already used coupon '{clean_code}'.")
+
+    dtype = (row["discount_type"] or "percent").lower()
+    dval = float(row["discount_value"] or 0.0)
+    if dtype == "flat":
+        disc = dval
+    else:
+        disc = original_subtotal * (dval / 100.0)
+        cap = float(row["max_discount_inr"] or 0.0)
+        if cap > 0:
+            disc = min(disc, cap)
+
+    # Keep at least ₹1.00 payable (Razorpay minimum INR charge is 100 paise)
+    max_allowed_disc = max(0.0, round(original_subtotal - 1.0, 2))
+    disc = round(min(max(0.0, disc), max_allowed_disc), 2)
+    return {
+        "coupon_id": row["id"],
+        "coupon_code": clean_code,
+        "discount_amount": disc,
+        "description": row["description"] or "",
+    }
+
+
+def record_cart_intent(
+    user_id: str,
+    *,
+    product_area: str = "api",
+    item_id: str = "",
+    item_title: str = "",
+    amount_inr: float = 0.0,
+    coupon_code: str = "",
+) -> Dict[str, Any]:
+    now = datetime.now().isoformat()
+    clean_area = (product_area or "api").strip().lower()
+    clean_item = (item_id or "").strip()
+    clean_coupon = (coupon_code or "").strip().upper()
+    with get_conn() as conn:
+        existing = conn.execute(
+            """
+            SELECT id FROM cart_events
+            WHERE user_id=? AND product_area=? AND item_id=? AND status IN ('OPEN', 'RECOVERED_SENT')
+            ORDER BY updated_at DESC LIMIT 1
+            """,
+            (user_id, clean_area, clean_item),
+        ).fetchone()
+        if existing:
+            conn.execute(
+                """
+                UPDATE cart_events
+                SET item_title=?, amount_inr=?, coupon_code=?, updated_at=?
+                WHERE id=?
+                """,
+                (item_title, float(amount_inr or 0.0), clean_coupon, now, existing["id"]),
+            )
+            cid = existing["id"]
+        else:
+            cid = f"cart_{uuid.uuid4().hex[:16]}"
+            conn.execute(
+                """
+                INSERT INTO cart_events (
+                    id, user_id, product_area, item_id, item_title, amount_inr, coupon_code, status, created_at, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, 'OPEN', ?, ?)
+                """,
+                (cid, user_id, clean_area, clean_item, item_title, float(amount_inr or 0.0), clean_coupon, now, now),
+            )
+        conn.commit()
+        return dict(conn.execute("SELECT * FROM cart_events WHERE id=?", (cid,)).fetchone())
+
+
 def _compute_purchase_quote(
+    conn: sqlite3.Connection,
     user_row: sqlite3.Row,
     *,
     pack_id: Optional[str] = None,
     plan_id: Optional[str] = None,
     custom_amount_inr: Optional[float] = None,
+    coupon_code: Optional[str] = None,
 ) -> Dict[str, Any]:
     now_dt = datetime.now()
     credits_to_add = 0.0
-    subtotal = 0.0
+    original_subtotal = 0.0
     item_title = ""
+    item_id = ""
     new_plan_id = user_row["plan_id"] or "free"
     new_plan_exp = user_row["plan_expires_at"] or ""
     new_quota = int(user_row["monthly_quota"] or 500)
     category = "RECHARGE"
 
-    if plan_id and plan_id in PLANS_CATALOG and plan_id != "free":
-        plan = PLANS_CATALOG[plan_id]
-        subtotal = float(plan["price_inr"])
+    if plan_id and plan_id != "free":
+        row = conn.execute(
+            "SELECT * FROM billing_catalog WHERE id=? AND kind='plan' AND active=1",
+            (plan_id,),
+        ).fetchone()
+        plan = _format_catalog_row(row) if row else PLANS_CATALOG.get(plan_id)
+        if not plan or float(plan["price_inr"]) <= 0:
+            raise ValueError("Invalid or inactive subscription plan selected")
+        val_days = int(plan.get("validity_days") or 30)
+        original_subtotal = float(plan["price_inr"])
         credits_to_add = float(plan["credits"])
-        item_title = f"{plan['name']} Subscription ({int(credits_to_add):,} Credits / 30 Days)"
+        item_id = plan["id"]
+        item_title = f"{plan['name']} Subscription ({int(credits_to_add):,} Credits / {val_days} Days)"
         new_plan_id = plan["id"]
-        new_plan_exp = (now_dt + timedelta(days=30)).strftime("%Y-%m-%d")
-        new_quota = int(plan["monthly_quota"])
+        new_plan_exp = (now_dt + timedelta(days=val_days)).strftime("%Y-%m-%d")
+        new_quota = int(plan.get("monthly_quota") or credits_to_add)
         category = "PLAN_PURCHASE"
     elif pack_id:
-        pack = next((p for p in RECHARGE_PACKS if p["id"] == pack_id), None)
+        row = conn.execute(
+            "SELECT * FROM billing_catalog WHERE id=? AND kind='pack' AND active=1",
+            (pack_id,),
+        ).fetchone()
+        pack = _format_catalog_row(row) if row else next((p for p in RECHARGE_PACKS if p["id"] == pack_id), None)
         if not pack:
-            raise ValueError("Invalid recharge pack selected")
-        subtotal = float(pack["amount_inr"])
+            raise ValueError("Invalid or inactive recharge pack selected")
+        original_subtotal = float(pack["amount_inr"])
         credits_to_add = float(pack["credits"])
+        item_id = pack["id"]
         item_title = f"Prepaid Credit Top-Up — {pack['label']} ({int(credits_to_add):,} Credits)"
     elif custom_amount_inr and custom_amount_inr >= 100:
-        subtotal = round(float(custom_amount_inr), 2)
-        credits_to_add = round(subtotal * 20.0, 0)
+        original_subtotal = round(float(custom_amount_inr), 2)
+        credits_to_add = round(original_subtotal * 20.0, 0)
+        item_id = "custom_recharge"
         item_title = f"Custom Prepaid Wallet Recharge ({int(credits_to_add):,} Credits)"
     else:
         raise ValueError("Please choose a valid plan, pack, or amount >= ₹100")
+
+    coupon_res = validate_and_apply_coupon(
+        conn,
+        user_id=user_row["id"],
+        coupon_code=coupon_code,
+        original_subtotal=original_subtotal,
+        item_id=item_id,
+        scope="api",
+    )
+    discount_amount = float(coupon_res["discount_amount"])
+    subtotal = round(original_subtotal - discount_amount, 2)
+    if coupon_res["coupon_code"] and discount_amount > 0:
+        item_title = f"{item_title} [Coupon {coupon_res['coupon_code']}: -₹{discount_amount:,.2f}]"
 
     tax_rate = get_invoice_tax_rate()
     tax_amount = round(subtotal * (tax_rate / 100.0), 2)
@@ -897,8 +1236,13 @@ def _compute_purchase_quote(
     return {
         "pack_id": pack_id or "",
         "plan_id": plan_id or "",
+        "item_id": item_id,
         "item_title": item_title,
         "category": category,
+        "original_subtotal": original_subtotal,
+        "coupon_id": coupon_res["coupon_id"],
+        "coupon_code": coupon_res["coupon_code"],
+        "discount_amount": discount_amount,
         "subtotal": subtotal,
         "tax_rate": tax_rate,
         "tax_amount": tax_amount,
@@ -919,6 +1263,7 @@ def _apply_credit_and_invoice(
     gateway: str = "",
     gateway_order_id: str = "",
     gateway_payment_id: str = "",
+    order_id: str = "",
 ) -> Dict[str, Any]:
     now_dt = datetime.now()
     now = now_dt.isoformat()
@@ -943,9 +1288,9 @@ def _apply_credit_and_invoice(
         INSERT INTO invoices (
             id, invoice_number, user_id, item_title, subtotal, tax_rate, tax_amount,
             total_amount, currency, credits_added, payment_method, payment_status,
-            gateway, gateway_order_id, gateway_payment_id, created_at
+            gateway, gateway_order_id, gateway_payment_id, coupon_code, discount_amount, original_subtotal, created_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, 'PAID', ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, 'PAID', ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             inv_id,
@@ -961,6 +1306,9 @@ def _apply_credit_and_invoice(
             gateway,
             gateway_order_id,
             gateway_payment_id,
+            quote.get("coupon_code") or "",
+            float(quote.get("discount_amount") or 0.0),
+            float(quote.get("original_subtotal") or quote["subtotal"]),
             now,
         ),
     )
@@ -980,6 +1328,28 @@ def _apply_credit_and_invoice(
             now,
         ),
     )
+
+    c_code = (quote.get("coupon_code") or "").strip().upper()
+    if c_code:
+        c_row = conn.execute("SELECT id FROM discount_coupons WHERE code=?", (c_code,)).fetchone()
+        if c_row:
+            conn.execute(
+                "UPDATE discount_coupons SET times_used = COALESCE(times_used, 0) + 1, updated_at=? WHERE id=?",
+                (now, c_row["id"]),
+            )
+            conn.execute(
+                """
+                INSERT INTO coupon_redemptions (coupon_id, coupon_code, user_id, order_id, invoice_id, discount_amount, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (c_row["id"], c_code, user["id"], order_id or gateway_order_id, inv_id, float(quote.get("discount_amount") or 0.0), now),
+            )
+
+    conn.execute(
+        "UPDATE cart_events SET status='CONVERTED', updated_at=? WHERE user_id=? AND status IN ('OPEN', 'RECOVERED_SENT')",
+        (now, user["id"]),
+    )
+
     return {
         "invoice_id": inv_id,
         "new_bal": new_bal,
@@ -992,12 +1362,20 @@ def prepare_payment_quote(
     pack_id: Optional[str] = None,
     plan_id: Optional[str] = None,
     custom_amount_inr: Optional[float] = None,
+    coupon_code: Optional[str] = None,
 ) -> Dict[str, Any]:
     with get_conn() as conn:
         user = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
         if not user:
             raise ValueError("User not found")
-        return _compute_purchase_quote(user, pack_id=pack_id, plan_id=plan_id, custom_amount_inr=custom_amount_inr)
+        return _compute_purchase_quote(
+            conn,
+            user,
+            pack_id=pack_id,
+            plan_id=plan_id,
+            custom_amount_inr=custom_amount_inr,
+            coupon_code=coupon_code,
+        )
 
 
 def save_payment_order(
@@ -1017,9 +1395,9 @@ def save_payment_order(
                 id, user_id, gateway, gateway_order_id, pack_id, plan_id,
                 item_title, category, subtotal, tax_rate, tax_amount, total_amount,
                 currency, credits_to_grant, new_plan_id, new_plan_expires_at,
-                new_monthly_quota, status, return_to, created_at
+                new_monthly_quota, status, return_to, coupon_code, discount_amount, original_subtotal, created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, ?, ?, 'CREATED', ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, ?, ?, 'CREATED', ?, ?, ?, ?, ?)
             """,
             (
                 po_id,
@@ -1039,6 +1417,9 @@ def save_payment_order(
                 quote["new_plan_expires_at"],
                 quote["new_monthly_quota"],
                 return_to,
+                quote.get("coupon_code") or "",
+                float(quote.get("discount_amount") or 0.0),
+                float(quote.get("original_subtotal") or quote["subtotal"]),
                 now,
             ),
         )
@@ -1108,6 +1489,9 @@ def finalize_paid_order(
         quote = {
             "item_title": order["item_title"],
             "category": order["category"],
+            "original_subtotal": float(order["original_subtotal"] or order["subtotal"]),
+            "coupon_code": order["coupon_code"] or "",
+            "discount_amount": float(order["discount_amount"] or 0.0),
             "subtotal": float(order["subtotal"]),
             "tax_rate": float(order["tax_rate"]),
             "tax_amount": float(order["tax_amount"]),
@@ -1125,6 +1509,7 @@ def finalize_paid_order(
             gateway=order["gateway"],
             gateway_order_id=gateway_order_id,
             gateway_payment_id=gateway_payment_id,
+            order_id=order["id"],
         )
         conn.execute(
             "UPDATE payment_orders SET status='PAID', gateway_payment_id=?, paid_at=? WHERE id=?",
@@ -1157,13 +1542,21 @@ def recharge_account(
     pack_id: Optional[str] = None,
     plan_id: Optional[str] = None,
     custom_amount_inr: Optional[float] = None,
+    coupon_code: Optional[str] = None,
     payment_method: str = "Instant Sandbox Pay",
 ) -> Dict[str, Any]:
     with get_conn() as conn:
         user = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
         if not user:
             raise ValueError("User not found")
-        quote = _compute_purchase_quote(user, pack_id=pack_id, plan_id=plan_id, custom_amount_inr=custom_amount_inr)
+        quote = _compute_purchase_quote(
+            conn,
+            user,
+            pack_id=pack_id,
+            plan_id=plan_id,
+            custom_amount_inr=custom_amount_inr,
+            coupon_code=coupon_code,
+        )
         applied = _apply_credit_and_invoice(
             conn,
             user,
@@ -1236,7 +1629,24 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
             ).fetchall()
         ]
 
-        plan_info = PLANS_CATALOG.get(user.get("plan_id") or "free", PLANS_CATALOG["free"])
+        plan_rows = conn.execute(
+            "SELECT * FROM billing_catalog WHERE kind='plan' AND active=1 ORDER BY sort_order ASC, price_inr ASC"
+        ).fetchall()
+        pack_rows = conn.execute(
+            "SELECT * FROM billing_catalog WHERE kind='pack' AND active=1 ORDER BY sort_order ASC, price_inr ASC"
+        ).fetchall()
+        plans_list = [_format_catalog_row(r) for r in plan_rows] or list(PLANS_CATALOG.values())
+        packs_list = [_format_catalog_row(r) for r in pack_rows] or list(RECHARGE_PACKS)
+
+        user_plan_row = conn.execute(
+            "SELECT * FROM billing_catalog WHERE id=? AND kind='plan'",
+            (user.get("plan_id") or "free",),
+        ).fetchone()
+        plan_info = (
+            _format_catalog_row(user_plan_row)
+            if user_plan_row
+            else PLANS_CATALOG.get(user.get("plan_id") or "free", PLANS_CATALOG["free"])
+        )
         display_identity = user["email"] or ("" if str(user.get("mobile", "")).startswith("user:") else user.get("mobile", ""))
 
         return {
@@ -1257,8 +1667,8 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
             "top_endpoints": top_endpoints,
             "ledger": ledger,
             "invoices": invoices,
-            "plans_catalog": list(PLANS_CATALOG.values()),
-            "recharge_packs": RECHARGE_PACKS,
+            "plans_catalog": plans_list,
+            "recharge_packs": packs_list,
             "billing_config": {
                 "tax_rate": get_invoice_tax_rate(),
                 "razorpay_enabled": bool((os.getenv("RAZORPAY_KEY_ID") or "").strip() and (os.getenv("RAZORPAY_KEY_SECRET") or "").strip()),

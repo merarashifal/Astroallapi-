@@ -38,8 +38,10 @@ from core.auth_db import (
     save_payment_order,
     finalize_paid_order,
     get_account_summary,
+    record_cart_intent,
     save_contact_message,
 )
+from core.admin_db import is_admin_user
 from core.email_service import (
     validate_and_standardize_email,
     send_verification_email,
@@ -157,6 +159,7 @@ class RechargeRequest(BaseModel):
     pack_id: Optional[str] = None
     plan_id: Optional[str] = None
     custom_amount_inr: Optional[float] = None
+    coupon_code: Optional[str] = None
     payment_method: str = "Instant Sandbox Pay"
 
 
@@ -164,7 +167,23 @@ class CreateOrderRequest(BaseModel):
     pack_id: Optional[str] = None
     plan_id: Optional[str] = None
     custom_amount_inr: Optional[float] = None
+    coupon_code: Optional[str] = None
     return_to: str = ""
+
+
+class QuotePreviewRequest(BaseModel):
+    pack_id: Optional[str] = None
+    plan_id: Optional[str] = None
+    custom_amount_inr: Optional[float] = None
+    coupon_code: Optional[str] = None
+
+
+class CartIntentRequest(BaseModel):
+    product_area: str = "api"
+    item_id: str = ""
+    item_title: str = ""
+    amount_inr: float = 0.0
+    coupon_code: str = ""
 
 
 class VerifyPaymentRequest(BaseModel):
@@ -696,6 +715,8 @@ def get_user_endpoint(user_id: str):
 def account_summary_endpoint(request: Request):
     user = _require_session_user(request)
     summary = get_account_summary(user["id"])
+    if summary is not None:
+        summary["is_admin"] = is_admin_user(user)
     return {"status": 200, "response": summary}
 
 
@@ -725,6 +746,36 @@ def _send_receipt_email_safe(invoice: dict, user: dict, base_url: str) -> bool:
         return False
 
 
+@router.post("/api/cart/intent")
+def record_cart_intent_endpoint(body: CartIntentRequest, request: Request):
+    user = _require_session_user(request)
+    cart = record_cart_intent(
+        user["id"],
+        product_area=body.product_area,
+        item_id=body.item_id,
+        item_title=body.item_title,
+        amount_inr=body.amount_inr,
+        coupon_code=body.coupon_code,
+    )
+    return {"status": 200, "response": cart}
+
+
+@router.post("/api/payments/preview-quote")
+def preview_payment_quote_endpoint(body: QuotePreviewRequest, request: Request):
+    user = _require_session_user(request)
+    try:
+        quote = prepare_payment_quote(
+            user["id"],
+            pack_id=body.pack_id,
+            plan_id=body.plan_id,
+            custom_amount_inr=body.custom_amount_inr,
+            coupon_code=body.coupon_code,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+    return {"status": 200, "response": quote}
+
+
 @router.post("/api/accounts/recharge")
 def account_recharge_endpoint(body: RechargeRequest, request: Request):
     user = _require_session_user(request)
@@ -742,6 +793,7 @@ def account_recharge_endpoint(body: RechargeRequest, request: Request):
             pack_id=body.pack_id,
             plan_id=body.plan_id,
             custom_amount_inr=body.custom_amount_inr,
+            coupon_code=body.coupon_code,
             payment_method=body.payment_method,
         )
     except ValueError as exc:
@@ -763,6 +815,7 @@ def create_payment_order_endpoint(body: CreateOrderRequest, request: Request):
             pack_id=body.pack_id,
             plan_id=body.plan_id,
             custom_amount_inr=body.custom_amount_inr,
+            coupon_code=body.coupon_code,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
@@ -782,6 +835,7 @@ def create_payment_order_endpoint(body: CreateOrderRequest, request: Request):
                 "item_title": quote["item_title"],
                 "pack_id": quote["pack_id"],
                 "plan_id": quote["plan_id"],
+                "coupon_code": quote.get("coupon_code") or "",
             },
         )
     except Exception as exc:
@@ -805,6 +859,9 @@ def create_payment_order_endpoint(body: CreateOrderRequest, request: Request):
             "name": "AstroAllAPI",
             "description": quote["item_title"],
             "quote": {
+                "original_subtotal": quote["original_subtotal"],
+                "coupon_code": quote.get("coupon_code") or "",
+                "discount_amount": quote.get("discount_amount") or 0.0,
                 "subtotal": quote["subtotal"],
                 "tax_rate": quote["tax_rate"],
                 "tax_amount": quote["tax_amount"],

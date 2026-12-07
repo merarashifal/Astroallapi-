@@ -38,6 +38,7 @@
         <a href="/" class="hidden md:inline text-slate-400 hover:text-white">Home</a>
         <a href="/pricing" class="hidden md:inline text-slate-400 hover:text-white">Pricing</a>
         <a href="https://api.astroallapi.com" class="text-slate-300 hover:text-orange-400">API Docs ↗</a>
+        <a id="hdr-admin-link" href="/admin" class="hidden px-3 py-1 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-bold hover:bg-amber-500/30">Super Admin</a>
         <span id="hdr-identity" class="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-semibold">Loading...</span>
         <button onclick="performLogout()" class="text-rose-400 hover:text-rose-300 font-bold cursor-pointer">Logout ↪</button>
       </div>
@@ -151,6 +152,18 @@
 
     <!-- TAB 3: RECHARGE & PLANS -->
     <section id="tab-recharge" class="acc-pane hidden space-y-8">
+      <div class="card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 border-orange-500/20">
+        <div>
+          <div class="text-xs font-bold text-white">Have a Promo / Discount Coupon?</div>
+          <div id="coupon-status" class="text-[11px] text-slate-400 mt-0.5">Enter a coupon code below before clicking Pay or Subscribe.</div>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="text" id="promo-code-input" placeholder="e.g. LAUNCH20" class="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white uppercase font-mono focus:border-orange-500 focus:outline-none">
+          <button type="button" onclick="applyPromoPreview()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-orange-500 text-xs font-bold text-white transition">Apply</button>
+          <button type="button" onclick="clearPromoCode()" class="px-2.5 py-2 rounded-xl bg-slate-900 text-slate-400 hover:text-white text-xs">✕</button>
+        </div>
+      </div>
+
       <div>
         <h2 class="text-lg font-bold text-white mb-1">Instant Prepaid Credit Top-Up</h2>
         <p class="text-xs text-slate-400 mb-4">Pay securely via Razorpay (UPI, Cards, NetBanking). No GST applicable — PDF payment receipt is generated &amp; emailed immediately.</p>
@@ -324,6 +337,8 @@
     localStorage.setItem('astro_user_id', u.id);
 
     document.getElementById('hdr-identity').textContent = u.display_identity;
+    const admLink = document.getElementById('hdr-admin-link');
+    if (admLink) admLink.classList.toggle('hidden', !SUMMARY.is_admin);
     document.getElementById('kpi-credits').textContent = SUMMARY.stats.credit_balance.toLocaleString() + ' cr';
     document.getElementById('kpi-spent').textContent = SUMMARY.stats.total_credits_spent.toLocaleString() + ' credits spent';
     document.getElementById('kpi-plan').textContent = SUMMARY.plan.name;
@@ -447,15 +462,72 @@
     `).join('') : '<tr><td colspan="7" class="py-8 text-center text-slate-500">No invoices yet. Recharge or subscribe to generate your first receipt.</td></tr>';
   }
 
+  function getPromoCode() {
+    return (document.getElementById('promo-code-input')?.value || '').trim().toUpperCase();
+  }
+
+  function clearPromoCode() {
+    const inp = document.getElementById('promo-code-input');
+    const st = document.getElementById('coupon-status');
+    if (inp) inp.value = '';
+    if (st) {
+      st.className = 'text-[11px] text-slate-400 mt-0.5';
+      st.textContent = 'Enter a coupon code below before clicking Pay or Subscribe.';
+    }
+  }
+
+  async function applyPromoPreview() {
+    const code = getPromoCode();
+    const st = document.getElementById('coupon-status');
+    if (!code) { clearPromoCode(); return; }
+    const samplePack = (SUMMARY?.recharge_packs || [])[0];
+    const samplePlan = (SUMMARY?.plans_catalog || []).find(p => p.price_inr > 0);
+    const body = samplePack
+      ? { pack_id: samplePack.id, coupon_code: code }
+      : (samplePlan ? { plan_id: samplePlan.id, coupon_code: code } : { custom_amount_inr: 500, coupon_code: code });
+    const res = await fetch('/api/payments/preview-quote', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+    });
+    const d = await res.json();
+    if (res.ok && d.response?.discount_amount > 0) {
+      st.className = 'text-[11px] text-emerald-400 font-semibold mt-0.5';
+      st.textContent = `✓ Coupon ${code} valid! Example savings: -₹${d.response.discount_amount.toFixed(2)} on ${d.response.item_title.split('[')[0].trim()}. Applied automatically when you click Pay.`;
+    } else if (res.ok) {
+      st.className = 'text-[11px] text-amber-300 mt-0.5';
+      st.textContent = `Coupon ${code} checked (₹0 discount on sample item).`;
+    } else {
+      st.className = 'text-[11px] text-rose-400 mt-0.5';
+      st.textContent = d.detail?.error || 'Invalid coupon code.';
+    }
+  }
+
   async function doRecharge(payload) {
     const qs = new URLSearchParams(window.location.search);
     const returnTo = qs.get('return_to') || '';
     const billingCfg = SUMMARY?.billing_config || {};
+    const couponCode = getPromoCode();
+    const reqPayload = couponCode ? { ...payload, coupon_code: couponCode } : { ...payload };
+
+    // Record checkout intent for abandoned cart recovery tracking
+    const itemId = payload.plan_id || payload.pack_id || 'custom_recharge';
+    let itemTitle = itemId;
+    let itemAmt = payload.custom_amount_inr || 0;
+    if (payload.plan_id) {
+      const pl = (SUMMARY?.plans_catalog || []).find(x => x.id === payload.plan_id);
+      if (pl) { itemTitle = pl.name; itemAmt = pl.price_inr; }
+    } else if (payload.pack_id) {
+      const pk = (SUMMARY?.recharge_packs || []).find(x => x.id === payload.pack_id);
+      if (pk) { itemTitle = pk.label; itemAmt = pk.amount_inr; }
+    }
+    fetch('/api/cart/intent', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ product_area: 'api', item_id: itemId, item_title: itemTitle, amount_inr: itemAmt, coupon_code: couponCode })
+    }).catch(() => {});
 
     if (!billingCfg.razorpay_enabled && billingCfg.payment_mode === 'sandbox') {
       const res = await fetch('/api/accounts/recharge', {
         method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(payload)
+        body: JSON.stringify(reqPayload)
       });
       const d = await res.json();
       if (res.ok) {
@@ -475,7 +547,7 @@
     const ordRes = await fetch('/api/payments/create-order', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({ ...payload, return_to: returnTo })
+      body: JSON.stringify({ ...reqPayload, return_to: returnTo })
     });
     const ordJson = await ordRes.json();
     if (!ordRes.ok) {
@@ -670,13 +742,21 @@
   }
 
   (function initTabFromUrl() {
-    const t = new URLSearchParams(window.location.search).get('tab');
+    const qs = new URLSearchParams(window.location.search);
+    const t = qs.get('tab');
     if (t && document.getElementById('tab-' + t)) {
       const btn = document.querySelector(`.acc-tab[data-tab="${t}"]`);
       openTab(t, btn);
     }
+    const cpn = (qs.get('coupon') || '').trim().toUpperCase();
+    if (cpn && document.getElementById('promo-code-input')) {
+      document.getElementById('promo-code-input').value = cpn;
+    }
   })();
-  loadSummary().then(loadCatalog);
+  loadSummary().then(() => {
+    if (getPromoCode()) applyPromoPreview();
+    return loadCatalog();
+  });
 </script>
 </body>
 </html>
