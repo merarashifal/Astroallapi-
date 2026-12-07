@@ -99,11 +99,32 @@
               <label class="block font-semibold text-slate-300 mb-1">Customer GSTIN (Optional)</label>
               <input id="bill-gstin" type="text" placeholder="22AAAAA0000A1Z5" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white uppercase font-mono focus:border-orange-500 focus:outline-none">
             </div>
+            <div>
+              <label class="block font-semibold text-slate-300 mb-1">Billing Country <span class="text-rose-400">*</span></label>
+              <select id="bill-addr-country" onchange="onAddressCountryChange(true)" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-orange-500 focus:outline-none">
+                <option value="IN">India</option>
+              </select>
+            </div>
+            <div>
+              <label id="bill-state-lbl" class="block font-semibold text-slate-300 mb-1">State / Union Territory <span id="bill-state-req" class="text-rose-400">*</span></label>
+              <select id="bill-state" onchange="onAddressStateOrPinChange(false)" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-orange-500 focus:outline-none">
+                <option value="">Select state...</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-300 mb-1">City / Town</label>
+              <input id="bill-city" type="text" placeholder="New Delhi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-orange-500 focus:outline-none">
+            </div>
+            <div>
+              <label id="bill-postal-lbl" class="block font-semibold text-slate-300 mb-1">PIN Code <span id="bill-postal-req" class="text-rose-400">*</span></label>
+              <input id="bill-postal" type="text" onblur="validateAddressOnServer(false)" placeholder="110001" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono uppercase focus:border-orange-500 focus:outline-none">
+            </div>
           </div>
+          <div id="bill-postal-hint" class="text-[11px] text-slate-400 -mt-1">Required PIN Code for India (e.g., 110034, 110001).</div>
 
           <div class="text-xs">
-            <label class="block font-semibold text-slate-300 mb-1">Billing Address <span class="text-rose-400">*</span></label>
-            <textarea id="bill-addr" rows="2" required placeholder="Street, City, State, PIN Code, Country" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-orange-500 focus:outline-none"></textarea>
+            <label class="block font-semibold text-slate-300 mb-1">Street / Billing Address <span class="text-rose-400">*</span></label>
+            <textarea id="bill-addr" rows="2" required placeholder="House/Flat No., Building, Street, Locality" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-orange-500 focus:outline-none"></textarea>
           </div>
 
           <div class="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-200 leading-relaxed">
@@ -202,6 +223,8 @@
   let RETURN_TO = '';
   let PHONE_COUNTRIES = [];
   let PHONE_MAP = {};
+  let ADDR_COUNTRIES = [];
+  let CURR_ADDR_RULES = null;
 
   function showErr(msg) {
     const el = document.getElementById('co-err');
@@ -228,6 +251,117 @@
         sel.appendChild(opt);
       });
     } catch (_) {}
+  }
+
+  async function loadAddressCountries() {
+    try {
+      const res = await fetch('/api/utils/address-countries');
+      const d = await res.json();
+      ADDR_COUNTRIES = d.response || [];
+      const sel = document.getElementById('bill-addr-country');
+      sel.innerHTML = '';
+      ADDR_COUNTRIES.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.iso;
+        opt.textContent = c.name;
+        sel.appendChild(opt);
+      });
+    } catch (_) {}
+  }
+
+  async function onAddressCountryChange(clearExisting = false, prefillState = '') {
+    const iso = document.getElementById('bill-addr-country').value || 'IN';
+    try {
+      const res = await fetch(`/api/utils/address-rules/${encodeURIComponent(iso)}`);
+      if (!res.ok) return;
+      const d = await res.json();
+      const rules = d.response;
+      CURR_ADDR_RULES = rules;
+
+      document.getElementById('bill-state-lbl').innerHTML =
+        `${rules.state_label} ` + (rules.state_required ? '<span id="bill-state-req" class="text-rose-400">*</span>' : '<span id="bill-state-req" class="text-slate-500">(Optional)</span>');
+      const stSel = document.getElementById('bill-state');
+      stSel.innerHTML = '';
+      if (rules.states && rules.states.length) {
+        stSel.disabled = false;
+        const def = document.createElement('option');
+        def.value = '';
+        def.textContent = `Select ${rules.state_label}...`;
+        stSel.appendChild(def);
+        rules.states.forEach(st => {
+          const opt = document.createElement('option');
+          opt.value = st.name;
+          opt.textContent = st.name;
+          stSel.appendChild(opt);
+        });
+        if (prefillState) {
+          const match = rules.states.find(
+            s => s.name.toLowerCase() === prefillState.toLowerCase() || s.code.toLowerCase() === prefillState.toLowerCase()
+          );
+          if (match) stSel.value = match.name;
+        }
+      } else {
+        stSel.disabled = true;
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Not applicable';
+        stSel.appendChild(opt);
+      }
+
+      document.getElementById('bill-postal-lbl').innerHTML =
+        `${rules.postal_label} ` + (rules.postal_required ? '<span id="bill-postal-req" class="text-rose-400">*</span>' : '<span id="bill-postal-req" class="text-slate-500">(Optional)</span>');
+      const pinInp = document.getElementById('bill-postal');
+      if (clearExisting) pinInp.value = '';
+      if (!rules.postal_applicable) {
+        pinInp.disabled = true;
+        pinInp.value = '';
+        pinInp.placeholder = 'Not applicable';
+      } else {
+        pinInp.disabled = false;
+        pinInp.placeholder = (rules.postal_examples && rules.postal_examples[0]) || 'Postal / PIN / ZIP';
+      }
+      const hint = document.getElementById('bill-postal-hint');
+      hint.className = 'text-[11px] text-slate-400 -mt-1';
+      hint.textContent = rules.postal_hint;
+    } catch (_) {}
+  }
+
+  function onAddressStateOrPinChange(required = false) {
+    if (document.getElementById('bill-postal').value.trim()) {
+      validateAddressOnServer(required).catch(() => {});
+    }
+  }
+
+  async function validateAddressOnServer(required = false) {
+    const country_iso = document.getElementById('bill-addr-country').value || 'IN';
+    const state = document.getElementById('bill-state').value || '';
+    const postal_code = document.getElementById('bill-postal').value.trim();
+    const city = document.getElementById('bill-city').value.trim();
+    const street_address = document.getElementById('bill-addr').value.trim();
+    const hint = document.getElementById('bill-postal-hint');
+
+    if (!required && !postal_code && !state) return null;
+
+    const res = await fetch('/api/utils/validate-address', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ country_iso, state, postal_code, city, street_address, require_street: required }),
+    });
+    const d = await res.json();
+    if (!res.ok) {
+      const msg = d.detail?.error || 'Invalid state or postal / PIN code for selected country.';
+      hint.className = 'text-[11px] text-rose-400 font-semibold -mt-1';
+      hint.textContent = msg;
+      if (required) throw new Error(msg);
+      return null;
+    }
+    const r = d.response;
+    if (r.postal_code) document.getElementById('bill-postal').value = r.postal_code;
+    hint.className = 'text-[11px] text-emerald-400 font-semibold -mt-1';
+    hint.textContent = r.postal_code
+      ? `✓ Verified ${r.postal_label}: ${r.postal_code}${r.state_name ? ` (${r.state_name}, ${r.country_name})` : ` (${r.country_name})`}`
+      : `✓ Verified location: ${r.state_name ? `${r.state_name}, ` : ''}${r.country_name}`;
+    return r;
   }
 
   function onCountryChange() {
@@ -395,12 +529,25 @@
     const mobile = document.getElementById('bill-mobile').value.trim();
     const company_name = document.getElementById('bill-company').value.trim();
     const gstin = document.getElementById('bill-gstin').value.trim().toUpperCase();
+    const billing_country = document.getElementById('bill-addr-country').value || 'IN';
+    const billing_state = document.getElementById('bill-state').value || '';
+    const billing_city = document.getElementById('bill-city').value.trim();
+    const billing_postal_code = document.getElementById('bill-postal').value.trim();
     const billing_address = document.getElementById('bill-addr').value.trim();
     if (!name) throw new Error('Please enter your Full Name for the invoice.');
     if (!email || !email.includes('@')) throw new Error('Please enter a valid Billing Email to receive the PDF invoice.');
     if (!mobile) throw new Error('Please enter a valid Billing Mobile Number with country code.');
-    if (!billing_address) throw new Error('Please enter your Billing Address.');
-    return { name, email, country_iso, mobile, company_name, gstin, billing_address };
+    if (CURR_ADDR_RULES && CURR_ADDR_RULES.state_required && !billing_state) {
+      throw new Error(`Please select your ${CURR_ADDR_RULES.state_label} for ${CURR_ADDR_RULES.country_name}.`);
+    }
+    if (CURR_ADDR_RULES && CURR_ADDR_RULES.postal_required && !billing_postal_code) {
+      throw new Error(`Please enter a valid ${CURR_ADDR_RULES.postal_label} for ${CURR_ADDR_RULES.country_name}.`);
+    }
+    if (!billing_address) throw new Error('Please enter your Street / Billing Address.');
+    return {
+      name, email, country_iso, mobile, company_name, gstin,
+      billing_country, billing_state, billing_city, billing_postal_code, billing_address
+    };
   }
 
   function showSuccessCard(resp) {
@@ -428,6 +575,12 @@
       if (verifiedPhone) {
         billing_details.country_iso = verifiedPhone.country_iso;
         billing_details.mobile = verifiedPhone.e164;
+      }
+      const verifiedAddr = await validateAddressOnServer(true);
+      if (verifiedAddr) {
+        billing_details.billing_country = verifiedAddr.country_iso;
+        billing_details.billing_state = verifiedAddr.state_name;
+        billing_details.billing_postal_code = verifiedAddr.postal_code;
       }
     } catch (e) {
       showErr(e.message);
@@ -529,7 +682,7 @@
   }
 
   async function initCheckout() {
-    await loadPhoneCountries();
+    await Promise.all([loadPhoneCountries(), loadAddressCountries()]);
     const res = await fetch('/api/accounts/summary');
     if (res.status === 401) {
       window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname + window.location.search);
@@ -550,6 +703,13 @@
     }
     document.getElementById('bill-company').value = u.company_name || '';
     document.getElementById('bill-gstin').value = u.gstin || '';
+    document.getElementById('bill-addr-country').value = u.billing_country || 'IN';
+    document.getElementById('bill-city').value = u.billing_city || '';
+    document.getElementById('bill-postal').value = u.billing_postal_code || '';
+    await onAddressCountryChange(false, u.billing_state || '');
+    if (document.getElementById('bill-postal').value.trim()) {
+      validateAddressOnServer(false).catch(() => {});
+    }
     document.getElementById('bill-addr').value = u.billing_address || '';
 
     // Populate item selector

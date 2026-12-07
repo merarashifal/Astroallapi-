@@ -260,6 +260,10 @@ def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) ->
     b_email = invoice.get("billed_to_email") or user.get("email") or ""
     b_gstin = invoice.get("billed_to_gstin") or user.get("gstin") or ""
     b_addr = invoice.get("billed_to_address") or user.get("billing_address") or ""
+    b_city = (invoice.get("billed_to_city") or user.get("billing_city") or "").strip()
+    b_state = (invoice.get("billed_to_state") or user.get("billing_state") or "").strip()
+    b_postal = (invoice.get("billed_to_postal_code") or user.get("billing_postal_code") or "").strip()
+    b_country = (invoice.get("billed_to_country") or user.get("billing_country") or "").strip()
     raw_mob = str(user.get("mobile") or "")
     b_mob = (invoice.get("billed_to_mobile") or ("" if raw_mob.startswith("user:") else raw_mob)).strip()
 
@@ -274,6 +278,14 @@ def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) ->
         cust_lines.append(f"Customer GSTIN: {b_gstin}")
     if b_addr:
         cust_lines.append(b_addr)
+    loc_bits = [p for p in [b_city, b_state] if p]
+    region_line = ", ".join(loc_bits)
+    if b_postal:
+        region_line = f"{region_line} - {b_postal}" if region_line else b_postal
+    if b_country:
+        region_line = f"{region_line}, {b_country}" if region_line else b_country
+    if region_line:
+        cust_lines.append(region_line)
 
     pay_lines = [
         f"<b>Billing Entity:</b> {seller_name}",

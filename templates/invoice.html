@@ -68,6 +68,14 @@
         {% if b_gstin %}<div class="text-slate-700 font-mono mt-1">GSTIN: {{ b_gstin }}</div>{% endif %}
         {% set b_addr = invoice.billed_to_address or user.billing_address %}
         {% if b_addr %}<div class="text-slate-500 mt-1">{{ b_addr }}</div>{% endif %}
+        {% set b_city = invoice.billed_to_city or user.billing_city %}
+        {% set b_state = invoice.billed_to_state or user.billing_state %}
+        {% set b_postal = invoice.billed_to_postal_code or user.billing_postal_code %}
+        {% set b_country = invoice.billed_to_country or user.billing_country %}
+        {% set loc_line = ([b_city, b_state] | select | join(', ')) ~ (' - ' ~ b_postal if b_postal and ([b_city, b_state] | select | join(', ')) else (b_postal or '')) %}
+        {% if loc_line or b_country %}
+        <div class="text-slate-600 font-medium mt-0.5">{{ loc_line }}{% if loc_line and b_country %}, {% endif %}{{ b_country or '' }}</div>
+        {% endif %}
       </div>
       <div class="sm:text-right">
         <div class="text-slate-400 uppercase font-bold mb-1">Payment Details</div>

@@ -43,6 +43,11 @@ from core.auth_db import (
 )
 from core.admin_db import is_admin_user
 from core.phone_validator import list_phone_countries, validate_mobile_number
+from core.address_validator import (
+    list_address_countries,
+    get_country_address_rules,
+    validate_billing_address_fields,
+)
 from core.email_service import (
     validate_and_standardize_email,
     send_verification_email,
@@ -164,12 +169,25 @@ class BillingDetailsInput(BaseModel):
     company_name: str = ""
     gstin: str = ""
     billing_address: str = ""
+    billing_country: str = "IN"
+    billing_state: str = ""
+    billing_postal_code: str = ""
+    billing_city: str = ""
 
 
 class PhoneValidateRequest(BaseModel):
     country_iso: str = "IN"
     dial_code: str = ""
     mobile: str = ""
+
+
+class AddressValidateRequest(BaseModel):
+    country_iso: str = "IN"
+    state: str = ""
+    postal_code: str = ""
+    city: str = ""
+    street_address: str = ""
+    require_street: bool = False
 
 
 class RechargeRequest(BaseModel):
@@ -219,6 +237,10 @@ class ProfileUpdateRequest(BaseModel):
     company_name: str = ""
     gstin: str = ""
     billing_address: str = ""
+    billing_country: str = "IN"
+    billing_state: str = ""
+    billing_postal_code: str = ""
+    billing_city: str = ""
 
 
 class ContactFormRequest(BaseModel):
@@ -770,6 +792,11 @@ def _send_receipt_email_safe(invoice: dict, user: dict, base_url: str) -> bool:
 
 def _sync_billing_snapshot(user: dict, billing: Optional[BillingDetailsInput]) -> Dict[str, str]:
     raw_user_mobile = "" if str(user.get("mobile") or "").startswith("user:") else (user.get("mobile") or "")
+    u_country_iso = (user.get("billing_country") or "IN").strip().upper() or "IN"
+    try:
+        u_country_name = get_country_address_rules(u_country_iso)["country_name"]
+    except ValueError:
+        u_country_name = u_country_iso
     if billing is None:
         return {
             "name": user.get("name") or "",
@@ -778,18 +805,38 @@ def _sync_billing_snapshot(user: dict, billing: Optional[BillingDetailsInput]) -
             "company_name": user.get("company_name") or "",
             "gstin": user.get("gstin") or "",
             "billing_address": user.get("billing_address") or "",
+            "city": user.get("billing_city") or "",
+            "state": user.get("billing_state") or "",
+            "postal_code": user.get("billing_postal_code") or "",
+            "country": u_country_name,
+            "country_iso": u_country_iso,
         }
     mobile_raw = (billing.mobile or "").strip()
     if not mobile_raw:
         raise ValueError("Please enter a valid mobile number with country code for billing.")
     validated = validate_mobile_number(mobile_raw, country_iso=(billing.country_iso or "IN"))
+
+    addr_val = validate_billing_address_fields(
+        country_iso=(billing.billing_country or "IN"),
+        state=billing.billing_state,
+        postal_code=billing.billing_postal_code,
+        city=billing.billing_city,
+        street_address=billing.billing_address,
+        require_street=True,
+    )
+
     snap = {
         "name": (billing.name or user.get("name") or "").strip(),
         "email": (billing.email or user.get("email") or "").strip(),
         "mobile": validated["e164"],
         "company_name": (billing.company_name or "").strip(),
         "gstin": (billing.gstin or "").strip().upper(),
-        "billing_address": (billing.billing_address or "").strip(),
+        "billing_address": addr_val["street_address"],
+        "city": addr_val["city"],
+        "state": addr_val["state_name"],
+        "postal_code": addr_val["postal_code"],
+        "country": addr_val["country_name"],
+        "country_iso": addr_val["country_iso"],
     }
     if any(snap.values()):
         has_login_email = bool((user.get("email") or "").strip())
@@ -802,6 +849,10 @@ def _sync_billing_snapshot(user: dict, billing: Optional[BillingDetailsInput]) -
             billing_address=snap["billing_address"],
             mobile=snap["mobile"],
             country_iso=validated["country_iso"],
+            billing_country=addr_val["country_iso"],
+            billing_state=addr_val["state_name"],
+            billing_postal_code=addr_val["postal_code"],
+            billing_city=addr_val["city"],
             update_login_email=not has_login_email,
         )
     return snap
@@ -816,6 +867,36 @@ def list_phone_countries_endpoint():
 def validate_phone_endpoint(body: PhoneValidateRequest):
     try:
         res = validate_mobile_number(body.mobile, country_iso=body.country_iso, dial_code=body.dial_code)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+    return {"status": 200, "response": res}
+
+
+@router.get("/api/utils/address-countries")
+def list_address_countries_endpoint():
+    return {"status": 200, "response": list_address_countries()}
+
+
+@router.get("/api/utils/address-rules/{country_iso}")
+def get_address_rules_endpoint(country_iso: str):
+    try:
+        rules = get_country_address_rules(country_iso)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+    return {"status": 200, "response": rules}
+
+
+@router.post("/api/utils/validate-address")
+def validate_address_endpoint(body: AddressValidateRequest):
+    try:
+        res = validate_billing_address_fields(
+            country_iso=body.country_iso,
+            state=body.state,
+            postal_code=body.postal_code,
+            city=body.city,
+            street_address=body.street_address,
+            require_street=body.require_street,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
     return {"status": 200, "response": res}
@@ -911,6 +992,9 @@ def create_payment_order_endpoint(body: CreateOrderRequest, request: Request):
                 "user_id": user["id"],
                 "email": snap.get("email") or user.get("email") or "",
                 "contact": snap.get("mobile") or "",
+                "country": snap.get("country") or "",
+                "state": snap.get("state") or "",
+                "postal_code": snap.get("postal_code") or "",
                 "item_title": quote["item_title"],
                 "pack_id": quote["pack_id"],
                 "plan_id": quote["plan_id"],
@@ -1057,6 +1141,10 @@ def account_profile_endpoint(body: ProfileUpdateRequest, request: Request):
             body.billing_address,
             mobile=body.mobile,
             country_iso=body.country_iso,
+            billing_country=body.billing_country,
+            billing_state=body.billing_state,
+            billing_postal_code=body.billing_postal_code,
+            billing_city=body.billing_city,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})

@@ -298,10 +298,31 @@
               <label class="block font-semibold text-slate-400 uppercase mb-1">GSTIN (Optional)</label>
               <input type="text" id="prof-gstin" placeholder="22AAAAA0000A1Z5" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white uppercase">
             </div>
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase mb-1">Billing Country</label>
+              <select id="prof-addr-country" onchange="onProfAddressCountryChange(true)" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white">
+                <option value="IN">India</option>
+              </select>
+            </div>
+            <div>
+              <label id="prof-state-lbl" class="block font-semibold text-slate-400 uppercase mb-1">State / Union Territory</label>
+              <select id="prof-state" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white">
+                <option value="">Select state...</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-400 uppercase mb-1">City / Town</label>
+              <input type="text" id="prof-city" placeholder="New Delhi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white">
+            </div>
+            <div>
+              <label id="prof-postal-lbl" class="block font-semibold text-slate-400 uppercase mb-1">PIN Code</label>
+              <input type="text" id="prof-postal" placeholder="110001" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono uppercase">
+            </div>
           </div>
+          <div id="prof-postal-hint" class="text-[11px] text-slate-400 -mt-2">State and PIN/ZIP code are validated against the selected country.</div>
           <div>
-            <label class="block font-semibold text-slate-400 uppercase mb-1">Billing Address</label>
-            <textarea id="prof-addr" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white"></textarea>
+            <label class="block font-semibold text-slate-400 uppercase mb-1">Street / Billing Address</label>
+            <textarea id="prof-addr" rows="2" placeholder="House/Flat No., Building, Street, Locality" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white"></textarea>
           </div>
           <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 font-bold text-white">Save Profile →</button>
         </form>
@@ -318,6 +339,7 @@
   let SELECTED_EP = null;
   let PROF_COUNTRIES = [];
   let PROF_PHONE_MAP = {};
+  let PROF_ADDR_COUNTRIES = [];
 
   async function loadProfPhoneCountries() {
     if (PROF_COUNTRIES.length) return;
@@ -335,6 +357,75 @@
         opt.textContent = `${c.name} (${c.dial_code})`;
         sel.appendChild(opt);
       });
+    } catch (_) {}
+  }
+
+  async function loadProfAddressCountries() {
+    if (PROF_ADDR_COUNTRIES.length) return;
+    try {
+      const res = await fetch('/api/utils/address-countries');
+      const d = await res.json();
+      PROF_ADDR_COUNTRIES = d.response || [];
+      const sel = document.getElementById('prof-addr-country');
+      sel.innerHTML = '';
+      PROF_ADDR_COUNTRIES.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.iso;
+        opt.textContent = c.name;
+        sel.appendChild(opt);
+      });
+    } catch (_) {}
+  }
+
+  async function onProfAddressCountryChange(clearExisting = false, prefillState = '') {
+    const iso = document.getElementById('prof-addr-country').value || 'IN';
+    try {
+      const res = await fetch(`/api/utils/address-rules/${encodeURIComponent(iso)}`);
+      if (!res.ok) return;
+      const d = await res.json();
+      const rules = d.response;
+      document.getElementById('prof-state-lbl').textContent = rules.state_label;
+      const stSel = document.getElementById('prof-state');
+      stSel.innerHTML = '';
+      if (rules.states && rules.states.length) {
+        stSel.disabled = false;
+        const def = document.createElement('option');
+        def.value = '';
+        def.textContent = `Select ${rules.state_label}...`;
+        stSel.appendChild(def);
+        rules.states.forEach(st => {
+          const opt = document.createElement('option');
+          opt.value = st.name;
+          opt.textContent = st.name;
+          stSel.appendChild(opt);
+        });
+        if (prefillState) {
+          const match = rules.states.find(
+            s => s.name.toLowerCase() === prefillState.toLowerCase() || s.code.toLowerCase() === prefillState.toLowerCase()
+          );
+          if (match) stSel.value = match.name;
+        }
+      } else {
+        stSel.disabled = true;
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Not applicable';
+        stSel.appendChild(opt);
+      }
+      document.getElementById('prof-postal-lbl').textContent = rules.postal_label;
+      const pinInp = document.getElementById('prof-postal');
+      if (clearExisting) pinInp.value = '';
+      if (!rules.postal_applicable) {
+        pinInp.disabled = true;
+        pinInp.value = '';
+        pinInp.placeholder = 'Not applicable';
+      } else {
+        pinInp.disabled = false;
+        pinInp.placeholder = (rules.postal_examples && rules.postal_examples[0]) || 'PIN / ZIP';
+      }
+      const hint = document.getElementById('prof-postal-hint');
+      hint.className = 'text-[11px] text-slate-400 -mt-2';
+      hint.textContent = rules.postal_hint;
     } catch (_) {}
   }
 
@@ -370,7 +461,7 @@
   }
 
   async function loadSummary() {
-    await loadProfPhoneCountries();
+    await Promise.all([loadProfPhoneCountries(), loadProfAddressCountries()]);
     const res = await fetch('/api/accounts/summary');
     if (res.status === 401) {
       window.location.href = '/login';
@@ -405,6 +496,10 @@
     updateProfPhoneHint();
     document.getElementById('prof-company').value = u.company_name || '';
     document.getElementById('prof-gstin').value = u.gstin || '';
+    document.getElementById('prof-addr-country').value = u.billing_country || 'IN';
+    document.getElementById('prof-city').value = u.billing_city || '';
+    document.getElementById('prof-postal').value = u.billing_postal_code || '';
+    await onProfAddressCountryChange(false, u.billing_state || '');
     document.getElementById('prof-addr').value = u.billing_address || '';
 
     renderUsage();
@@ -611,15 +706,24 @@
         mobile: document.getElementById('prof-mobile').value,
         company_name: document.getElementById('prof-company').value,
         gstin: document.getElementById('prof-gstin').value,
+        billing_country: document.getElementById('prof-addr-country').value,
+        billing_state: document.getElementById('prof-state').value,
+        billing_city: document.getElementById('prof-city').value,
+        billing_postal_code: document.getElementById('prof-postal').value,
         billing_address: document.getElementById('prof-addr').value,
       })
     });
     const d = await res.json().catch(() => ({}));
     const hint = document.getElementById('prof-mobile-hint');
+    const addrHint = document.getElementById('prof-postal-hint');
     if (res.ok) {
       if (hint) {
         hint.className = 'text-[11px] text-emerald-400 font-semibold mt-1';
         hint.textContent = '✓ Billing profile & mobile saved.';
+      }
+      if (addrHint) {
+        addrHint.className = 'text-[11px] text-emerald-400 font-semibold -mt-2';
+        addrHint.textContent = '✓ Country, state & postal code saved.';
       }
       showToast('Billing profile updated!');
       await loadSummary();
@@ -628,6 +732,10 @@
       if (hint) {
         hint.className = 'text-[11px] text-rose-400 font-semibold mt-1';
         hint.textContent = msg;
+      }
+      if (addrHint) {
+        addrHint.className = 'text-[11px] text-rose-400 font-semibold -mt-2';
+        addrHint.textContent = msg;
       }
       showToast(msg);
     }

@@ -15,6 +15,7 @@ from typing import Optional, Dict, List, Any, Tuple
 
 from core.email_service import canonicalize_email, validate_and_standardize_email
 from core.phone_validator import split_e164, validate_mobile_number
+from core.address_validator import get_country_address_rules, validate_billing_address_fields
 
 DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "users.db")
 
@@ -129,7 +130,11 @@ def init_db():
                 monthly_quota INTEGER DEFAULT 500,
                 company_name TEXT DEFAULT '',
                 gstin TEXT DEFAULT '',
-                billing_address TEXT DEFAULT ''
+                billing_address TEXT DEFAULT '',
+                billing_country TEXT DEFAULT 'IN',
+                billing_state TEXT DEFAULT '',
+                billing_postal_code TEXT DEFAULT '',
+                billing_city TEXT DEFAULT ''
             )
         """)
         added_cols = set()
@@ -146,6 +151,10 @@ def init_db():
             "company_name TEXT DEFAULT ''",
             "gstin TEXT DEFAULT ''",
             "billing_address TEXT DEFAULT ''",
+            "billing_country TEXT DEFAULT 'IN'",
+            "billing_state TEXT DEFAULT ''",
+            "billing_postal_code TEXT DEFAULT ''",
+            "billing_city TEXT DEFAULT ''",
         ]:
             if _ensure_column(conn, "users", col_def):
                 added_cols.add(col_def.split()[0])
@@ -278,6 +287,10 @@ def init_db():
             "billed_to_company TEXT DEFAULT ''",
             "billed_to_gstin TEXT DEFAULT ''",
             "billed_to_address TEXT DEFAULT ''",
+            "billed_to_city TEXT DEFAULT ''",
+            "billed_to_state TEXT DEFAULT ''",
+            "billed_to_postal_code TEXT DEFAULT ''",
+            "billed_to_country TEXT DEFAULT ''",
         ]:
             _ensure_column(conn, "invoices", col_def)
 
@@ -314,6 +327,10 @@ def init_db():
                 billed_to_company TEXT DEFAULT '',
                 billed_to_gstin TEXT DEFAULT '',
                 billed_to_address TEXT DEFAULT '',
+                billed_to_city TEXT DEFAULT '',
+                billed_to_state TEXT DEFAULT '',
+                billed_to_postal_code TEXT DEFAULT '',
+                billed_to_country TEXT DEFAULT '',
                 created_at TEXT NOT NULL,
                 paid_at TEXT DEFAULT ''
             )
@@ -330,6 +347,10 @@ def init_db():
             "billed_to_company TEXT DEFAULT ''",
             "billed_to_gstin TEXT DEFAULT ''",
             "billed_to_address TEXT DEFAULT ''",
+            "billed_to_city TEXT DEFAULT ''",
+            "billed_to_state TEXT DEFAULT ''",
+            "billed_to_postal_code TEXT DEFAULT ''",
+            "billed_to_country TEXT DEFAULT ''",
         ]:
             _ensure_column(conn, "payment_orders", col_def)
 
@@ -948,6 +969,10 @@ def update_user_profile(
     billing_address: str,
     mobile: str = "",
     country_iso: str = "IN",
+    billing_country: str = "",
+    billing_state: str = "",
+    billing_postal_code: str = "",
+    billing_city: str = "",
     update_login_email: bool = True,
 ) -> Optional[Dict]:
     email_raw = (email or "").strip()
@@ -960,6 +985,24 @@ def update_user_profile(
     mobile_e164: Optional[str] = None
     if mobile_raw:
         mobile_e164 = validate_mobile_number(mobile_raw, country_iso=(country_iso or "IN"))["e164"]
+
+    b_country_in = (billing_country or "").strip().upper()
+    b_state_in = (billing_state or "").strip()
+    b_postal_in = (billing_postal_code or "").strip()
+    b_city_in = (billing_city or "").strip()
+
+    validated_loc: Optional[Dict[str, Any]] = None
+    if b_state_in or b_postal_in:
+        validated_loc = validate_billing_address_fields(
+            country_iso=b_country_in or "IN",
+            state=b_state_in,
+            postal_code=b_postal_in,
+            city=b_city_in,
+            street_address=billing_address,
+            require_street=False,
+        )
+    elif b_country_in:
+        get_country_address_rules(b_country_in)
 
     with get_conn() as conn:
         current = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
@@ -983,11 +1026,33 @@ def update_user_profile(
             new_verified = int(current["email_verified"] or 0)
 
         final_mobile = mobile_e164 if mobile_e164 is not None else (current["mobile"] or "")
+        final_b_country = (
+            validated_loc["country_iso"]
+            if validated_loc
+            else (b_country_in or (current["billing_country"] or "IN"))
+        )
+        final_b_state = (
+            validated_loc["state_name"]
+            if validated_loc
+            else (current["billing_state"] or "")
+        )
+        final_b_postal = (
+            validated_loc["postal_code"]
+            if validated_loc
+            else (current["billing_postal_code"] or "")
+        )
+        final_b_city = (
+            validated_loc["city"]
+            if validated_loc
+            else (b_city_in if b_city_in else (current["billing_city"] or ""))
+        )
 
         conn.execute(
             """
             UPDATE users
-            SET name=?, email=?, canonical_email=?, email_verified=?, mobile=?, company_name=?, gstin=?, billing_address=?
+            SET name=?, email=?, canonical_email=?, email_verified=?, mobile=?,
+                company_name=?, gstin=?, billing_address=?,
+                billing_country=?, billing_state=?, billing_postal_code=?, billing_city=?
             WHERE id=?
             """,
             (
@@ -999,6 +1064,10 @@ def update_user_profile(
                 company_name.strip(),
                 gstin.strip().upper(),
                 billing_address.strip(),
+                final_b_country,
+                final_b_state,
+                final_b_postal,
+                final_b_city,
                 user_id,
             ),
         )
@@ -1412,6 +1481,19 @@ def _apply_credit_and_invoice(
     b_company = (snap.get("company_name") or user["company_name"] or "").strip()
     b_gstin = (snap.get("gstin") or user["gstin"] or "").strip()
     b_addr = (snap.get("billing_address") or user["billing_address"] or "").strip()
+    b_city = (snap.get("city") or user["billing_city"] or "").strip()
+    b_state = (snap.get("state") or user["billing_state"] or "").strip()
+    b_postal = (snap.get("postal_code") or user["billing_postal_code"] or "").strip()
+    u_c_iso = (user["billing_country"] or "IN").strip().upper()
+    if snap.get("country"):
+        b_country = snap["country"].strip()
+    elif u_c_iso:
+        try:
+            b_country = get_country_address_rules(u_c_iso)["country_name"]
+        except ValueError:
+            b_country = u_c_iso
+    else:
+        b_country = ""
 
     conn.execute(
         """
@@ -1427,9 +1509,10 @@ def _apply_credit_and_invoice(
             id, invoice_number, user_id, item_title, subtotal, tax_rate, tax_amount,
             total_amount, currency, credits_added, payment_method, payment_status,
             gateway, gateway_order_id, gateway_payment_id, coupon_code, discount_amount, original_subtotal,
-            billed_to_name, billed_to_email, billed_to_mobile, billed_to_company, billed_to_gstin, billed_to_address, created_at
+            billed_to_name, billed_to_email, billed_to_mobile, billed_to_company, billed_to_gstin,
+            billed_to_address, billed_to_city, billed_to_state, billed_to_postal_code, billed_to_country, created_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, 'PAID', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, 'PAID', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             inv_id,
@@ -1454,6 +1537,10 @@ def _apply_credit_and_invoice(
             b_company,
             b_gstin,
             b_addr,
+            b_city,
+            b_state,
+            b_postal,
+            b_country,
             now,
         ),
     )
@@ -1543,9 +1630,10 @@ def save_payment_order(
                 item_title, category, subtotal, tax_rate, tax_amount, total_amount,
                 currency, credits_to_grant, new_plan_id, new_plan_expires_at,
                 new_monthly_quota, status, return_to, coupon_code, discount_amount, original_subtotal,
-                billed_to_name, billed_to_email, billed_to_mobile, billed_to_company, billed_to_gstin, billed_to_address, created_at
+                billed_to_name, billed_to_email, billed_to_mobile, billed_to_company, billed_to_gstin,
+                billed_to_address, billed_to_city, billed_to_state, billed_to_postal_code, billed_to_country, created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, ?, ?, 'CREATED', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, ?, ?, 'CREATED', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 po_id,
@@ -1574,6 +1662,10 @@ def save_payment_order(
                 (snap.get("company_name") or "").strip(),
                 (snap.get("gstin") or "").strip(),
                 (snap.get("billing_address") or "").strip(),
+                (snap.get("city") or "").strip(),
+                (snap.get("state") or "").strip(),
+                (snap.get("postal_code") or "").strip(),
+                (snap.get("country") or "").strip(),
                 now,
             ),
         )
@@ -1661,6 +1753,11 @@ def finalize_paid_order(
             "new_monthly_quota": int(order["new_monthly_quota"] or user["monthly_quota"] or 500),
         }
         raw_u_mob = "" if str(user["mobile"] or "").startswith("user:") else (user["mobile"] or "")
+        u_c_iso = (user["billing_country"] or "IN").strip().upper()
+        try:
+            u_c_name = get_country_address_rules(u_c_iso)["country_name"] if u_c_iso else ""
+        except ValueError:
+            u_c_name = u_c_iso
         snap = {
             "name": order["billed_to_name"] or user["name"] or "",
             "email": order["billed_to_email"] or user["email"] or "",
@@ -1668,6 +1765,10 @@ def finalize_paid_order(
             "company_name": order["billed_to_company"] or user["company_name"] or "",
             "gstin": order["billed_to_gstin"] or user["gstin"] or "",
             "billing_address": order["billed_to_address"] or user["billing_address"] or "",
+            "city": order["billed_to_city"] or user["billing_city"] or "",
+            "state": order["billed_to_state"] or user["billing_state"] or "",
+            "postal_code": order["billed_to_postal_code"] or user["billing_postal_code"] or "",
+            "country": order["billed_to_country"] or u_c_name,
         }
         applied = _apply_credit_and_invoice(
             conn,
@@ -1828,6 +1929,7 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
         return {
             "user": {
                 **user,
+                "billing_country": (user.get("billing_country") or "IN"),
                 "display_identity": display_identity or user.get("name") or "Developer",
                 "mobile_display": mobile_display,
                 "phone_country_iso": phone_parts["country_iso"],
