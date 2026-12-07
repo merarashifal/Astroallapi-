@@ -331,7 +331,7 @@
     }
     if (msg === 'logged_out') {
       b.className = 'mb-5 px-4 py-3 rounded-xl text-xs bg-indigo-500/15 border border-indigo-500/30 text-indigo-200';
-      b.textContent = '🔒 You have signed out. Your API key is deactivated until you sign back in.';
+      b.textContent = '🔒 You have signed out of the web console. Your API keys remain active for live apps.';
       b.classList.remove('hidden');
     } else if (msg === 'email_verified') {
       switchTab('email');

@@ -648,7 +648,7 @@ def logout_endpoint(request: Request, body: Optional[LogoutRequest] = None):
         elif body.api_key:
             logout_user_by_key(body.api_key)
     resp = JSONResponse(
-        content={"status": 200, "response": {"message": "Successfully logged out. Your API key has been deactivated."}}
+        content={"status": 200, "response": {"message": "Successfully logged out of the web console. Your API key remains active."}}
     )
     _clear_session_cookie(resp, request)
     return resp

@@ -93,8 +93,12 @@ def _ensure_column(conn: sqlite3.Connection, table: str, col_def: str) -> bool:
     col_name = col_def.split()[0]
     existing = {r["name"] for r in conn.execute(f"PRAGMA table_info({table})").fetchall()}
     if col_name not in existing:
-        conn.execute(f"ALTER TABLE {table} ADD COLUMN {col_def}")
-        return True
+        try:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {col_def}")
+            return True
+        except sqlite3.OperationalError as exc:
+            if "duplicate column" not in str(exc).lower():
+                raise
     return False
 
 
@@ -306,6 +310,8 @@ def init_db():
                 created_at TEXT NOT NULL
             )
         """)
+        # Keep API keys active 24/7 for all email-verified accounts (clears legacy logout deactivations)
+        conn.execute("UPDATE users SET is_active=1 WHERE is_active=0 AND email_verified=1")
         conn.commit()
 
 
@@ -712,21 +718,22 @@ def delete_session(token: str) -> None:
 
 
 def logout_user(user_id: str) -> bool:
+    """Revoke all browser sessions for a user while keeping their API key active."""
     with get_conn() as conn:
-        res = conn.execute("UPDATE users SET is_active=0 WHERE id=?", (user_id,))
-        conn.execute("DELETE FROM sessions WHERE user_id=?", (user_id,))
+        user = conn.execute("SELECT 1 FROM users WHERE id=?", (user_id,)).fetchone()
+        del_res = conn.execute("DELETE FROM sessions WHERE user_id=?", (user_id,))
         conn.commit()
-        return res.rowcount > 0
+        return bool(user or del_res.rowcount > 0)
 
 
 def logout_user_by_key(api_key: str) -> bool:
+    """Revoke browser sessions associated with an API key while keeping the key active."""
     with get_conn() as conn:
         user = conn.execute("SELECT id FROM users WHERE api_key=?", (api_key,)).fetchone()
-        res = conn.execute("UPDATE users SET is_active=0 WHERE api_key=?", (api_key,))
         if user:
             conn.execute("DELETE FROM sessions WHERE user_id=?", (user["id"],))
         conn.commit()
-        return res.rowcount > 0
+        return user is not None
 
 
 # ─── Lookups & Key Management ─────────────────────────────────────────────────

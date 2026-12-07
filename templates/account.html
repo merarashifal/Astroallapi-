@@ -484,7 +484,7 @@
   let selectedEndpoint = null;
 
   async function performLogout() {
-    if (!confirm('Are you sure you want to log out? Your secret API key will be deactivated until you log in again.')) {
+    if (!confirm('Log out of the web portal? Your secret API key will remain active for your live apps.')) {
       return;
     }
     try {

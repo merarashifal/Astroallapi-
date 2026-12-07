@@ -42,13 +42,13 @@ def verify_api_key(
             },
         )
 
-    # 3. Check if user is currently active (logged in)
+    # 3. Check if user account is active (verified)
     if not user.get("is_active"):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail={
                 "status": 401,
-                "error": "Your API key is currently inactive because you are logged out. Please log in at https://astroallapi.com/login to activate your key.",
+                "error": "Your API key is currently inactive. Please verify your email or check your account at https://astroallapi.com/login.",
             },
         )
 

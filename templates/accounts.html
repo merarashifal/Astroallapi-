@@ -65,8 +65,8 @@
       </div>
       <div class="card rounded-2xl p-5">
         <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Secret Key Status</div>
-        <div class="mt-2 text-lg font-bold text-emerald-400">● Active (Logged In)</div>
-        <div class="text-[11px] text-slate-500 mt-1">Deactivates on Logout</div>
+        <div class="mt-2 text-lg font-bold text-emerald-400">● Active (24/7 API Key)</div>
+        <div class="text-[11px] text-slate-500 mt-1">Stays active even after Logout</div>
       </div>
     </div>
 
@@ -87,7 +87,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h2 class="text-lg font-bold text-white">Your Secret API Key</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Pass as <code class="text-orange-300">?api_key=YOUR_KEY</code> or <code class="text-orange-300">x-api-key</code> header. Key stays active only while logged in.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Pass as <code class="text-orange-300">?api_key=YOUR_KEY</code> or <code class="text-orange-300">x-api-key</code> header. Stays active 24/7 for live websites and apps even when you sign out of the console.</p>
           </div>
           <button onclick="regenerateKey()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">
             ↻ Regenerate Key
@@ -579,7 +579,7 @@
   }
 
   async function performLogout() {
-    if (!confirm('Log out now? Your secret API key will be deactivated until you log back in.')) return;
+    if (!confirm('Log out of the web console? Your secret API key will remain active for your live apps and integrations.')) return;
     await fetch('/api/auth/logout', {method: 'POST'});
     localStorage.removeItem('astro_api_key');
     localStorage.removeItem('astro_user_id');
