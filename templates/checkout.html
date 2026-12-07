@@ -81,6 +81,16 @@
               <label class="block font-semibold text-slate-300 mb-1">Billing Email (for Invoice PDF) <span class="text-rose-400">*</span></label>
               <input id="bill-email" type="email" required placeholder="billing@company.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-orange-500 focus:outline-none">
             </div>
+            <div class="sm:col-span-2">
+              <label class="block font-semibold text-slate-300 mb-1">Billing Mobile Number <span class="text-rose-400">*</span></label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <select id="bill-country" onchange="onCountryChange()" class="sm:w-60 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-orange-500 focus:outline-none">
+                  <option value="IN">India (+91)</option>
+                </select>
+                <input id="bill-mobile" type="tel" required inputmode="tel" onblur="validatePhoneOnServer(false)" placeholder="9876543210" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono focus:border-orange-500 focus:outline-none">
+              </div>
+              <div id="bill-mobile-hint" class="text-[11px] text-slate-400 mt-1">Select your country code and enter a valid mobile number.</div>
+            </div>
             <div>
               <label class="block font-semibold text-slate-300 mb-1">Company / App Name</label>
               <input id="bill-company" type="text" placeholder="Your Company or App Pvt Ltd" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white focus:border-orange-500 focus:outline-none">
@@ -190,6 +200,8 @@
   let ACTIVE_COUPON = '';
   let CURRENT_QUOTE = null;
   let RETURN_TO = '';
+  let PHONE_COUNTRIES = [];
+  let PHONE_MAP = {};
 
   function showErr(msg) {
     const el = document.getElementById('co-err');
@@ -198,6 +210,70 @@
   }
   function clearErr() {
     document.getElementById('co-err').classList.add('hidden');
+  }
+
+  async function loadPhoneCountries() {
+    try {
+      const res = await fetch('/api/utils/phone-countries');
+      const d = await res.json();
+      PHONE_COUNTRIES = d.response || [];
+      PHONE_MAP = {};
+      const sel = document.getElementById('bill-country');
+      sel.innerHTML = '';
+      PHONE_COUNTRIES.forEach(c => {
+        PHONE_MAP[c.iso] = c;
+        const opt = document.createElement('option');
+        opt.value = c.iso;
+        opt.textContent = `${c.name} (${c.dial_code})`;
+        sel.appendChild(opt);
+      });
+    } catch (_) {}
+  }
+
+  function onCountryChange() {
+    const iso = document.getElementById('bill-country').value || 'IN';
+    const c = PHONE_MAP[iso];
+    const inp = document.getElementById('bill-mobile');
+    const hint = document.getElementById('bill-mobile-hint');
+    if (c) {
+      inp.placeholder = c.example || '9876543210';
+      const lenTxt = (c.min_len && c.max_len)
+        ? (c.min_len === c.max_len ? `${c.min_len} digits` : `${c.min_len}–${c.max_len} digits`)
+        : 'valid mobile length';
+      hint.className = 'text-[11px] text-slate-400 mt-1';
+      hint.textContent = `${c.name} (${c.dial_code}): requires ${lenTxt}${c.example ? ` (e.g., ${c.example})` : ''}.`;
+    }
+  }
+
+  async function validatePhoneOnServer(required = false) {
+    const iso = document.getElementById('bill-country').value || 'IN';
+    const mobile = (document.getElementById('bill-mobile').value || '').trim();
+    const hint = document.getElementById('bill-mobile-hint');
+    if (!mobile) {
+      if (required) throw new Error('Please enter a valid Billing Mobile Number with country code.');
+      onCountryChange();
+      return null;
+    }
+    const res = await fetch('/api/utils/validate-phone', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ country_iso: iso, mobile }),
+    });
+    const d = await res.json();
+    if (!res.ok) {
+      const msg = d.detail?.error || 'Invalid mobile number for the selected country.';
+      hint.className = 'text-[11px] text-rose-400 font-semibold mt-1';
+      hint.textContent = msg;
+      if (required) throw new Error(msg);
+      return null;
+    }
+    const r = d.response;
+    if (r.country_iso && PHONE_MAP[r.country_iso]) {
+      document.getElementById('bill-country').value = r.country_iso;
+    }
+    hint.className = 'text-[11px] text-emerald-400 font-semibold mt-1';
+    hint.textContent = `✓ Verified ${r.country_name} mobile: ${r.international}`;
+    return r;
   }
 
   function currentPayload(includeCoupon = true) {
@@ -315,13 +391,16 @@
   function readBillingDetails() {
     const name = document.getElementById('bill-name').value.trim();
     const email = document.getElementById('bill-email').value.trim();
+    const country_iso = document.getElementById('bill-country').value || 'IN';
+    const mobile = document.getElementById('bill-mobile').value.trim();
     const company_name = document.getElementById('bill-company').value.trim();
     const gstin = document.getElementById('bill-gstin').value.trim().toUpperCase();
     const billing_address = document.getElementById('bill-addr').value.trim();
     if (!name) throw new Error('Please enter your Full Name for the invoice.');
     if (!email || !email.includes('@')) throw new Error('Please enter a valid Billing Email to receive the PDF invoice.');
+    if (!mobile) throw new Error('Please enter a valid Billing Mobile Number with country code.');
     if (!billing_address) throw new Error('Please enter your Billing Address.');
-    return { name, email, company_name, gstin, billing_address };
+    return { name, email, country_iso, mobile, company_name, gstin, billing_address };
   }
 
   function showSuccessCard(resp) {
@@ -345,6 +424,11 @@
     let billing_details;
     try {
       billing_details = readBillingDetails();
+      const verifiedPhone = await validatePhoneOnServer(true);
+      if (verifiedPhone) {
+        billing_details.country_iso = verifiedPhone.country_iso;
+        billing_details.mobile = verifiedPhone.e164;
+      }
     } catch (e) {
       showErr(e.message);
       return;
@@ -445,6 +529,7 @@
   }
 
   async function initCheckout() {
+    await loadPhoneCountries();
     const res = await fetch('/api/accounts/summary');
     if (res.status === 401) {
       window.location.href = '/login?next=' + encodeURIComponent(window.location.pathname + window.location.search);
@@ -457,6 +542,12 @@
     // Prefill billing details
     document.getElementById('bill-name').value = u.name || '';
     document.getElementById('bill-email').value = u.email || '';
+    document.getElementById('bill-country').value = u.phone_country_iso || 'IN';
+    document.getElementById('bill-mobile').value = u.phone_national || u.mobile_display || '';
+    onCountryChange();
+    if (document.getElementById('bill-mobile').value.trim()) {
+      validatePhoneOnServer(false).catch(() => {});
+    }
     document.getElementById('bill-company').value = u.company_name || '';
     document.getElementById('bill-gstin').value = u.gstin || '';
     document.getElementById('bill-addr').value = u.billing_address || '';

@@ -42,6 +42,7 @@ from core.auth_db import (
     save_contact_message,
 )
 from core.admin_db import is_admin_user
+from core.phone_validator import list_phone_countries, validate_mobile_number
 from core.email_service import (
     validate_and_standardize_email,
     send_verification_email,
@@ -158,9 +159,17 @@ class LogoutRequest(BaseModel):
 class BillingDetailsInput(BaseModel):
     name: str = ""
     email: str = ""
+    country_iso: str = "IN"
+    mobile: str = ""
     company_name: str = ""
     gstin: str = ""
     billing_address: str = ""
+
+
+class PhoneValidateRequest(BaseModel):
+    country_iso: str = "IN"
+    dial_code: str = ""
+    mobile: str = ""
 
 
 class RechargeRequest(BaseModel):
@@ -205,6 +214,8 @@ class VerifyPaymentRequest(BaseModel):
 class ProfileUpdateRequest(BaseModel):
     name: str = ""
     email: str = ""
+    country_iso: str = "IN"
+    mobile: str = ""
     company_name: str = ""
     gstin: str = ""
     billing_address: str = ""
@@ -758,22 +769,30 @@ def _send_receipt_email_safe(invoice: dict, user: dict, base_url: str) -> bool:
 
 
 def _sync_billing_snapshot(user: dict, billing: Optional[BillingDetailsInput]) -> Dict[str, str]:
+    raw_user_mobile = "" if str(user.get("mobile") or "").startswith("user:") else (user.get("mobile") or "")
     if billing is None:
         return {
             "name": user.get("name") or "",
             "email": user.get("email") or "",
+            "mobile": raw_user_mobile,
             "company_name": user.get("company_name") or "",
             "gstin": user.get("gstin") or "",
             "billing_address": user.get("billing_address") or "",
         }
+    mobile_raw = (billing.mobile or "").strip()
+    if not mobile_raw:
+        raise ValueError("Please enter a valid mobile number with country code for billing.")
+    validated = validate_mobile_number(mobile_raw, country_iso=(billing.country_iso or "IN"))
     snap = {
         "name": (billing.name or user.get("name") or "").strip(),
         "email": (billing.email or user.get("email") or "").strip(),
+        "mobile": validated["e164"],
         "company_name": (billing.company_name or "").strip(),
         "gstin": (billing.gstin or "").strip().upper(),
         "billing_address": (billing.billing_address or "").strip(),
     }
     if any(snap.values()):
+        has_login_email = bool((user.get("email") or "").strip())
         update_user_profile(
             user["id"],
             name=snap["name"],
@@ -781,8 +800,25 @@ def _sync_billing_snapshot(user: dict, billing: Optional[BillingDetailsInput]) -
             company_name=snap["company_name"],
             gstin=snap["gstin"],
             billing_address=snap["billing_address"],
+            mobile=snap["mobile"],
+            country_iso=validated["country_iso"],
+            update_login_email=not has_login_email,
         )
     return snap
+
+
+@router.get("/api/utils/phone-countries")
+def list_phone_countries_endpoint():
+    return {"status": 200, "response": list_phone_countries()}
+
+
+@router.post("/api/utils/validate-phone")
+def validate_phone_endpoint(body: PhoneValidateRequest):
+    try:
+        res = validate_mobile_number(body.mobile, country_iso=body.country_iso, dial_code=body.dial_code)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+    return {"status": 200, "response": res}
 
 
 @router.post("/api/cart/intent")
@@ -826,8 +862,8 @@ def account_recharge_endpoint(body: RechargeRequest, request: Request):
                 "error": "Direct sandbox recharge is disabled in live mode. Please complete payment via Razorpay checkout.",
             },
         )
-    snap = _sync_billing_snapshot(user, body.billing_details)
     try:
+        snap = _sync_billing_snapshot(user, body.billing_details)
         result = recharge_account(
             user["id"],
             pack_id=body.pack_id,
@@ -850,8 +886,8 @@ def create_payment_order_endpoint(body: CreateOrderRequest, request: Request):
             status_code=503,
             detail={"status": 503, "error": "Razorpay keys are not configured on the server yet."},
         )
-    snap = _sync_billing_snapshot(user, body.billing_details)
     try:
+        snap = _sync_billing_snapshot(user, body.billing_details)
         quote = prepare_payment_quote(
             user["id"],
             pack_id=body.pack_id,
@@ -874,6 +910,7 @@ def create_payment_order_endpoint(body: CreateOrderRequest, request: Request):
             notes={
                 "user_id": user["id"],
                 "email": snap.get("email") or user.get("email") or "",
+                "contact": snap.get("mobile") or "",
                 "item_title": quote["item_title"],
                 "pack_id": quote["pack_id"],
                 "plan_id": quote["plan_id"],
@@ -914,6 +951,7 @@ def create_payment_order_endpoint(body: CreateOrderRequest, request: Request):
             "prefill": {
                 "name": snap.get("company_name") or snap.get("name") or "",
                 "email": snap.get("email") or user.get("email") or "",
+                "contact": snap.get("mobile") or "",
             },
         },
     }
@@ -1017,6 +1055,8 @@ def account_profile_endpoint(body: ProfileUpdateRequest, request: Request):
             body.company_name,
             body.gstin,
             body.billing_address,
+            mobile=body.mobile,
+            country_iso=body.country_iso,
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})

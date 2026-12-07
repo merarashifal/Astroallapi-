@@ -279,6 +279,16 @@
               <input type="email" id="prof-email" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white">
             </div>
           </div>
+          <div>
+            <label class="block font-semibold text-slate-400 uppercase mb-1">Mobile Number (with Country Code)</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <select id="prof-country" onchange="updateProfPhoneHint()" class="sm:w-60 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white">
+                <option value="IN">India (+91)</option>
+              </select>
+              <input type="tel" id="prof-mobile" inputmode="tel" placeholder="9876543210" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white font-mono">
+            </div>
+            <div id="prof-mobile-hint" class="text-[11px] text-slate-400 mt-1">Global mobile validation enabled for all countries (length, prefix &amp; mobile type).</div>
+          </div>
           <div class="grid sm:grid-cols-2 gap-4">
             <div>
               <label class="block font-semibold text-slate-400 uppercase mb-1">Company / App Name</label>
@@ -306,6 +316,42 @@
   let keyShown = false;
   let CATALOG = [];
   let SELECTED_EP = null;
+  let PROF_COUNTRIES = [];
+  let PROF_PHONE_MAP = {};
+
+  async function loadProfPhoneCountries() {
+    if (PROF_COUNTRIES.length) return;
+    try {
+      const res = await fetch('/api/utils/phone-countries');
+      const d = await res.json();
+      PROF_COUNTRIES = d.response || [];
+      PROF_PHONE_MAP = {};
+      const sel = document.getElementById('prof-country');
+      sel.innerHTML = '';
+      PROF_COUNTRIES.forEach(c => {
+        PROF_PHONE_MAP[c.iso] = c;
+        const opt = document.createElement('option');
+        opt.value = c.iso;
+        opt.textContent = `${c.name} (${c.dial_code})`;
+        sel.appendChild(opt);
+      });
+    } catch (_) {}
+  }
+
+  function updateProfPhoneHint() {
+    const iso = document.getElementById('prof-country').value || 'IN';
+    const c = PROF_PHONE_MAP[iso];
+    const inp = document.getElementById('prof-mobile');
+    const hint = document.getElementById('prof-mobile-hint');
+    if (c && inp && hint) {
+      inp.placeholder = c.example || '9876543210';
+      const lenTxt = (c.min_len && c.max_len)
+        ? (c.min_len === c.max_len ? `${c.min_len} digits` : `${c.min_len}–${c.max_len} digits`)
+        : 'valid mobile length';
+      hint.className = 'text-[11px] text-slate-400 mt-1';
+      hint.textContent = `${c.name} (${c.dial_code}) expects ${lenTxt}${c.example ? ` (e.g., ${c.example})` : ''}.`;
+    }
+  }
 
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -324,6 +370,7 @@
   }
 
   async function loadSummary() {
+    await loadProfPhoneCountries();
     const res = await fetch('/api/accounts/summary');
     if (res.status === 401) {
       window.location.href = '/login';
@@ -353,6 +400,9 @@
     // Profile fields
     document.getElementById('prof-name').value = u.name || '';
     document.getElementById('prof-email').value = u.email || '';
+    document.getElementById('prof-country').value = u.phone_country_iso || 'IN';
+    document.getElementById('prof-mobile').value = u.phone_national || u.mobile_display || '';
+    updateProfPhoneHint();
     document.getElementById('prof-company').value = u.company_name || '';
     document.getElementById('prof-gstin').value = u.gstin || '';
     document.getElementById('prof-addr').value = u.billing_address || '';
@@ -557,14 +607,29 @@
       body: JSON.stringify({
         name: document.getElementById('prof-name').value,
         email: document.getElementById('prof-email').value,
+        country_iso: document.getElementById('prof-country').value,
+        mobile: document.getElementById('prof-mobile').value,
         company_name: document.getElementById('prof-company').value,
         gstin: document.getElementById('prof-gstin').value,
         billing_address: document.getElementById('prof-addr').value,
       })
     });
+    const d = await res.json().catch(() => ({}));
+    const hint = document.getElementById('prof-mobile-hint');
     if (res.ok) {
+      if (hint) {
+        hint.className = 'text-[11px] text-emerald-400 font-semibold mt-1';
+        hint.textContent = '✓ Billing profile & mobile saved.';
+      }
       showToast('Billing profile updated!');
       await loadSummary();
+    } else {
+      const msg = d.detail?.error || 'Could not save billing profile.';
+      if (hint) {
+        hint.className = 'text-[11px] text-rose-400 font-semibold mt-1';
+        hint.textContent = msg;
+      }
+      showToast(msg);
     }
   }
 

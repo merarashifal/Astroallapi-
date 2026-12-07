@@ -464,6 +464,7 @@ def admin_export_invoices_csv_endpoint(admin: Dict[str, Any] = Depends(require_a
         "account_email",
         "billed_to_name",
         "billed_to_email",
+        "billed_to_mobile",
         "billed_to_company",
         "billed_to_gstin",
         "billed_to_address",

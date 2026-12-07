@@ -62,7 +62,8 @@
         {% if b_person and b_person != (invoice.billed_to_company or user.company_name) %}<div class="text-slate-700 mt-0.5">Attn: {{ b_person }}</div>{% endif %}
         {% set b_email = invoice.billed_to_email or user.email %}
         {% if b_email %}<div class="text-slate-600 mt-0.5">{{ b_email }}</div>{% endif %}
-        {% if user.mobile and not user.mobile.startswith('user:') %}<div class="text-slate-600">{{ user.mobile }}</div>{% endif %}
+        {% set b_mob = invoice.billed_to_mobile or ('' if (user.mobile or '').startswith('user:') else user.mobile) %}
+        {% if b_mob %}<div class="text-slate-600 font-mono">{{ b_mob }}</div>{% endif %}
         {% set b_gstin = invoice.billed_to_gstin or user.gstin %}
         {% if b_gstin %}<div class="text-slate-700 font-mono mt-1">GSTIN: {{ b_gstin }}</div>{% endif %}
         {% set b_addr = invoice.billed_to_address or user.billing_address %}

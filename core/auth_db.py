@@ -14,6 +14,7 @@ from datetime import datetime, timedelta
 from typing import Optional, Dict, List, Any, Tuple
 
 from core.email_service import canonicalize_email, validate_and_standardize_email
+from core.phone_validator import split_e164, validate_mobile_number
 
 DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "users.db")
 
@@ -273,6 +274,7 @@ def init_db():
             "external_bill_no TEXT DEFAULT ''",
             "billed_to_name TEXT DEFAULT ''",
             "billed_to_email TEXT DEFAULT ''",
+            "billed_to_mobile TEXT DEFAULT ''",
             "billed_to_company TEXT DEFAULT ''",
             "billed_to_gstin TEXT DEFAULT ''",
             "billed_to_address TEXT DEFAULT ''",
@@ -308,6 +310,7 @@ def init_db():
                 recovery_count INTEGER DEFAULT 0,
                 billed_to_name TEXT DEFAULT '',
                 billed_to_email TEXT DEFAULT '',
+                billed_to_mobile TEXT DEFAULT '',
                 billed_to_company TEXT DEFAULT '',
                 billed_to_gstin TEXT DEFAULT '',
                 billed_to_address TEXT DEFAULT '',
@@ -323,6 +326,7 @@ def init_db():
             "recovery_count INTEGER DEFAULT 0",
             "billed_to_name TEXT DEFAULT ''",
             "billed_to_email TEXT DEFAULT ''",
+            "billed_to_mobile TEXT DEFAULT ''",
             "billed_to_company TEXT DEFAULT ''",
             "billed_to_gstin TEXT DEFAULT ''",
             "billed_to_address TEXT DEFAULT ''",
@@ -935,37 +939,63 @@ def regenerate_api_key(user_id: str) -> Optional[str]:
         return new_key if res.rowcount > 0 else None
 
 
-def update_user_profile(user_id: str, name: str, email: str, company_name: str, gstin: str, billing_address: str) -> Optional[Dict]:
+def update_user_profile(
+    user_id: str,
+    name: str,
+    email: str,
+    company_name: str,
+    gstin: str,
+    billing_address: str,
+    mobile: str = "",
+    country_iso: str = "IN",
+    update_login_email: bool = True,
+) -> Optional[Dict]:
     email_raw = (email or "").strip()
     email_clean = ""
     canonical = ""
-    if email_raw:
+    if email_raw and update_login_email:
         email_clean, canonical = validate_and_standardize_email(email_raw)
+
+    mobile_raw = (mobile or "").strip()
+    mobile_e164: Optional[str] = None
+    if mobile_raw:
+        mobile_e164 = validate_mobile_number(mobile_raw, country_iso=(country_iso or "IN"))["e164"]
 
     with get_conn() as conn:
         current = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
         if not current:
             return None
-        if email_clean:
-            clash = conn.execute(
-                "SELECT id FROM users WHERE id != ? AND (lower(email)=? OR (canonical_email != '' AND canonical_email=?))",
-                (user_id, email_clean, canonical),
-            ).fetchone()
-            if clash:
-                raise ValueError("This email address is already linked to another account.")
-        email_changed = email_clean and (email_clean != (current["email"] or "").lower().strip())
-        new_verified = 0 if email_changed else int(current["email_verified"] or 0)
+        if update_login_email:
+            if email_clean:
+                clash = conn.execute(
+                    "SELECT id FROM users WHERE id != ? AND (lower(email)=? OR (canonical_email != '' AND canonical_email=?))",
+                    (user_id, email_clean, canonical),
+                ).fetchone()
+                if clash:
+                    raise ValueError("This email address is already linked to another account.")
+            email_changed = email_clean and (email_clean != (current["email"] or "").lower().strip())
+            new_verified = 0 if email_changed else int(current["email_verified"] or 0)
+            final_email = email_clean
+            final_canon = canonical
+        else:
+            final_email = current["email"] or ""
+            final_canon = current["canonical_email"] or ""
+            new_verified = int(current["email_verified"] or 0)
+
+        final_mobile = mobile_e164 if mobile_e164 is not None else (current["mobile"] or "")
+
         conn.execute(
             """
             UPDATE users
-            SET name=?, email=?, canonical_email=?, email_verified=?, company_name=?, gstin=?, billing_address=?
+            SET name=?, email=?, canonical_email=?, email_verified=?, mobile=?, company_name=?, gstin=?, billing_address=?
             WHERE id=?
             """,
             (
                 name.strip(),
-                email_clean,
-                canonical,
+                final_email,
+                final_canon,
                 new_verified,
+                final_mobile,
                 company_name.strip(),
                 gstin.strip().upper(),
                 billing_address.strip(),
@@ -1377,6 +1407,8 @@ def _apply_credit_and_invoice(
     snap = billing_snapshot or {}
     b_name = (snap.get("name") or user["name"] or "").strip()
     b_email = (snap.get("email") or user["email"] or "").strip()
+    raw_u_mob = "" if str(user["mobile"] or "").startswith("user:") else (user["mobile"] or "")
+    b_mobile = (snap.get("mobile") or raw_u_mob or "").strip()
     b_company = (snap.get("company_name") or user["company_name"] or "").strip()
     b_gstin = (snap.get("gstin") or user["gstin"] or "").strip()
     b_addr = (snap.get("billing_address") or user["billing_address"] or "").strip()
@@ -1395,9 +1427,9 @@ def _apply_credit_and_invoice(
             id, invoice_number, user_id, item_title, subtotal, tax_rate, tax_amount,
             total_amount, currency, credits_added, payment_method, payment_status,
             gateway, gateway_order_id, gateway_payment_id, coupon_code, discount_amount, original_subtotal,
-            billed_to_name, billed_to_email, billed_to_company, billed_to_gstin, billed_to_address, created_at
+            billed_to_name, billed_to_email, billed_to_mobile, billed_to_company, billed_to_gstin, billed_to_address, created_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, 'PAID', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, 'PAID', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             inv_id,
@@ -1418,6 +1450,7 @@ def _apply_credit_and_invoice(
             float(quote.get("original_subtotal") or quote["subtotal"]),
             b_name,
             b_email,
+            b_mobile,
             b_company,
             b_gstin,
             b_addr,
@@ -1510,9 +1543,9 @@ def save_payment_order(
                 item_title, category, subtotal, tax_rate, tax_amount, total_amount,
                 currency, credits_to_grant, new_plan_id, new_plan_expires_at,
                 new_monthly_quota, status, return_to, coupon_code, discount_amount, original_subtotal,
-                billed_to_name, billed_to_email, billed_to_company, billed_to_gstin, billed_to_address, created_at
+                billed_to_name, billed_to_email, billed_to_mobile, billed_to_company, billed_to_gstin, billed_to_address, created_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, ?, ?, 'CREATED', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'INR', ?, ?, ?, ?, 'CREATED', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 po_id,
@@ -1537,6 +1570,7 @@ def save_payment_order(
                 float(quote.get("original_subtotal") or quote["subtotal"]),
                 (snap.get("name") or "").strip(),
                 (snap.get("email") or "").strip(),
+                (snap.get("mobile") or "").strip(),
                 (snap.get("company_name") or "").strip(),
                 (snap.get("gstin") or "").strip(),
                 (snap.get("billing_address") or "").strip(),
@@ -1626,9 +1660,11 @@ def finalize_paid_order(
             "new_plan_expires_at": order["new_plan_expires_at"] or user["plan_expires_at"] or "",
             "new_monthly_quota": int(order["new_monthly_quota"] or user["monthly_quota"] or 500),
         }
+        raw_u_mob = "" if str(user["mobile"] or "").startswith("user:") else (user["mobile"] or "")
         snap = {
             "name": order["billed_to_name"] or user["name"] or "",
             "email": order["billed_to_email"] or user["email"] or "",
+            "mobile": order["billed_to_mobile"] or raw_u_mob or "",
             "company_name": order["billed_to_company"] or user["company_name"] or "",
             "gstin": order["billed_to_gstin"] or user["gstin"] or "",
             "billing_address": order["billed_to_address"] or user["billing_address"] or "",
@@ -1785,13 +1821,17 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
             if user_plan_row
             else PLANS_CATALOG.get(user.get("plan_id") or "free", PLANS_CATALOG["free"])
         )
-        display_identity = user["email"] or ("" if str(user.get("mobile", "")).startswith("user:") else user.get("mobile", ""))
+        mobile_display = "" if str(user.get("mobile", "")).startswith("user:") else user.get("mobile", "")
+        phone_parts = split_e164(mobile_display)
+        display_identity = user["email"] or mobile_display
 
         return {
             "user": {
                 **user,
                 "display_identity": display_identity or user.get("name") or "Developer",
-                "mobile_display": "" if str(user.get("mobile", "")).startswith("user:") else user.get("mobile", ""),
+                "mobile_display": mobile_display,
+                "phone_country_iso": phone_parts["country_iso"],
+                "phone_national": phone_parts["national"],
             },
             "plan": plan_info,
             "stats": {

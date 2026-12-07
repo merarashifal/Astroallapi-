@@ -260,15 +260,16 @@ def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) ->
     b_email = invoice.get("billed_to_email") or user.get("email") or ""
     b_gstin = invoice.get("billed_to_gstin") or user.get("gstin") or ""
     b_addr = invoice.get("billed_to_address") or user.get("billing_address") or ""
+    raw_mob = str(user.get("mobile") or "")
+    b_mob = (invoice.get("billed_to_mobile") or ("" if raw_mob.startswith("user:") else raw_mob)).strip()
 
     cust_lines = [f"<b>{b_name}</b>"]
     if b_person and b_person != b_name:
         cust_lines.append(f"Attn: {b_person}")
     if b_email:
         cust_lines.append(b_email)
-    mob = str(user.get("mobile") or "")
-    if mob and not mob.startswith("user:"):
-        cust_lines.append(mob)
+    if b_mob:
+        cust_lines.append(f"Mobile: {b_mob}")
     if b_gstin:
         cust_lines.append(f"Customer GSTIN: {b_gstin}")
     if b_addr:
