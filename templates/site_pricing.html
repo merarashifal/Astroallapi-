@@ -23,7 +23,15 @@
           <span class="text-3xl font-extrabold text-white">₹{{ "{:,}".format(plan.price_inr) }}</span>
           <span class="text-xs text-slate-400">/ month</span>
         </div>
-        <div class="mt-2 text-xs font-semibold text-emerald-400">{{ "{:,}".format(plan.credits) }} Credits · {{ plan.rate_limit }}</div>
+        <div class="mt-2 text-xs font-semibold text-emerald-400">
+          {% if plan.product_scope == 'combined' %}
+            {{ "{:,}".format(plan.credits) }} API + {{ "{:,}".format(plan.chat_credits) }} Chat Credits
+          {% elif plan.product_scope == 'chat' %}
+            {{ "{:,}".format(plan.chat_credits) }} Chat &amp; Voice Credits
+          {% else %}
+            {{ "{:,}".format(plan.credits) }} API Credits · {{ plan.rate_limit }}
+          {% endif %}
+        </div>
         <ul class="mt-5 space-y-2.5 text-xs text-slate-300 flex-1">
           {% for feat in plan.features %}
             <li class="flex items-start gap-2"><span class="text-orange-400">✓</span><span>{{ feat }}</span></li>
@@ -55,7 +63,16 @@
               <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">{{ pack.bonus }}</span>
             </div>
             <div class="mt-4 text-3xl font-extrabold text-white">₹{{ "{:,}".format(pack.amount_inr) }}</div>
-            <div class="mt-1 text-sm font-semibold text-orange-400">+{{ "{:,}".format(pack.credits) }} API Credits</div>
+            <div class="mt-1 text-sm font-semibold text-orange-400">
+              {% if pack.product_scope == 'combined' %}
+                +{{ "{:,}".format(pack.credits) }} API + {{ "{:,}".format(pack.chat_credits) }} Chat Credits
+              {% elif pack.product_scope == 'chat' %}
+                +{{ "{:,}".format(pack.chat_credits) }} Chat &amp; Voice Credits
+              {% else %}
+                +{{ "{:,}".format(pack.credits) }} API Credits
+              {% endif %}
+            </div>
+            <div class="mt-1 text-[11px] text-slate-400">{{ pack.scope_label or 'API Data' }} · Unified Key Included</div>
           </div>
           <a href="/checkout?pack_id={{ pack.id }}" class="mt-6 w-full text-center py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white transition">
             Buy Pack →

@@ -1034,6 +1034,8 @@ def create_payment_order_endpoint(body: CreateOrderRequest, request: Request):
                 "tax_amount": quote["tax_amount"],
                 "total_amount": quote["total_amount"],
                 "credits": int(quote["credits_to_grant"]),
+                "chat_credits": int(quote.get("chat_credits_to_grant") or 0),
+                "product_scope": quote.get("product_scope") or "api",
             },
             "prefill": {
                 "name": snap.get("company_name") or snap.get("name") or "",
@@ -1081,6 +1083,8 @@ def verify_payment_endpoint(body: VerifyPaymentRequest, request: Request):
         "response": {
             "invoice": result["invoice"],
             "credit_balance": result["credit_balance"],
+            "chat_credit_balance": result.get("chat_credit_balance", 0),
+            "chat_credits_added": result.get("chat_credits_added", 0),
             "plan_id": result["plan_id"],
             "plan_expires_at": result["plan_expires_at"],
             "return_to": result.get("return_to") or "",

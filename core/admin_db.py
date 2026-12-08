@@ -303,9 +303,11 @@ def admin_upsert_catalog_item(
     *,
     item_id: Optional[str],
     kind: str,
+    product_scope: str = "api",
     name: str,
     price_inr: float,
     credits: int,
+    chat_credits: int = 0,
     monthly_quota: int = 0,
     validity_days: int = 30,
     rate_limit: str = "",
@@ -318,6 +320,9 @@ def admin_upsert_catalog_item(
     clean_kind = (kind or "pack").strip().lower()
     if clean_kind not in ("plan", "pack"):
         raise ValueError("Item kind must be 'plan' or 'pack'.")
+    clean_scope = (product_scope or "api").strip().lower()
+    if clean_scope not in ("api", "chat", "combined"):
+        raise ValueError("product_scope must be 'api', 'chat', or 'combined'.")
     clean_name = (name or "").strip()
     if not clean_name:
         raise ValueError("Item name is required.")
@@ -331,15 +336,17 @@ def admin_upsert_catalog_item(
         conn.execute(
             """
             INSERT INTO billing_catalog (
-                id, kind, name, price_inr, credits, monthly_quota, validity_days,
+                id, kind, product_scope, name, price_inr, credits, chat_credits, monthly_quota, validity_days,
                 rate_limit, badge, features_json, popular, active, sort_order, updated_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 kind=excluded.kind,
+                product_scope=excluded.product_scope,
                 name=excluded.name,
                 price_inr=excluded.price_inr,
                 credits=excluded.credits,
+                chat_credits=excluded.chat_credits,
                 monthly_quota=excluded.monthly_quota,
                 validity_days=excluded.validity_days,
                 rate_limit=excluded.rate_limit,
@@ -353,9 +360,11 @@ def admin_upsert_catalog_item(
             (
                 cid,
                 clean_kind,
+                clean_scope,
                 clean_name,
                 max(0.0, float(price_inr)),
                 max(0, int(credits)),
+                max(0, int(chat_credits or 0)),
                 max(0, int(monthly_quota)),
                 max(0, int(validity_days)),
                 (rate_limit or "").strip(),

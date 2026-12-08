@@ -75,9 +75,11 @@ class AdminUserUpdateRequest(BaseModel):
 class AdminCatalogUpsertRequest(BaseModel):
     id: Optional[str] = None
     kind: str = "pack"
+    product_scope: str = "api"
     name: str
     price_inr: float = Field(..., ge=0)
-    credits: int = Field(..., ge=0)
+    credits: int = Field(0, ge=0)
+    chat_credits: int = Field(0, ge=0)
     monthly_quota: int = Field(0, ge=0)
     validity_days: int = Field(30, ge=0)
     rate_limit: str = ""
@@ -210,9 +212,11 @@ def admin_catalog_upsert_endpoint(
         item = admin_upsert_catalog_item(
             item_id=body.id,
             kind=body.kind,
+            product_scope=body.product_scope,
             name=body.name,
             price_inr=body.price_inr,
             credits=body.credits,
+            chat_credits=body.chat_credits,
             monthly_quota=body.monthly_quota,
             validity_days=body.validity_days,
             rate_limit=body.rate_limit,

@@ -178,6 +178,14 @@
             </select>
           </div>
           <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Product Scope</label>
+            <select id="cat-scope" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+              <option value="api">API Data Only</option>
+              <option value="chat">Chat &amp; Voice Only</option>
+              <option value="combined">Combined (API + Chat Bundle)</option>
+            </select>
+          </div>
+          <div>
             <label class="block text-[10px] text-slate-400 uppercase mb-1">Display Name</label>
             <input id="cat-name" placeholder="Festival Pack" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
           </div>
@@ -186,8 +194,12 @@
             <input id="cat-price" type="number" min="0" step="1" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Credits Granted</label>
-            <input id="cat-credits" type="number" min="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">API Credits Granted</label>
+            <input id="cat-credits" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          </div>
+          <div>
+            <label class="block text-[10px] text-slate-400 uppercase mb-1">Chat &amp; Voice Credits</label>
+            <input id="cat-chat-credits" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
           </div>
           <div>
             <label class="block text-[10px] text-slate-400 uppercase mb-1">Monthly Quota (Plans)</label>
@@ -227,7 +239,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
             <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
-              <tr><th class="py-3 px-4">ID</th><th class="py-3 px-4">Type</th><th class="py-3 px-4">Name</th><th class="py-3 px-4">Price</th><th class="py-3 px-4">Credits</th><th class="py-3 px-4">Validity</th><th class="py-3 px-4">Status</th><th class="py-3 px-4">Action</th></tr>
+              <tr><th class="py-3 px-4">ID</th><th class="py-3 px-4">Scope / Type</th><th class="py-3 px-4">Name</th><th class="py-3 px-4">Price</th><th class="py-3 px-4">API + Chat Credits</th><th class="py-3 px-4">Validity</th><th class="py-3 px-4">Status</th><th class="py-3 px-4">Action</th></tr>
             </thead>
             <tbody id="cat-tbody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
           </table>
@@ -708,10 +720,10 @@
       document.getElementById('cat-tbody').innerHTML = CATALOG_ITEMS.map(item => `
         <tr>
           <td class="py-2.5 px-4 font-mono text-amber-300">${item.id}</td>
-          <td class="py-2.5 px-4 uppercase text-[10px] font-bold">${item.kind}</td>
+          <td class="py-2.5 px-4 uppercase text-[10px] font-bold"><span class="px-2 py-0.5 rounded bg-slate-800 text-violet-300">${item.product_scope || 'api'}</span> · ${item.kind}</td>
           <td class="py-2.5 px-4 font-semibold text-white">${item.name} ${item.badge ? `<span class="text-[10px] text-emerald-300">[${item.badge}]</span>` : ''}</td>
           <td class="py-2.5 px-4 font-mono">₹${item.price_inr}</td>
-          <td class="py-2.5 px-4 font-bold text-emerald-400">${Number(item.credits).toLocaleString()}</td>
+          <td class="py-2.5 px-4 font-bold text-emerald-400">${Number(item.credits||0).toLocaleString()} API ${item.chat_credits ? `+ ${Number(item.chat_credits).toLocaleString()} Chat` : ''}</td>
           <td class="py-2.5 px-4 text-slate-400">${item.validity_days ? item.validity_days + 'd' : 'No expiry'}</td>
           <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] ${item.active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${item.active ? 'Active' : 'Hidden'}</span></td>
           <td class="py-2.5 px-4 space-x-2">
@@ -726,9 +738,11 @@
   function editCatalogItem(it) {
     document.getElementById('cat-id').value = it.id || '';
     document.getElementById('cat-kind').value = it.kind || 'pack';
+    document.getElementById('cat-scope').value = it.product_scope || 'api';
     document.getElementById('cat-name').value = it.name || '';
     document.getElementById('cat-price').value = it.price_inr ?? 0;
     document.getElementById('cat-credits').value = it.credits ?? 0;
+    document.getElementById('cat-chat-credits').value = it.chat_credits ?? 0;
     document.getElementById('cat-quota').value = it.monthly_quota ?? 0;
     document.getElementById('cat-days').value = it.validity_days ?? 30;
     document.getElementById('cat-badge').value = it.badge || '';
@@ -740,7 +754,8 @@
   }
 
   function resetCatalogForm() {
-    ['cat-id','cat-name','cat-price','cat-credits','cat-badge','cat-rate','cat-features'].forEach(i => document.getElementById(i).value = '');
+    ['cat-id','cat-name','cat-price','cat-credits','cat-chat-credits','cat-badge','cat-rate','cat-features'].forEach(i => document.getElementById(i).value = '');
+    document.getElementById('cat-scope').value = 'api';
     document.getElementById('cat-quota').value = '0';
     document.getElementById('cat-days').value = '30';
     document.getElementById('cat-sort').value = '50';
@@ -756,9 +771,11 @@
         body: JSON.stringify({
           id: document.getElementById('cat-id').value.trim() || null,
           kind: document.getElementById('cat-kind').value,
+          product_scope: document.getElementById('cat-scope').value,
           name: document.getElementById('cat-name').value.trim(),
           price_inr: parseFloat(document.getElementById('cat-price').value || '0'),
           credits: parseInt(document.getElementById('cat-credits').value || '0', 10),
+          chat_credits: parseInt(document.getElementById('cat-chat-credits').value || '0', 10),
           monthly_quota: parseInt(document.getElementById('cat-quota').value || '0', 10),
           validity_days: parseInt(document.getElementById('cat-days').value || '0', 10),
           rate_limit: document.getElementById('cat-rate').value.trim(),

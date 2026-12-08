@@ -456,7 +456,10 @@
     const q = d.response;
     CURRENT_QUOTE = q;
     document.getElementById('sum-title').textContent = (q.item_title || '').split('[')[0].trim();
-    document.getElementById('sum-credits').textContent = '+' + Number(q.credits_to_grant || 0).toLocaleString() + ' cr';
+    const crParts = [];
+    if (Number(q.credits_to_grant || 0) > 0) crParts.push('+' + Number(q.credits_to_grant).toLocaleString() + ' API cr');
+    if (Number(q.chat_credits_to_grant || 0) > 0) crParts.push('+' + Number(q.chat_credits_to_grant).toLocaleString() + ' Chat & Voice cr');
+    document.getElementById('sum-credits').textContent = crParts.length ? crParts.join(' · ') : '+0 cr';
     document.getElementById('sum-orig').textContent = '₹' + Number(q.original_subtotal || 0).toFixed(2);
     document.getElementById('sum-sub').textContent = '₹' + Number(q.subtotal || 0).toFixed(2);
     document.getElementById('sum-tax-lbl').textContent = q.tax_rate > 0 ? `GST (${q.tax_rate}%)` : 'Tax (No GST Applicable)';
@@ -556,7 +559,9 @@
     const inv = resp.invoice || {};
     document.getElementById('ok-inv-num').textContent = inv.invoice_number || '—';
     document.getElementById('ok-total').textContent = '₹' + Number(inv.total_amount || 0).toFixed(2);
-    document.getElementById('ok-bal').textContent = Number(resp.credit_balance || 0).toLocaleString() + ' credits';
+    const balTxt = Number(resp.credit_balance || 0).toLocaleString() + ' API cr'
+      + (resp.chat_credit_balance ? (' · ' + Number(resp.chat_credit_balance).toLocaleString() + ' Chat cr') : '');
+    document.getElementById('ok-bal').textContent = balTxt;
     document.getElementById('ok-email').textContent = resp.receipt_emailed ? ('Sent to ' + (inv.billed_to_email || document.getElementById('bill-email').value)) : 'Available below';
     document.getElementById('ok-view-link').href = `/accounts/invoice/${inv.id}`;
     document.getElementById('ok-pdf-link').href = `/accounts/invoice/${inv.id}/pdf`;
