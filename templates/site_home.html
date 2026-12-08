@@ -3,182 +3,307 @@
 
 {% block content %}
 <!-- HERO SECTION -->
-<section class="relative overflow-hidden border-b border-slate-800/80">
-  <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(249,115,22,0.14),_transparent_60%)] pointer-events-none"></div>
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24 grid lg:grid-cols-2 gap-12 items-center">
-    <div>
-      <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-300 text-xs font-semibold mb-6">
-        <span>✦ Powered by Swiss Ephemeris 2.10 &amp; NASA JPL DE431</span>
+<section class="border-b border-stone-200 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid lg:grid-cols-12 gap-10 items-start">
+    <div class="lg:col-span-6 pt-2">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-stone-100 border border-stone-200 text-stone-700 text-xs font-semibold mb-5">
+        <i data-lucide="compass" class="w-3.5 h-3.5 text-[#C2410C]"></i>
+        <span>Swiss Ephemeris 2.10 &amp; NASA JPL DE431 Engine</span>
       </div>
-      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">
-        Build Astrology Apps at <span class="grad-text">Astronomical Speed</span>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-stone-900 leading-[1.12]">
+        Production Astrology, Kundli &amp; Tarot APIs Built for Scale.
       </h1>
-      <p class="mt-6 text-base sm:text-lg text-slate-300 leading-relaxed max-w-xl">
-        130+ REST APIs for Vedic Kundli, Ashtakoot Matchmaking, Panchang, Vimshottari Dashas, Western Synastry, Numerology, 1909 Tarot, and Publication-Grade PDF Reports — translated natively into 16 languages.
+
+      <p class="mt-5 text-base sm:text-lg text-stone-600 leading-relaxed max-w-xl">
+        130+ deterministic REST endpoints covering Vedic divisional charts, 36-point Ashtakoot matchmaking, Panchang, Dashas, Western synastry, 1909 Tarot, and publication PDFs—translated natively into 16 languages with drop-in <code class="text-xs px-1.5 py-0.5 rounded bg-stone-100 text-stone-800 border border-stone-200">/v3-json</code> parity.
       </p>
 
-      <div class="mt-8 flex flex-wrap items-center gap-4">
-        <a href="/login" class="inline-flex items-center px-6 py-3.5 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 hover:opacity-95 text-sm font-bold text-white shadow-lg shadow-orange-500/25 transition">
-          Start Free (100 Credits) →
+      <div class="mt-7 flex flex-wrap items-center gap-3">
+        <a href="/login" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-sm font-semibold text-white transition">
+          <span>Start Free (100 Credits)</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </a>
-        <a href="https://api.astroallapi.com" class="inline-flex items-center px-6 py-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-sm font-semibold text-white transition">
-          Explore API Docs
+        <a href="https://api.astroallapi.com" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white hover:bg-stone-50 border border-stone-300 text-sm font-semibold text-stone-800 transition">
+          <i data-lucide="terminal" class="w-4 h-4 text-stone-500"></i>
+          <span>Open API Explorer</span>
         </a>
-        <a href="/api-explorer" class="text-xs font-medium text-slate-400 hover:text-orange-300 underline underline-offset-4">
-          Preview Explorer
+        <a href="/api-explorer" class="text-xs font-semibold text-stone-600 hover:text-[#C2410C] px-2 py-1 underline underline-offset-4">
+          Local Preview
         </a>
       </div>
 
-      <!-- KPI Row -->
-      <div class="mt-10 pt-8 border-t border-slate-800/80 grid grid-cols-3 gap-6">
+      <!-- Engineering Proof Strip -->
+      <div class="mt-10 pt-7 border-t border-stone-200 grid grid-cols-3 gap-6">
         <div>
-          <div class="text-2xl font-extrabold text-white">130+</div>
-          <div class="text-xs text-slate-400 mt-1">REST Endpoints</div>
+          <div class="text-2xl font-extrabold text-stone-900 tabular">130+</div>
+          <div class="text-xs text-stone-500 mt-1">REST &amp; PDF Endpoints</div>
         </div>
         <div>
-          <div class="text-2xl font-extrabold text-orange-400">16</div>
-          <div class="text-xs text-slate-400 mt-1">Global &amp; Indian Languages</div>
+          <div class="text-2xl font-extrabold text-[#C2410C] tabular">16</div>
+          <div class="text-xs text-stone-500 mt-1">Native Languages</div>
         </div>
         <div>
-          <div class="text-2xl font-extrabold text-emerald-400">0.0001°</div>
-          <div class="text-xs text-slate-400 mt-1">Arc-Second Precision</div>
+          <div class="text-2xl font-extrabold text-emerald-700 tabular">0.0001°</div>
+          <div class="text-xs text-stone-500 mt-1">Arc-Second Ephemeris</div>
         </div>
       </div>
     </div>
 
-    <!-- INTERACTIVE SAMPLE VIEWER -->
-    <div class="card-surface rounded-2xl overflow-hidden shadow-2xl shadow-black/60">
-      <div class="px-4 py-3 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center space-x-1.5 overflow-x-auto text-xs font-semibold" id="sample-tabs">
-          <button onclick="showSample('ashtakoot', this)" class="sample-tab px-3 py-1.5 rounded-lg bg-orange-500 text-white transition">Ashtakoot</button>
-          <button onclick="showSample('panchang', this)" class="sample-tab px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">Panchang</button>
-          <button onclick="showSample('planets', this)" class="sample-tab px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">Planets</button>
-          <button onclick="showSample('tarot', this)" class="sample-tab px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition">Tarot 1909</button>
+    <!-- RIGHT: INTERACTIVE OUTPUT & VISUAL PROOF INSPECTOR -->
+    <div class="lg:col-span-6 code-panel rounded-xl overflow-hidden shadow-sm">
+      <div class="px-4 py-3 bg-[#0B1120] border-b border-slate-800 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-1 overflow-x-auto text-xs font-medium" id="sample-tabs">
+          <button onclick="showSample('ashtakoot', this)" class="sample-tab px-3 py-1.5 rounded-md bg-[#C2410C] text-white transition">Ashtakoot</button>
+          <button onclick="showSample('kundli_chart', this)" class="sample-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Kundli SVG</button>
+          <button onclick="showSample('panchang', this)" class="sample-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Panchang</button>
+          <button onclick="showSample('tarot', this)" class="sample-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Tarot 1909</button>
         </div>
         <span class="text-[11px] font-mono text-emerald-400">200 OK · JSON</span>
       </div>
 
-      <div class="px-4 py-2.5 bg-[#04070e] border-b border-slate-800/80 text-[11px] font-mono text-slate-400 truncate" id="sample-url">
-        GET https://api.astroallapi.com/v3-json/matching/ashtakoot-with-astro-details?boy_dob=14/07/1992&amp;...
-      </div>
+      <div class="px-4 py-2 bg-[#070B14] border-b border-slate-800 text-[11px] font-mono text-slate-400 truncate" id="sample-url"></div>
 
-      <pre class="p-5 text-xs font-mono text-slate-200 overflow-x-auto max-h-[380px] leading-relaxed bg-[#060a12]" id="sample-json"></pre>
+      <!-- Visual Preview Area for SVG Chart / Tarot Card when selected -->
+      <div id="sample-visual" class="hidden border-b border-slate-800 bg-slate-950 p-4 flex items-center gap-4"></div>
 
-      <div class="px-4 py-3 bg-slate-900/70 border-t border-slate-800 flex items-center justify-between text-xs">
-        <span class="text-slate-400">Static sample output · Sign in for real-time testing</span>
-        <a href="https://api.astroallapi.com" class="text-orange-400 hover:text-orange-300 font-semibold">Open Postman Portal →</a>
+      <pre class="p-5 text-xs font-mono text-slate-200 overflow-x-auto max-h-[360px] leading-relaxed bg-[#0F172A]" id="sample-json"></pre>
+
+      <div class="px-4 py-2.5 bg-[#0B1120] border-t border-slate-800 flex items-center justify-between text-xs">
+        <span class="text-slate-400">Schema parity with legacy v3-json responses</span>
+        <a href="https://api.astroallapi.com" class="text-orange-400 hover:text-orange-300 font-semibold">Test Live in Explorer →</a>
       </div>
     </div>
   </div>
 </section>
 
-<!-- PRODUCT PILLARS -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+<!-- ARCHITECTURE & INTEGRATION QUICKSTART -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+  <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
     <div>
-      <h2 class="text-2xl sm:text-3xl font-bold text-white">One Unified API for Every Astrological System</h2>
-      <p class="mt-2 text-sm text-slate-400 max-w-2xl">Drop-in JSON parity with VedicAstroAPI v3-json plus expanded Western, Tarot, AI Horoscope, and vector PDF engines.</p>
+      <div class="text-xs font-bold uppercase tracking-wider text-[#C2410C]">Zero Third-Party Dependencies</div>
+      <h2 class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">Integrate in 30 Seconds Across Any Stack</h2>
     </div>
-    <a href="/products" class="text-sm font-semibold text-orange-400 hover:text-orange-300">View all 9 modules →</a>
+    <a href="/products" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#C2410C] hover:text-[#9A3412]">
+      <span>Browse all 9 endpoint families</span>
+      <i data-lucide="arrow-right" class="w-4 h-4"></i>
+    </a>
   </div>
 
-  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-    <div class="card-surface rounded-2xl p-6 hover:border-orange-500/40 transition">
-      <div class="w-10 h-10 rounded-xl bg-orange-500/15 text-orange-400 flex items-center justify-center text-lg font-bold mb-4">☉</div>
-      <h3 class="font-bold text-white text-base">Vedic Horoscope &amp; Charts</h3>
-      <p class="mt-2 text-xs text-slate-400 leading-relaxed">D1 to D60 Divisional charts, North/South Indian SVG charts, Planet details, Shadbala, Ashtakvarga, KP &amp; Jaimini.</p>
+  <!-- Asymmetric Product Proof Bento -->
+  <div class="grid lg:grid-cols-12 gap-5">
+    <!-- Large Featured Card: Vedic Charts & Matchmaking -->
+    <div class="lg:col-span-7 paper-card rounded-xl p-6 sm:p-7 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <span class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded bg-orange-50 text-[#C2410C] border border-orange-200">/v3-json/horoscope/* &amp; /matching/*</span>
+          <span class="text-xs font-medium text-stone-500 tabular">1 Credit / Call</span>
+        </div>
+        <h3 class="text-xl font-bold text-stone-900">Vedic Kundli, Divisional D1–D60 &amp; Ashtakoot Engine</h3>
+        <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+          Complete North &amp; South Indian vector SVG charts, Ashtakvarga, Shadbala, KP significators, Jaimini Karakas, 120-year Vimshottari Dashas, and 36-point Kundli Milan with classical Manglik cancellation rules.
+        </p>
+      </div>
+      <div class="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 pt-5 border-t border-stone-200 text-xs">
+        <div class="p-3 rounded-lg bg-stone-50 border border-stone-200">
+          <div class="font-bold text-stone-900">D1 – D60</div>
+          <div class="text-stone-500 mt-0.5">Divisional Charts</div>
+        </div>
+        <div class="p-3 rounded-lg bg-stone-50 border border-stone-200">
+          <div class="font-bold text-stone-900">36 / 10 pt</div>
+          <div class="text-stone-500 mt-0.5">Ashtakoot &amp; Dashakoot</div>
+        </div>
+        <div class="p-3 rounded-lg bg-stone-50 border border-stone-200">
+          <div class="font-bold text-stone-900">SVG Charts</div>
+          <div class="text-stone-500 mt-0.5">North &amp; South Indian</div>
+        </div>
+        <div class="p-3 rounded-lg bg-stone-50 border border-stone-200">
+          <div class="font-bold text-stone-900">4 Dashas</div>
+          <div class="text-stone-500 mt-0.5">Vimshottari, Yogini, Char</div>
+        </div>
+      </div>
     </div>
-    <div class="card-surface rounded-2xl p-6 hover:border-orange-500/40 transition">
-      <div class="w-10 h-10 rounded-xl bg-pink-500/15 text-pink-400 flex items-center justify-center text-lg font-bold mb-4">♥</div>
-      <h3 class="font-bold text-white text-base">Kundli Matchmaking</h3>
-      <p class="mt-2 text-xs text-slate-400 leading-relaxed">Ashtakoot 36-point, Dashakoot 10-point, Rajju &amp; Papasamya compatibility with Manglik cancellation checks.</p>
+
+    <!-- Right Feature Card: 1909 Tarot Assets Showcase -->
+    <div class="lg:col-span-5 paper-card rounded-xl p-6 sm:p-7 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <span class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded bg-stone-100 text-stone-700 border border-stone-200">/v3-json/tarot/*</span>
+          <span class="text-xs font-medium text-emerald-700">Commercial CDN Assets</span>
+        </div>
+        <h3 class="text-xl font-bold text-stone-900">78 Classic 1909 Tarot Cards</h3>
+        <p class="mt-2 text-sm text-stone-600 leading-relaxed">
+          Yes/No confidence scores, Three-Card, Celtic Cross, Love &amp; Career spreads—each returning fast, hotlink-safe <code class="text-xs text-[#C2410C]">image_url</code> assets hosted on AstroAllAPI.
+        </p>
+      </div>
+      <div class="mt-5 grid grid-cols-4 gap-2.5">
+        <img src="/static/tarot/m00.jpg" alt="The Fool" class="rounded-md border border-stone-200 w-full aspect-[2/3] object-cover">
+        <img src="/static/tarot/m01.jpg" alt="The Magician" class="rounded-md border border-stone-200 w-full aspect-[2/3] object-cover">
+        <img src="/static/tarot/m19.jpg" alt="The Sun" class="rounded-md border border-stone-200 w-full aspect-[2/3] object-cover">
+        <img src="/static/tarot/m21.jpg" alt="The World" class="rounded-md border border-stone-200 w-full aspect-[2/3] object-cover">
+      </div>
     </div>
-    <div class="card-surface rounded-2xl p-6 hover:border-orange-500/40 transition">
-      <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-lg font-bold mb-4">☽</div>
-      <h3 class="font-bold text-white text-base">Panchang &amp; Muhurat</h3>
-      <p class="mt-2 text-xs text-slate-400 leading-relaxed">Tithi, Nakshatra, Yoga, Karana, Choghadiya, Hora, Rahukaal, Abhijit Muhurat, Sunrise/Sunset &amp; Festival calendars.</p>
+
+    <!-- Bottom Row: 3 Structured Engine Pillars -->
+    <div class="lg:col-span-4 paper-card rounded-xl p-6">
+      <div class="w-9 h-9 rounded-lg bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-800 mb-4">
+        <i data-lucide="calendar-clock" class="w-4 h-4 text-[#C2410C]"></i>
+      </div>
+      <h3 class="font-bold text-stone-900 text-base">Panchang &amp; Muhurat</h3>
+      <p class="mt-2 text-xs text-stone-600 leading-relaxed">Daily &amp; Monthly Panchang, Choghadiya, Hora, Rahukaal, Abhijit Muhurat, Tithi, Nakshatra, sunrise/sunset, and festival calendars.</p>
     </div>
-    <div class="card-surface rounded-2xl p-6 hover:border-orange-500/40 transition">
-      <div class="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center text-lg font-bold mb-4">✦</div>
-      <h3 class="font-bold text-white text-base">Tarot, Western &amp; Numerology</h3>
-      <p class="mt-2 text-xs text-slate-400 leading-relaxed">Full 78-card 1909 Smith-Waite Tarot deck with hosted images, Tropical Western natal/synastry charts, and Chaldean Numerology.</p>
+
+    <div class="lg:col-span-4 paper-card rounded-xl p-6">
+      <div class="w-9 h-9 rounded-lg bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-800 mb-4">
+        <i data-lucide="file-text" class="w-4 h-4 text-[#C2410C]"></i>
+      </div>
+      <h3 class="font-bold text-stone-900 text-base">Vector PDF Reports (5 cr)</h3>
+      <p class="mt-2 text-xs text-stone-600 leading-relaxed">Generate multi-page printable Kundli, Matchmaking, Varshapal, Western, and Tarot PDF reports delivered as direct URLs or Base64.</p>
     </div>
-    <div class="card-surface rounded-2xl p-6 hover:border-orange-500/40 transition">
-      <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-lg font-bold mb-4">▤</div>
-      <h3 class="font-bold text-white text-base">Publication PDF Reports</h3>
-      <p class="mt-2 text-xs text-slate-400 leading-relaxed">Instant downloadable or base64 multi-page PDF reports for Kundli, Matchmaking, Varshapal, Western, Panchang &amp; Tarot.</p>
+
+    <div class="lg:col-span-4 paper-card rounded-xl p-6">
+      <div class="w-9 h-9 rounded-lg bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-800 mb-4">
+        <i data-lucide="globe" class="w-4 h-4 text-[#C2410C]"></i>
+      </div>
+      <h3 class="font-bold text-stone-900 text-base">Western &amp; Numerology</h3>
+      <p class="mt-2 text-xs text-stone-600 leading-relaxed">Tropical Western natal &amp; Placidus houses, Major/Minor aspects, Synastry, Solar Return, plus Chaldean &amp; Vedic Numerology.</p>
     </div>
-    <div class="card-surface rounded-2xl p-6 hover:border-orange-500/40 transition">
-      <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-lg font-bold mb-4">🌐</div>
-      <h3 class="font-bold text-white text-base">16 Languages Native</h3>
-      <p class="mt-2 text-xs text-slate-400 leading-relaxed">Pass <code class="text-sky-300">lang=hi|ta|te|bn|mr|gu|...</code> and get translated astrology text while keeping numbers, degrees &amp; dates intact.</p>
+  </div>
+</section>
+
+<!-- UNIFIED API + AI CHAT & VOICE ECOSYSTEM -->
+<section class="border-y border-stone-200 bg-white py-14">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 items-center">
+    <div class="lg:col-span-7">
+      <span class="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold px-2.5 py-1 rounded bg-indigo-50 text-[#3730A3] border border-indigo-200">
+        UNIFIED SSO &amp; SECRET KEY (ask_...)
+      </span>
+      <h2 class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">
+        Need AI Astrologer Chat &amp; Google Voice Consultations Too?
+      </h2>
+      <p class="mt-3 text-sm sm:text-base text-stone-600 leading-relaxed">
+        Use the exact same developer account and unified API key on <strong class="text-[#3730A3]">chat.astroallapi.com</strong> to embed multi-astrologer text &amp; natural Chirp 3 / Neural2 voice consultations across WordPress, React, Flutter, or custom apps—powered strictly by your live Kundli charts.
+      </p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <a href="https://chat.astroallapi.com" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#3730A3] hover:bg-[#312E81] text-xs sm:text-sm font-semibold text-white transition">
+          <span>Explore AI Chat &amp; Voice SaaS</span>
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+        <a href="/pricing" class="inline-flex items-center px-5 py-2.5 rounded-lg bg-white hover:bg-stone-50 border border-stone-300 text-xs sm:text-sm font-semibold text-stone-800 transition">
+          View Combined API + Chat Bundles
+        </a>
+      </div>
     </div>
-    <div class="card-surface rounded-2xl p-6 hover:border-orange-500/40 transition">
-      <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-lg font-bold mb-4">⚡</div>
-      <h3 class="font-bold text-white text-base">Dashas &amp; Dosha Engines</h3>
-      <p class="mt-2 text-xs text-slate-400 leading-relaxed">120-year Vimshottari, Yogini, Char &amp; Ashtottari Dashas plus Manglik, Kaalsarp, Pitra Dosha &amp; Sade Sati.</p>
-    </div>
-    <div class="card-surface rounded-2xl p-6 hover:border-orange-500/40 transition">
-      <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-lg font-bold mb-4">🔐</div>
-      <h3 class="font-bold text-white text-base">Usage Ledger &amp; Billing</h3>
-      <p class="mt-2 text-xs text-slate-400 leading-relaxed">Per-call usage telemetry, prepaid credit wallet, monthly plans, 24/7 API key availability, and instant PDF invoices.</p>
+
+    <div class="lg:col-span-5 paper-card rounded-xl p-5 bg-[#FAF9F6] space-y-3 text-xs">
+      <div class="flex items-center justify-between pb-2.5 border-b border-stone-200">
+        <span class="font-bold text-stone-900">Single Developer Credentials</span>
+        <span class="font-mono text-emerald-700 font-semibold">Active 24/7</span>
+      </div>
+      <div class="flex items-center justify-between py-1">
+        <span class="text-stone-600">Authentication Key</span>
+        <code class="px-2 py-0.5 rounded bg-white border border-stone-200 text-stone-900">ask_live_••••••••••</code>
+      </div>
+      <div class="flex items-center justify-between py-1">
+        <span class="text-stone-600">Billing Entity &amp; Invoicing</span>
+        <span class="font-semibold text-stone-900">MeraRashifal Technologies</span>
+      </div>
+      <div class="flex items-center justify-between py-1">
+        <span class="text-stone-600">API Logout Behavior</span>
+        <span class="font-semibold text-emerald-700">Live keys stay active 24/7</span>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- 16 LANGUAGES STRIP -->
-<section class="border-y border-slate-800/80 bg-slate-900/30 py-12">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-    <h3 class="text-lg font-bold text-white">Localized for Global &amp; Regional Astrology Audiences</h3>
-    <p class="text-xs text-slate-400 mt-1">Simply append <code class="text-orange-300">&amp;lang=code</code> to any endpoint. Numbers, degrees, and dates stay untouched.</p>
-    <div class="mt-6 flex flex-wrap justify-center gap-2.5 text-xs font-medium">
-      {% for code, name in [('en','English'),('hi','हिन्दी Hindi'),('ta','தமிழ் Tamil'),('te','తెలుగు Telugu'),('ml','മലയാളം Malayalam'),('mr','मराठी Marathi'),('gu','ગુજરાતી Gujarati'),('kn','ಕನ್ನಡ Kannada'),('bn','বাংলা Bengali'),('pa','ਪੰਜਾਬੀ Punjabi'),('fr','Français'),('de','Deutsch'),('es','Español'),('ru','Русский'),('it','Italiano'),('ja','日本語')] %}
-        <span class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300">
-          <span class="text-orange-400 font-mono">{{ code }}</span> · {{ name }}
-        </span>
-      {% endfor %}
-    </div>
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
+  <h3 class="text-xl font-bold text-stone-900 tracking-tight">16 Indian &amp; Global Languages at Zero Extra Credit Cost</h3>
+  <p class="text-xs sm:text-sm text-stone-600 mt-1.5">Pass <code class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 text-[#C2410C]">&amp;lang=code</code> on any request. Astronomical coordinates, degrees, and ISO dates remain untouched.</p>
+  <div class="mt-6 flex flex-wrap justify-center gap-2 text-xs font-medium">
+    {% for code, name in [('en','English'),('hi','हिन्दी Hindi'),('ta','தமிழ் Tamil'),('te','తెలుగు Telugu'),('ml','മലയാളം Malayalam'),('mr','मराठी Marathi'),('gu','ગુજરાતી Gujarati'),('kn','ಕನ್ನಡ Kannada'),('bn','বাংলা Bengali'),('pa','ਪੰਜਾਬੀ Punjabi'),('fr','Français'),('de','Deutsch'),('es','Español'),('ru','Русский'),('it','Italiano'),('ja','日本語')] %}
+      <span class="px-3 py-1.5 rounded-lg bg-white border border-stone-200 text-stone-700">
+        <span class="text-[#C2410C] font-mono font-semibold">{{ code }}</span> · {{ name }}
+      </span>
+    {% endfor %}
   </div>
 </section>
 
 <!-- PRICING SNAPSHOT -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-  <div class="text-center max-w-2xl mx-auto mb-12">
-    <h2 class="text-2xl sm:text-3xl font-bold text-white">Predictable Monthly Plans or Prepaid Credits</h2>
-    <p class="mt-2 text-sm text-slate-400">Start free with 100 developer sandbox credits. Upgrade or top up your wallet anytime inside your account console.</p>
-  </div>
-
-  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-    {% for plan in plans %}
-      <div class="card-surface rounded-2xl p-6 flex flex-col {% if plan.popular %}border-orange-500/60 ring-1 ring-orange-500/30{% endif %}">
-        {% if plan.popular %}
-          <span class="self-start text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-orange-500/20 text-orange-300 border border-orange-500/40 mb-3">Most Popular</span>
-        {% endif %}
-        <h3 class="font-bold text-lg text-white">{{ plan.name }}</h3>
-        <div class="mt-3 flex items-baseline gap-1">
-          <span class="text-3xl font-extrabold text-white">₹{{ "{:,}".format(plan.price_inr) }}</span>
-          <span class="text-xs text-slate-400">/ month</span>
-        </div>
-        <div class="mt-2 text-xs font-semibold text-emerald-400">{{ "{:,}".format(plan.credits) }} API Credits · {{ plan.rate_limit }}</div>
-        <ul class="mt-5 space-y-2.5 text-xs text-slate-300 flex-1">
-          {% for feat in plan.features %}
-            <li class="flex items-start gap-2"><span class="text-orange-400">✓</span><span>{{ feat }}</span></li>
-          {% endfor %}
-        </ul>
-        <a href="/login" class="mt-6 w-full text-center py-2.5 rounded-xl {% if plan.popular %}bg-gradient-to-r from-orange-500 to-amber-600 text-white{% else %}bg-slate-800 hover:bg-slate-700 text-slate-200{% endif %} text-xs font-bold transition">
-          Get Started →
-        </a>
+<section class="border-t border-stone-200 bg-white py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+      <div>
+        <div class="text-xs font-bold uppercase tracking-wider text-[#C2410C]">Transparent Unit Economics</div>
+        <h2 class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">Start Free, Scale Predictably</h2>
+        <p class="mt-2 text-sm text-stone-600">Every developer gets 100 free starter credits on email verification. Upgrade or buy stacked wallet packs anytime.</p>
       </div>
-    {% endfor %}
+      <a href="/pricing" class="text-sm font-semibold text-[#C2410C] hover:text-[#9A3412]">Compare all plans &amp; wallet packs →</a>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {% for plan in plans %}
+        <div class="paper-card rounded-xl p-6 flex flex-col {% if plan.popular %}border-2 border-[#C2410C]{% endif %}">
+          {% if plan.popular %}
+            <span class="self-start text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-orange-50 text-[#C2410C] border border-orange-200 mb-3">Most Popular</span>
+          {% endif %}
+          <h3 class="font-bold text-base text-stone-900">{{ plan.name }}</h3>
+          <div class="mt-3 flex items-baseline gap-1 tabular">
+            <span class="text-3xl font-extrabold text-stone-900">₹{{ "{:,}".format(plan.price_inr) }}</span>
+            <span class="text-xs text-stone-500">/ month</span>
+          </div>
+          <div class="mt-2 text-xs font-semibold text-emerald-700 tabular">{{ "{:,}".format(plan.credits) }} Credits · {{ plan.rate_limit }}</div>
+          <ul class="mt-5 space-y-2.5 text-xs text-stone-600 flex-1">
+            {% for feat in plan.features %}
+              <li class="flex items-start gap-2">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-[#C2410C] shrink-0 mt-0.5"></i>
+                <span>{{ feat }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+          <a href="{% if plan.price_inr == 0 %}/login{% else %}/checkout?plan_id={{ plan.id }}{% endif %}" class="mt-6 w-full text-center py-2.5 rounded-lg {% if plan.popular %}bg-[#C2410C] hover:bg-[#9A3412] text-white{% else %}bg-stone-100 hover:bg-stone-200 text-stone-900 border border-stone-200{% endif %} text-xs font-semibold transition">
+            {% if plan.price_inr == 0 %}Start Free Sandbox{% else %}Select Plan →{% endif %}
+          </a>
+        </div>
+      {% endfor %}
+    </div>
   </div>
 </section>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
+const KUNDLI_SVG_PREVIEW = `
+  <div class="flex items-center gap-4 w-full">
+    <svg viewBox="0 0 180 180" class="w-28 h-28 shrink-0 bg-white rounded-lg p-1.5 border border-slate-700" stroke="#1e293b" stroke-width="1.5" fill="none">
+      <rect x="4" y="4" width="172" height="172" rx="4"/>
+      <line x1="4" y1="4" x2="176" y2="176"/>
+      <line x1="176" y1="4" x2="4" y2="176"/>
+      <polygon points="90,4 176,90 90,176 4,90"/>
+      <text x="90" y="46" text-anchor="middle" font-size="9" fill="#c2410c" stroke="none" font-weight="700">12 Asc</text>
+      <text x="44" y="34" text-anchor="middle" font-size="8" fill="#334155" stroke="none">Ju</text>
+      <text x="135" y="94" text-anchor="middle" font-size="8" fill="#334155" stroke="none">Su Me</text>
+      <text x="90" y="138" text-anchor="middle" font-size="8" fill="#334155" stroke="none">Mo Sa</text>
+    </svg>
+    <div class="text-xs text-slate-300 space-y-1">
+      <div class="font-semibold text-white">North / South Indian Vector Charts</div>
+      <div class="text-slate-400">Returned inline via <code class="text-orange-300">/v3-json/horoscope/chart-image</code> in crisp scalable SVG or ReportLab PDF.</div>
+    </div>
+  </div>`;
+
+const TAROT_VISUAL_PREVIEW = `
+  <div class="flex items-center gap-4 w-full">
+    <img src="/static/tarot/m19.jpg" alt="The Sun Tarot" class="w-16 h-24 rounded-md border border-slate-700 object-cover shrink-0">
+    <div class="text-xs text-slate-300 space-y-1">
+      <div class="font-semibold text-white">The Sun (Major Arcana #19 · Upright)</div>
+      <div class="text-slate-400">Hosted 1909 Smith-Waite deck card artwork returned directly in JSON (<code class="text-orange-300">image_url</code>).</div>
+    </div>
+  </div>`;
+
 const SAMPLES = {
   ashtakoot: {
     url: "GET https://api.astroallapi.com/v3-json/matching/ashtakoot-with-astro-details?boy_dob=14/07/1992&boy_tob=09:40&girl_dob=14/09/1994&girl_tob=14:25&lang=en&api_key=YOUR_API_KEY",
+    visual: "",
     data: {
       status: 200,
       response: {
@@ -193,8 +318,24 @@ const SAMPLES = {
       }
     }
   },
+  kundli_chart: {
+    url: "GET https://api.astroallapi.com/v3-json/horoscope/chart-image?dob=25/12/1995&tob=12:00&lat=28.6139&lon=77.2090&tz=5.5&div=D1&style=north&api_key=YOUR_API_KEY",
+    visual: KUNDLI_SVG_PREVIEW,
+    data: {
+      status: 200,
+      response: {
+        division: "D1",
+        style: "north",
+        ascendant: "Pisces",
+        ayanamsha: "Lahiri (23.8012°)",
+        svg_length_bytes: 4820,
+        svg: "<svg viewBox='0 0 500 500'>...</svg>"
+      }
+    }
+  },
   panchang: {
     url: "GET https://api.astroallapi.com/v3-json/panchang/panchang?dob=25/12/1995&tob=12:00&lat=28.6139&lon=77.2090&tz=5.5&lang=en&api_key=YOUR_API_KEY",
+    visual: "",
     data: {
       status: 200,
       response: {
@@ -208,22 +349,9 @@ const SAMPLES = {
       }
     }
   },
-  planets: {
-    url: "GET https://api.astroallapi.com/v3-json/horoscope/planet-details?dob=25/12/1995&tob=12:00&lat=28.6139&lon=77.2090&tz=5.5&lang=en&api_key=YOUR_API_KEY",
-    data: {
-      status: 200,
-      response: {
-        "0": { full_name: "Ascendant", zodiac: "Pisces", local_degree: 19.4211, nakshatra: "Revati" },
-        "1": { full_name: "Sun", zodiac: "Sagittarius", local_degree: 9.7614, house: 10, retro: false },
-        "2": { full_name: "Moon", zodiac: "Capricorn", local_degree: 28.1104, house: 11, nakshatra: "Dhanishta" },
-        birth_dasa: "Mars>Ma>Ma",
-        lucky_gem: ["yellow sapphire"],
-        lucky_num: [3]
-      }
-    }
-  },
   tarot: {
     url: "GET https://api.astroallapi.com/v3-json/tarot/yes-no?question=Will%20my%20product%20succeed&api_key=YOUR_API_KEY",
+    visual: TAROT_VISUAL_PREVIEW,
     data: {
       status: 200,
       response: {
@@ -234,7 +362,7 @@ const SAMPLES = {
           name: "The Sun",
           suit: "Major Arcana",
           orientation: "Upright",
-          keywords: ["Positivity", "Fun", "Warmth", "Success", "Vitality"],
+          keywords: ["Positivity", "Warmth", "Success", "Vitality"],
           image_url: "https://astroallapi.com/static/tarot/m19.jpg"
         }
       }
@@ -244,11 +372,19 @@ const SAMPLES = {
 
 function showSample(key, btn) {
   document.querySelectorAll('.sample-tab').forEach(b => {
-    b.className = 'sample-tab px-3 py-1.5 rounded-lg text-slate-400 hover:text-white transition';
+    b.className = 'sample-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition';
   });
-  if (btn) btn.className = 'sample-tab px-3 py-1.5 rounded-lg bg-orange-500 text-white transition';
+  if (btn) btn.className = 'sample-tab px-3 py-1.5 rounded-md bg-[#C2410C] text-white transition';
   const s = SAMPLES[key];
   document.getElementById('sample-url').textContent = s.url;
+  const vis = document.getElementById('sample-visual');
+  if (s.visual) {
+    vis.innerHTML = s.visual;
+    vis.classList.remove('hidden');
+  } else {
+    vis.innerHTML = '';
+    vis.classList.add('hidden');
+  }
   document.getElementById('sample-json').textContent = JSON.stringify(s.data, null, 2);
 }
 

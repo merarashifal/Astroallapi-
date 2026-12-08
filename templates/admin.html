@@ -7,34 +7,93 @@
   <link rel="icon" type="image/x-icon" href="/static/img/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: #070b14; color: #f8fafc; }
+    :root {
+      --bg-paper: #FAF9F6;
+      --bg-surface: #FFFFFF;
+      --border-hairline: #E7E5E4;
+      --ink-primary: #111827;
+      --accent-api: #C2410C;
+      --accent-chat: #3730A3;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+    }
     code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
-    .card { background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(148, 163, 184, 0.14); }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E7E5E4;
+      box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03);
+    }
+    .adm-input {
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      background-color: #FFFFFF;
+      border: 1px solid #D6D3D1;
+      color: #111827;
+      font-size: 0.75rem;
+      line-height: 1.25rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .adm-input::placeholder { color: #A8A29E; }
+    .adm-input:focus {
+      outline: none;
+      border-color: #C2410C;
+      box-shadow: 0 0 0 2px rgba(194, 65, 12, 0.12);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-bold shadow-xl"></div>
-  <div id="err-toast" class="fixed bottom-6 left-6 z-50 hidden px-4 py-2.5 rounded-xl bg-rose-500 text-white text-xs font-bold shadow-xl"></div>
+  <!-- TOASTS -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-4 py-2.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold shadow-lg border border-emerald-800"></div>
+  <div id="err-toast" class="fixed bottom-6 left-6 z-50 hidden px-4 py-2.5 rounded-lg bg-rose-600 text-white text-xs font-semibold shadow-lg border border-rose-700"></div>
+
+  <!-- ECOSYSTEM TOP BAR -->
+  <div class="bg-[#111827] text-stone-300 text-[11px] font-medium border-b border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-between">
+      <div class="flex items-center space-x-4">
+        <span class="text-stone-400 hidden sm:inline">MeraRashifal Platform:</span>
+        <a href="/" class="hover:text-white transition">Data APIs</a>
+        <span class="text-stone-700">|</span>
+        <a href="https://api.astroallapi.com/" class="hover:text-white transition">API Explorer</a>
+        <span class="text-stone-700">|</span>
+        <a href="https://chat.astroallapi.com/" class="hover:text-white transition">AI Chat &amp; Voice SaaS</a>
+      </div>
+      <div class="font-mono text-[10px] text-amber-300 tracking-wide uppercase">Internal Operations</div>
+    </div>
+  </div>
 
   <!-- HEADER -->
-  <header class="sticky top-0 z-40 bg-[#070b14]/90 backdrop-blur-md border-b border-slate-800">
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-stone-200">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <div class="flex items-center space-x-3">
-        <a href="/" class="flex items-center space-x-2.5">
-          <img src="/static/img/logo.png" alt="AstroAllAPI" class="w-8 h-8 rounded-lg object-cover ring-1 ring-amber-400/30">
-          <span class="font-bold text-base text-white">AstroAllAPI</span>
+        <a href="/" class="flex items-center space-x-2.5 group">
+          <img src="/static/img/logo.png" alt="AstroAllAPI" class="w-8 h-8 rounded-lg object-cover border border-stone-200">
+          <span class="font-bold text-base tracking-tight text-stone-900">AstroAllAPI</span>
         </a>
-        <span class="text-slate-600">/</span>
-        <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-[11px] font-bold text-amber-300">Unified Super Admin</span>
+        <span class="text-stone-300">/</span>
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-orange-50 border border-orange-200 text-[11px] font-semibold text-[#C2410C]">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          Unified Super Admin
+        </span>
       </div>
       <div class="flex items-center space-x-4 text-xs font-medium">
-        <a href="/pricing" class="hidden md:inline text-slate-400 hover:text-white">Live Pricing ↗</a>
-        <a href="/accounts" class="text-slate-300 hover:text-orange-400">Developer Console ↗</a>
-        <span class="px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[11px]">{{ admin_user.email }}</span>
+        <a href="/pricing" class="hidden md:inline-flex items-center gap-1 text-stone-600 hover:text-stone-900 transition">
+          Live Pricing <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+        </a>
+        <a href="/accounts" class="inline-flex items-center gap-1 text-stone-700 hover:text-[#C2410C] font-semibold transition">
+          Developer Console <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+        </a>
+        <span class="px-3 py-1.5 rounded-lg bg-[#FAF9F6] border border-stone-200 text-stone-800 font-mono text-[11px]">{{ admin_user.email }}</span>
       </div>
     </div>
   </header>
@@ -42,13 +101,13 @@
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 flex-1 space-y-6">
 
     <!-- NAVIGATION TABS -->
-    <div class="flex items-center space-x-1.5 overflow-x-auto border-b border-slate-800 pb-3 text-xs font-semibold">
-      <button data-tab="overview" onclick="openAdminTab('overview', this)" class="adm-tab px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold shrink-0">Overview &amp; Orders</button>
-      <button data-tab="users" onclick="openAdminTab('users', this)" class="adm-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">API Users &amp; Validity</button>
-      <button data-tab="catalog" onclick="openAdminTab('catalog', this)" class="adm-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">API Plans &amp; Packs</button>
-      <button data-tab="coupons" onclick="openAdminTab('coupons', this)" class="adm-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">Discount Coupons</button>
-      <button data-tab="carts" onclick="openAdminTab('carts', this)" class="adm-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">Abandoned Carts</button>
-      <button data-tab="chat" onclick="openAdminTab('chat', this)" class="adm-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0">Chat SaaS Module</button>
+    <div class="flex items-center space-x-1.5 overflow-x-auto border-b border-stone-200 pb-3 text-xs font-semibold">
+      <button data-tab="overview" onclick="openAdminTab('overview', this)" class="adm-tab px-4 py-2 rounded-lg bg-[#C2410C] text-white font-semibold shrink-0 transition">Overview &amp; Orders</button>
+      <button data-tab="users" onclick="openAdminTab('users', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">API Users &amp; Validity</button>
+      <button data-tab="catalog" onclick="openAdminTab('catalog', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">API Plans &amp; Packs</button>
+      <button data-tab="coupons" onclick="openAdminTab('coupons', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Discount Coupons</button>
+      <button data-tab="carts" onclick="openAdminTab('carts', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Abandoned Carts</button>
+      <button data-tab="chat" onclick="openAdminTab('chat', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Chat SaaS Module</button>
     </div>
 
     <!-- TAB 1: OVERVIEW -->
@@ -56,92 +115,100 @@
       <div class="grid grid-cols-2 lg:grid-cols-6 gap-4" id="ov-kpis"></div>
 
       <div class="grid lg:grid-cols-2 gap-6">
-        <div class="card rounded-2xl overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
-            <h2 class="text-sm font-bold text-white">Recent Razorpay Orders</h2>
-            <button onclick="loadOverview()" class="text-[11px] text-amber-400 hover:underline">↻ Refresh</button>
+        <div class="card rounded-xl overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-stone-200 flex items-center justify-between bg-[#FAF9F6]/60">
+            <h2 class="text-sm font-bold text-stone-900">Recent Razorpay Orders</h2>
+            <button onclick="loadOverview()" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C2410C] hover:underline">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i> Refresh
+            </button>
           </div>
           <div class="overflow-x-auto max-h-96">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+            <table class="w-full text-left text-xs tabular-nums">
+              <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px] font-semibold tracking-wider">
                 <tr><th class="py-2.5 px-3">Date</th><th class="py-2.5 px-3">User</th><th class="py-2.5 px-3">Item</th><th class="py-2.5 px-3">Amount</th><th class="py-2.5 px-3">Status</th></tr>
               </thead>
-              <tbody id="ov-orders-body" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+              <tbody id="ov-orders-body" class="divide-y divide-stone-100 text-stone-700"></tbody>
             </table>
           </div>
         </div>
 
-        <div class="card rounded-2xl overflow-hidden">
-          <div class="px-5 py-3.5 border-b border-slate-800 flex items-center justify-between">
-            <h2 class="text-sm font-bold text-white">Recent Paid Invoices (0% GST)</h2>
-            <a href="/api/admin/invoices/export-csv" class="text-[11px] font-bold text-emerald-400 hover:underline">⬇ Export Merge CSV</a>
+        <div class="card rounded-xl overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-stone-200 flex items-center justify-between bg-[#FAF9F6]/60">
+            <h2 class="text-sm font-bold text-stone-900">Recent Paid Invoices (0% GST)</h2>
+            <a href="/api/admin/invoices/export-csv" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Merge CSV
+            </a>
           </div>
           <div class="overflow-x-auto max-h-96">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+            <table class="w-full text-left text-xs tabular-nums">
+              <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px] font-semibold tracking-wider">
                 <tr><th class="py-2.5 px-3">Temp Bill #</th><th class="py-2.5 px-3">MeraRashifal Bill #</th><th class="py-2.5 px-3">User</th><th class="py-2.5 px-3">Coupon</th><th class="py-2.5 px-3">Total</th></tr>
               </thead>
-              <tbody id="ov-invoices-body" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+              <tbody id="ov-invoices-body" class="divide-y divide-stone-100 text-stone-700"></tbody>
             </table>
           </div>
         </div>
       </div>
 
       <!-- Billing Sequence & MeraRashifal Merge Settings -->
-      <div class="card rounded-2xl p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="card rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 class="text-sm font-bold text-white">MeraRashifal Technologies Billing Prefix &amp; Merge Settings</h2>
-            <p class="text-[11px] text-slate-400 mt-0.5">Currently using provisional sequence (<code class="text-amber-300">TMP-MRAPI-YYYYMM-NNNN</code>). Update prefix/sequence anytime to consolidate with MeraRashifal.com billing.</p>
+            <h2 class="text-sm font-bold text-stone-900">MeraRashifal Technologies Billing Prefix &amp; Merge Settings</h2>
+            <p class="text-[11px] text-stone-500 mt-0.5">Currently using provisional sequence (<code class="px-1.5 py-0.5 rounded bg-orange-50 text-[#C2410C] border border-orange-200">TMP-MRAPI-YYYYMM-NNNN</code>). Update prefix/sequence anytime to consolidate with MeraRashifal.com billing.</p>
           </div>
-          <a href="/api/admin/invoices/export-csv" class="px-3.5 py-2 rounded-xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold hover:bg-emerald-600/30">⬇ Download Billing Merge CSV</a>
+          <a href="/api/admin/invoices/export-csv" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold hover:bg-emerald-100 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i> Download Billing Merge CSV
+          </a>
         </div>
         <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Invoice Prefix</label>
-            <input id="bs-prefix" placeholder="TMP-MRAPI-" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Invoice Prefix</label>
+            <input id="bs-prefix" placeholder="TMP-MRAPI-" class="adm-input font-mono">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Next Sequence #</label>
-            <input id="bs-seq" type="number" min="1" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Next Sequence #</label>
+            <input id="bs-seq" type="number" min="1" class="adm-input font-mono tabular-nums">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Issuing Entity Name</label>
-            <input id="bs-seller" placeholder="MeraRashifal Technologies" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Issuing Entity Name</label>
+            <input id="bs-seller" placeholder="MeraRashifal Technologies" class="adm-input">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Seller GSTIN (if applicable)</label>
-            <input id="bs-gstin" placeholder="Optional" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono uppercase">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Seller GSTIN (if applicable)</label>
+            <input id="bs-gstin" placeholder="Optional" class="adm-input font-mono uppercase">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Seller Address</label>
-            <input id="bs-addr" placeholder="Registered office address" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Seller Address</label>
+            <input id="bs-addr" placeholder="Registered office address" class="adm-input">
           </div>
         </div>
         <div class="flex justify-end">
-          <button onclick="saveBillingSettings()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Save Billing Settings</button>
+          <button onclick="saveBillingSettings()" class="px-5 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-semibold transition">Save Billing Settings</button>
         </div>
       </div>
     </section>
 
     <!-- TAB 2: API USERS & VALIDITY -->
     <section id="tab-users" class="adm-pane hidden space-y-5">
-      <div class="card rounded-2xl p-4 flex flex-wrap items-center gap-3">
-        <input id="usr-q" oninput="debouncedLoadUsers()" placeholder="Search email, name, API key, user ID..." class="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white focus:border-amber-500 focus:outline-none">
-        <select id="usr-status" onchange="loadUsers()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white">
+      <div class="card rounded-xl p-4 flex flex-wrap items-center gap-3">
+        <div class="relative flex-1 min-w-[220px]">
+          <input id="usr-q" oninput="debouncedLoadUsers()" placeholder="Search email, name, API key, user ID..." class="adm-input">
+        </div>
+        <select id="usr-status" onchange="loadUsers()" class="px-3 py-2 rounded-lg bg-white border border-stone-300 text-xs text-stone-900 focus:border-[#C2410C] focus:outline-none">
           <option value="all">All Users</option>
           <option value="verified">Email Verified</option>
           <option value="unverified">Unverified</option>
           <option value="suspended">Suspended (Blocked)</option>
           <option value="paid">Paid Plan Users</option>
         </select>
-        <button onclick="loadUsers()" class="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-bold">Search</button>
+        <button onclick="loadUsers()" class="px-4 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-semibold transition">Search</button>
       </div>
 
-      <div class="card rounded-2xl overflow-hidden">
+      <div class="card rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px] font-semibold tracking-wider">
               <tr>
                 <th class="py-3 px-4">Developer</th>
                 <th class="py-3 px-4">Plan &amp; Validity</th>
@@ -152,7 +219,7 @@
                 <th class="py-3 px-4">Action</th>
               </tr>
             </thead>
-            <tbody id="usr-tbody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+            <tbody id="usr-tbody" class="divide-y divide-stone-100 text-stone-700"></tbody>
           </table>
         </div>
       </div>
@@ -160,88 +227,88 @@
 
     <!-- TAB 3: API PLANS & PACKS CATALOG -->
     <section id="tab-catalog" class="adm-pane hidden space-y-6">
-      <div class="card rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold text-white">Create / Edit API Plan or Top-Up Pack</h2>
-          <button onclick="resetCatalogForm()" class="text-xs text-slate-400 hover:text-white">Reset Form</button>
+      <div class="card rounded-xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+          <h2 class="text-sm font-bold text-stone-900">Create / Edit API Plan or Top-Up Pack</h2>
+          <button onclick="resetCatalogForm()" class="text-xs text-stone-500 hover:text-stone-900 font-medium">Reset Form</button>
         </div>
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">ID (blank = auto)</label>
-            <input id="cat-id" placeholder="e.g. pack_999" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">ID (blank = auto)</label>
+            <input id="cat-id" placeholder="e.g. pack_999" class="adm-input font-mono">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Type</label>
-            <select id="cat-kind" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Type</label>
+            <select id="cat-kind" class="adm-input">
               <option value="pack">Prepaid Top-Up Pack</option>
               <option value="plan">Subscription Plan</option>
             </select>
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Product Scope</label>
-            <select id="cat-scope" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Product Scope</label>
+            <select id="cat-scope" class="adm-input">
               <option value="api">API Data Only</option>
               <option value="chat">Chat &amp; Voice Only</option>
               <option value="combined">Combined (API + Chat Bundle)</option>
             </select>
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Display Name</label>
-            <input id="cat-name" placeholder="Festival Pack" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Display Name</label>
+            <input id="cat-name" placeholder="Festival Pack" class="adm-input">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Price (INR ₹)</label>
-            <input id="cat-price" type="number" min="0" step="1" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Price (INR ₹)</label>
+            <input id="cat-price" type="number" min="0" step="1" class="adm-input tabular-nums">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">API Credits Granted</label>
-            <input id="cat-credits" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">API Credits Granted</label>
+            <input id="cat-credits" type="number" min="0" value="0" class="adm-input tabular-nums">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Chat &amp; Voice Credits</label>
-            <input id="cat-chat-credits" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Chat &amp; Voice Credits</label>
+            <input id="cat-chat-credits" type="number" min="0" value="0" class="adm-input tabular-nums">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Monthly Quota (Plans)</label>
-            <input id="cat-quota" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Monthly Quota (Plans)</label>
+            <input id="cat-quota" type="number" min="0" value="0" class="adm-input tabular-nums">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Validity Days (Plans)</label>
-            <input id="cat-days" type="number" min="0" value="30" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Validity Days (Plans)</label>
+            <input id="cat-days" type="number" min="0" value="30" class="adm-input tabular-nums">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Badge / Bonus Label</label>
-            <input id="cat-badge" placeholder="+40% bonus" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Badge / Bonus Label</label>
+            <input id="cat-badge" placeholder="+40% bonus" class="adm-input">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Rate Limit Label</label>
-            <input id="cat-rate" placeholder="300 req/min" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Rate Limit Label</label>
+            <input id="cat-rate" placeholder="300 req/min" class="adm-input">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Sort Order</label>
-            <input id="cat-sort" type="number" value="50" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Sort Order</label>
+            <input id="cat-sort" type="number" value="50" class="adm-input tabular-nums">
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Features (one per line, for plans)</label>
-            <textarea id="cat-features" rows="2" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"></textarea>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Features (one per line, for plans)</label>
+            <textarea id="cat-features" rows="2" class="adm-input"></textarea>
           </div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-5 text-xs">
-            <label class="inline-flex items-center gap-2"><input id="cat-active" type="checkbox" checked class="accent-amber-500"> Active on Pricing &amp; Checkout</label>
-            <label class="inline-flex items-center gap-2"><input id="cat-popular" type="checkbox" class="accent-amber-500"> Highlight as Popular</label>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-5 text-xs text-stone-700">
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input id="cat-active" type="checkbox" checked class="accent-[#C2410C]"> Active on Pricing &amp; Checkout</label>
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input id="cat-popular" type="checkbox" class="accent-[#C2410C]"> Highlight as Popular</label>
           </div>
-          <button onclick="saveCatalogItem()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">Save Plan / Pack Live</button>
+          <button onclick="saveCatalogItem()" class="px-5 py-2.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold text-xs transition">Save Plan / Pack Live</button>
         </div>
       </div>
 
-      <div class="card rounded-2xl overflow-hidden">
+      <div class="card rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px] font-semibold tracking-wider">
               <tr><th class="py-3 px-4">ID</th><th class="py-3 px-4">Scope / Type</th><th class="py-3 px-4">Name</th><th class="py-3 px-4">Price</th><th class="py-3 px-4">API + Chat Credits</th><th class="py-3 px-4">Validity</th><th class="py-3 px-4">Status</th><th class="py-3 px-4">Action</th></tr>
             </thead>
-            <tbody id="cat-tbody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+            <tbody id="cat-tbody" class="divide-y divide-stone-100 text-stone-700"></tbody>
           </table>
         </div>
       </div>
@@ -249,78 +316,78 @@
 
     <!-- TAB 4: DISCOUNT COUPONS -->
     <section id="tab-coupons" class="adm-pane hidden space-y-6">
-      <div class="card rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold text-white">Create / Edit Discount Coupon</h2>
-          <button onclick="resetCouponForm()" class="text-xs text-slate-400 hover:text-white">Reset Form</button>
+      <div class="card rounded-xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+          <h2 class="text-sm font-bold text-stone-900">Create / Edit Discount Coupon</h2>
+          <button onclick="resetCouponForm()" class="text-xs text-stone-500 hover:text-stone-900 font-medium">Reset Form</button>
         </div>
         <input type="hidden" id="cpn-id">
         <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Coupon Code</label>
-            <input id="cpn-code" placeholder="LAUNCH25" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white uppercase font-mono">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Coupon Code</label>
+            <input id="cpn-code" placeholder="LAUNCH25" class="adm-input uppercase font-mono">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Scope</label>
-            <select id="cpn-scope" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Scope</label>
+            <select id="cpn-scope" class="adm-input">
               <option value="all">All (API + Chat)</option>
               <option value="api">API Only</option>
               <option value="chat">Chat SaaS Only</option>
             </select>
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Discount Type</label>
-            <select id="cpn-type" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Discount Type</label>
+            <select id="cpn-type" class="adm-input">
               <option value="percent">Percentage (%)</option>
               <option value="flat">Flat Amount (₹)</option>
             </select>
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Discount Value</label>
-            <input id="cpn-value" type="number" step="0.01" placeholder="20" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Discount Value</label>
+            <input id="cpn-value" type="number" step="0.01" placeholder="20" class="adm-input tabular-nums">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Max Discount Cap (₹, 0=none)</label>
-            <input id="cpn-max" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Max Discount Cap (₹, 0=none)</label>
+            <input id="cpn-max" type="number" min="0" value="0" class="adm-input tabular-nums">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Min Order (₹)</label>
-            <input id="cpn-min" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Min Order (₹)</label>
+            <input id="cpn-min" type="number" min="0" value="0" class="adm-input tabular-nums">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Global Max Uses (0=unlimited)</label>
-            <input id="cpn-max-uses" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Global Max Uses (0=unlimited)</label>
+            <input id="cpn-max-uses" type="number" min="0" value="0" class="adm-input tabular-nums">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Per-User Limit (0=unlimited)</label>
-            <input id="cpn-per-user" type="number" min="0" value="1" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Per-User Limit (0=unlimited)</label>
+            <input id="cpn-per-user" type="number" min="0" value="1" class="adm-input tabular-nums">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Expires At (YYYY-MM-DD)</label>
-            <input id="cpn-expires" type="date" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Expires At (YYYY-MM-DD)</label>
+            <input id="cpn-expires" type="date" class="adm-input font-mono">
           </div>
           <div>
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Applicable IDs (comma-sep, optional)</label>
-            <input id="cpn-items" placeholder="starter,growth,pack_1499" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Applicable IDs (comma-sep, optional)</label>
+            <input id="cpn-items" placeholder="starter,growth,pack_1499" class="adm-input font-mono">
           </div>
           <div class="sm:col-span-2">
-            <label class="block text-[10px] text-slate-400 uppercase mb-1">Description</label>
-            <input id="cpn-desc" placeholder="20% off Launch Offer" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Description</label>
+            <input id="cpn-desc" placeholder="20% off Launch Offer" class="adm-input">
           </div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <label class="inline-flex items-center gap-2 text-xs"><input id="cpn-active" type="checkbox" checked class="accent-amber-500"> Active</label>
-          <button onclick="saveCoupon()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">Save Coupon</button>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <label class="inline-flex items-center gap-2 text-xs text-stone-700 cursor-pointer"><input id="cpn-active" type="checkbox" checked class="accent-[#C2410C]"> Active</label>
+          <button onclick="saveCoupon()" class="px-5 py-2.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold text-xs transition">Save Coupon</button>
         </div>
       </div>
 
-      <div class="card rounded-2xl overflow-hidden">
+      <div class="card rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px] font-semibold tracking-wider">
               <tr><th class="py-3 px-4">Code</th><th class="py-3 px-4">Scope</th><th class="py-3 px-4">Discount</th><th class="py-3 px-4">Min Order</th><th class="py-3 px-4">Used / Limit</th><th class="py-3 px-4">Expires</th><th class="py-3 px-4">Status</th><th class="py-3 px-4">Action</th></tr>
             </thead>
-            <tbody id="cpn-tbody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+            <tbody id="cpn-tbody" class="divide-y divide-stone-100 text-stone-700"></tbody>
           </table>
         </div>
       </div>
@@ -328,34 +395,36 @@
 
     <!-- TAB 5: ABANDONED CARTS -->
     <section id="tab-carts" class="adm-pane hidden space-y-5">
-      <div class="card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="card rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex flex-wrap items-center gap-3">
-          <select id="cart-age" onchange="loadCarts()" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white">
+          <select id="cart-age" onchange="loadCarts()" class="px-3 py-2 rounded-lg bg-white border border-stone-300 text-stone-900 focus:border-[#C2410C] focus:outline-none">
             <option value="0">All Abandoned Checkouts</option>
             <option value="15">Older than 15 min</option>
             <option value="60">Older than 1 hour</option>
             <option value="1440">Older than 24 hours</option>
           </select>
-          <label class="inline-flex items-center gap-2 text-slate-300">
-            <input id="cart-dismissed" type="checkbox" onchange="loadCarts()" class="accent-amber-500"> Show Dismissed
+          <label class="inline-flex items-center gap-2 text-stone-700 cursor-pointer">
+            <input id="cart-dismissed" type="checkbox" onchange="loadCarts()" class="accent-[#C2410C]"> Show Dismissed
           </label>
         </div>
         <div class="flex items-center gap-2">
-          <span class="text-slate-400">Attach Recovery Coupon:</span>
-          <select id="cart-recovery-cpn" class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-white font-mono">
+          <span class="text-stone-500">Attach Recovery Coupon:</span>
+          <select id="cart-recovery-cpn" class="px-3 py-2 rounded-lg bg-white border border-stone-300 text-stone-900 font-mono focus:border-[#C2410C] focus:outline-none">
             <option value="">No Coupon</option>
           </select>
-          <button onclick="loadCarts()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold">↻ Refresh</button>
+          <button onclick="loadCarts()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-800 font-semibold transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Refresh
+          </button>
         </div>
       </div>
 
-      <div class="card rounded-2xl overflow-hidden">
+      <div class="card rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px] font-semibold tracking-wider">
               <tr><th class="py-3 px-4">Abandoned At</th><th class="py-3 px-4">Source</th><th class="py-3 px-4">User</th><th class="py-3 px-4">Item</th><th class="py-3 px-4">Amount</th><th class="py-3 px-4">Reminders Sent</th><th class="py-3 px-4">Action</th></tr>
             </thead>
-            <tbody id="carts-tbody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+            <tbody id="carts-tbody" class="divide-y divide-stone-100 text-stone-700"></tbody>
           </table>
         </div>
       </div>
@@ -363,55 +432,57 @@
 
     <!-- TAB 6: CHAT SAAS MODULE -->
     <section id="tab-chat" class="adm-pane hidden space-y-6">
-      <div id="chat-status-banner" class="card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs"></div>
+      <div id="chat-status-banner" class="card rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs"></div>
 
       <div class="grid lg:grid-cols-12 gap-6">
-        <div class="lg:col-span-5 card rounded-2xl p-5 space-y-3">
-          <h2 class="text-base font-bold text-white">Chat Credit Consumption Matrix</h2>
+        <div class="lg:col-span-5 card rounded-xl p-5 space-y-3">
+          <h2 class="text-sm font-bold text-stone-900">Chat Credit Consumption Matrix</h2>
           <div id="chat-matrix-list" class="space-y-2.5 text-xs"></div>
-          <button onclick="saveChatMatrix()" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs">Save Chat Matrix Live</button>
+          <button onclick="saveChatMatrix()" class="w-full py-2.5 rounded-lg bg-[#3730A3] hover:bg-[#312E81] text-white font-semibold text-xs transition">Save Chat Matrix Live</button>
         </div>
 
-        <div class="lg:col-span-7 card rounded-2xl p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-white">Chat Cumulative Credit Packs</h2>
-            <button onclick="resetChatPackForm()" class="text-xs text-slate-400 hover:text-white">Reset</button>
+        <div class="lg:col-span-7 card rounded-xl p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-stone-100 pb-2.5">
+            <h2 class="text-sm font-bold text-stone-900">Chat Cumulative Credit Packs</h2>
+            <button onclick="resetChatPackForm()" class="text-xs text-stone-500 hover:text-stone-900 font-medium">Reset</button>
           </div>
           <input type="hidden" id="chat-pk-id">
           <div class="grid sm:grid-cols-3 gap-2.5 text-xs">
-            <input id="chat-pk-name" placeholder="Pack Name" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
-            <input id="chat-pk-credits" type="number" placeholder="Credits" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
-            <input id="chat-pk-inr" type="number" placeholder="Price INR" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
-            <input id="chat-pk-usd" type="number" placeholder="Price USD" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
-            <input id="chat-pk-days" type="number" value="365" placeholder="Validity Days" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
-            <input id="chat-pk-badge" placeholder="Badge (Popular)" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+            <input id="chat-pk-name" placeholder="Pack Name" class="adm-input">
+            <input id="chat-pk-credits" type="number" placeholder="Credits" class="adm-input tabular-nums">
+            <input id="chat-pk-inr" type="number" placeholder="Price INR" class="adm-input tabular-nums">
+            <input id="chat-pk-usd" type="number" placeholder="Price USD" class="adm-input tabular-nums">
+            <input id="chat-pk-days" type="number" value="365" placeholder="Validity Days" class="adm-input tabular-nums">
+            <input id="chat-pk-badge" placeholder="Badge (Popular)" class="adm-input">
           </div>
           <div class="flex items-center justify-between text-xs">
-            <label class="inline-flex items-center gap-2"><input id="chat-pk-active" type="checkbox" checked class="accent-amber-500"> Active</label>
-            <button onclick="saveChatPack()" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold">Save Chat Pack</button>
+            <label class="inline-flex items-center gap-2 text-stone-700 cursor-pointer"><input id="chat-pk-active" type="checkbox" checked class="accent-[#3730A3]"> Active</label>
+            <button onclick="saveChatPack()" class="px-4 py-2 rounded-lg bg-[#3730A3] hover:bg-[#312E81] text-white font-semibold transition">Save Chat Pack</button>
           </div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead class="text-slate-400 border-b border-slate-800"><tr><th class="py-2">Pack</th><th class="py-2">Credits</th><th class="py-2">INR / USD</th><th class="py-2">Validity</th><th class="py-2">Action</th></tr></thead>
-              <tbody id="chat-packs-tbody" class="divide-y divide-slate-800/80"></tbody>
+            <table class="w-full text-left text-xs tabular-nums">
+              <thead class="text-stone-500 bg-[#FAF9F6] border-b border-stone-200 uppercase text-[10px] font-semibold">
+                <tr><th class="py-2 px-2">Pack</th><th class="py-2 px-2">Credits</th><th class="py-2 px-2">INR / USD</th><th class="py-2 px-2">Validity</th><th class="py-2 px-2">Action</th></tr>
+              </thead>
+              <tbody id="chat-packs-tbody" class="divide-y divide-stone-100 text-stone-700"></tbody>
             </table>
           </div>
         </div>
       </div>
 
-      <div class="card rounded-2xl p-5 space-y-4">
+      <div class="card rounded-xl p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <h2 class="text-base font-bold text-white">Chat B2B Tenants &amp; Validity</h2>
+          <h2 class="text-sm font-bold text-stone-900">Chat B2B Tenants &amp; Validity</h2>
           <div class="flex items-center gap-2">
-            <input id="chat-q" oninput="loadChatAdmin()" placeholder="Filter email / tenant..." class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white">
+            <input id="chat-q" oninput="loadChatAdmin()" placeholder="Filter email / tenant..." class="adm-input w-56">
           </div>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-900/90 text-slate-400 uppercase text-[10px]">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px] font-semibold tracking-wider">
               <tr><th class="py-2.5 px-3">Tenant</th><th class="py-2.5 px-3">Kundli</th><th class="py-2.5 px-3">Credits</th><th class="py-2.5 px-3">Expires</th><th class="py-2.5 px-3">Status</th><th class="py-2.5 px-3">Action</th></tr>
             </thead>
-            <tbody id="chat-tenants-tbody" class="divide-y divide-slate-800/80 text-slate-300"></tbody>
+            <tbody id="chat-tenants-tbody" class="divide-y divide-stone-100 text-stone-700"></tbody>
           </table>
         </div>
       </div>
@@ -420,92 +491,96 @@
   </main>
 
   <!-- API USER MODAL -->
-  <div id="user-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#0f172a] border border-slate-700 rounded-2xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+  <div id="user-modal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white border border-stone-200 shadow-2xl rounded-2xl max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3">
         <div>
-          <h3 class="text-base font-bold text-white" id="um-title">Manage User</h3>
-          <div class="text-[11px] font-mono text-slate-400" id="um-sub"></div>
+          <h3 class="text-base font-bold text-stone-900" id="um-title">Manage User</h3>
+          <div class="text-[11px] font-mono text-stone-500" id="um-sub"></div>
         </div>
-        <button onclick="closeModal('user-modal')" class="text-slate-400 hover:text-white text-lg">✕</button>
+        <button onclick="closeModal('user-modal')" class="p-1 rounded-lg text-stone-400 hover:text-stone-900 hover:bg-stone-100 transition" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
       </div>
       <input type="hidden" id="um-id">
       <div class="grid sm:grid-cols-2 gap-3 text-xs">
         <div>
-          <label class="block text-[10px] text-slate-400 uppercase mb-1">Credit Adjustment (+/- Delta)</label>
-          <input id="um-delta" type="number" step="1" placeholder="e.g. 5000 or -500" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Credit Adjustment (+/- Delta)</label>
+          <input id="um-delta" type="number" step="1" placeholder="e.g. 5000 or -500" class="adm-input tabular-nums">
         </div>
         <div>
-          <label class="block text-[10px] text-slate-400 uppercase mb-1">Audit Note</label>
-          <input id="um-note" value="Admin manual credit/validity update" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Audit Note</label>
+          <input id="um-note" value="Admin manual credit/validity update" class="adm-input">
         </div>
         <div>
-          <label class="block text-[10px] text-slate-400 uppercase mb-1">Plan Tier</label>
-          <select id="um-plan" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white"></select>
+          <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Plan Tier</label>
+          <select id="um-plan" class="adm-input"></select>
         </div>
         <div>
-          <label class="block text-[10px] text-slate-400 uppercase mb-1">Plan Validity (YYYY-MM-DD)</label>
+          <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Plan Validity (YYYY-MM-DD)</label>
           <div class="flex gap-1.5">
-            <input id="um-exp" type="date" class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
-            <button type="button" onclick="extendUserDays(30)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 font-bold">+30d</button>
-            <button type="button" onclick="extendUserDays(365)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 font-bold">+1y</button>
+            <input id="um-exp" type="date" class="adm-input flex-1 font-mono">
+            <button type="button" onclick="extendUserDays(30)" class="px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-200 text-[#C2410C] font-semibold hover:bg-orange-100 transition">+30d</button>
+            <button type="button" onclick="extendUserDays(365)" class="px-2.5 py-1 rounded-lg bg-orange-50 border border-orange-200 text-[#C2410C] font-semibold hover:bg-orange-100 transition">+1y</button>
           </div>
         </div>
         <div>
-          <label class="block text-[10px] text-slate-400 uppercase mb-1">Monthly Quota</label>
-          <input id="um-quota" type="number" min="0" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Monthly Quota</label>
+          <input id="um-quota" type="number" min="0" class="adm-input tabular-nums">
         </div>
-        <div class="flex items-end gap-4 pb-1">
-          <label class="inline-flex items-center gap-2"><input id="um-active" type="checkbox" class="accent-emerald-500"> API Key Active</label>
-          <label class="inline-flex items-center gap-2"><input id="um-verified" type="checkbox" class="accent-amber-500"> Email Verified</label>
+        <div class="flex items-end gap-4 pb-1 text-stone-700">
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input id="um-active" type="checkbox" class="accent-emerald-600"> API Key Active</label>
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input id="um-verified" type="checkbox" class="accent-[#C2410C]"> Email Verified</label>
         </div>
       </div>
-      <div class="flex justify-end gap-2">
-        <button onclick="closeModal('user-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">Cancel</button>
-        <button onclick="saveUserModal()" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Save Changes</button>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal('user-modal')" class="px-4 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 transition">Cancel</button>
+        <button onclick="saveUserModal()" class="px-5 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-semibold transition">Save Changes</button>
       </div>
-      <div class="border-t border-slate-800 pt-3">
-        <div class="text-[11px] font-bold text-slate-300 mb-2">Recent Invoices &amp; Ledger</div>
-        <div id="um-history" class="text-[11px] text-slate-400 space-y-1 max-h-40 overflow-y-auto font-mono"></div>
+      <div class="border-t border-stone-200 pt-3">
+        <div class="text-[11px] font-bold text-stone-800 mb-2">Recent Invoices &amp; Ledger</div>
+        <div id="um-history" class="text-[11px] text-stone-600 bg-[#FAF9F6] border border-stone-200 rounded-lg p-3 space-y-1 max-h-40 overflow-y-auto font-mono"></div>
       </div>
     </div>
   </div>
 
   <!-- CHAT TENANT MODAL -->
-  <div id="chat-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#0f172a] border border-slate-700 rounded-2xl max-w-lg w-full p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-bold text-white" id="cm-title">Manage Chat Tenant</h3>
-        <button onclick="closeModal('chat-modal')" class="text-slate-400 hover:text-white text-lg">✕</button>
+  <div id="chat-modal" class="fixed inset-0 z-50 hidden bg-stone-900/40 backdrop-blur-[2px] flex items-center justify-center p-4">
+    <div class="bg-white border border-stone-200 shadow-2xl rounded-2xl max-w-lg w-full p-6 space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+        <h3 class="text-base font-bold text-stone-900" id="cm-title">Manage Chat Tenant</h3>
+        <button onclick="closeModal('chat-modal')" class="p-1 rounded-lg text-stone-400 hover:text-stone-900 hover:bg-stone-100 transition" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
       </div>
       <input type="hidden" id="cm-id">
       <div class="grid sm:grid-cols-2 gap-3 text-xs">
         <div>
-          <label class="block text-[10px] text-slate-400 uppercase mb-1">Credit Delta (+/-)</label>
-          <input id="cm-delta" type="number" step="1" placeholder="e.g. 1000" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Credit Delta (+/-)</label>
+          <input id="cm-delta" type="number" step="1" placeholder="e.g. 1000" class="adm-input tabular-nums">
         </div>
         <div>
-          <label class="block text-[10px] text-slate-400 uppercase mb-1">Kundli Provider</label>
-          <select id="cm-provider" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white">
+          <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Kundli Provider</label>
+          <select id="cm-provider" class="adm-input">
             <option value="astroallapi">astroallapi</option>
             <option value="vedicastroapi">vedicastroapi</option>
           </select>
         </div>
         <div class="sm:col-span-2">
-          <label class="block text-[10px] text-slate-400 uppercase mb-1">Validity Expiry (ISO / Date)</label>
+          <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Validity Expiry (ISO / Date)</label>
           <div class="flex gap-1.5">
-            <input id="cm-exp" placeholder="YYYY-MM-DD" class="flex-1 px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white font-mono">
-            <button type="button" onclick="extendChatDays(30)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-violet-300 font-bold">+30d</button>
-            <button type="button" onclick="extendChatDays(365)" class="px-2.5 py-1 rounded-lg bg-slate-800 text-violet-300 font-bold">+1y</button>
+            <input id="cm-exp" placeholder="YYYY-MM-DD" class="adm-input flex-1 font-mono">
+            <button type="button" onclick="extendChatDays(30)" class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-[#3730A3] font-semibold hover:bg-indigo-100 transition">+30d</button>
+            <button type="button" onclick="extendChatDays(365)" class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-[#3730A3] font-semibold hover:bg-indigo-100 transition">+1y</button>
           </div>
         </div>
-        <div class="sm:col-span-2">
-          <label class="inline-flex items-center gap-2"><input id="cm-active" type="checkbox" class="accent-violet-500"> Tenant Active</label>
+        <div class="sm:col-span-2 text-stone-700">
+          <label class="inline-flex items-center gap-2 cursor-pointer"><input id="cm-active" type="checkbox" class="accent-[#3730A3]"> Tenant Active</label>
         </div>
       </div>
-      <div class="flex justify-end gap-2">
-        <button onclick="closeModal('chat-modal')" class="px-4 py-2 rounded-xl bg-slate-800 text-xs text-slate-300">Cancel</button>
-        <button onclick="saveChatTenantModal()" class="px-5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold">Save Tenant</button>
+      <div class="flex justify-end gap-2 pt-1">
+        <button onclick="closeModal('chat-modal')" class="px-4 py-2 rounded-lg bg-stone-100 hover:bg-stone-200 text-xs font-semibold text-stone-700 transition">Cancel</button>
+        <button onclick="saveChatTenantModal()" class="px-5 py-2 rounded-lg bg-[#3730A3] hover:bg-[#312E81] text-white text-xs font-semibold transition">Save Tenant</button>
       </div>
     </div>
   </div>
@@ -537,9 +612,9 @@
     document.querySelectorAll('.adm-pane').forEach(p => p.classList.add('hidden'));
     document.getElementById('tab-' + name).classList.remove('hidden');
     document.querySelectorAll('.adm-tab').forEach(b => {
-      b.className = 'adm-tab px-4 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800/60 shrink-0';
+      b.className = 'adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition';
     });
-    if (btn) btn.className = 'adm-tab px-4 py-2 rounded-xl bg-amber-500 text-slate-950 font-bold shrink-0';
+    if (btn) btn.className = 'adm-tab px-4 py-2 rounded-lg bg-[#C2410C] text-white font-semibold shrink-0 transition';
     if (name === 'users') loadUsers();
     if (name === 'catalog') loadCatalog();
     if (name === 'coupons') loadCoupons();
@@ -555,40 +630,40 @@
       const a = ov.api || {};
       const c = ov.chat || {};
       const cards = [
-        ['API Revenue', '₹' + (a.total_revenue_inr || 0).toLocaleString(), `${a.paid_invoices_count || 0} paid invoices`, 'text-emerald-400'],
-        ['Developers', a.total_users || 0, `${a.paid_plan_users || 0} paid · ${a.suspended_users || 0} suspended`, 'text-white'],
-        ['API Credits Held', (a.total_credits_outstanding || 0).toLocaleString(), `${(a.total_api_calls || 0).toLocaleString()} total calls`, 'text-orange-400'],
-        ['Abandoned Carts', (a.abandoned_orders_count || 0) + (a.open_cart_intents_count || 0), `₹${(a.abandoned_orders_value_inr || 0).toLocaleString()} unpaid checkouts`, 'text-rose-400'],
-        ['Active Coupons', a.active_coupons_count || 0, `₹${(a.total_discount_inr || 0).toLocaleString()} redeemed`, 'text-amber-300'],
-        ['Chat SaaS', c.connected ? `${c.total_tenants} Tenants` : 'Offline', c.connected ? `${(c.total_chat_credits || 0).toLocaleString()} chat cr` : 'DB not local', 'text-violet-400'],
+        ['API Revenue', '₹' + (a.total_revenue_inr || 0).toLocaleString(), `${a.paid_invoices_count || 0} paid invoices`, 'text-emerald-700'],
+        ['Developers', a.total_users || 0, `${a.paid_plan_users || 0} paid · ${a.suspended_users || 0} suspended`, 'text-stone-900'],
+        ['API Credits Held', (a.total_credits_outstanding || 0).toLocaleString(), `${(a.total_api_calls || 0).toLocaleString()} total calls`, 'text-[#C2410C]'],
+        ['Abandoned Carts', (a.abandoned_orders_count || 0) + (a.open_cart_intents_count || 0), `₹${(a.abandoned_orders_value_inr || 0).toLocaleString()} unpaid checkouts`, 'text-rose-700'],
+        ['Active Coupons', a.active_coupons_count || 0, `₹${(a.total_discount_inr || 0).toLocaleString()} redeemed`, 'text-amber-700'],
+        ['Chat SaaS', c.connected ? `${c.total_tenants} Tenants` : 'Offline', c.connected ? `${(c.total_chat_credits || 0).toLocaleString()} chat cr` : 'DB not local', 'text-[#3730A3]'],
       ];
       document.getElementById('ov-kpis').innerHTML = cards.map(([t, v, s, col]) => `
-        <div class="card rounded-2xl p-4">
-          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">${t}</div>
-          <div class="mt-1.5 text-xl font-extrabold ${col}">${v}</div>
-          <div class="text-[11px] text-slate-500 mt-0.5">${s}</div>
+        <div class="card rounded-xl p-4 tabular-nums">
+          <div class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold">${t}</div>
+          <div class="mt-1.5 text-xl font-bold ${col}">${v}</div>
+          <div class="text-[11px] text-stone-500 mt-0.5">${s}</div>
         </div>
       `).join('');
 
       document.getElementById('ov-orders-body').innerHTML = (ov.recent_orders || []).map(o => `
-        <tr>
-          <td class="py-2 px-3 font-mono text-[11px] text-slate-400">${(o.created_at || '').slice(0, 16).replace('T',' ')}</td>
-          <td class="py-2 px-3 truncate max-w-[140px]">${o.user_email || o.user_id}</td>
-          <td class="py-2 px-3 truncate max-w-[150px]">${o.item_title}</td>
-          <td class="py-2 px-3 font-mono">₹${Number(o.total_amount || 0).toFixed(0)}</td>
-          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${o.status === 'PAID' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">${o.status}</span></td>
+        <tr class="hover:bg-stone-50/60">
+          <td class="py-2.5 px-3 font-mono text-[11px] text-stone-500">${(o.created_at || '').slice(0, 16).replace('T',' ')}</td>
+          <td class="py-2.5 px-3 truncate max-w-[140px] text-stone-800">${o.user_email || o.user_id}</td>
+          <td class="py-2.5 px-3 truncate max-w-[150px] text-stone-700">${o.item_title}</td>
+          <td class="py-2.5 px-3 font-mono font-medium text-stone-900">₹${Number(o.total_amount || 0).toFixed(0)}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${o.status === 'PAID' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-800'}">${o.status}</span></td>
         </tr>
-      `).join('') || '<tr><td colspan="5" class="py-6 text-center text-slate-500">No orders yet.</td></tr>';
+      `).join('') || '<tr><td colspan="5" class="py-6 text-center text-stone-400">No orders yet.</td></tr>';
 
       document.getElementById('ov-invoices-body').innerHTML = (ov.recent_invoices || []).map(i => `
-        <tr>
-          <td class="py-2 px-3 font-mono text-orange-300"><a href="/accounts/invoice/${i.id}" target="_blank" class="hover:underline">${i.invoice_number}</a></td>
-          <td class="py-2 px-3 font-mono text-[11px]"><button onclick="setExternalBill('${i.id}', '${(i.external_bill_no || '').replace(/'/g, '')}')" class="text-slate-300 hover:text-amber-300 underline decoration-dotted">${i.external_bill_no || '+ Map Bill #'}</button></td>
-          <td class="py-2 px-3 truncate max-w-[130px]">${i.billed_to_email || i.user_email || i.user_id}</td>
-          <td class="py-2 px-3 font-mono text-amber-300">${i.coupon_code || '—'}</td>
-          <td class="py-2 px-3 font-bold text-emerald-400">₹${Number(i.total_amount || 0).toFixed(0)}</td>
+        <tr class="hover:bg-stone-50/60">
+          <td class="py-2.5 px-3 font-mono text-[#C2410C] font-medium"><a href="/accounts/invoice/${i.id}" target="_blank" class="hover:underline">${i.invoice_number}</a></td>
+          <td class="py-2.5 px-3 font-mono text-[11px]"><button onclick="setExternalBill('${i.id}', '${(i.external_bill_no || '').replace(/'/g, '')}')" class="text-stone-700 hover:text-[#C2410C] underline decoration-dotted">${i.external_bill_no || '+ Map Bill #'}</button></td>
+          <td class="py-2.5 px-3 truncate max-w-[130px] text-stone-700">${i.billed_to_email || i.user_email || i.user_id}</td>
+          <td class="py-2.5 px-3 font-mono text-amber-700">${i.coupon_code || '—'}</td>
+          <td class="py-2.5 px-3 font-bold text-emerald-700">₹${Number(i.total_amount || 0).toFixed(0)}</td>
         </tr>
-      `).join('') || '<tr><td colspan="5" class="py-6 text-center text-slate-500">No invoices yet.</td></tr>';
+      `).join('') || '<tr><td colspan="5" class="py-6 text-center text-stone-400">No invoices yet.</td></tr>';
 
       const bs = await apiCall('/api/admin/billing-settings');
       document.getElementById('bs-prefix').value = bs.invoice_prefix || 'TMP-MRAPI-';
@@ -638,19 +713,19 @@
       const st = encodeURIComponent(document.getElementById('usr-status').value);
       const rows = await apiCall(`/api/admin/users?q=${q}&status=${st}`);
       document.getElementById('usr-tbody').innerHTML = rows.map(u => `
-        <tr>
-          <td class="py-2.5 px-4"><div class="font-semibold text-white flex items-center gap-1.5">${u.name || 'Developer'}${u.is_admin ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[9px] font-bold">ADMIN</span>' : ''}</div><div class="text-[11px] text-slate-400 font-mono">${u.email || u.id}</div></td>
-          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-800 font-mono text-[10px]">${u.unlimited_hits ? 'admin_unlimited' : (u.plan_id || 'free')}</span><div class="text-[10px] text-slate-400 mt-0.5">${u.unlimited_hits ? '∞ Unlimited Hits' : (u.plan_expires_at || 'No expiry')}</div></td>
-          <td class="py-2.5 px-4 font-bold text-emerald-400">${u.unlimited_hits ? '∞ Unlimited' : Number(u.credit_balance || 0).toLocaleString()}</td>
-          <td class="py-2.5 px-4 font-mono">${Number(u.request_count || 0).toLocaleString()}</td>
+        <tr class="hover:bg-stone-50/60">
+          <td class="py-2.5 px-4"><div class="font-semibold text-stone-900 flex items-center gap-1.5">${u.name || 'Developer'}${u.is_admin ? '<span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[9px] font-bold">ADMIN</span>' : ''}</div><div class="text-[11px] text-stone-500 font-mono">${u.email || u.id}</div></td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-stone-100 border border-stone-200 text-stone-800 font-mono text-[10px]">${u.unlimited_hits ? 'admin_unlimited' : (u.plan_id || 'free')}</span><div class="text-[10px] text-stone-500 mt-0.5">${u.unlimited_hits ? '∞ Unlimited Hits' : (u.plan_expires_at || 'No expiry')}</div></td>
+          <td class="py-2.5 px-4 font-bold text-emerald-700">${u.unlimited_hits ? '∞ Unlimited' : Number(u.credit_balance || 0).toLocaleString()}</td>
+          <td class="py-2.5 px-4 font-mono text-stone-800">${Number(u.request_count || 0).toLocaleString()}</td>
           <td class="py-2.5 px-4 space-x-1">
-            <span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.is_active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${u.is_active ? 'Active' : 'Inactive'}</span>
-            <span class="px-2 py-0.5 rounded text-[10px] ${u.email_verified ? 'bg-indigo-500/15 text-indigo-300' : 'bg-amber-500/15 text-amber-300'}">${u.email_verified ? 'Verified' : 'Unverified'}</span>
+            <span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${u.is_active ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-700'}">${u.is_active ? 'Active' : 'Inactive'}</span>
+            <span class="px-2 py-0.5 rounded border text-[10px] font-medium ${u.email_verified ? 'bg-indigo-50 border-indigo-200 text-[#3730A3]' : 'bg-amber-50 border-amber-200 text-amber-800'}">${u.email_verified ? 'Verified' : 'Unverified'}</span>
           </td>
-          <td class="py-2.5 px-4 font-mono text-[11px] text-slate-400">${(u.api_key || '').slice(0, 14)}…</td>
-          <td class="py-2.5 px-4"><button onclick="openUserModal('${u.id}')" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 font-bold transition">Manage</button></td>
+          <td class="py-2.5 px-4 font-mono text-[11px] text-stone-500">${(u.api_key || '').slice(0, 14)}…</td>
+          <td class="py-2.5 px-4"><button onclick="openUserModal('${u.id}')" class="px-3 py-1 rounded-lg bg-stone-100 hover:bg-[#C2410C] text-stone-800 hover:text-white font-semibold transition">Manage</button></td>
         </tr>
-      `).join('') || '<tr><td colspan="7" class="py-8 text-center text-slate-500">No matching users.</td></tr>';
+      `).join('') || '<tr><td colspan="7" class="py-8 text-center text-stone-400">No matching users.</td></tr>';
     } catch (e) { errToast(e.message); }
   }
 
@@ -718,17 +793,17 @@
     try {
       CATALOG_ITEMS = await apiCall('/api/admin/catalog');
       document.getElementById('cat-tbody').innerHTML = CATALOG_ITEMS.map(item => `
-        <tr>
-          <td class="py-2.5 px-4 font-mono text-amber-300">${item.id}</td>
-          <td class="py-2.5 px-4 uppercase text-[10px] font-bold"><span class="px-2 py-0.5 rounded bg-slate-800 text-violet-300">${item.product_scope || 'api'}</span> · ${item.kind}</td>
-          <td class="py-2.5 px-4 font-semibold text-white">${item.name} ${item.badge ? `<span class="text-[10px] text-emerald-300">[${item.badge}]</span>` : ''}</td>
-          <td class="py-2.5 px-4 font-mono">₹${item.price_inr}</td>
-          <td class="py-2.5 px-4 font-bold text-emerald-400">${Number(item.credits||0).toLocaleString()} API ${item.chat_credits ? `+ ${Number(item.chat_credits).toLocaleString()} Chat` : ''}</td>
-          <td class="py-2.5 px-4 text-slate-400">${item.validity_days ? item.validity_days + 'd' : 'No expiry'}</td>
-          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] ${item.active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${item.active ? 'Active' : 'Hidden'}</span></td>
+        <tr class="hover:bg-stone-50/60">
+          <td class="py-2.5 px-4 font-mono text-[#C2410C] font-medium">${item.id}</td>
+          <td class="py-2.5 px-4 uppercase text-[10px] font-bold text-stone-600"><span class="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-[#3730A3]">${item.product_scope || 'api'}</span> · ${item.kind}</td>
+          <td class="py-2.5 px-4 font-semibold text-stone-900">${item.name} ${item.badge ? `<span class="text-[10px] text-emerald-700 font-medium">[${item.badge}]</span>` : ''}</td>
+          <td class="py-2.5 px-4 font-mono text-stone-900">₹${item.price_inr}</td>
+          <td class="py-2.5 px-4 font-bold text-emerald-700">${Number(item.credits||0).toLocaleString()} API ${item.chat_credits ? `+ ${Number(item.chat_credits).toLocaleString()} Chat` : ''}</td>
+          <td class="py-2.5 px-4 text-stone-500">${item.validity_days ? item.validity_days + 'd' : 'No expiry'}</td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${item.active ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-stone-100 border-stone-200 text-stone-500'}">${item.active ? 'Active' : 'Hidden'}</span></td>
           <td class="py-2.5 px-4 space-x-2">
-            <button onclick='editCatalogItem(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="text-amber-400 hover:underline">Edit</button>
-            ${item.id !== 'free' ? `<button onclick="deleteCatalogItem('${item.id}')" class="text-rose-400 hover:underline">Delete</button>` : ''}
+            <button onclick='editCatalogItem(${JSON.stringify(item).replace(/'/g, "&#39;")})' class="text-[#C2410C] font-semibold hover:underline">Edit</button>
+            ${item.id !== 'free' ? `<button onclick="deleteCatalogItem('${item.id}')" class="text-rose-600 font-semibold hover:underline">Delete</button>` : ''}
           </td>
         </tr>
       `).join('');
@@ -805,20 +880,20 @@
     try {
       COUPONS = await apiCall('/api/admin/coupons');
       document.getElementById('cpn-tbody').innerHTML = COUPONS.map(c => `
-        <tr>
-          <td class="py-2.5 px-4 font-mono font-bold text-amber-300">${c.code}</td>
-          <td class="py-2.5 px-4 uppercase text-[10px]">${c.scope}</td>
-          <td class="py-2.5 px-4 font-bold text-emerald-400">${c.discount_type === 'percent' ? c.discount_value + '%' : '₹' + c.discount_value}${c.max_discount_inr > 0 ? ` (max ₹${c.max_discount_inr})` : ''}</td>
+        <tr class="hover:bg-stone-50/60">
+          <td class="py-2.5 px-4 font-mono font-bold text-[#C2410C]">${c.code}</td>
+          <td class="py-2.5 px-4 uppercase text-[10px] font-semibold text-stone-600">${c.scope}</td>
+          <td class="py-2.5 px-4 font-bold text-emerald-700">${c.discount_type === 'percent' ? c.discount_value + '%' : '₹' + c.discount_value}${c.max_discount_inr > 0 ? ` (max ₹${c.max_discount_inr})` : ''}</td>
           <td class="py-2.5 px-4 font-mono">₹${c.min_order_inr || 0}</td>
           <td class="py-2.5 px-4 font-mono">${c.times_used || 0} / ${c.max_uses || '∞'}</td>
-          <td class="py-2.5 px-4 font-mono text-[11px]">${c.expires_at || 'Never'}</td>
-          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] ${c.active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${c.active ? 'Active' : 'Paused'}</span></td>
+          <td class="py-2.5 px-4 font-mono text-[11px] text-stone-500">${c.expires_at || 'Never'}</td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${c.active ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-stone-100 border-stone-200 text-stone-500'}">${c.active ? 'Active' : 'Paused'}</span></td>
           <td class="py-2.5 px-4 space-x-2">
-            <button onclick='editCoupon(${JSON.stringify(c).replace(/'/g, "&#39;")})' class="text-amber-400 hover:underline">Edit</button>
-            <button onclick="deleteCoupon('${c.id}')" class="text-rose-400 hover:underline">Delete</button>
+            <button onclick='editCoupon(${JSON.stringify(c).replace(/'/g, "&#39;")})' class="text-[#C2410C] font-semibold hover:underline">Edit</button>
+            <button onclick="deleteCoupon('${c.id}')" class="text-rose-600 font-semibold hover:underline">Delete</button>
           </td>
         </tr>
-      `).join('') || '<tr><td colspan="8" class="py-8 text-center text-slate-500">No coupons created yet.</td></tr>';
+      `).join('') || '<tr><td colspan="8" class="py-8 text-center text-stone-400">No coupons created yet.</td></tr>';
 
       const sel = document.getElementById('cart-recovery-cpn');
       sel.innerHTML = '<option value="">No Coupon</option>' + COUPONS.filter(c => c.active).map(c =>
@@ -896,19 +971,19 @@
       const dis = document.getElementById('cart-dismissed').checked;
       const carts = await apiCall(`/api/admin/abandoned-carts?min_age_minutes=${age}&include_dismissed=${dis}`);
       document.getElementById('carts-tbody').innerHTML = carts.map(c => `
-        <tr>
-          <td class="py-2.5 px-4 font-mono text-[11px] text-slate-400">${(c.created_at || '').slice(0,16).replace('T',' ')}<div class="text-[10px]">${c.age_minutes}m ago</div></td>
-          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono">${c.source}</span></td>
-          <td class="py-2.5 px-4"><div class="text-white font-semibold">${c.name || 'Developer'}</div><div class="text-[11px] font-mono text-slate-400">${c.email || c.user_id}</div></td>
-          <td class="py-2.5 px-4">${c.item_title} ${c.coupon_code ? `<span class="text-amber-300 font-mono">[${c.coupon_code}]</span>` : ''}</td>
-          <td class="py-2.5 px-4 font-bold text-orange-300">₹${Number(c.amount_inr || 0).toFixed(0)}</td>
-          <td class="py-2.5 px-4 font-mono">${c.recovery_count || 0} ${c.recovery_sent_at ? `<span class="text-[10px] text-slate-400">(${c.recovery_sent_at.slice(0,10)})</span>` : ''}</td>
+        <tr class="hover:bg-stone-50/60">
+          <td class="py-2.5 px-4 font-mono text-[11px] text-stone-500">${(c.created_at || '').slice(0,16).replace('T',' ')}<div class="text-[10px] text-stone-400">${c.age_minutes}m ago</div></td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-stone-100 border border-stone-200 text-stone-700 text-[10px] font-mono">${c.source}</span></td>
+          <td class="py-2.5 px-4"><div class="text-stone-900 font-semibold">${c.name || 'Developer'}</div><div class="text-[11px] font-mono text-stone-500">${c.email || c.user_id}</div></td>
+          <td class="py-2.5 px-4 text-stone-800">${c.item_title} ${c.coupon_code ? `<span class="text-[#C2410C] font-mono font-semibold">[${c.coupon_code}]</span>` : ''}</td>
+          <td class="py-2.5 px-4 font-bold text-stone-900">₹${Number(c.amount_inr || 0).toFixed(0)}</td>
+          <td class="py-2.5 px-4 font-mono text-stone-700">${c.recovery_count || 0} ${c.recovery_sent_at ? `<span class="text-[10px] text-stone-500">(${c.recovery_sent_at.slice(0,10)})</span>` : ''}</td>
           <td class="py-2.5 px-4 space-x-2">
-            <button onclick="sendCartRecovery('${c.cart_ref}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Send Recovery Mail</button>
-            <button onclick="dismissCart('${c.cart_ref}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white">Dismiss</button>
+            <button onclick="sendCartRecovery('${c.cart_ref}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition">Send Recovery Mail</button>
+            <button onclick="dismissCart('${c.cart_ref}')" class="px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-rose-600 text-stone-700 hover:text-white font-medium transition">Dismiss</button>
           </td>
         </tr>
-      `).join('') || '<tr><td colspan="7" class="py-8 text-center text-slate-500">No abandoned carts found.</td></tr>';
+      `).join('') || '<tr><td colspan="7" class="py-8 text-center text-stone-400">No abandoned carts found.</td></tr>';
     } catch (e) { errToast(e.message); }
   }
 
@@ -944,45 +1019,45 @@
       CHAT_DATA = await apiCall('/api/admin/chat/overview?q=' + q);
       const banner = document.getElementById('chat-status-banner');
       if (!CHAT_DATA.connected) {
-        banner.innerHTML = `<span class="text-rose-300 font-semibold">Chat DB not connected at <code class="font-mono">${CHAT_DATA.db_path}</code>. (Connected automatically in production VPS when both services share the server.)</span>`;
+        banner.innerHTML = `<span class="text-rose-700 font-semibold">Chat DB not connected at <code class="font-mono bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">${CHAT_DATA.db_path}</code>. (Connected automatically in production VPS when both services share the server.)</span>`;
         document.getElementById('chat-matrix-list').innerHTML = '';
         document.getElementById('chat-packs-tbody').innerHTML = '';
         document.getElementById('chat-tenants-tbody').innerHTML = '';
         return;
       }
-      banner.innerHTML = `<span class="text-emerald-300 font-bold">● Connected to Chat SaaS DB (<code class="font-mono">${CHAT_DATA.db_path}</code>)</span><a href="https://chat.astroallapi.com/admin" target="_blank" class="text-violet-300 hover:underline">Open Native Chat TTS Admin ↗</a>`;
+      banner.innerHTML = `<span class="text-emerald-700 font-semibold">Connected to Chat SaaS DB (<code class="font-mono bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">${CHAT_DATA.db_path}</code>)</span><a href="https://chat.astroallapi.com/admin" target="_blank" class="text-[#3730A3] font-semibold hover:underline">Open Native Chat TTS Admin ↗</a>`;
 
       document.getElementById('chat-matrix-list').innerHTML = (CHAT_DATA.matrix || []).map((m, idx) => `
-        <div class="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between gap-2">
+        <div class="p-3 rounded-lg bg-[#FAF9F6] border border-stone-200 flex items-center justify-between gap-2">
           <div class="flex-1">
-            <div class="font-mono text-[10px] text-violet-400">${m.action_key}</div>
-            <input data-mx-label="${idx}" value="${m.label}" class="mt-0.5 w-full bg-transparent text-white font-semibold border-b border-slate-800 focus:outline-none">
+            <div class="font-mono text-[10px] text-[#3730A3] font-semibold">${m.action_key}</div>
+            <input data-mx-label="${idx}" value="${m.label}" class="mt-0.5 w-full bg-transparent text-stone-900 font-semibold border-b border-stone-200 focus:border-[#3730A3] focus:outline-none">
           </div>
-          <input data-mx-cost="${idx}" type="number" min="0" value="${m.credits_cost}" class="w-20 px-2 py-1 rounded bg-slate-950 border border-slate-700 text-center font-bold text-white">
+          <input data-mx-cost="${idx}" type="number" min="0" value="${m.credits_cost}" class="w-20 px-2 py-1 rounded-md bg-white border border-stone-300 text-center font-bold text-stone-900 tabular-nums focus:border-[#3730A3] focus:outline-none">
         </div>
       `).join('');
 
       document.getElementById('chat-packs-tbody').innerHTML = (CHAT_DATA.packs || []).map(p => `
-        <tr>
-          <td class="py-2 font-semibold text-white">${p.name} ${p.badge ? `<span class="text-[10px] text-violet-300">[${p.badge}]</span>` : ''}</td>
-          <td class="py-2 text-violet-300 font-bold">${p.credits}</td>
-          <td class="py-2 font-mono">₹${p.price_inr} / $${p.price_usd}</td>
-          <td class="py-2 text-slate-400">${p.validity_days}d</td>
-          <td class="py-2 space-x-2">
-            <button onclick='editChatPack(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="text-violet-400 hover:underline">Edit</button>
-            <button onclick="deleteChatPack('${p.id}')" class="text-rose-400 hover:underline">Delete</button>
+        <tr class="hover:bg-stone-50/60">
+          <td class="py-2 px-2 font-semibold text-stone-900">${p.name} ${p.badge ? `<span class="text-[10px] text-[#3730A3]">[${p.badge}]</span>` : ''}</td>
+          <td class="py-2 px-2 text-[#3730A3] font-bold">${p.credits}</td>
+          <td class="py-2 px-2 font-mono text-stone-700">₹${p.price_inr} / $${p.price_usd}</td>
+          <td class="py-2 px-2 text-stone-500">${p.validity_days}d</td>
+          <td class="py-2 px-2 space-x-2">
+            <button onclick='editChatPack(${JSON.stringify(p).replace(/'/g, "&#39;")})' class="text-[#3730A3] font-semibold hover:underline">Edit</button>
+            <button onclick="deleteChatPack('${p.id}')" class="text-rose-600 font-semibold hover:underline">Delete</button>
           </td>
         </tr>
       `).join('');
 
       document.getElementById('chat-tenants-tbody').innerHTML = (CHAT_DATA.tenants || []).map(t => `
-        <tr>
-          <td class="py-2.5 px-3"><div class="text-white font-semibold">${t.name || t.company_name || 'Tenant'}</div><div class="text-[11px] font-mono text-slate-400">${t.email || t.id}</div></td>
-          <td class="py-2.5 px-3 font-mono">${t.kundli_provider}</td>
-          <td class="py-2.5 px-3 font-bold text-emerald-400">${t.cumulative_credits}</td>
-          <td class="py-2.5 px-3 font-mono text-[11px] text-slate-400">${(t.credits_expires_at || '—').slice(0,10)}</td>
-          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] ${t.is_active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${t.is_active ? 'Active' : 'Suspended'}</span></td>
-          <td class="py-2.5 px-3"><button onclick='openChatModal(${JSON.stringify(t).replace(/'/g, "&#39;")})' class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-violet-600 font-bold text-white">Manage</button></td>
+        <tr class="hover:bg-stone-50/60">
+          <td class="py-2.5 px-3"><div class="text-stone-900 font-semibold">${t.name || t.company_name || 'Tenant'}</div><div class="text-[11px] font-mono text-stone-500">${t.email || t.id}</div></td>
+          <td class="py-2.5 px-3 font-mono text-stone-700">${t.kundli_provider}</td>
+          <td class="py-2.5 px-3 font-bold text-emerald-700">${t.cumulative_credits}</td>
+          <td class="py-2.5 px-3 font-mono text-[11px] text-stone-500">${(t.credits_expires_at || '—').slice(0,10)}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${t.is_active ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-rose-50 border-rose-200 text-rose-700'}">${t.is_active ? 'Active' : 'Suspended'}</span></td>
+          <td class="py-2.5 px-3"><button onclick='openChatModal(${JSON.stringify(t).replace(/'/g, "&#39;")})' class="px-3 py-1 rounded-lg bg-stone-100 hover:bg-[#3730A3] font-semibold text-stone-800 hover:text-white transition">Manage</button></td>
         </tr>
       `).join('');
     } catch (e) { errToast(e.message); }
@@ -1090,6 +1165,7 @@
     } catch (e) { errToast(e.message); }
   }
 
+  if (window.lucide) lucide.createIcons();
   loadOverview();
 </script>
 </body>

@@ -8,131 +8,173 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/img/apple-touch-icon.png">
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #070b14 60%); color: #f8fafc; }
-    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: #FAF9F6; color: #111827; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+<body class="min-h-screen flex flex-col">
 
-  <div class="w-full max-w-md bg-slate-900/80 backdrop-blur-xl border border-slate-800 rounded-2xl p-7 sm:p-9 shadow-2xl">
-    <!-- Brand -->
-    <div class="text-center mb-6">
-      <a href="/" class="inline-flex items-center space-x-2.5">
-        <img src="/static/img/logo.png" alt="AstroAllAPI" class="w-10 h-10 rounded-xl shadow-lg object-cover ring-1 ring-amber-400/30">
-        <span class="text-xl font-extrabold text-white tracking-tight">AstroAllAPI</span>
-      </a>
-      <p class="mt-2 text-xs text-slate-400">Sign in or create an account to get your secret API key &amp; 100 free credits</p>
-    </div>
-
-    <!-- URL Message Banner -->
-    <div id="banner-msg" class="hidden mb-5 px-4 py-3 rounded-xl text-xs"></div>
-
-    <!-- Social Logins -->
-    <div class="grid grid-cols-2 gap-3 mb-5">
-      <a href="/api/auth/oauth/google" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs font-bold transition shadow-sm">
-        <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>
-        <span>Google</span>
-      </a>
-      <a href="/api/auth/oauth/github" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-xs font-bold transition">
-        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
-        <span>GitHub</span>
-      </a>
-    </div>
-
-    <div class="relative flex py-2 items-center mb-5">
-      <div class="flex-grow border-t border-slate-800"></div>
-      <span class="flex-shrink mx-3 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Or continue with</span>
-      <div class="flex-grow border-t border-slate-800"></div>
-    </div>
-
-    <!-- Auth Method Tabs -->
-    <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-950 border border-slate-800 mb-5 text-xs font-semibold">
-      <button onclick="switchTab('email')" id="tab-email" class="py-2 rounded-lg bg-orange-500 text-white transition">Email / Pass</button>
-      <button onclick="switchTab('magic')" id="tab-magic" class="py-2 rounded-lg text-slate-400 hover:text-white transition">Magic Link</button>
-    </div>
-
-    <!-- TAB 1: EMAIL + PASSWORD -->
-    <div id="pane-email" class="space-y-3.5">
-      <div id="email-main-form" class="space-y-3.5">
-        <div class="flex justify-between items-center text-xs">
-          <span class="font-semibold text-slate-300" id="email-mode-title">Sign In with Email</span>
-          <button onclick="toggleEmailMode()" id="email-mode-toggle" class="text-orange-400 hover:underline font-semibold">Create new account</button>
-        </div>
-        <div id="email-name-wrap" class="hidden">
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Full Name</label>
-          <input type="text" id="email-name" placeholder="Rahul Sharma" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-orange-500 focus:outline-none">
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Email Address</label>
-          <input type="email" id="email-addr" placeholder="you@company.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-orange-500 focus:outline-none">
-        </div>
-        <div>
-          <div class="flex justify-between items-center mb-1">
-            <label class="block text-xs font-semibold text-slate-400">Password</label>
-            <button type="button" id="forgot-pass-link" onclick="showForgotPassword()" class="text-[11px] text-orange-400 hover:underline font-semibold">Forgot password?</button>
-          </div>
-          <input type="password" id="email-pass" placeholder="Min. 6 characters" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-orange-500 focus:outline-none">
-        </div>
-        <div id="email-info" class="hidden text-xs rounded-xl px-3.5 py-3 space-y-2"></div>
-        <div id="email-err" class="hidden text-xs text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-lg px-3 py-2"></div>
-        <div id="resend-wrap" class="hidden">
-          <button type="button" id="resend-verify-btn" onclick="resendVerificationEmail()" class="w-full py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 transition">
-            Resend Verification Email from noreply@astroallapi.com
-          </button>
-        </div>
-        <button id="email-submit-btn" onclick="submitEmailAuth()" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 text-sm font-bold text-white shadow-md hover:opacity-95 transition">
-          Sign In →
-        </button>
+  <div class="bg-[#111827] text-stone-300 text-[11px] border-b border-stone-800 px-4 h-7 flex items-center justify-between">
+    <div class="max-w-6xl w-full mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="https://astroallapi.com" class="font-semibold text-white">astroallapi.com</a>
+        <a href="https://api.astroallapi.com" class="hover:text-white transition">API Explorer</a>
+        <a href="https://chat.astroallapi.com" class="hover:text-white transition">Chat &amp; Voice SaaS</a>
       </div>
-
-      <!-- Forgot Password Sub-Panel -->
-      <div id="email-forgot-form" class="hidden space-y-3.5">
-        <div class="flex justify-between items-center text-xs">
-          <span class="font-semibold text-slate-300">Reset Password</span>
-          <button type="button" onclick="hideForgotPassword()" class="text-orange-400 hover:underline font-semibold">← Back to Sign In</button>
-        </div>
-        <p class="text-xs text-slate-400">Enter your registered email address and we will send a password reset link from <span class="text-slate-200 font-semibold">noreply@astroallapi.com</span>.</p>
-        <div>
-          <label class="block text-xs font-semibold text-slate-400 mb-1">Registered Email Address</label>
-          <input type="email" id="forgot-email" placeholder="you@company.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-orange-500 focus:outline-none">
-        </div>
-        <div id="forgot-status" class="hidden text-xs rounded-xl px-3.5 py-2.5"></div>
-        <button type="button" id="forgot-submit-btn" onclick="submitForgotPassword()" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 text-sm font-bold text-white shadow-md hover:opacity-95 transition">
-          Send Password Reset Link →
-        </button>
-      </div>
-    </div>
-
-    <!-- TAB 3: MAGIC LINK -->
-    <div id="pane-magic" class="hidden space-y-3.5">
-      <p class="text-xs text-slate-400">Receive a one-time passwordless login link directly for your email.</p>
-      <div>
-        <label class="block text-xs font-semibold text-slate-400 mb-1">Email Address</label>
-        <input type="email" id="magic-email" placeholder="developer@company.com" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm text-white focus:border-orange-500 focus:outline-none">
-      </div>
-      <div id="magic-status" class="hidden text-xs rounded-xl px-3.5 py-3"></div>
-      <button id="magic-btn" onclick="sendMagicLink()" class="w-full py-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-600 text-sm font-bold text-white shadow-md hover:opacity-95 transition">
-        Send Magic Link →
-      </button>
-    </div>
-
-    <div class="mt-6 pt-5 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-      <a href="/" class="hover:text-white">← Back to Website</a>
-      <a href="https://api.astroallapi.com" class="hover:text-orange-400">API Docs →</a>
+      <span class="hidden sm:inline font-mono text-stone-400">Single Sign-On (SSO)</span>
     </div>
   </div>
 
+  <main class="flex-1 flex items-center justify-center p-4 sm:p-8">
+    <div class="w-full max-w-4xl grid md:grid-cols-12 bg-white border border-stone-200 rounded-xl overflow-hidden shadow-sm">
+
+      <!-- LEFT AUTH FORM -->
+      <div class="md:col-span-7 p-6 sm:p-9">
+        <div class="mb-6">
+          <a href="/" class="inline-flex items-center gap-2.5">
+            <img src="/static/img/logo.png" alt="AstroAllAPI" class="w-8 h-8 rounded-lg object-cover border border-stone-200">
+            <span class="text-lg font-extrabold text-stone-900 tracking-tight">AstroAllAPI</span>
+          </a>
+          <h1 class="mt-4 text-xl font-bold text-stone-900 tracking-tight">Sign in to Developer Console</h1>
+          <p class="mt-1 text-xs text-stone-500">Access your secret API key, usage ledger, GST invoices, and 100 free sandbox credits.</p>
+        </div>
+
+        <!-- URL Message Banner -->
+        <div id="banner-msg" class="hidden mb-5 px-3.5 py-3 rounded-lg text-xs"></div>
+
+        <!-- Social Logins -->
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <a href="/api/auth/oauth/google" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-white hover:bg-stone-50 border border-stone-300 text-stone-800 text-xs font-semibold transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>
+            <span>Google</span>
+          </a>
+          <a href="/api/auth/oauth/github" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[#111827] hover:bg-stone-800 text-white text-xs font-semibold transition">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+
+        <div class="relative flex py-2 items-center mb-5">
+          <div class="flex-grow border-t border-stone-200"></div>
+          <span class="flex-shrink mx-3 text-[11px] uppercase tracking-wider text-stone-400 font-semibold">Or continue with email</span>
+          <div class="flex-grow border-t border-stone-200"></div>
+        </div>
+
+        <!-- Auth Method Tabs -->
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-stone-100 border border-stone-200 mb-5 text-xs font-semibold">
+          <button onclick="switchTab('email')" id="tab-email" class="py-2 rounded-md bg-white text-stone-900 shadow-sm transition">Email / Pass</button>
+          <button onclick="switchTab('magic')" id="tab-magic" class="py-2 rounded-md text-stone-500 hover:text-stone-900 transition">Magic Link</button>
+        </div>
+
+        <!-- TAB 1: EMAIL + PASSWORD -->
+        <div id="pane-email" class="space-y-3.5">
+          <div id="email-main-form" class="space-y-3.5">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-semibold text-stone-800" id="email-mode-title">Sign In with Email</span>
+              <button onclick="toggleEmailMode()" id="email-mode-toggle" class="text-[#C2410C] hover:underline font-semibold">Create new account</button>
+            </div>
+            <div id="email-name-wrap" class="hidden">
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Full Name</label>
+              <input type="text" id="email-name" placeholder="Rahul Sharma" class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 focus:border-[#C2410C] focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Email Address</label>
+              <input type="email" id="email-addr" placeholder="you@company.com" class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 focus:border-[#C2410C] focus:outline-none">
+            </div>
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="block text-xs font-semibold text-stone-700">Password</label>
+                <button type="button" id="forgot-pass-link" onclick="showForgotPassword()" class="text-[11px] text-[#C2410C] hover:underline font-semibold">Forgot password?</button>
+              </div>
+              <input type="password" id="email-pass" placeholder="Min. 6 characters" class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 focus:border-[#C2410C] focus:outline-none">
+            </div>
+            <div id="email-info" class="hidden text-xs rounded-lg px-3.5 py-3 space-y-2"></div>
+            <div id="email-err" class="hidden text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+            <div id="resend-wrap" class="hidden">
+              <button type="button" id="resend-verify-btn" onclick="resendVerificationEmail()" class="w-full py-2 rounded-lg bg-stone-100 hover:bg-stone-200 border border-stone-300 text-xs font-semibold text-stone-800 transition">
+                Resend Verification Email from noreply@astroallapi.com
+              </button>
+            </div>
+            <button id="email-submit-btn" onclick="submitEmailAuth()" class="w-full py-2.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-sm font-semibold text-white transition">
+              Sign In →
+            </button>
+          </div>
+
+          <!-- Forgot Password Sub-Panel -->
+          <div id="email-forgot-form" class="hidden space-y-3.5">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-semibold text-stone-800">Reset Password</span>
+              <button type="button" onclick="hideForgotPassword()" class="text-[#C2410C] hover:underline font-semibold">← Back to Sign In</button>
+            </div>
+            <p class="text-xs text-stone-600">Enter your registered email address and we will send a password reset link from <span class="text-stone-900 font-semibold">noreply@astroallapi.com</span>.</p>
+            <div>
+              <label class="block text-xs font-semibold text-stone-700 mb-1">Registered Email Address</label>
+              <input type="email" id="forgot-email" placeholder="you@company.com" class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 focus:border-[#C2410C] focus:outline-none">
+            </div>
+            <div id="forgot-status" class="hidden text-xs rounded-lg px-3.5 py-2.5"></div>
+            <button type="button" id="forgot-submit-btn" onclick="submitForgotPassword()" class="w-full py-2.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-sm font-semibold text-white transition">
+              Send Password Reset Link →
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: MAGIC LINK -->
+        <div id="pane-magic" class="hidden space-y-3.5">
+          <p class="text-xs text-stone-600">Receive a one-time passwordless sign-in link directly in your inbox.</p>
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Email Address</label>
+            <input type="email" id="magic-email" placeholder="developer@company.com" class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 focus:border-[#C2410C] focus:outline-none">
+          </div>
+          <div id="magic-status" class="hidden text-xs rounded-lg px-3.5 py-3"></div>
+          <button id="magic-btn" onclick="sendMagicLink()" class="w-full py-2.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-sm font-semibold text-white transition">
+            Send Magic Link →
+          </button>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-stone-200 flex items-center justify-between text-xs text-stone-500">
+          <a href="/" class="hover:text-stone-900">← Back to Website</a>
+          <a href="https://api.astroallapi.com" class="hover:text-[#C2410C] font-medium">API Explorer →</a>
+        </div>
+      </div>
+
+      <!-- RIGHT ARCHITECTURAL INFO PANEL -->
+      <div class="md:col-span-5 bg-[#0F172A] text-slate-200 p-7 sm:p-8 flex flex-col justify-between border-t md:border-t-0 md:border-l border-stone-200">
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider text-orange-400 font-semibold">Instant Provisioning</div>
+          <h2 class="mt-2 text-lg font-bold text-white">One Unified Key Across Data APIs &amp; Chat SaaS</h2>
+          <p class="mt-2 text-xs text-slate-400 leading-relaxed">
+            Your verified <code class="text-orange-300">ask_...</code> key stays active 24/7 on production websites and servers—even when you sign out of this console.
+          </p>
+
+          <pre class="mt-5 p-3.5 rounded-lg bg-[#070B14] border border-slate-800 text-[11px] font-mono text-emerald-300 overflow-x-auto leading-relaxed">curl "https://api.astroallapi.com/v3-json/panchang/panchang \
+  ?dob=25/12/1995&amp;tob=12:00 \
+  &amp;lat=28.6139&amp;lon=77.2090 \
+  &amp;api_key=ask_YOUR_KEY"</pre>
+        </div>
+
+        <div class="mt-6 pt-5 border-t border-slate-800 space-y-2.5 text-xs text-slate-300">
+          <div class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i><span>100 free starter credits on email verification</span></div>
+          <div class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i><span>Instant PDF invoices from MeraRashifal Technologies</span></div>
+          <div class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400 shrink-0"></i><span>SSO access to chat.astroallapi.com Studio</span></div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
 <script>
+  if (window.lucide) { window.lucide.createIcons(); }
   let isSignup = false;
 
   function switchTab(tab) {
     ['email', 'magic'].forEach(t => {
       document.getElementById('pane-' + t).classList.toggle('hidden', t !== tab);
       document.getElementById('tab-' + t).className =
-        t === tab ? 'py-2 rounded-lg bg-orange-500 text-white transition' : 'py-2 rounded-lg text-slate-400 hover:text-white transition';
+        t === tab ? 'py-2 rounded-md bg-white text-stone-900 shadow-sm transition' : 'py-2 rounded-md text-stone-500 hover:text-stone-900 transition';
     });
   }
 
@@ -150,8 +192,8 @@
   function showEmailInfo(msg, isAmber = false) {
     const el = document.getElementById('email-info');
     el.className = isAmber
-      ? 'text-xs rounded-xl px-3.5 py-3 bg-amber-500/15 border border-amber-500/30 text-amber-200 leading-relaxed'
-      : 'text-xs rounded-xl px-3.5 py-3 bg-emerald-500/15 border border-emerald-500/30 text-emerald-200 leading-relaxed';
+      ? 'text-xs rounded-lg px-3.5 py-3 bg-amber-50 border border-amber-200 text-amber-900 leading-relaxed'
+      : 'text-xs rounded-lg px-3.5 py-3 bg-emerald-50 border border-emerald-200 text-emerald-900 leading-relaxed';
     el.textContent = msg;
     el.classList.remove('hidden');
   }
@@ -205,7 +247,6 @@
           pendingVerificationEmail = data.response.email || email;
           showEmailInfo(data.response.message, !data.response.email_sent);
           document.getElementById('resend-wrap').classList.remove('hidden');
-          // Switch back to Sign In mode so user can log in after verifying email
           if (isSignup) {
             isSignup = false;
             document.getElementById('email-name-wrap').classList.add('hidden');
@@ -278,15 +319,15 @@
       const data = await res.json();
       st.classList.remove('hidden');
       if (res.ok) {
-        st.className = 'text-xs rounded-xl px-3.5 py-2.5 bg-emerald-500/15 border border-emerald-500/30 text-emerald-200';
+        st.className = 'text-xs rounded-lg px-3.5 py-2.5 bg-emerald-50 border border-emerald-200 text-emerald-900';
         st.textContent = data.response.message;
       } else {
-        st.className = 'text-xs rounded-xl px-3.5 py-2.5 bg-rose-500/15 border border-rose-500/30 text-rose-300';
+        st.className = 'text-xs rounded-lg px-3.5 py-2.5 bg-rose-50 border border-rose-200 text-rose-800';
         st.textContent = data.detail?.error || 'Could not send reset link.';
       }
     } catch(e) {
       st.classList.remove('hidden');
-      st.className = 'text-xs rounded-xl px-3.5 py-2.5 bg-rose-500/15 border border-rose-500/30 text-rose-300';
+      st.className = 'text-xs rounded-lg px-3.5 py-2.5 bg-rose-50 border border-rose-200 text-rose-800';
       st.textContent = 'Network error.';
     } finally {
       btn.disabled = false;
@@ -307,15 +348,15 @@
       const data = await res.json();
       st.classList.remove('hidden');
       if (res.ok) {
-        st.className = 'text-xs rounded-xl px-3.5 py-3 bg-emerald-500/15 border border-emerald-500/30 text-emerald-200';
+        st.className = 'text-xs rounded-lg px-3.5 py-3 bg-emerald-50 border border-emerald-200 text-emerald-900';
         st.textContent = '✓ ' + data.response.message;
       } else {
-        st.className = 'text-xs rounded-xl px-3.5 py-3 bg-rose-500/15 border border-rose-500/30 text-rose-300';
+        st.className = 'text-xs rounded-lg px-3.5 py-3 bg-rose-50 border border-rose-200 text-rose-800';
         st.textContent = data.detail?.error || 'Failed to send magic link.';
       }
     } catch(e) {
       st.classList.remove('hidden');
-      st.className = 'text-xs rounded-xl px-3.5 py-3 bg-rose-500/15 border border-rose-500/30 text-rose-300';
+      st.className = 'text-xs rounded-lg px-3.5 py-3 bg-rose-50 border border-rose-200 text-rose-800';
       st.textContent = 'Network error.';
     } finally {
       btn.disabled = false; btn.textContent = 'Send Magic Link →';
@@ -332,17 +373,17 @@
       switchTab('email');
     }
     if (msg === 'logged_out') {
-      b.className = 'mb-5 px-4 py-3 rounded-xl text-xs bg-indigo-500/15 border border-indigo-500/30 text-indigo-200';
-      b.textContent = '🔒 You have signed out of the web console. Your API keys remain active for live apps.';
+      b.className = 'mb-5 px-3.5 py-3 rounded-lg text-xs bg-stone-100 border border-stone-300 text-stone-800';
+      b.textContent = 'You have signed out of the web console. Your API keys remain active for live apps.';
       b.classList.remove('hidden');
     } else if (msg === 'email_verified') {
       switchTab('email');
-      b.className = 'mb-5 px-4 py-3 rounded-xl text-xs bg-emerald-500/15 border border-emerald-500/30 text-emerald-200';
+      b.className = 'mb-5 px-3.5 py-3 rounded-lg text-xs bg-emerald-50 border border-emerald-200 text-emerald-900';
       b.textContent = '✓ Your email is verified! Please sign in with your email and password.';
       b.classList.remove('hidden');
     } else if (msg === 'password_reset') {
       switchTab('email');
-      b.className = 'mb-5 px-4 py-3 rounded-xl text-xs bg-emerald-500/15 border border-emerald-500/30 text-emerald-200';
+      b.className = 'mb-5 px-3.5 py-3 rounded-lg text-xs bg-emerald-50 border border-emerald-200 text-emerald-900';
       b.textContent = '✓ Your password has been updated. Please sign in with your new password.';
       b.classList.remove('hidden');
     } else if (p.get('err')) {
@@ -355,7 +396,7 @@
         invalid_magic_link: 'Magic sign-in link is invalid or expired. Please request a fresh one.'
       };
       if (p.get('err') === 'invalid_verification_link') switchTab('email');
-      b.className = 'mb-5 px-4 py-3 rounded-xl text-xs bg-rose-500/15 border border-rose-500/30 text-rose-200';
+      b.className = 'mb-5 px-3.5 py-3 rounded-lg text-xs bg-rose-50 border border-rose-200 text-rose-800';
       b.textContent = errMap[p.get('err')] || 'Authentication failed or expired. Please try again.';
       b.classList.remove('hidden');
     }
