@@ -722,6 +722,7 @@ def get_me_endpoint(request: Request):
     user = get_user_by_session(token) if token else None
     if not user:
         return {"status": 200, "response": {"authenticated": False}}
+    adm = is_admin_user(user)
     return {
         "status": 200,
         "response": {
@@ -733,6 +734,8 @@ def get_me_endpoint(request: Request):
             "api_key": user["api_key"],
             "plan_id": user.get("plan_id") or "free",
             "credit_balance": round(float(user.get("credit_balance") or 0.0), 2),
+            "is_admin": adm,
+            "unlimited_hits": adm,
         },
     }
 

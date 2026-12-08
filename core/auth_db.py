@@ -18,6 +18,26 @@ from core.phone_validator import split_e164, validate_mobile_number
 from core.address_validator import get_country_address_rules, validate_billing_address_fields
 
 DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "users.db")
+DEFAULT_ADMIN_EMAIL = "rashifalmera@gmail.com"
+
+
+def get_admin_emails() -> set[str]:
+    raw = os.getenv("ADMIN_EMAILS")
+    if raw is None or not raw.strip():
+        raw = DEFAULT_ADMIN_EMAIL
+    return {e.strip().lower() for e in re.split(r"[,;\s]+", raw) if e.strip() and "@" in e}
+
+
+def is_admin_user(user: Optional[Dict[str, Any]]) -> bool:
+    if not user:
+        return False
+    admins = get_admin_emails()
+    if not admins:
+        return False
+    email = (user.get("email") or "").strip().lower()
+    if not email or email not in admins:
+        return False
+    return bool(user.get("email_verified", 1))
 
 PLANS_CATALOG: Dict[str, Dict[str, Any]] = {
     "free": {
@@ -1100,18 +1120,24 @@ def log_api_usage_and_deduct(
     credits_used: float = 1.0,
     lang: str = "en",
     ip_address: str = "",
+    is_admin: bool = False,
 ) -> None:
     now = datetime.now().isoformat()
     try:
         with get_conn() as conn:
+            u_row = conn.execute("SELECT email, email_verified FROM users WHERE id = ?", (user_id,)).fetchone()
+            admin_exempt = bool(is_admin) or (u_row is not None and is_admin_user(dict(u_row)))
+            effective_credits = 0.0 if admin_exempt else credits_used
             conn.execute(
                 """
                 INSERT INTO api_usage_logs (user_id, api_key, endpoint, method, status_code, latency_ms, credits_used, lang, ip_address, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (user_id, api_key, endpoint, method, status_code, latency_ms, credits_used, lang, ip_address, now),
+                (user_id, api_key, endpoint, method, status_code, latency_ms, effective_credits, lang, ip_address, now),
             )
-            if status_code < 400 and credits_used > 0:
+            if admin_exempt:
+                conn.execute("UPDATE users SET last_seen = ? WHERE id = ?", (now, user_id))
+            elif status_code < 400 and credits_used > 0:
                 conn.execute(
                     "UPDATE users SET credit_balance = MAX(0.0, COALESCE(credit_balance, 0.0) - ?), last_seen = ? WHERE id = ?",
                     (credits_used, now, user_id),
@@ -1913,15 +1939,20 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
         plans_list = [_format_catalog_row(r) for r in plan_rows] or list(PLANS_CATALOG.values())
         packs_list = [_format_catalog_row(r) for r in pack_rows] or list(RECHARGE_PACKS)
 
+        admin_exempt = is_admin_user(user)
         user_plan_row = conn.execute(
             "SELECT * FROM billing_catalog WHERE id=? AND kind='plan'",
             (user.get("plan_id") or "free",),
         ).fetchone()
-        plan_info = (
+        plan_info = dict(
             _format_catalog_row(user_plan_row)
             if user_plan_row
             else PLANS_CATALOG.get(user.get("plan_id") or "free", PLANS_CATALOG["free"])
         )
+        if admin_exempt:
+            plan_info["name"] = "Super Admin (Unlimited)"
+            plan_info["rate_limit"] = "Unlimited API hits · No credit deduction"
+            plan_info["unlimited"] = True
         mobile_display = "" if str(user.get("mobile", "")).startswith("user:") else user.get("mobile", "")
         phone_parts = split_e164(mobile_display)
         display_identity = user["email"] or mobile_display
@@ -1934,6 +1965,8 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
                 "mobile_display": mobile_display,
                 "phone_country_iso": phone_parts["country_iso"],
                 "phone_national": phone_parts["national"],
+                "is_admin": admin_exempt,
+                "unlimited_hits": admin_exempt,
             },
             "plan": plan_info,
             "stats": {
@@ -1942,6 +1975,8 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
                 "credit_balance": round(float(user.get("credit_balance") or 0.0), 2),
                 "total_credits_spent": round(float(total_credits_spent or 0.0), 2),
                 "monthly_quota": user.get("monthly_quota", 500),
+                "monthly_quota_display": "Unlimited" if admin_exempt else str(user.get("monthly_quota", 500)),
+                "unlimited_hits": admin_exempt,
             },
             "usage_logs": usage_logs,
             "top_endpoints": top_endpoints,

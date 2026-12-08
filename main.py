@@ -86,7 +86,8 @@ async def metering_and_i18n_middleware(request: Request, call_next):
     api_user_id = getattr(request.state, "api_user_id", None)
     api_key = getattr(request.state, "api_key", None)
     if api_user_id and api_key:
-        credits_used = 5.0 if ("/pdf/" in path or "ai-12-month-prediction" in path) else 1.0
+        api_is_admin = bool(getattr(request.state, "api_is_admin", False))
+        credits_used = 0.0 if api_is_admin else (5.0 if ("/pdf/" in path or "ai-12-month-prediction" in path) else 1.0)
         client_ip = (request.headers.get("x-real-ip") or (request.client.host if request.client else ""))[:64]
         await run_in_threadpool(
             log_api_usage_and_deduct,
@@ -99,6 +100,7 @@ async def metering_and_i18n_middleware(request: Request, call_next):
             credits_used,
             lang or "en",
             client_ip,
+            api_is_admin,
         )
 
     # 2. Skip translation for English or non-API frontend/auth/static routes

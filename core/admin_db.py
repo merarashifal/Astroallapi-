@@ -14,25 +14,8 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-from core.auth_db import _format_catalog_row, get_conn
+from core.auth_db import _format_catalog_row, get_admin_emails, get_conn, is_admin_user
 from core.email_service import send_abandoned_cart_email
-
-
-def get_admin_emails() -> set[str]:
-    raw = os.getenv("ADMIN_EMAILS", "") or ""
-    return {e.strip().lower() for e in re.split(r"[,;\s]+", raw) if e.strip() and "@" in e}
-
-
-def is_admin_user(user: Optional[Dict[str, Any]]) -> bool:
-    if not user:
-        return False
-    admins = get_admin_emails()
-    if not admins:
-        return False
-    email = (user.get("email") or "").strip().lower()
-    if not email or email not in admins:
-        return False
-    return bool(user.get("email_verified", 1))
 
 
 def get_chat_db_path() -> str:
@@ -175,7 +158,14 @@ def admin_list_users(q: str = "", status_filter: str = "all", limit: int = 100) 
             """,
             (*params, lim),
         ).fetchall()
-    return [dict(r) for r in rows]
+    out = []
+    for r in rows:
+        d = dict(r)
+        adm = is_admin_user(d)
+        d["is_admin"] = adm
+        d["unlimited_hits"] = adm
+        out.append(d)
+    return out
 
 
 def admin_get_user_detail(user_id: str) -> Optional[Dict[str, Any]]:
@@ -185,6 +175,8 @@ def admin_get_user_detail(user_id: str) -> Optional[Dict[str, Any]]:
             return None
         user = dict(row)
         user.pop("password_hash", None)
+        user["is_admin"] = is_admin_user(user)
+        user["unlimited_hits"] = user["is_admin"]
         invoices = [
             dict(r)
             for r in conn.execute(

@@ -627,9 +627,9 @@
       const rows = await apiCall(`/api/admin/users?q=${q}&status=${st}`);
       document.getElementById('usr-tbody').innerHTML = rows.map(u => `
         <tr>
-          <td class="py-2.5 px-4"><div class="font-semibold text-white">${u.name || 'Developer'}</div><div class="text-[11px] text-slate-400 font-mono">${u.email || u.id}</div></td>
-          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-800 font-mono text-[10px]">${u.plan_id || 'free'}</span><div class="text-[10px] text-slate-400 mt-0.5">${u.plan_expires_at || 'No expiry'}</div></td>
-          <td class="py-2.5 px-4 font-bold text-emerald-400">${Number(u.credit_balance || 0).toLocaleString()}</td>
+          <td class="py-2.5 px-4"><div class="font-semibold text-white flex items-center gap-1.5">${u.name || 'Developer'}${u.is_admin ? '<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-amber-300 text-[9px] font-bold">ADMIN</span>' : ''}</div><div class="text-[11px] text-slate-400 font-mono">${u.email || u.id}</div></td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-800 font-mono text-[10px]">${u.unlimited_hits ? 'admin_unlimited' : (u.plan_id || 'free')}</span><div class="text-[10px] text-slate-400 mt-0.5">${u.unlimited_hits ? '∞ Unlimited Hits' : (u.plan_expires_at || 'No expiry')}</div></td>
+          <td class="py-2.5 px-4 font-bold text-emerald-400">${u.unlimited_hits ? '∞ Unlimited' : Number(u.credit_balance || 0).toLocaleString()}</td>
           <td class="py-2.5 px-4 font-mono">${Number(u.request_count || 0).toLocaleString()}</td>
           <td class="py-2.5 px-4 space-x-1">
             <span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.is_active ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${u.is_active ? 'Active' : 'Inactive'}</span>

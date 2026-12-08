@@ -1,6 +1,6 @@
 from fastapi import Header, Query, HTTPException, Request, status
 from typing import Optional
-from core.auth_db import get_user_by_key, increment_request_count
+from core.auth_db import get_user_by_key, increment_request_count, is_admin_user
 
 # Hardcoded master/system keys for internal services (e.g., MeraRashifal WordPress)
 SYSTEM_KEYS = {
@@ -52,8 +52,9 @@ def verify_api_key(
             },
         )
 
-    # 4. Check credit balance
-    if float(user.get("credit_balance") or 0.0) <= 0.0:
+    # 4. Check credit balance (verified admin accounts have unlimited API hits by default)
+    is_unlimited_admin = is_admin_user(user)
+    if not is_unlimited_admin and float(user.get("credit_balance") or 0.0) <= 0.0:
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
             detail={
@@ -66,4 +67,5 @@ def verify_api_key(
     increment_request_count(key)
     request.state.api_user_id = user["id"]
     request.state.api_key = key
+    request.state.api_is_admin = is_unlimited_admin
     return key

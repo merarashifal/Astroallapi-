@@ -477,12 +477,22 @@
     document.getElementById('hdr-identity').textContent = u.display_identity;
     const admLink = document.getElementById('hdr-admin-link');
     if (admLink) admLink.classList.toggle('hidden', !SUMMARY.is_admin);
-    document.getElementById('kpi-credits').textContent = SUMMARY.stats.credit_balance.toLocaleString() + ' cr';
-    document.getElementById('kpi-spent').textContent = SUMMARY.stats.total_credits_spent.toLocaleString() + ' credits spent';
-    document.getElementById('kpi-plan').textContent = SUMMARY.plan.name;
-    document.getElementById('kpi-plan-exp').textContent = u.plan_expires_at ? ('Valid till ' + u.plan_expires_at) : SUMMARY.plan.rate_limit;
-    document.getElementById('kpi-calls').textContent = `${SUMMARY.stats.today_calls} / ${SUMMARY.stats.total_calls}`;
-    document.getElementById('kpi-quota').textContent = `Monthly quota: ${SUMMARY.stats.monthly_quota.toLocaleString()}`;
+    const isUnlimited = !!(SUMMARY.stats?.unlimited_hits || SUMMARY.is_admin);
+    if (isUnlimited) {
+      document.getElementById('kpi-credits').textContent = '∞ Unlimited';
+      document.getElementById('kpi-spent').textContent = `Admin exempt · 0 cr/hit (Wallet: ${SUMMARY.stats.credit_balance.toLocaleString()} cr)`;
+      document.getElementById('kpi-plan').textContent = SUMMARY.plan.name || 'Super Admin (Unlimited)';
+      document.getElementById('kpi-plan-exp').textContent = 'Unlimited API hits enabled by default';
+      document.getElementById('kpi-calls').textContent = `${SUMMARY.stats.today_calls} / ${SUMMARY.stats.total_calls}`;
+      document.getElementById('kpi-quota').textContent = 'Quota: ∞ Unlimited API hits';
+    } else {
+      document.getElementById('kpi-credits').textContent = SUMMARY.stats.credit_balance.toLocaleString() + ' cr';
+      document.getElementById('kpi-spent').textContent = SUMMARY.stats.total_credits_spent.toLocaleString() + ' credits spent';
+      document.getElementById('kpi-plan').textContent = SUMMARY.plan.name;
+      document.getElementById('kpi-plan-exp').textContent = u.plan_expires_at ? ('Valid till ' + u.plan_expires_at) : SUMMARY.plan.rate_limit;
+      document.getElementById('kpi-calls').textContent = `${SUMMARY.stats.today_calls} / ${SUMMARY.stats.total_calls}`;
+      document.getElementById('kpi-quota').textContent = `Monthly quota: ${SUMMARY.stats.monthly_quota.toLocaleString()}`;
+    }
 
     if (keyShown) document.getElementById('key-text').textContent = USER_KEY;
     document.getElementById('quick-curl').textContent =
