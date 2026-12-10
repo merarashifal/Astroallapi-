@@ -25,7 +25,13 @@
     }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: var(--canvas);
+      background-color: var(--canvas);
+      background-image:
+        radial-gradient(ellipse 85% 45% at 88% -5%, rgba(194, 65, 12, 0.085), transparent 65%),
+        radial-gradient(circle at 10% 88%, rgba(217, 119, 6, 0.045), transparent 55%),
+        linear-gradient(to right, rgba(120, 113, 108, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(120, 113, 108, 0.055) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
       color: var(--ink);
     }
     code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
