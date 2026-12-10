@@ -707,11 +707,11 @@ def get_numerology(
 @router.get("/prediction/day-number", tags=["Predictions"])
 def get_day_number(
     dob: Optional[str] = Query(None, description="Date of birth in DD/MM/YYYY"),
-    date: Optional[str] = Query(None, description="Alternative date param"),
+    date: Optional[str] = Query(None, description="Target date in DD/MM/YYYY (defaults to UTC today)"),
     lang: str = Query("en", description="Output language code: en, hi")
 ):
-    target_date = dob or date or "15/08/1947"
-    return calculate_day_number(target_date, lang)
+    target_dob = dob or date or "15/08/1947"
+    return calculate_day_number(target_dob, date if dob else None, lang)
 
 @router.get("/prediction/biorhythm", tags=["Predictions"])
 def get_biorhythm(
@@ -884,12 +884,14 @@ def get_planetary_aspects(
     lat: float = Query(28.6139, description="Latitude"),
     lon: float = Query(77.2090, description="Longitude"),
     tz: float = Query(5.5, description="Timezone offset"),
-    type: str = Query("houses", description="Aspect grouping: houses, planets"),
+    type: Optional[str] = Query(None, description="Aspect grouping: houses, planets"),
+    aspect_response_type: Optional[str] = Query(None, description="Alternative aspect grouping alias"),
     lang: str = Query("en", description="Output language code: en, hi")
 ):
     target_dob = dob or date or "01/01/2000"
     target_tob = time or tob or "12:00"
-    return calculate_planetary_aspects(target_dob, target_tob, lat, lon, tz, type, lang)
+    grp = type or aspect_response_type or "houses"
+    return calculate_planetary_aspects(target_dob, target_tob, lat, lon, tz, grp, lang)
 
 @router.get("/horoscope/ascendant-report", tags=["Horoscope"])
 def get_ascendant_report(

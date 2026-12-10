@@ -195,14 +195,24 @@ def calculate_numerology(name: str = "Client", date: str = "15/08/1947", lang: s
         }
     }
 
-def calculate_day_number(dob: str, lang: str = "en"):
+def calculate_day_number(dob: str, date: str = None, lang: str = "en"):
     """
-    Computes Personal Day Number for the given birth date.
-    Matches VedicAstroAPI 1:1.
+    Computes Personal Day Number for the given birth date and target date (defaults to UTC today).
+    Matches VedicAstroAPI 1:1 (Life Path of DOB + Universal Day of target date reduced to 1-9).
     """
+    from datetime import timezone
     year, month, day, _, _, _ = parse_date_time(dob, "12:00")
-    total = sum(int(c) for c in f"{day:02d}{month:02d}{year}")
-    single, _ = _reduce_to_single_digit(total)
+    lp_total = sum(int(c) for c in f"{day:02d}{month:02d}{year}")
+    lp_single, _ = _reduce_to_single_digit(lp_total)
+
+    if date:
+        ty, tm, td, _, _, _ = parse_date_time(date, "12:00")
+    else:
+        now_utc = datetime.now(timezone.utc)
+        ty, tm, td = now_utc.year, now_utc.month, now_utc.day
+    ud_total = sum(int(c) for c in f"{td:02d}{tm:02d}{ty}")
+    ud_single, _ = _reduce_to_single_digit(ud_total)
+    single, _ = _reduce_to_single_digit(lp_single + ud_single)
 
     return {
         "status": 200,

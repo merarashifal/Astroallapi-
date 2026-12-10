@@ -475,48 +475,50 @@ def calculate_daily_prediction(zodiac: int, date_str: str, mode: str = "sun", la
     # Venus: 1, 2, 3, 4, 5, 8, 9, 11, 12
     # Saturn: 3, 6, 11
 
-    # Base sector computations based on planetary house significations:
-    # Career (10th house, Sun, Mars, Saturn)
-    c_pts = 50 + (30 if h_sun in [3, 6, 10, 11] else -15) + (20 if h_jupiter in [2, 5, 7, 9, 10, 11] else -10) + (15 if h_mars in [3, 6, 10, 11] else -10)
-    career = max(12, min(99, c_pts + ((d * 3 + zodiac * 7) % 11) - 5))
+    # Base sector computations differentiated by Sun-sign vs Moon-sign (Chandra Gochara)
+    is_moon_mode = (str(mode).lower() == "moon")
+    mode_bias = (h_moon - h_sun) if is_moon_mode else 0
+    # Career (10th house, Sun, Mars, Saturn; Chandra-Karmasthana in moon mode)
+    c_pts = 50 + (30 if (h_moon if is_moon_mode else h_sun) in [3, 6, 10, 11] else -15) + (20 if h_jupiter in [2, 5, 7, 9, 10, 11] else -10) + (15 if h_mars in [3, 6, 10, 11] else -10)
+    career = max(12, min(99, c_pts + (((d + mode_bias) * 3 + zodiac * 7) % 11) - 5))
 
     # Finances (2nd & 11th houses, Jupiter, Mercury)
     f_pts = 45 + (35 if h_jupiter in [2, 5, 9, 11] else -15) + (20 if h_mercury in [2, 4, 6, 8, 10, 11] else -10) + (15 if h_moon in [2, 11] else -10)
-    if h_saturn in [2, 12] or h_sun in [8, 12]:
+    if h_saturn in [2, 12] or (h_moon if is_moon_mode else h_sun) in [8, 12]:
         f_pts -= 20
-    finances = max(14, min(99, f_pts + ((d * 5 + zodiac * 11) % 13) - 6))
+    finances = max(14, min(99, f_pts + (((d + mode_bias) * 5 + zodiac * 11) % 13) - 6))
 
     # Relationship (7th & 5th houses, Venus, Moon)
     r_pts = 50 + (30 if h_venus in [1, 2, 3, 4, 5, 7, 8, 9, 11, 12] else -15) + (25 if h_jupiter in [5, 7, 9, 11] else -10)
     if h_mars in [1, 4, 7, 8, 12] or h_saturn in [7, 8]:
         r_pts -= 18
-    relationship = max(14, min(98, r_pts + ((d * 7 + zodiac * 5) % 11) - 5))
+    relationship = max(14, min(98, r_pts + (((d + mode_bias) * 7 + zodiac * 5) % 11) - 5))
 
-    # Health (1st, 6th, 8th houses, Sun, Saturn vitality)
-    hl_pts = 55 + (25 if h_sun in [3, 6, 10, 11] else -25) + (15 if h_mars in [3, 6, 11] else -15)
+    # Health (1st, 6th, 8th houses, Sun/Moon vitality)
+    hl_pts = 55 + (25 if (h_moon if is_moon_mode else h_sun) in [3, 6, 10, 11] else -25) + (15 if h_mars in [3, 6, 11] else -15)
     if h_sun in [8, 12] or h_saturn in [1, 8, 12]:
         hl_pts -= 22
-    health = max(12, min(97, hl_pts + ((d * 2 + zodiac * 13) % 9) - 4))
+    health = max(12, min(97, hl_pts + (((d + mode_bias) * 2 + zodiac * 13) % 9) - 4))
 
-    # Status & Mind (1st, 9th, 10th houses, Sun, Jupiter)
-    st_pts = 50 + (25 if h_sun in [1, 3, 6, 10, 11] else -10) + (25 if h_jupiter in [1, 5, 9, 10, 11] else -10)
-    status = max(15, min(98, st_pts + ((d * 4 + zodiac * 9) % 11) - 5))
+    # Status & Mind (1st, 9th, 10th houses, Sun/Moon, Jupiter)
+    st_pts = 50 + (25 if (h_moon if is_moon_mode else h_sun) in [1, 3, 6, 10, 11] else -10) + (25 if h_jupiter in [1, 5, 9, 10, 11] else -10)
+    status = max(15, min(98, st_pts + (((d + mode_bias) * 4 + zodiac * 9) % 11) - 5))
 
     # Travel (3rd, 9th, 12th houses, Moon, Mercury)
     tr_pts = 45 + (30 if h_moon in [3, 7, 9, 12] else -5) + (25 if h_mercury in [3, 9, 10, 11] else -10)
-    travel = max(15, min(98, tr_pts + ((d * 6 + zodiac * 3) % 13) - 6))
+    travel = max(15, min(98, tr_pts + (((d + mode_bias) * 6 + zodiac * 3) % 13) - 6))
 
     # Family (2nd, 4th houses, Moon, Jupiter)
     fm_pts = 50 + (30 if h_jupiter in [2, 4, 5, 9, 11] else -10) + (20 if h_moon in [1, 2, 4, 7, 11] else -10)
-    family = max(15, min(98, fm_pts + ((d * 8 + zodiac * 7) % 11) - 5))
+    family = max(15, min(98, fm_pts + (((d + mode_bias) * 8 + zodiac * 7) % 11) - 5))
 
     # Friends (11th & 3rd houses, Mercury, Jupiter)
     fr_pts = 50 + (30 if h_mercury in [3, 11] else -5) + (25 if h_jupiter in [3, 7, 11] else -10)
-    friends = max(15, min(98, fr_pts + ((d * 9 + zodiac * 5) % 11) - 5))
+    friends = max(15, min(98, fr_pts + (((d + mode_bias) * 9 + zodiac * 5) % 11) - 5))
 
     # Physique (1st house, Mars, Sun vitality)
-    ph_pts = 50 + (25 if h_mars in [3, 6, 11] else -10) + (20 if h_sun in [1, 3, 6, 10, 11] else -10)
-    physique = max(15, min(98, ph_pts + ((d * 3 + zodiac * 4) % 11) - 5))
+    ph_pts = 50 + (25 if h_mars in [3, 6, 11] else -10) + (20 if (h_moon if is_moon_mode else h_sun) in [1, 3, 6, 10, 11] else -10)
+    physique = max(15, min(98, ph_pts + (((d + mode_bias) * 3 + zodiac * 4) % 11) - 5))
 
     # Total Score (Weighted Parashara Synthesis)
     total_score = max(18, min(96, round(
@@ -526,7 +528,7 @@ def calculate_daily_prediction(zodiac: int, date_str: str, mode: str = "sun", la
 
     # 3. Exact Lucky Numbers Formula matching VedicAstroAPI
     num1 = (d + zodiac - 8) % 27
-    num2 = (zodiac + 9) % 20
+    num2 = ((zodiac + 10) % 20) or 1
     lucky_numbers = [num1, num2]
 
     # 4. Lucky Alphabet from Moon's Nakshatra & Pada

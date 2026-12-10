@@ -389,23 +389,19 @@ def calculate_western_match(boy_sign: Union[int, str], girl_sign: Union[int, str
         g_name = str(girl_sign).capitalize()
         g_idx = ZODIAC_NAMES_LOWER.index(g_name.lower()) if g_name.lower() in ZODIAC_NAMES_LOWER else 0
 
-    # Distance
+    import math
     dist = (b_idx - g_idx) % 12
-    # Trine (4, 8) -> same element: 85%
-    # Sextile (2, 10) -> compatible elements: 75%
-    # Conjunction (0) -> same sign: 70%
-    # Opposition (6) -> polar opposites attract: 58%
-    # Square (3, 9) -> tension: 45%
-    # Inconjunct (1, 5, 7, 11) -> 58%
-    score_map = {0: 70, 2: 58, 10: 58, 4: 85, 8: 85, 6: 58, 3: 45, 9: 45}
-    score = score_map.get(dist, 58)
+    total_map = {0: 4, 1: 4, 2: 5, 3: 3, 4: 6, 5: 4, 6: 4, 7: 4, 8: 6, 9: 3, 10: 5, 11: 4}
+    total = total_map.get(dist, 4)
+    score = math.ceil((total / 7.0) * 100.0)
+    prefix = "Amazing! " if score >= 70 else ""
 
     return {
         "boy_sign": b_name,
         "girl_sign": g_name,
         "score": score,
-        "total": 4,
-        "bot_response": f"you are {score}% compatible as per western zodiac match"
+        "total": total,
+        "bot_response": f"{prefix}you are {score}% compatible as per western zodiac match"
     }
 
 def build_matching_astro_details(dob: str, tob: str, lat: float, lon: float, tz: float = 5.5, lang: str = "en") -> Dict[str, Any]:

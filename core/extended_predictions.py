@@ -62,16 +62,24 @@ def calculate_daily_nakshatra(nakshatra: int, date: str = "15/11/2026", lang: st
     nak_name = NAKSHATRAS_EN[nak_idx - 1]
     is_hi = (str(lang).lower() == "hi")
 
-    # Determine Moon sign owning this Nakshatra (0..26 -> sign 1..12)
+    # Determine Moon sign owning this Nakshatra (0..26 -> sign 1..12) and compute live Tarabala
     zodiac_for_nak = min(12, int(((nak_idx - 1) * (360.0 / 27.0)) / 30.0) + 1)
     daily_res = calculate_daily_prediction(zodiac_for_nak, date, mode="moon", lang=lang, split=True)["response"]
 
     year, month, day, _, _, _ = parse_date_time(date, "12:00")
+    jd_t = get_julian_day(year, month, day, 12, 0, 0, 5.5)
+    init_thread_ephe()
+    transit_moon_deg = swe.calc_ut(jd_t, swe.MOON, swe.FLG_SIDEREAL)[0][0] % 360.0
+    transit_nak = int(transit_moon_deg / (360.0 / 27.0)) + 1
+    tara_rem = (((transit_nak - nak_idx) % 27) + 1) % 9
+    TARABALA_MOD = {1: -4, 2: 12, 3: -10, 4: 10, 5: -8, 6: 9, 7: -12, 8: 8, 0: 11}
+    tara_delta = TARABALA_MOD.get(tara_rem, 0)
+
     color_entry = LUCKY_COLORS[(nak_idx + day) % len(LUCKY_COLORS)]
     color_name = color_entry[2] if is_hi else color_entry[0]
     color_hex = color_entry[1]
     lucky_num1 = ((nak_idx + day - 8) % 27) or 1
-    lucky_num2 = ((nak_idx + 1) % 15) or 1
+    lucky_num2 = ((zodiac_for_nak + 10) % 20) or 1
 
     aspect_keys = ["physique", "status", "finances", "relationship", "career", "travel", "family", "friends", "health"]
     bot_map = daily_res.get("bot_response", {}) if isinstance(daily_res.get("bot_response"), dict) else {}
@@ -81,11 +89,11 @@ def calculate_daily_nakshatra(nakshatra: int, date: str = "15/11/2026", lang: st
     for asp in aspect_keys:
         sec_d = bot_map.get(asp, {})
         if isinstance(sec_d, dict) and "score" in sec_d:
-            scores[asp] = int(sec_d["score"])
+            scores[asp] = max(12, min(99, int(sec_d["score"]) + tara_delta))
             texts[asp] = sec_d.get("split_response", "")
         else:
             tpl_txt, base_s = ASPECT_TEMPLATES[asp]["hi" if is_hi else "en"]
-            scores[asp] = base_s
+            scores[asp] = max(12, min(99, base_s + tara_delta))
             texts[asp] = tpl_txt
 
     total_score = round(sum(scores.values()) / len(scores))

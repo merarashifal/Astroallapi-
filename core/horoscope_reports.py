@@ -254,7 +254,7 @@ def calculate_planetary_aspects(dob: str, tob: str = "12:00", lat: float = 28.61
         "Rahu": [5, 7, 9], "Ketu": [5, 7, 9]
     }
 
-    if aspect_type == "planets":
+    if str(aspect_type).lower().startswith("planet"):
         resp_planets = {}
         for pid_str, p in p_data.items():
             if not isinstance(p, dict) or pid_str == "0" or "full_name" not in p:
