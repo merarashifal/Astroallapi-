@@ -1,3 +1,4 @@
+import math
 from core.planets import calculate_planet_details
 from core.dosha_meta import (
     MANGLIK_BOT_RESPONSE,
@@ -114,65 +115,103 @@ def check_mangal_dosha(dob: str, tob: str = "12:00", lat: float = 28.6139, lon: 
 
     mars_house = p_resp["3"]["house"]
     moon_house = p_resp["2"]["house"]
+    venus_house = p_resp.get("6", {}).get("house", 0)
+    saturn_house = p_resp.get("7", {}).get("house", 0)
+    rahu_house = p_resp.get("8", {}).get("house", 0)
+    mars_sign = p_resp["3"]["rasi_no"]
+    rahu_sign = p_resp.get("8", {}).get("rasi_no", 0)
 
-    is_m_lagna = mars_house in [1, 2, 4, 7, 8, 12]
+    is_m_lagna_factor = mars_house in [1, 2, 4, 6, 7, 8, 12]
+    is_m_lagna = mars_house in [1, 4, 7, 8, 12]
     mars_from_moon = ((mars_house - moon_house) % 12) + 1
-    is_m_moon = mars_from_moon in [1, 2, 4, 7, 8, 12]
-    is_dosha_present = is_m_lagna or is_m_moon
+    is_m_moon = mars_from_moon in [1, 2, 4, 6, 7, 8, 12]
+
+    is_venus_assoc = bool(venus_house and ((venus_house - mars_house) % 12) in [0, 3, 5, 6, 7])
+    is_saturn_assoc = bool(
+        saturn_house and ((saturn_house - mars_house) % 12) in [0, 3, 6, 10]
+    )
+    is_rahu_mars = rahu_house in [1, 7] and rahu_sign in [1, 8]
 
     is_hi = ((lang or "en").lower().strip() == "hi")
+    sign_names_en = {
+        1: "Aries", 2: "Taurus", 3: "Gemini", 4: "Cancer", 5: "Leo", 6: "Virgo",
+        7: "Libra", 8: "Scorpio", 9: "Sagittarius", 10: "Capricorn", 11: "Aquarius", 12: "Pisces",
+    }
     factors = {}
-    if is_m_lagna:
+    pts = 0
+
+    if is_m_lagna_factor:
+        pts += 2
         h1, h2, h3 = (mars_house + 3) % 12 or 12, (mars_house + 6) % 12 or 12, (mars_house + 7) % 12 or 12
         factors["mars"] = (
-            f"मंगल दोष लग्न कुंडली के {mars_house} वें भाव में मंगल होने से बनता है, जो {h1}, {h2} और {h3} वें भाव पर दृष्टि डाल रहा है।"
+            f"{mars_house} में मंगल उपस्थित है और {h1}, {h2}, {h3} घर की ओर देख रहा है, यह आपके लिए मंगल दोष बना रहा है।"
             if is_hi else
             f"Mangal dosh is created by, mars in house {mars_house}, aspecting the houses {h1}, {h2} and {h3}"
         )
-    else:
-        factors["mars"] = "लग्न से कोई मंगल दोष नहीं है" if is_hi else "No Mangal dosha from lagna"
 
     if is_m_moon:
+        pts += 2
         m1, m2, m3 = (mars_from_moon + 3) % 12 or 12, (mars_from_moon + 6) % 12 or 12, (mars_from_moon + 7) % 12 or 12
         factors["moon"] = (
-            f"चंद्र लग्न से मंगल {mars_from_moon} वें भाव में स्थित होकर {m1}, {m2} और {m3} वें भाव को देख रहा है।"
+            f"चंद्रमा की स्थिति से गणना करने पर, {mars_from_moon} में मंगल मौजूद है, और {m1}, {m2}, {m3} घर की ओर देख रहा है, यह आपके लिए मंगल दोष बना रहा है।"
             if is_hi else
             f"Mangal dosh from moon lagna, mars in house {mars_from_moon}, aspecting the houses {m1}, {m2} and {m3}"
         )
-    else:
-        factors["moon"] = "चंद्रमा से कोई मंगल दोष नहीं है" if is_hi else "No Mangal dosha from moon"
 
-    venus_house = p_resp.get("6", {}).get("house", 0)
-    diff = (venus_house - mars_house) % 12
-    if diff in [0, 3, 6, 7]:
+    if is_venus_assoc:
+        pts += 1
         factors["venus"] = (
-            f"मंगल-शुक्र युति/दृष्टि योग: मंगल {mars_house} वें भाव में और शुक्र {venus_house} वें भाव में स्थित है।"
+            f"मंगल-शुक्र युति/दृष्टि: मंगल {mars_house} वें भाव में और शुक्र {venus_house} वें भाव में स्थित है।"
             if is_hi else
-            f"mars-venus association/aspect, mars in house {mars_house} and venus in {venus_house} "
+            f"mars-venus association/aspect, mars in house {mars_house} and venus in {venus_house}"
         )
 
-    score = 0
-    if is_m_lagna and is_m_moon:
-        score = 80
-    elif is_m_lagna or is_m_moon:
-        score = 45
+    if is_saturn_assoc:
+        pts += 2
+        factors["saturn"] = (
+            f"मंगल-शनि युति/दृष्टि: मंगल {mars_house} वें भाव में और शनि {saturn_house} वें भाव में स्थित है।"
+            if is_hi else
+            f"Mangal dosh along with mars-saturn association/aspect, mars in house {mars_house} and saturn in house {saturn_house}"
+        )
 
-    is_anshik = (score > 0 and score <= 45)
-    if is_hi:
-        bot_response = f"आपकी कुंडली में {score}% मंगल दोष है, आज के समय में आंशिक मंगल दोष सामान्य माना जाता है।" if score > 0 else "आपकी कुंडली में मंगल दोष नहीं है।"
+    if is_rahu_mars:
+        pts += 2
+        rs_name = sign_names_en.get(rahu_sign, "")
+        factors["rahu"] = (
+            f"राहु {rahu_house} वें भाव में मंगल के समान फल दे रहा है।"
+            if is_hi else
+            f"Rahu transforming into mars in house {rahu_house} in the sign of {rs_name}"
+        )
+
+    score = math.ceil((pts * 100) / 9) if pts > 0 else 0
+    is_dosha_present = pts > 0
+    is_anshik = bool(0 < score <= 25)
+
+    if score == 0:
+        bot_response = "आपकी कुंडली में मंगल दोष नहीं है।" if is_hi else "You are not manglik."
+    elif score <= 45:
+        bot_response = (
+            f"आपका मंगल दोष स्कोर है {score}% आपको किसी ज्योतिषी से सलाह लेनी चाहिए"
+            if is_hi else
+            f"You are {score}% manglik, a little bit of manglik is good in today's world"
+        )
     else:
-        bot_response = f"You are {score}% manglik, a little bit of manglik is good in today's world" if score > 0 else "You are not manglik."
+        bot_response = (
+            f"आपकी कुंडली में {score}% मंगल दोष है, किसी ज्योतिषी से सलाह लेना उचित रहेगा।"
+            if is_hi else
+            f"You are {score}% manglik, It is good to consult an astrologer"
+        )
 
     cancellations = []
-    mars_sign = p_resp["3"]["rasi_no"]
-    if mars_house == 3 and mars_sign == 3:
+    ms_name = sign_names_en.get(mars_sign, "")
+    if mars_house in [2, 3] and mars_sign == 3:
         cancellations.append("Mars is in 3rd house & is in Gemini")
-    elif mars_sign in [1, 8]:
-        cancellations.append("Mars is in its own sign (Aries/Scorpio)")
-    elif mars_sign == 10:
-        cancellations.append("Mars is exalted in Capricorn")
+    elif mars_house == 8 and mars_sign in [9, 10, 12]:
+        cancellations.append(f"Mars is in 8th house & is in {ms_name}")
+    elif mars_sign in [1, 5, 11]:
+        cancellations.append(f"Mars is in it's own or friendly sign of {ms_name}")
 
-    cancellation_score = 0.25 if cancellations else 0.0
+    cancellation_score = 0.25 if cancellations else 0
 
     return {
         "status": 200,
