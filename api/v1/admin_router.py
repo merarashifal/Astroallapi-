@@ -36,6 +36,7 @@ from core.admin_db import (
     is_admin_user,
 )
 from core.auth_db import get_user_by_session
+from core.dpdp import admin_list_dpdp_overview, admin_resolve_dpdp_grievance
 
 router = APIRouter(prefix="/api/admin", tags=["Super Admin"])
 
@@ -500,4 +501,32 @@ def admin_export_invoices_csv_endpoint(admin: Dict[str, Any] = Depends(require_a
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": 'attachment; filename="MeraRashifal-AstroAllAPI-Invoices-Merge.csv"'},
     )
+
+
+class AdminDPDPResolveRequest(BaseModel):
+    status: str = "RESOLVED"
+    resolution_note: str = ""
+
+
+@router.get("/dpdp")
+def admin_dpdp_overview_endpoint(admin: Dict[str, Any] = Depends(require_admin_user)):
+    return {"status": 200, "response": admin_list_dpdp_overview()}
+
+
+@router.post("/dpdp/grievances/{grievance_id}/resolve")
+def admin_dpdp_resolve_endpoint(
+    grievance_id: int,
+    body: AdminDPDPResolveRequest,
+    admin: Dict[str, Any] = Depends(require_admin_user),
+):
+    try:
+        updated = admin_resolve_dpdp_grievance(
+            grievance_id=grievance_id,
+            status_val=body.status,
+            resolution_note=body.resolution_note,
+            resolved_by=admin.get("email", "admin"),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+    return {"status": 200, "response": updated}
 

@@ -3,15 +3,15 @@
 
 {% block content %}
 <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-  <span class="text-xs font-bold uppercase tracking-wider text-[#C2410C]">Legal Documentation</span>
+  <span class="text-xs font-bold uppercase tracking-wider text-[#C2410C]">Legal &amp; DPDP Act 2023 Governance</span>
   <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">{{ page_title }}</h1>
-  <p class="mt-2 text-xs text-stone-500">Effective Date: December 2026 · MeraRashifal Technologies (AstroAllAPI Platform)</p>
+  <p class="mt-2 text-xs text-stone-500">Notice Version: 2026-12-v1 · Effective December 2026 · Data Fiduciary: MeraRashifal Technologies (AstroAllAPI &amp; Chat.AstroAllAPI.com)</p>
 
-  <div class="mt-8 paper-card rounded-xl p-8 space-y-6 text-sm text-stone-700 leading-relaxed max-w-none">
+  <div class="mt-8 paper-card rounded-xl p-6 sm:p-8 space-y-6 text-sm text-stone-700 leading-relaxed max-w-none">
     {% if legal_type == 'terms' %}
       <div>
         <h2 class="text-base font-bold text-stone-900 mb-2">1. Acceptance of Terms</h2>
-        <p>By accessing <strong>astroallapi.com</strong>, <strong>api.astroallapi.com</strong>, <strong>chat.astroallapi.com</strong>, or authenticating via an AstroAllAPI secret key, you agree to these Terms &amp; Conditions and our Privacy Policy.</p>
+        <p>By accessing <strong>astroallapi.com</strong>, <strong>api.astroallapi.com</strong>, <strong>chat.astroallapi.com</strong>, or authenticating via an AstroAllAPI secret key, you agree to these Terms &amp; Conditions, our Digital Personal Data Protection (DPDP) Privacy Notice, and confirm that you are 18 years of age or older.</p>
       </div>
       <div>
         <h2 class="text-base font-bold text-stone-900 mb-2">2. API Keys &amp; Account Security</h2>
@@ -19,34 +19,175 @@
       </div>
       <div>
         <h2 class="text-base font-bold text-stone-900 mb-2">3. Billing, Credits &amp; Refunds</h2>
-        <p>Standard JSON API calls consume 1 credit; PDF reports and AI 12-Month forecasts consume 5 credits. Prepaid wallet credits and monthly subscriptions generate GST-compliant invoices from MeraRashifal Technologies in your <a href="/accounts" class="text-[#C2410C] font-medium underline">Accounts</a> console. Once credits are provisioned, purchases are non-refundable unless caused by verifiable platform downtime.</p>
+        <p>Standard JSON API calls consume 1 credit; PDF reports and AI 12-Month forecasts consume 5 credits. Prepaid wallet credits and monthly subscriptions generate compliant invoices from MeraRashifal Technologies in your <a href="/accounts" class="text-[#C2410C] font-medium underline">Accounts</a> console. Once credits are provisioned, purchases are non-refundable unless caused by verifiable platform downtime.</p>
       </div>
       <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">4. Fair Usage &amp; Rate Limits</h2>
-        <p>Rate limits apply based on your active tier (30–1,000 requests/minute). Scraping documentation portals or attempting to bypass authentication checks results in immediate key suspension.</p>
+        <h2 class="text-base font-bold text-stone-900 mb-2">4. B2B Data Processing Role (Chat SaaS &amp; API Partners)</h2>
+        <p>When B2B partners send end-user birth details or seeker messages via our APIs or <a href="https://chat.astroallapi.com/privacy" class="text-[#3730A3] font-medium underline">chat.astroallapi.com</a>, the partner acts as the primary <strong>Data Fiduciary</strong> responsible for obtaining valid end-user consent under DPDP Act Section 6, while MeraRashifal Technologies acts as a <strong>Data Processor</strong> offering instant seeker export/erasure tools.</p>
       </div>
       <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">5. Astrological Disclaimer</h2>
-        <p>Astronomical calculations use Swiss Ephemeris and traditional Vedic/Western interpretive frameworks. Predictive texts, Tarot readings, and compatibility scores are provided for informational and entertainment applications only and do not constitute medical, legal, or financial advice.</p>
+        <h2 class="text-base font-bold text-stone-900 mb-2">5. Fair Usage &amp; Astrological Disclaimer</h2>
+        <p>Rate limits apply based on your active tier (30–1,000 requests/minute). Scraping documentation portals or attempting to bypass authentication checks results in key suspension. Astronomical calculations use Swiss Ephemeris and traditional Vedic/Western interpretive frameworks for informational and entertainment applications only and do not constitute medical, legal, or financial advice.</p>
       </div>
     {% else %}
-      <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">1. Information We Collect</h2>
-        <p>We collect account registration details you provide (email address, validated mobile number with country code, name, company/GSTIN, and country/state/postal billing address) and API telemetry logs (endpoint path, HTTP status, latency, credits used, and timestamp) to operate your usage ledger and invoices.</p>
+      <!-- DPDP ACT 2023 ITEMISED NOTICE -->
+      <div class="p-4 rounded-xl bg-orange-50/70 border border-orange-200 text-xs space-y-1.5">
+        <div class="font-bold text-[#C2410C] uppercase tracking-wider">Notice Under Section 5 — Digital Personal Data Protection Act, 2023 (India)</div>
+        <p class="text-stone-700">This itemised notice informs you, as a <strong>Data Principal</strong>, what personal data <strong>MeraRashifal Technologies</strong> (Data Fiduciary) collects, why it is processed, how long it is retained, and how you can exercise self-service rights to access, correct, withdraw consent, nominate, erase your account, or escalate grievances.</p>
       </div>
-      <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">2. Birth Data &amp; Query Parameters</h2>
-        <p>Birth dates, times, and coordinates (<code class="text-xs px-1 py-0.5 rounded bg-stone-100 border border-stone-200">dob</code>, <code class="text-xs px-1 py-0.5 rounded bg-stone-100 border border-stone-200">tob</code>, <code class="text-xs px-1 py-0.5 rounded bg-stone-100 border border-stone-200">lat</code>, <code class="text-xs px-1 py-0.5 rounded bg-stone-100 border border-stone-200">lon</code>) sent in API calls are processed ephemerally in memory to compute astronomical positions and are never sold or shared with third-party data brokers.</p>
+
+      <!-- BILINGUAL HINDI SUMMARY FOR ACCESSIBILITY -->
+      <div class="p-4 rounded-xl bg-[#FAF9F6] border border-stone-200 text-xs space-y-1.5">
+        <div class="font-bold text-stone-900">संक्षिप्त हिन्दी सूचना (DPDP अधिनियम 2023 — धारा 5 सारांश)</div>
+        <p class="text-stone-600 leading-relaxed">
+          <strong>MeraRashifal Technologies (AstroAllAPI)</strong> केवल आपके खाते के प्रमाणीकरण, API कुंजी (<code class="font-mono">ask_...</code>), बिलिंग/इनवॉइस और तकनीकी सुरक्षा के लिए आपका नाम, ईमेल, सत्यापित मोबाइल नंबर और बिलिंग पता एकत्र करती है। जन्म तिथि, समय व स्थान (<code class="font-mono">dob/tob/lat/lon</code>) केवल गणना के लिए मेमोरी में प्रोसेस किए जाते हैं और किसी तीसरे पक्ष को बेचे नहीं जाते। आप कभी भी <a href="/accounts?tab=dpdp" class="text-[#C2410C] font-semibold underline">Developer Console → DPDP Privacy</a> से अपना डेटा डाउनलोड (Export), सहमति वापस (Withdraw), नॉमिनी दर्ज या खाता स्थायी रूप से मिटा (Erase) सकते हैं। शिकायत अधिकारी: <strong>Tushar Singhal (support@astroallapi.com)</strong>।
+        </p>
       </div>
+
       <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">3. Cookies &amp; Authentication</h2>
-        <p>We use a secure <code class="text-xs px-1 py-0.5 rounded bg-stone-100 border border-stone-200">HttpOnly</code> session cookie (<code class="text-xs px-1 py-0.5 rounded bg-stone-100 border border-stone-200">astro_session</code>) across <code class="text-xs px-1 py-0.5 rounded bg-stone-100 border border-stone-200">*.astroallapi.com</code> to authenticate your developer session on both the main portal and subdomains. Signing out clears your browser session while keeping your API keys active for live apps.</p>
+        <h2 class="text-base font-bold text-stone-900 mb-2">1. Itemised Data Inventory, Purpose &amp; Retention Schedule</h2>
+        <div class="overflow-x-auto border border-stone-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-[#FAF9F6] border-b border-stone-200 text-stone-600 uppercase text-[10px] font-bold">
+              <tr>
+                <th class="py-2.5 px-3">Personal Data Category</th>
+                <th class="py-2.5 px-3">Specific Purpose (Section 5)</th>
+                <th class="py-2.5 px-3">Legal Basis</th>
+                <th class="py-2.5 px-3">Retention Period</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-100 text-stone-700">
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-stone-900">Account Identity (Name, Email, OAuth ID, Password Hash)</td>
+                <td class="py-2.5 px-3">Signup verification, login SSO across subdomains, and API key lifecycle management.</td>
+                <td class="py-2.5 px-3">Explicit Consent (Sec. 6)</td>
+                <td class="py-2.5 px-3">Active account lifetime; scrubbed immediately on Section 12 Erasure.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-stone-900">Billing Details (E.164 Mobile, Country, State, PIN/ZIP, Address, Company/GSTIN)</td>
+                <td class="py-2.5 px-3">Razorpay checkout processing &amp; compliant invoicing by MeraRashifal Technologies.</td>
+                <td class="py-2.5 px-3">Consent + Legal Duty</td>
+                <td class="py-2.5 px-3">De-identified on erasure; statutory tax invoice records retained up to 8 years (Sec. 17 exemption).</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-stone-900">API Telemetry Logs (Endpoint, Status Code, Latency, Credit Delta)</td>
+                <td class="py-2.5 px-3">Credit metering, usage charts, rate-limit enforcement, and abuse security audits.</td>
+                <td class="py-2.5 px-3">Legitimate Security &amp; Ledger Use</td>
+                <td class="py-2.5 px-3">Purged upon account erasure request.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-stone-900">Ephemeral Chart Queries (<code class="font-mono">dob, tob, lat, lon</code>)</td>
+                <td class="py-2.5 px-3">Computing Vedic/Western/Tarot outputs on <code class="font-mono">api.astroallapi.com</code> in RAM.</td>
+                <td class="py-2.5 px-3">Service Performance</td>
+                <td class="py-2.5 px-3">Processed transiently; never sold or shared with data brokers.</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-semibold text-stone-900">Optional Cart Recovery &amp; Product Notices</td>
+                <td class="py-2.5 px-3">Sending checkout completion links or developer changelog announcements.</td>
+                <td class="py-2.5 px-3">Opt-In Consent (Withdrawable)</td>
+                <td class="py-2.5 px-3">Stopped immediately when withdrawn in Accounts → DPDP Privacy.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
+
       <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">4. Data Retention &amp; Contact</h2>
-        <p>Billing invoices and ledger entries are retained as required by applicable tax regulations. For account deletion or privacy requests, reach out via our <a href="/contact" class="text-[#C2410C] font-medium underline">Contact Us</a> page or email <strong>support@astroallapi.com</strong>.</p>
+        <h2 class="text-base font-bold text-stone-900 mb-2">2. Cookies, Subdomains &amp; Zero Ad Tracking</h2>
+        <p>We use strictly essential <code class="text-xs px-1 py-0.5 rounded bg-stone-100 border border-stone-200">HttpOnly</code> session cookies (<code class="text-xs px-1 py-0.5 rounded bg-stone-100 border border-stone-200">astro_session</code>) scoped across <code class="text-xs px-1 py-0.5 rounded bg-stone-100 border border-stone-200">*.astroallapi.com</code> to authenticate your session. We do <strong>not</strong> load third-party ad networks or cross-site behavioral tracking cookies. Signing out clears your browser session while keeping your verified API keys active for live server integrations.</p>
+      </div>
+
+      <div>
+        <h2 class="text-base font-bold text-stone-900 mb-2">3. Children's Personal Data (DPDP Act Section 9)</h2>
+        <p>AstroAllAPI and Chat.AstroAllAPI.com are intended solely for developers and businesses aged <strong>18 years and older</strong>. We do not knowingly process accounts for children under 18, do not conduct behavioral monitoring of minors, and promptly erase any account flagged as underage upon notice.</p>
+      </div>
+
+      <div>
+        <h2 class="text-base font-bold text-stone-900 mb-2">4. Your Statutory Rights (Sections 11, 12, 13 &amp; 14)</h2>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li><strong>Right to Access &amp; Data Portability (Section 11):</strong> View and download a complete JSON copy of your profile, consent logs, ledger, invoices, and API usage from <a href="/accounts?tab=dpdp" class="text-[#C2410C] font-semibold underline">Accounts → DPDP Privacy &amp; Rights</a>.</li>
+          <li><strong>Right to Correction &amp; Completion (Section 12):</strong> Edit your name, validated E.164 mobile number, GSTIN, and billing address anytime in <a href="/accounts?tab=profile" class="text-[#C2410C] font-semibold underline">Billing Profile</a>.</li>
+          <li><strong>Right to Withdraw Optional Consent (Section 6(4)):</strong> Opt out of checkout recovery or product emails with one click without affecting active API access.</li>
+          <li><strong>Right to Erasure (Section 12):</strong> Self-delete your account permanently in <a href="/accounts?tab=dpdp" class="text-[#C2410C] font-semibold underline">Accounts → DPDP Privacy &amp; Rights</a>. Active keys, sessions, usage logs, and profile PII are erased immediately, while statutory GST/tax invoice records are anonymized and retained only as required by Indian tax law.</li>
+          <li><strong>Right to Nominate (Section 14):</strong> Designate an authorized nominee in your Developer Console to manage or close your account in the event of death or incapacity.</li>
+        </ul>
+      </div>
+
+      <!-- SECTION 13 GRIEVANCE OFFICER & PUBLIC FORM -->
+      <div id="grievance" class="p-5 rounded-xl bg-[#FAF9F6] border border-stone-200 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-stone-900">5. Grievance Redressal Officer (DPDP Act Section 13)</h2>
+          <p class="text-xs text-stone-600 mt-1">
+            <strong>Grievance Officer:</strong> Tushar Singhal · <strong>Entity:</strong> MeraRashifal Technologies ·
+            <strong>Email:</strong> <a href="mailto:support@astroallapi.com" class="text-[#C2410C] font-semibold underline">support@astroallapi.com</a><br>
+            <strong>Resolution SLA:</strong> Acknowledgement within 48 hours and statutory resolution within 90 days. Unresolved grievances may be escalated to the <strong>Data Protection Board of India</strong>.
+          </p>
+        </div>
+
+        <form id="dpdp-public-grievance-form" onsubmit="submitPublicGrievance(event)" class="grid sm:grid-cols-2 gap-3 text-xs pt-2 border-t border-stone-200">
+          <input id="gr-name" required placeholder="Your Full Name *" class="px-3 py-2 rounded-lg bg-white border border-stone-300 text-stone-900">
+          <input id="gr-email" type="email" required placeholder="Registered Email Address *" class="px-3 py-2 rounded-lg bg-white border border-stone-300 text-stone-900">
+          <select id="gr-cat" class="px-3 py-2 rounded-lg bg-white border border-stone-300 text-stone-900">
+            <option value="access">Right to Access / Data Copy</option>
+            <option value="correction">Right to Correction</option>
+            <option value="erasure">Right to Erasure / Deletion</option>
+            <option value="consent_withdrawal">Consent Withdrawal Issue</option>
+            <option value="nomination">Section 14 Nomination Request</option>
+            <option value="breach_report">Security / Data Breach Notice</option>
+            <option value="general">General DPDP Grievance</option>
+          </select>
+          <input id="gr-subj" required placeholder="Subject *" class="px-3 py-2 rounded-lg bg-white border border-stone-300 text-stone-900">
+          <textarea id="gr-details" required rows="2" placeholder="Describe your DPDP request or grievance details *" class="sm:col-span-2 px-3 py-2 rounded-lg bg-white border border-stone-300 text-stone-900"></textarea>
+          <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+            <span id="gr-msg" class="text-xs font-medium text-emerald-700 hidden"></span>
+            <button type="submit" id="gr-btn" class="px-4 py-2 rounded-lg bg-[#111827] hover:bg-[#C2410C] text-white font-semibold transition">Submit DPDP Grievance →</button>
+          </div>
+        </form>
       </div>
     {% endif %}
   </div>
 </section>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if legal_type == 'privacy' %}
+<script>
+async function submitPublicGrievance(e) {
+  e.preventDefault();
+  const btn = document.getElementById('gr-btn');
+  const msg = document.getElementById('gr-msg');
+  msg.classList.add('hidden');
+  btn.disabled = true; btn.textContent = 'Submitting...';
+  try {
+    const res = await fetch('/api/dpdp/grievance', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        requester_name: document.getElementById('gr-name').value.trim(),
+        requester_email: document.getElementById('gr-email').value.trim(),
+        category: document.getElementById('gr-cat').value,
+        subject: document.getElementById('gr-subj').value.trim(),
+        details: document.getElementById('gr-details').value.trim(),
+      }),
+    });
+    const d = await res.json();
+    msg.classList.remove('hidden');
+    if (res.ok) {
+      msg.className = 'text-xs font-semibold text-emerald-700';
+      msg.textContent = d.response.message;
+      e.target.reset();
+    } else {
+      msg.className = 'text-xs font-semibold text-rose-700';
+      msg.textContent = d.detail?.error || 'Could not submit grievance.';
+    }
+  } catch (err) {
+    msg.classList.remove('hidden');
+    msg.className = 'text-xs font-semibold text-rose-700';
+    msg.textContent = 'Network error. Email support@astroallapi.com directly.';
+  } finally {
+    btn.disabled = false; btn.textContent = 'Submit DPDP Grievance →';
+  }
+}
+</script>
+{% endif %}
 {% endblock %}

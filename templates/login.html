@@ -102,6 +102,16 @@
               </div>
               <input type="password" id="email-pass" placeholder="Min. 6 characters" class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 focus:border-[#C2410C] focus:outline-none">
             </div>
+            <div id="dpdp-signup-wrap" class="hidden p-3.5 rounded-lg bg-[#FAF9F6] border border-stone-200 space-y-2 text-[11px] text-stone-700">
+              <label class="flex items-start gap-2 cursor-pointer">
+                <input type="checkbox" id="dpdp-consent-check" class="mt-0.5 accent-[#C2410C]">
+                <span>I confirm I am <strong>18+ years old</strong> and consent to MeraRashifal Technologies processing my account, billing &amp; API telemetry under the <a href="/privacy" target="_blank" class="text-[#C2410C] font-semibold underline">DPDP Act 2023 Itemised Privacy Notice</a>.</span>
+              </label>
+              <label class="flex items-start gap-2 cursor-pointer text-stone-600">
+                <input type="checkbox" id="dpdp-marketing-check" class="mt-0.5 accent-[#C2410C]">
+                <span>Optional: Receive checkout recovery reminders &amp; API release updates (withdrawable anytime).</span>
+              </label>
+            </div>
             <div id="email-info" class="hidden text-xs rounded-lg px-3.5 py-3 space-y-2"></div>
             <div id="email-err" class="hidden text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
             <div id="resend-wrap" class="hidden">
@@ -218,6 +228,7 @@
   function toggleEmailMode() {
     isSignup = !isSignup;
     document.getElementById('email-name-wrap').classList.toggle('hidden', !isSignup);
+    document.getElementById('dpdp-signup-wrap').classList.toggle('hidden', !isSignup);
     document.getElementById('forgot-pass-link').classList.toggle('hidden', isSignup);
     document.getElementById('email-mode-title').textContent = isSignup ? 'Create Developer Account' : 'Sign In with Email';
     document.getElementById('email-mode-toggle').textContent = isSignup ? 'Already have an account?' : 'Create new account';
@@ -243,8 +254,16 @@
     const email = document.getElementById('email-addr').value.trim();
     const password = document.getElementById('email-pass').value;
     const name = document.getElementById('email-name').value.trim();
+    const dpdpChecked = document.getElementById('dpdp-consent-check')?.checked;
+    const mktChecked = document.getElementById('dpdp-marketing-check')?.checked || false;
+    if (isSignup && !dpdpChecked) {
+      showErr('email-err', 'Please accept the DPDP Act 2023 Privacy Notice & 18+ eligibility consent checkbox to create your account.');
+      return;
+    }
     const endpoint = isSignup ? '/api/auth/register-email' : '/api/auth/login-email';
-    const payload = isSignup ? {name, email, password} : {email, password};
+    const payload = isSignup
+      ? {name, email, password, dpdp_consent: true, marketing_consent: mktChecked}
+      : {email, password};
     const btn = document.getElementById('email-submit-btn');
     btn.disabled = true;
     try {
@@ -261,6 +280,7 @@
           if (isSignup) {
             isSignup = false;
             document.getElementById('email-name-wrap').classList.add('hidden');
+            document.getElementById('dpdp-signup-wrap').classList.add('hidden');
             document.getElementById('forgot-pass-link').classList.remove('hidden');
             document.getElementById('email-mode-title').textContent = 'Sign In with Email';
             document.getElementById('email-mode-toggle').textContent = 'Create new account';

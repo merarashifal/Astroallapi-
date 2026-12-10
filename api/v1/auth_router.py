@@ -2,6 +2,7 @@
 auth_router.py — Authentication, Social OAuth (Google/GitHub), Magic Link,
 Session Management, Account Billing/Recharge, Ledger, Invoices, and Contact APIs.
 """
+import json
 import os
 import secrets
 import urllib.parse
@@ -42,6 +43,17 @@ from core.auth_db import (
     save_contact_message,
 )
 from core.admin_db import is_admin_user
+from core.dpdp import (
+    GRIEVANCE_OFFICER,
+    erase_user_account_dpdp,
+    export_user_dpdp_bundle,
+    get_user_consent_state,
+    list_user_grievances,
+    record_dpdp_consent,
+    record_signup_consents,
+    submit_grievance,
+    update_user_nominee,
+)
 from core.phone_validator import list_phone_countries, validate_mobile_number
 from core.address_validator import (
     list_address_countries,
@@ -132,6 +144,8 @@ class EmailRegisterRequest(BaseModel):
     name: str = ""
     email: str
     password: str
+    dpdp_consent: Optional[bool] = None
+    marketing_consent: Optional[bool] = False
 
 
 class EmailLoginRequest(BaseModel):
@@ -243,6 +257,29 @@ class ProfileUpdateRequest(BaseModel):
     billing_city: str = ""
 
 
+class DPDPNoticeConsentUpdate(BaseModel):
+    purpose_key: str
+    action: str  # "GIVEN" or "WITHDRAWN"
+
+
+class DPDPNomineeRequest(BaseModel):
+    name: str = ""
+    email: str = ""
+    relation: str = ""
+
+
+class DPDPGrievanceRequest(BaseModel):
+    requester_name: str = ""
+    requester_email: str = ""
+    category: str = "general"
+    subject: str
+    details: str
+
+
+class DPDPEraseAccountRequest(BaseModel):
+    confirm_text: str
+
+
 class ContactFormRequest(BaseModel):
     name: str
     email: str
@@ -279,6 +316,14 @@ def _dispatch_verification_email(request: Request, user: dict) -> dict:
 
 @router.post("/api/auth/register-email")
 def register_email_endpoint(body: EmailRegisterRequest, request: Request):
+    if body.dpdp_consent is False:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "status": 400,
+                "error": "Under the DPDP Act 2023, explicit consent to the core Privacy Notice and 18+ eligibility declaration is required to register.",
+            },
+        )
     if not body.password or len(body.password) < 6:
         raise HTTPException(
             status_code=400,
@@ -290,6 +335,18 @@ def register_email_endpoint(body: EmailRegisterRequest, request: Request):
         msg = str(exc)
         code = 409 if "already exists" in msg.lower() else 400
         raise HTTPException(status_code=code, detail={"status": code, "error": msg})
+
+    if body.dpdp_consent is True:
+        client_ip = (request.headers.get("x-real-ip") or (request.client.host if request.client else ""))[:64]
+        ua = request.headers.get("user-agent") or ""
+        record_signup_consents(
+            user["id"],
+            user["email"],
+            marketing_opt_in=bool(body.marketing_consent),
+            source="signup_web",
+            ip_address=client_ip,
+            user_agent=ua,
+        )
 
     mail_res = _dispatch_verification_email(request, user)
     email_sent = bool(mail_res.get("sent"))
@@ -1172,3 +1229,113 @@ def contact_submit_endpoint(body: ContactFormRequest):
             "message": "Thank you for reaching out! Our team will respond within 1 business day.",
         },
     }
+
+
+# ─── DPDP Act 2023 Compliance Endpoints (Sections 5, 6, 11, 12, 13, 14) ─────
+
+@router.get("/api/dpdp/status")
+def dpdp_status_endpoint(request: Request):
+    user = _require_session_user(request)
+    state = get_user_consent_state(user["id"])
+    state["grievances"] = list_user_grievances(user["id"])
+    return {"status": 200, "response": state}
+
+
+@router.get("/api/dpdp/my-data")
+def dpdp_access_summary_endpoint(request: Request):
+    user = _require_session_user(request)
+    return {"status": 200, "response": export_user_dpdp_bundle(user["id"])}
+
+
+@router.get("/api/dpdp/export-json")
+def dpdp_export_download_endpoint(request: Request):
+    user = _require_session_user(request)
+    bundle = export_user_dpdp_bundle(user["id"])
+    return Response(
+        content=json.dumps(bundle, indent=2, ensure_ascii=False),
+        media_type="application/json; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="astroallapi-dpdp-data-export.json"'},
+    )
+
+
+@router.post("/api/dpdp/consent/update")
+def dpdp_consent_update_endpoint(body: DPDPNoticeConsentUpdate, request: Request):
+    user = _require_session_user(request)
+    pkey = (body.purpose_key or "").strip()
+    action = (body.action or "").strip().upper()
+    if pkey != "recovery_and_product_updates" and action == "WITHDRAWN":
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "status": 400,
+                "error": "Core authentication/billing/ephemeris processing is necessary to operate the API service. To withdraw all consent and close your account, use the Right to Erasure control below.",
+            },
+        )
+    client_ip = (request.headers.get("x-real-ip") or (request.client.host if request.client else ""))[:64]
+    ua = request.headers.get("user-agent") or ""
+    try:
+        res = record_dpdp_consent(
+            user["id"],
+            user.get("email", ""),
+            pkey,
+            action=action,
+            source="accounts_dpdp_portal",
+            ip_address=client_ip,
+            user_agent=ua,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+    return {"status": 200, "response": res}
+
+
+@router.post("/api/dpdp/nominee")
+def dpdp_nominee_endpoint(body: DPDPNomineeRequest, request: Request):
+    user = _require_session_user(request)
+    try:
+        nom = update_user_nominee(user["id"], body.name, body.email, body.relation)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+    return {"status": 200, "response": {"nominee": nom, "message": "DPDP Section 14 nominee saved."}}
+
+
+@router.post("/api/dpdp/grievance")
+def dpdp_submit_grievance_endpoint(body: DPDPGrievanceRequest, request: Request):
+    token = request.cookies.get(SESSION_COOKIE)
+    sess_user = get_user_by_session(token) if token else None
+    r_name = (body.requester_name or (sess_user.get("name") if sess_user else "") or "Data Principal").strip()
+    r_email = (body.requester_email or (sess_user.get("email") if sess_user else "")).strip()
+    try:
+        ticket = submit_grievance(
+            requester_name=r_name,
+            requester_email=r_email,
+            category=body.category,
+            subject=body.subject,
+            details=body.details,
+            user_id=sess_user["id"] if sess_user else "",
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+    return {
+        "status": 200,
+        "response": {
+            "ticket": ticket,
+            "grievance_officer": GRIEVANCE_OFFICER,
+            "message": f"Grievance registered ({ticket['ticket_no']}). {GRIEVANCE_OFFICER['response_sla']}",
+        },
+    }
+
+
+@router.post("/api/dpdp/erase-account")
+def dpdp_erase_account_endpoint(body: DPDPEraseAccountRequest, request: Request, response: Response):
+    user = _require_session_user(request)
+    if (body.confirm_text or "").strip().upper() != "DELETE MY ACCOUNT":
+        raise HTTPException(
+            status_code=400,
+            detail={"status": 400, "error": "Please type exactly DELETE MY ACCOUNT to confirm permanent DPDP erasure."},
+        )
+    try:
+        res = erase_user_account_dpdp(user["id"], requested_by="self_dpdp_portal")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+    _clear_session_cookie(response, request)
+    return {"status": 200, "response": res}

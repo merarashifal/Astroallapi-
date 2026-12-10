@@ -194,10 +194,12 @@
         </div>
 
         <div>
-          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-900 mb-3">Legal</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-900 mb-3">Legal &amp; DPDP</h4>
           <ul class="space-y-2 text-sm text-stone-600">
             <li><a href="/terms" class="hover:text-stone-950 transition">Terms &amp; SLA</a></li>
-            <li><a href="/privacy" class="hover:text-stone-950 transition">Privacy Policy</a></li>
+            <li><a href="/privacy" class="hover:text-stone-950 transition">DPDP Privacy Notice</a></li>
+            <li><a href="/accounts?tab=dpdp" class="hover:text-stone-950 transition">Your Privacy Rights</a></li>
+            <li><a href="/privacy#grievance" class="hover:text-stone-950 transition">Grievance Officer</a></li>
             <li><a href="/sitemap.xml" class="hover:text-stone-950 transition">Sitemap XML</a></li>
             <li><a href="/llms.txt" class="hover:text-stone-950 transition">AI / LLMs Context</a></li>
           </ul>
@@ -211,8 +213,31 @@
     </div>
   </footer>
 
+  <!-- Essential Cookie & DPDP Act 2023 Banner -->
+  <div id="dpdp-notice-banner" class="hidden fixed bottom-4 inset-x-4 sm:left-auto sm:right-5 sm:max-w-md z-50 bg-white border border-stone-300 rounded-xl shadow-lg p-4 text-xs text-stone-700 space-y-2.5">
+    <div class="font-bold text-stone-900">Essential Cookies &amp; DPDP Act 2023 Notice</div>
+    <p class="leading-relaxed text-stone-600">
+      We use only strictly essential <code class="font-mono text-[11px] bg-stone-100 px-1 rounded">HttpOnly</code> session cookies for authentication—zero ad or cross-site trackers. Review our itemised <a href="/privacy" class="text-[#C2410C] font-semibold underline">DPDP Privacy Notice</a>.
+    </p>
+    <div class="flex items-center justify-end gap-2">
+      <a href="/privacy#grievance" class="px-3 py-1.5 rounded-lg border border-stone-300 text-stone-700 hover:bg-stone-50 font-medium">Privacy &amp; Grievance</a>
+      <button type="button" onclick="ackDpdpNotice()" class="px-3.5 py-1.5 rounded-lg bg-[#111827] hover:bg-[#C2410C] text-white font-semibold transition">Acknowledge</button>
+    </div>
+  </div>
+
   <script>
     if (window.lucide) { window.lucide.createIcons(); }
+    function ackDpdpNotice() {
+      try { localStorage.setItem('dpdp_notice_ack', '2026-12-v1'); } catch (_) {}
+      document.getElementById('dpdp-notice-banner').classList.add('hidden');
+    }
+    (function checkDpdpBanner() {
+      try {
+        if (!localStorage.getItem('dpdp_notice_ack')) {
+          document.getElementById('dpdp-notice-banner').classList.remove('hidden');
+        }
+      } catch (_) {}
+    })();
   </script>
   {% block extra_scripts %}{% endblock %}
 </body>

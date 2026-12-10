@@ -114,6 +114,7 @@
       <button data-tab="coupons" onclick="openAdminTab('coupons', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Discount Coupons</button>
       <button data-tab="carts" onclick="openAdminTab('carts', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Abandoned Carts</button>
       <button data-tab="chat" onclick="openAdminTab('chat', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Chat SaaS Module</button>
+      <button data-tab="dpdp" onclick="openAdminTab('dpdp', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">DPDP &amp; Grievances</button>
     </div>
 
     <!-- TAB 1: OVERVIEW -->
@@ -494,6 +495,51 @@
       </div>
     </section>
 
+    <!-- TAB 7: DPDP GOVERNANCE & GRIEVANCES -->
+    <section id="tab-dpdp" class="adm-pane hidden space-y-6">
+      <div class="grid sm:grid-cols-3 gap-4" id="dpdp-kpis"></div>
+
+      <div class="card rounded-xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-stone-200 flex items-center justify-between bg-[#FAF9F6]/60">
+          <h2 class="text-sm font-bold text-stone-900">DPDP Act Section 13 Grievances (SLA: 90 Days)</h2>
+          <button onclick="loadDpdpAdmin()" class="text-[11px] font-semibold text-[#C2410C] hover:underline">Refresh</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px] font-semibold">
+              <tr><th class="py-2.5 px-4">Ticket</th><th class="py-2.5 px-4">Requester</th><th class="py-2.5 px-4">Category &amp; Subject</th><th class="py-2.5 px-4">Status</th><th class="py-2.5 px-4">Action</th></tr>
+            </thead>
+            <tbody id="dpdp-griev-tbody" class="divide-y divide-stone-100 text-stone-700"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="card rounded-xl overflow-hidden">
+          <div class="px-5 py-3 border-b border-stone-200 bg-[#FAF9F6]/60 font-bold text-sm text-stone-900">Recent DPDP Consents &amp; Withdrawals</div>
+          <div class="overflow-x-auto max-h-72">
+            <table class="w-full text-left text-xs tabular-nums">
+              <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px]">
+                <tr><th class="py-2 px-3">Date</th><th class="py-2 px-3">User</th><th class="py-2 px-3">Purpose</th><th class="py-2 px-3">Action</th></tr>
+              </thead>
+              <tbody id="dpdp-consents-tbody" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card rounded-xl overflow-hidden">
+          <div class="px-5 py-3 border-b border-stone-200 bg-[#FAF9F6]/60 font-bold text-sm text-stone-900">Section 12 Account Erasure Proof Log</div>
+          <div class="overflow-x-auto max-h-72">
+            <table class="w-full text-left text-xs tabular-nums">
+              <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px]">
+                <tr><th class="py-2 px-3">Date</th><th class="py-2 px-3">Anon Ref</th><th class="py-2 px-3">Purged</th><th class="py-2 px-3">Tax Invoices</th></tr>
+              </thead>
+              <tbody id="dpdp-erasure-tbody" class="divide-y divide-stone-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- API USER MODAL -->
@@ -626,6 +672,7 @@
     if (name === 'coupons') loadCoupons();
     if (name === 'carts') loadCarts();
     if (name === 'chat') loadChatAdmin();
+    if (name === 'dpdp') loadDpdpAdmin();
   }
 
   function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
@@ -1168,6 +1215,58 @@
       closeModal('chat-modal');
       loadChatAdmin();
       loadOverview();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function loadDpdpAdmin() {
+    try {
+      const d = await apiCall('/api/admin/dpdp');
+      document.getElementById('dpdp-kpis').innerHTML = [
+        ['Open Grievances', d.open_grievances || 0, 'text-[#C2410C]'],
+        ['Withdrawn Consents', d.withdrawn_consents_count || 0, 'text-amber-700'],
+        ['Section 12 Erasures', d.erasures_count || 0, 'text-emerald-700'],
+      ].map(([t, v, c]) => `<div class="card rounded-xl p-4 tabular-nums"><div class="text-[10px] uppercase tracking-wider text-stone-500 font-semibold">${t}</div><div class="mt-1 text-xl font-bold ${c}">${v}</div></div>`).join('');
+
+      document.getElementById('dpdp-griev-tbody').innerHTML = (d.grievances || []).map(g => `
+        <tr>
+          <td class="py-2.5 px-4 font-mono font-bold text-[#C2410C]">${g.ticket_no}</td>
+          <td class="py-2.5 px-4"><div class="font-semibold text-stone-900">${g.requester_name}</div><div class="text-[11px] font-mono text-stone-500">${g.requester_email}</div></td>
+          <td class="py-2.5 px-4"><div class="font-semibold text-stone-900">[${g.category}] ${g.subject}</div><div class="text-[11px] text-stone-500">${g.details}</div></td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${g.status === 'RESOLVED' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-800'}">${g.status}</span></td>
+          <td class="py-2.5 px-4"><button onclick="resolveDpdpGrievance(${g.id})" class="px-2.5 py-1 rounded bg-stone-100 hover:bg-[#C2410C] text-stone-800 hover:text-white font-semibold transition">Resolve</button></td>
+        </tr>
+      `).join('') || '<tr><td colspan="5" class="py-6 text-center text-stone-400">No DPDP grievances submitted.</td></tr>';
+
+      document.getElementById('dpdp-consents-tbody').innerHTML = (d.recent_consents || []).map(c => `
+        <tr>
+          <td class="py-2 px-3 font-mono text-[11px] text-stone-500">${(c.created_at||'').slice(0,16).replace('T',' ')}</td>
+          <td class="py-2 px-3 font-mono text-[11px] truncate max-w-[140px]">${c.email || c.user_id}</td>
+          <td class="py-2 px-3 font-mono text-[11px]">${c.purpose_key}</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${c.action === 'GIVEN' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${c.action}</span></td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" class="py-6 text-center text-stone-400">No consent events logged yet.</td></tr>';
+
+      document.getElementById('dpdp-erasure-tbody').innerHTML = (d.erasure_log || []).map(e => `
+        <tr>
+          <td class="py-2 px-3 font-mono text-[11px] text-stone-500">${(e.created_at||'').slice(0,16).replace('T',' ')}</td>
+          <td class="py-2 px-3 font-mono text-[11px]">${e.anonymized_user_ref}</td>
+          <td class="py-2 px-3">${e.usage_logs_purged} logs, ${e.carts_purged} carts</td>
+          <td class="py-2 px-3">${e.invoices_retained} anonymized</td>
+        </tr>
+      `).join('') || '<tr><td colspan="4" class="py-6 text-center text-stone-400">No erasures recorded.</td></tr>';
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function resolveDpdpGrievance(gid) {
+    const note = prompt('Enter Grievance Officer resolution note (DPDP Section 13):', 'Reviewed and fulfilled per DPDP Act 2023.');
+    if (note === null) return;
+    try {
+      await apiCall('/api/admin/dpdp/grievances/' + gid + '/resolve', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({status: 'RESOLVED', resolution_note: note}),
+      });
+      toast('Grievance marked RESOLVED');
+      loadDpdpAdmin();
     } catch (e) { errToast(e.message); }
   }
 

@@ -146,6 +146,7 @@ async def metering_and_i18n_middleware(request: Request, call_next):
         or path.startswith("/api/payments/")
         or path.startswith("/api/admin/")
         or path.startswith("/api/cart/")
+        or path.startswith("/api/dpdp/")
         or path == "/api/contact"
     ):
         return response
