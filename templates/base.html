@@ -3,7 +3,38 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}AstroAllAPI — Vedic, Western &amp; Tarot Astrology API Platform{% endblock %}</title>
+  <title>{% block title %}{{ seo.title if seo else 'AstroAllAPI — Vedic, Western & Tarot Astrology API Platform' }}{% endblock %}</title>
+  {% if seo %}
+  <meta name="description" content="{{ seo.description }}">
+  {% if seo.keywords %}<meta name="keywords" content="{{ seo.keywords }}">{% endif %}
+  <meta name="robots" content="{{ seo.robots_meta }}">
+  <meta name="author" content="MeraRashifal Technologies">
+  <link rel="canonical" href="{{ seo.canonical_url }}">
+  <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml">
+  <link rel="alternate" type="text/plain" title="LLM Context" href="/llms.txt">
+
+  <!-- OpenGraph -->
+  <meta property="og:type" content="{{ seo.og_type }}">
+  <meta property="og:site_name" content="AstroAllAPI">
+  <meta property="og:locale" content="en_IN">
+  <meta property="og:title" content="{{ seo.title }}">
+  <meta property="og:description" content="{{ seo.description }}">
+  <meta property="og:url" content="{{ seo.canonical_url }}">
+  <meta property="og:image" content="{{ seo.og_image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ seo.og_image_alt }}">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ seo.title }}">
+  <meta name="twitter:description" content="{{ seo.description }}">
+  <meta name="twitter:image" content="{{ seo.og_image }}">
+
+  {% if seo.json_ld %}
+  <script type="application/ld+json">{{ seo.json_ld | safe }}</script>
+  {% endif %}
+  {% endif %}
   <link rel="icon" type="image/x-icon" href="/static/img/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/static/img/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/img/apple-touch-icon.png">
@@ -167,6 +198,8 @@
           <ul class="space-y-2 text-sm text-stone-600">
             <li><a href="/terms" class="hover:text-stone-950 transition">Terms &amp; SLA</a></li>
             <li><a href="/privacy" class="hover:text-stone-950 transition">Privacy Policy</a></li>
+            <li><a href="/sitemap.xml" class="hover:text-stone-950 transition">Sitemap XML</a></li>
+            <li><a href="/llms.txt" class="hover:text-stone-950 transition">AI / LLMs Context</a></li>
           </ul>
         </div>
       </div>

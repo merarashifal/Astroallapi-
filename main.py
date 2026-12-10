@@ -6,7 +6,7 @@ from typing import Optional
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 
@@ -14,6 +14,16 @@ from api.v1.router import router as v1_router
 from api.v1.auth_router import router as auth_router, SESSION_COOKIE, _clear_session_cookie, _set_session_cookie
 from api.v1.admin_router import router as admin_router
 from core.admin_db import is_admin_user
+from core.seo import (
+    CANONICAL_ALIAS_PATHS,
+    EXPLORER_ALIAS_PATHS,
+    PRIVATE_NOINDEX_PREFIXES,
+    build_llms_txt,
+    build_robots_txt,
+    build_sitemap_xml,
+    get_page_seo,
+    is_api_host,
+)
 from core.portal_catalog import PORTAL_DATA
 from core.portal_builder import build_full_portal_catalog
 from core.translator import translate_payload
@@ -69,6 +79,7 @@ def _page_ctx(request: Request, active_page: str, **extra) -> dict:
         "active_page": active_page,
         "current_user": u,
         "is_admin": is_admin_user(u),
+        "seo": get_page_seo(active_page, plans=extra.get("plans"), packs=extra.get("packs")),
         **extra,
     }
 
@@ -103,6 +114,13 @@ async def metering_and_i18n_middleware(request: Request, call_next):
             api_is_admin,
         )
 
+    # Apply X-Robots-Tag cleanly so private/auth/API routes never pollute search indexes
+    host_hdr = request.headers.get("host") or ""
+    if any(path.startswith(pref) for pref in PRIVATE_NOINDEX_PREFIXES):
+        response.headers.setdefault("X-Robots-Tag", "noindex, nofollow, noarchive")
+    elif (not is_api_host(host_hdr) and path in EXPLORER_ALIAS_PATHS) or path in CANONICAL_ALIAS_PATHS:
+        response.headers.setdefault("X-Robots-Tag", "noindex, follow")
+
     # 2. Skip translation for English or non-API frontend/auth/static routes
     if lang in ("", "en", "english"):
         return response
@@ -110,6 +128,7 @@ async def metering_and_i18n_middleware(request: Request, call_next):
     skip_exact = {
         "/", "/api", "/api-explorer", "/portal", "/developer", "/docs/portal",
         "/docs", "/redoc", "/openapi.json", "/api/portal-catalog", "/health",
+        "/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt",
         "/login", "/logout", "/reset-password", "/verify-email", "/accounts", "/checkout", "/admin",
         "/products", "/pricing", "/about", "/team", "/contact", "/terms",
         "/tnc", "/privacy", "/privacy-policy",
@@ -173,6 +192,41 @@ def favicon():
     if os.path.exists(ico_path):
         return FileResponse(ico_path, media_type="image/x-icon")
     return Response(status_code=204)
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots_txt(request: Request):
+    return PlainTextResponse(
+        content=build_robots_txt(request.headers.get("host") or ""),
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+def sitemap_xml(request: Request):
+    return Response(
+        content=build_sitemap_xml(request.headers.get("host") or ""),
+        media_type="application/xml; charset=utf-8",
+        headers={"Cache-Control": "public, max-age=3600"},
+    )
+
+
+@app.get("/llms.txt", include_in_schema=False)
+def llms_txt():
+    return PlainTextResponse(
+        content=build_llms_txt(full=False, plans=get_active_plans_list(), packs=get_active_packs_list()),
+        media_type="text/plain; charset=utf-8",
+        headers={"Cache-Control": "public, max-age=1800"},
+    )
+
+
+@app.get("/llms-full.txt", include_in_schema=False)
+def llms_full_txt():
+    return PlainTextResponse(
+        content=build_llms_txt(full=True, plans=get_active_plans_list(), packs=get_active_packs_list()),
+        media_type="text/plain; charset=utf-8",
+        headers={"Cache-Control": "public, max-age=1800"},
+    )
 
 _CACHED_CATALOG = None
 

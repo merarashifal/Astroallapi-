@@ -270,6 +270,26 @@
     </div>
   </div>
 </section>
+
+<!-- TECHNICAL & DEVELOPER FAQ (Synced with Schema.org FAQPage) -->
+{% if seo and seo.home_faqs %}
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+  <div class="paper-card rounded-xl p-6 sm:p-8">
+    <div class="max-w-2xl mb-7">
+      <div class="text-xs font-bold uppercase tracking-wider text-[#C2410C]">Developer &amp; Technical FAQ</div>
+      <h2 class="mt-1 text-2xl font-bold text-stone-900 tracking-tight">Frequently Asked Engineering Questions</h2>
+    </div>
+    <div class="grid md:grid-cols-2 gap-5">
+      {% for q, a in seo.home_faqs %}
+      <div class="p-4 rounded-lg bg-[#FAF9F6] border border-stone-200">
+        <h3 class="text-sm font-bold text-stone-900">{{ q }}</h3>
+        <p class="mt-1.5 text-xs text-stone-600 leading-relaxed">{{ a }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
 {% endblock %}
 
 {% block extra_scripts %}
