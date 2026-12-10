@@ -8,7 +8,7 @@
   {% if legal_type == 'terms' %}
   <p class="mt-2 text-xs text-stone-500">Effective date: December 9, 2026 · Operated by MeraRashifal Technologies (astroallapi.com)</p>
   {% else %}
-  <p class="mt-2 text-xs text-stone-500">Notice Version: 2026-12-v1 · Effective December 2026 · Data Fiduciary: MeraRashifal Technologies (AstroAllAPI &amp; Chat.AstroAllAPI.com)</p>
+  <p class="mt-2 text-xs text-stone-500">Effective date: December 9, 2026 · Notice Version: 2026-12-v1 · Data Fiduciary: MeraRashifal Technologies (astroallapi.com)</p>
   {% endif %}
 
   <div class="mt-8 paper-card rounded-xl p-6 sm:p-8 space-y-6 text-sm text-stone-700 leading-relaxed max-w-none">
@@ -133,93 +133,181 @@
         <p>Contact inquiries regarding these Terms and Conditions may be sent to <a href="mailto:support@astroallapi.com" class="text-[#C2410C] font-medium underline">support@astroallapi.com</a>.</p>
       </div>
     {% else %}
-      <!-- DPDP ACT 2023 ITEMISED NOTICE -->
-      <div class="p-4 rounded-xl bg-orange-50/70 border border-orange-200 text-xs space-y-1.5">
-        <div class="font-bold text-[#C2410C] uppercase tracking-wider">Notice Under Section 5 — Digital Personal Data Protection Act, 2023 (India)</div>
-        <p class="text-stone-700">This itemised notice informs you, as a <strong>Data Principal</strong>, what personal data <strong>MeraRashifal Technologies</strong> (Data Fiduciary) collects, why it is processed, how long it is retained, and how you can exercise self-service rights to access, correct, withdraw consent, nominate, erase your account, or escalate grievances.</p>
+      <div class="space-y-2.5">
+        <p><strong>MeraRashifal Technologies</strong> ("us", "we", or "our") operates the <strong>astroallapi.com</strong> website, developer portal, APIs, endpoints, dashboards, AI-powered tools, and related services (collectively, the "Service").</p>
+        <p>This page informs you of our policies regarding the collection, use, and disclosure of personal data when you use our Service and the choices you have associated with that data.</p>
+        <p>We use your data to provide, operate, secure, and improve the Service. By using the Service, you agree to the collection and use of information in accordance with this policy. Unless otherwise defined in this Privacy Policy, terms used in this Privacy Policy have the same meanings as in our <a href="/terms" class="text-[#C2410C] font-medium underline">Terms and Conditions</a>, accessible from astroallapi.com.</p>
       </div>
 
-      <!-- BILINGUAL HINDI SUMMARY FOR ACCESSIBILITY -->
+      <!-- BILINGUAL HINDI DPDP SECTION 5 NOTICE SUMMARY -->
       <div class="p-4 rounded-xl bg-[#FAF9F6] border border-stone-200 text-xs space-y-1.5">
         <div class="font-bold text-stone-900">संक्षिप्त हिन्दी सूचना (DPDP अधिनियम 2023 — धारा 5 सारांश)</div>
         <p class="text-stone-600 leading-relaxed">
-          <strong>MeraRashifal Technologies (AstroAllAPI)</strong> केवल आपके खाते के प्रमाणीकरण, API कुंजी (<code class="font-mono">ask_...</code>), बिलिंग/इनवॉइस और तकनीकी सुरक्षा के लिए आपका नाम, ईमेल, सत्यापित मोबाइल नंबर और बिलिंग पता एकत्र करती है। जन्म तिथि, समय व स्थान (<code class="font-mono">dob/tob/lat/lon</code>) केवल गणना के लिए मेमोरी में प्रोसेस किए जाते हैं और किसी तीसरे पक्ष को बेचे नहीं जाते। आप कभी भी <a href="/accounts?tab=dpdp" class="text-[#C2410C] font-semibold underline">Developer Console → DPDP Privacy</a> से अपना डेटा डाउनलोड (Export), सहमति वापस (Withdraw), नॉमिनी दर्ज या खाता स्थायी रूप से मिटा (Erase) सकते हैं। शिकायत अधिकारी: <strong>Tushar Singhal (support@astroallapi.com)</strong>।
+          <strong>MeraRashifal Technologies (astroallapi.com)</strong> केवल आपकी सेवा संचालन, प्रमाणीकरण, बिलिंग/इनवॉइस और सुरक्षा के लिए आवश्यक व्यक्तिगत व तकनीकी जानकारी एकत्र करती है। आप कभी भी <a href="/accounts?tab=dpdp" class="text-[#C2410C] font-semibold underline">Developer Console → DPDP Privacy</a> से अपना डेटा देख/डाउनलोड (Export), सहमति वापस (Withdraw), नॉमिनी दर्ज या खाता मिटाने (Erasure) का अनुरोध कर सकते हैं। शिकायत अधिकारी: <strong>Tushar Singhal (<a href="mailto:support@astroallapi.com" class="underline">support@astroallapi.com</a>)</strong>।
         </p>
       </div>
 
-      <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">1. Itemised Data Inventory, Purpose &amp; Retention Schedule</h2>
-        <div class="overflow-x-auto border border-stone-200 rounded-xl">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-[#FAF9F6] border-b border-stone-200 text-stone-600 uppercase text-[10px] font-bold">
-              <tr>
-                <th class="py-2.5 px-3">Personal Data Category</th>
-                <th class="py-2.5 px-3">Specific Purpose (Section 5)</th>
-                <th class="py-2.5 px-3">Legal Basis</th>
-                <th class="py-2.5 px-3">Retention Period</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-stone-100 text-stone-700">
-              <tr>
-                <td class="py-2.5 px-3 font-semibold text-stone-900">Account Identity (Name, Email, OAuth ID, Password Hash)</td>
-                <td class="py-2.5 px-3">Signup verification, login SSO across subdomains, and API key lifecycle management.</td>
-                <td class="py-2.5 px-3">Explicit Consent (Sec. 6)</td>
-                <td class="py-2.5 px-3">Active account lifetime; scrubbed immediately on Section 12 Erasure.</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 px-3 font-semibold text-stone-900">Billing Details (E.164 Mobile, Country, State, PIN/ZIP, Address, Company/GSTIN)</td>
-                <td class="py-2.5 px-3">Razorpay checkout processing &amp; compliant invoicing by MeraRashifal Technologies.</td>
-                <td class="py-2.5 px-3">Consent + Legal Duty</td>
-                <td class="py-2.5 px-3">De-identified on erasure; statutory tax invoice records retained up to 8 years (Sec. 17 exemption).</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 px-3 font-semibold text-stone-900">API Telemetry Logs (Endpoint, Status Code, Latency, Credit Delta)</td>
-                <td class="py-2.5 px-3">Credit metering, usage charts, rate-limit enforcement, and abuse security audits.</td>
-                <td class="py-2.5 px-3">Legitimate Security &amp; Ledger Use</td>
-                <td class="py-2.5 px-3">Purged upon account erasure request.</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 px-3 font-semibold text-stone-900">Ephemeral Chart Queries (<code class="font-mono">dob, tob, lat, lon</code>)</td>
-                <td class="py-2.5 px-3">Computing Vedic/Western/Tarot outputs on <code class="font-mono">api.astroallapi.com</code> in RAM.</td>
-                <td class="py-2.5 px-3">Service Performance</td>
-                <td class="py-2.5 px-3">Processed transiently; never sold or shared with data brokers.</td>
-              </tr>
-              <tr>
-                <td class="py-2.5 px-3 font-semibold text-stone-900">Optional Cart Recovery &amp; Product Notices</td>
-                <td class="py-2.5 px-3">Sending checkout completion links or developer changelog announcements.</td>
-                <td class="py-2.5 px-3">Opt-In Consent (Withdrawable)</td>
-                <td class="py-2.5 px-3">Stopped immediately when withdrawn in Accounts → DPDP Privacy.</td>
-              </tr>
-            </tbody>
-          </table>
+      <div class="space-y-3">
+        <h2 class="text-base font-bold text-stone-900">Information Collection And Use</h2>
+        <p>We collect several different types of information for various purposes to provide and improve our Service to you.</p>
+
+        <h3 class="text-sm font-bold text-stone-900 pt-1">Types of Data Collected</h3>
+
+        <div class="space-y-2">
+          <h4 class="text-sm font-semibold text-stone-900">Personal Data</h4>
+          <p>While using our Service, we may ask you to provide us with certain personally identifiable information that can be used to contact or identify you ("Personal Data"). Personally identifiable information may include, but is not limited to:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>Email address</li>
+            <li>First name and last name</li>
+            <li>Phone number</li>
+            <li>Address, State, Province, ZIP/Postal code, City</li>
+            <li>Account, business, and tax/billing details (such as company name, GST number where applicable, and payment/invoice metadata)</li>
+            <li>Cookies and Usage Data</li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-sm font-semibold text-stone-900">Usage Data &amp; API Telemetry</h4>
+          <p>We may also collect information on how the Service is accessed and used ("Usage Data"). This Usage Data may include information such as your computer's or server's Internet Protocol address (e.g., IP address), API request metadata (such as endpoint called, timestamp, response status, latency, and usage volume/quota consumption), browser type, browser version, the pages of our Service that you visit, the time and date of your visit, the time spent on those pages, unique device identifiers, and other diagnostic data.</p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-sm font-semibold text-stone-900">Tracking &amp; Cookies Data</h4>
+          <p>We use cookies and similar tracking technologies to track the activity on our Service and hold certain information.</p>
+          <p>Cookies are files with a small amount of data which may include an anonymous unique identifier. Cookies are sent to your browser from a website and stored on your device. Tracking technologies also used are beacons, tags, and scripts to collect and track information and to improve and analyze our Service.</p>
+          <p>You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent. However, if you do not accept cookies, you may not be able to use some portions of our Service.</p>
+          <p>Examples of Cookies we use:</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Session Cookies.</strong> We use Session Cookies to operate our Service and maintain authenticated sessions.</li>
+            <li><strong>Preference Cookies.</strong> We use Preference Cookies to remember your preferences and various settings.</li>
+            <li><strong>Security Cookies.</strong> We use Security Cookies for authentication, rate limiting, and security purposes.</li>
+          </ul>
         </div>
       </div>
 
-      <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">2. Cookies, Subdomains &amp; Zero Ad Tracking</h2>
-        <p>We use strictly essential <code class="text-xs px-1 py-0.5 rounded bg-stone-100 border border-stone-200">HttpOnly</code> session cookies (<code class="text-xs px-1 py-0.5 rounded bg-stone-100 border border-stone-200">astro_session</code>) scoped across <code class="text-xs px-1 py-0.5 rounded bg-stone-100 border border-stone-200">*.astroallapi.com</code> to authenticate your session. We do <strong>not</strong> load third-party ad networks or cross-site behavioral tracking cookies. Signing out clears your browser session while keeping your verified API keys active for live server integrations.</p>
-      </div>
-
-      <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">3. Children's Personal Data (DPDP Act Section 9)</h2>
-        <p>AstroAllAPI and Chat.AstroAllAPI.com are intended solely for developers and businesses aged <strong>18 years and older</strong>. We do not knowingly process accounts for children under 18, do not conduct behavioral monitoring of minors, and promptly erase any account flagged as underage upon notice.</p>
-      </div>
-
-      <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">4. Your Statutory Rights (Sections 11, 12, 13 &amp; 14)</h2>
-        <ul class="list-disc pl-5 space-y-1.5">
-          <li><strong>Right to Access &amp; Data Portability (Section 11):</strong> View and download a complete JSON copy of your profile, consent logs, ledger, invoices, and API usage from <a href="/accounts?tab=dpdp" class="text-[#C2410C] font-semibold underline">Accounts → DPDP Privacy &amp; Rights</a>.</li>
-          <li><strong>Right to Correction &amp; Completion (Section 12):</strong> Edit your name, validated E.164 mobile number, GSTIN, and billing address anytime in <a href="/accounts?tab=profile" class="text-[#C2410C] font-semibold underline">Billing Profile</a>.</li>
-          <li><strong>Right to Withdraw Optional Consent (Section 6(4)):</strong> Opt out of checkout recovery or product emails with one click without affecting active API access.</li>
-          <li><strong>Right to Erasure (Section 12):</strong> Self-delete your account permanently in <a href="/accounts?tab=dpdp" class="text-[#C2410C] font-semibold underline">Accounts → DPDP Privacy &amp; Rights</a>. Active keys, sessions, usage logs, and profile PII are erased immediately, while statutory GST/tax invoice records are anonymized and retained only as required by Indian tax law.</li>
-          <li><strong>Right to Nominate (Section 14):</strong> Designate an authorized nominee in your Developer Console to manage or close your account in the event of death or incapacity.</li>
+      <div class="space-y-2">
+        <h2 class="text-base font-bold text-stone-900">Use of Data</h2>
+        <p>MeraRashifal Technologies uses the collected data for various purposes:</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>To provide, authenticate, meter, and maintain the Service across our website, APIs, and tools</li>
+          <li>To notify you about changes, updates, billing events, or security notices regarding our Service</li>
+          <li>To allow you to participate in interactive features of our Service when you choose to do so</li>
+          <li>To provide customer care, developer support, and account assistance</li>
+          <li>To provide analysis or valuable information so that we can improve the Service, performance, and accuracy</li>
+          <li>To monitor API and platform usage, enforce rate limits/quotas, and prevent abuse</li>
+          <li>To detect, prevent, and address technical issues, fraud, or security incidents</li>
         </ul>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-base font-bold text-stone-900">API &amp; AI Feature Data Handling</h2>
+        <p>Across our APIs, astrological/calculation endpoints, AI Chat, and related AI-powered features:</p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>We do not store user chat messages or full conversation history as a persistent record.</li>
+          <li>For API requests and generated outputs (such as Kundali details, charts, planetary positions, dasha, matching, numerology, tarot, palmistry, or other astrological and analytical responses), we process input parameters to fulfill your request. To support product functionality, we may store generated result data only when you choose to save them for faster access in your own workflow, or as briefly required for caching, debugging, or security/abuse monitoring. Where saved for workflow convenience, astrological data is associated with birth/input parameters rather than direct contact identifiers such as phone numbers.</li>
+          <li>The primary personal identifiable information (PII) we store is client/account and billing information required for service operations, invoicing, and legal/tax compliance, including client details, GST number (where applicable), address, and billing records.</li>
+          <li>As a developer, business client, or end user integrating our APIs or services, you are responsible for deciding what data you submit or save, managing your saved records, and ensuring that any personal data or end-user birth/input data you transmit or store through the Service is collected lawfully, with a valid legal basis, and appropriately disclosed in your own privacy notice.</li>
+        </ul>
+      </div>
+
+      <div class="space-y-2.5">
+        <h2 class="text-base font-bold text-stone-900">Rights and Obligations Under India's Digital Personal Data Protection Act, 2023 (DPDP Act)</h2>
+        <p>Where India's Digital Personal Data Protection Act, 2023 ("DPDP Act") applies to our processing of digital personal data:</p>
+        <ul class="list-disc pl-5 space-y-2">
+          <li><strong>Data Fiduciary &amp; Consent:</strong> For account, billing, and direct website user data, MeraRashifal Technologies acts as the Data Fiduciary and processes your personal data based on your consent or for legitimate uses permitted under the DPDP Act (such as fulfilling requested services, billing, tax/legal compliance, and security). Where our business or developer customers submit end-user data through our APIs, those customers act as the primary Data Fiduciaries responsible for obtaining valid consent and providing notice to their end users, while MeraRashifal Technologies processes such data on their instructions.</li>
+          <li>
+            <strong>Rights of Data Principals:</strong> Subject to applicable legal exceptions, you have the right to:
+            <ul class="list-circle pl-5 mt-1.5 space-y-1" style="list-style-type: circle;">
+              <li><strong>Access Information:</strong> Request a summary of your personal data being processed by us and the processing activities undertaken with respect to such data (self-service export available in <a href="/accounts?tab=dpdp" class="text-[#C2410C] font-medium underline">Accounts → DPDP Privacy</a>).</li>
+              <li><strong>Correction &amp; Erasure:</strong> Request the correction, completion, updating, or erasure of your personal data (except where retention is required by applicable tax, accounting, or statutory laws) via <a href="/accounts?tab=profile" class="text-[#C2410C] font-medium underline">Billing Profile</a> or <a href="/accounts?tab=dpdp" class="text-[#C2410C] font-medium underline">DPDP Privacy &amp; Rights</a>.</li>
+              <li><strong>Withdraw Consent:</strong> Withdraw your consent at any time with ease comparable to how consent was given. Withdrawal of consent will not affect the legality of processing carried out prior to withdrawal, though it may restrict access to features that depend on that data.</li>
+              <li><strong>Grievance Redressal:</strong> Register a complaint or grievance regarding our processing of your personal data or the exercise of your rights before escalating to the Data Protection Board of India.</li>
+              <li><strong>Nominate:</strong> Nominate another individual to exercise your rights under the DPDP Act in the event of death or incapacity.</li>
+            </ul>
+          </li>
+          <li><strong>Exercising Your DPDP Rights &amp; Grievance Contact:</strong> To exercise any of these rights or submit a privacy grievance, contact us at <a href="mailto:support@astroallapi.com" class="text-[#C2410C] font-medium underline">support@astroallapi.com</a> or use the <a href="#grievance" class="text-[#C2410C] font-medium underline">Grievance Redressal form</a> below. We will verify your identity and respond within the timelines prescribed under applicable law.</li>
+        </ul>
+      </div>
+
+      <div class="space-y-2.5">
+        <h2 class="text-base font-bold text-stone-900">Transfer Of Data</h2>
+        <p>Your information, including Personal Data, may be transferred to — and maintained on — computers or cloud servers located outside of your state, province, country, or other governmental jurisdiction where the data protection laws may differ from those of your jurisdiction.</p>
+        <p>If you are located outside India and choose to provide information to us or use our Service, please note that we may transfer the data, including Personal Data, to India (and/or other hosting/service regions used by our infrastructure) and process it there.</p>
+        <p>Your consent to this Privacy Policy followed by your submission of such information represents your agreement to that transfer, subject to applicable law.</p>
+        <p>MeraRashifal Technologies will take all steps reasonably necessary to ensure that your data is treated securely and in accordance with this Privacy Policy, and no transfer of your Personal Data will take place to an organization or a country unless there are appropriate safeguards and security controls in place.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-base font-bold text-stone-900">Disclosure Of Data</h2>
+        <h3 class="text-sm font-semibold text-stone-900">Legal Requirements</h3>
+        <p>MeraRashifal Technologies may disclose your Personal Data in the good faith belief that such action is necessary to:</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Comply with a legal obligation, court order, or lawful request from a government or regulatory authority</li>
+          <li>Protect and defend the rights or property of MeraRashifal Technologies</li>
+          <li>Prevent or investigate possible wrongdoing, fraud, or terms violations in connection with the Service</li>
+          <li>Protect the personal safety of users of the Service or the public</li>
+          <li>Protect against legal liability</li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="text-base font-bold text-stone-900 mb-2">Security Of Data</h2>
+        <p>The security of your data is important to us, but remember that no method of transmission over the Internet, or method of electronic storage, is completely secure. While we strive to use commercially acceptable technical and organizational measures (such as TLS encryption in transit, access controls, and API key management) to protect your Personal Data, we cannot guarantee its absolute security. You are responsible for keeping your API keys, credentials, and account access secure.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-base font-bold text-stone-900">Service Providers</h2>
+        <p>We may employ third-party companies and individuals to facilitate our Service ("Service Providers"), such as cloud hosting providers, payment gateways, email/notification services, or analytics/AI infrastructure providers, to provide the Service on our behalf, perform Service-related tasks, or assist us in analyzing how our Service is used.</p>
+        <p>These third parties have access to your Personal Data only to perform these tasks on our behalf and are obligated not to disclose or use it for any other purpose.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-base font-bold text-stone-900">Analytics</h2>
+        <p>We may use third-party Service Providers to monitor and analyze the use of our Service.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>Google Analytics:</strong> Google Analytics is a web analytics service offered by Google that tracks and reports website traffic. Google uses the data collected to track and monitor the use of our Service. This data may be shared with other Google services. Google may use the collected data to contextualize and personalize the ads of its own advertising network. You can opt out of having made your activity on the Service available to Google Analytics by installing the Google Analytics opt-out browser add-on. For more information on the privacy practices of Google, please visit the Google Privacy &amp; Terms web page: <a href="https://policies.google.com/privacy?hl=en" target="_blank" rel="noopener" class="text-[#C2410C] font-medium underline">https://policies.google.com/privacy?hl=en</a></li>
+        </ul>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-base font-bold text-stone-900">Links To Other Sites</h2>
+        <p>Our Service may contain links to other sites or third-party integrations that are not operated by us. If you click on a third-party link or use a third-party service, you will be directed to that third party's site or environment. We strongly advise you to review the Privacy Policy of every site you visit.</p>
+        <p>We have no control over and assume no responsibility for the content, privacy policies, or practices of any third-party sites or services.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-base font-bold text-stone-900">Children's Privacy</h2>
+        <p>Our Service is intended for business users, developers, and individuals aged 18 and older and does not address anyone under the age of 18 ("Children").</p>
+        <p>We do not knowingly collect personally identifiable information from anyone under the age of 18. If you are a parent or guardian and you are aware that your child has provided us with Personal Data, please contact us. If we become aware that we have collected Personal Data from children without verification of parental consent, we take steps to remove that information from our servers.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-base font-bold text-stone-900">Changes To This Privacy Policy</h2>
+        <p>We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page.</p>
+        <p>We will let you know via email and/or a prominent notice on our Service prior to the change becoming effective (where required) and update the "Effective date" at the top of this Privacy Policy.</p>
+        <p>You are advised to review this Privacy Policy periodically for any changes. Changes to this Privacy Policy are effective when they are posted on this page.</p>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-base font-bold text-stone-900">Contact Us</h2>
+        <p>If you have any questions about this Privacy Policy, your data, or data deletion/privacy requests, please contact MeraRashifal Technologies:</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>By email: <a href="mailto:support@astroallapi.com" class="text-[#C2410C] font-medium underline">support@astroallapi.com</a></li>
+          <li>Website: <a href="https://astroallapi.com" class="text-[#C2410C] font-medium underline">https://astroallapi.com</a></li>
+        </ul>
+      </div>
+
+      <div class="space-y-2">
+        <h2 class="text-base font-bold text-stone-900">Disclaimer: AI-Generated Content</h2>
+        <p>Some or all content, data, calculations, predictions, insights, and responses provided by this website, APIs, endpoints, or AI Chat feature may be generated by artificial intelligence (AI) systems, machine learning models, or automated rules/algorithms. AI and automated outputs are probabilistic and may contain errors, omissions, inaccuracies, or outdated information.</p>
+        <p>AI-generated and automated output is provided for informational, entertainment, and assistive use only and is not a substitute for independent verification or professional advice (including legal, medical, financial, tax, regulatory, or psychological advice). Users must review and validate outputs before relying on them or passing them to end users.</p>
+        <p>By using this website or its services, you acknowledge that AI responses may not be human-reviewed and may be inaccurate in some cases. To the maximum extent permitted by law, MeraRashifal Technologies disclaims liability for losses, damages, or consequences arising from use of or reliance on AI-generated or automated content.</p>
       </div>
 
       <!-- SECTION 13 GRIEVANCE OFFICER & PUBLIC FORM -->
       <div id="grievance" class="p-5 rounded-xl bg-[#FAF9F6] border border-stone-200 space-y-4">
         <div>
-          <h2 class="text-base font-bold text-stone-900">5. Grievance Redressal Officer (DPDP Act Section 13)</h2>
+          <h2 class="text-base font-bold text-stone-900">Grievance Redressal Officer (DPDP Act Section 13)</h2>
           <p class="text-xs text-stone-600 mt-1">
             <strong>Grievance Officer:</strong> Tushar Singhal · <strong>Entity:</strong> MeraRashifal Technologies ·
             <strong>Email:</strong> <a href="mailto:support@astroallapi.com" class="text-[#C2410C] font-semibold underline">support@astroallapi.com</a><br>
