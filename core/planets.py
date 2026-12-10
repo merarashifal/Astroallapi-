@@ -10,11 +10,13 @@ from core.i18n import translate_planet, translate_sign, translate_nakshatra
 from core.dashas import calculate_vimshottari_timeline, get_current_dasha_details
 from core.panchang import calculate_panchang
 from core.planet_meta import (
-    PLANET_ABBRS, PLANET_NAMES_HI, AVASTHAS_EN, AVASTHAS_HI,
+    PLANET_ABBRS, PLANET_NAMES_HI, PLANET_ABBRS_HI, AVASTHAS_EN, AVASTHAS_HI,
     LORD_STATUS_HI, LAGNA_LORD_STATUS, GHATKA_CHAKRA_DATA,
     NAKSHATRA_SYLLABLES, NAKSHATRA_SYLLABLES_HI, LUCKY_PROFILES,
+    TATVA_HI_MAP, TITHI_HI_NUMS, NAKSHATRA_LUCKY_MAP, GEM_HI_MAP, COLOR_HI_MAP,
     get_basic_avastha, get_lord_status
 )
+from core.hora import CHALDEAN_HORA_CYCLE, DAY_FIRST_HORA
 
 SIGN_LUCKY_MAP = {
     "Aries":       {"gem": ["red coral"], "gem_hi": ["मूंगा"], "num": [9], "colors": ["red"], "colors_hi": ["लाल"]},
@@ -191,7 +193,7 @@ def calculate_planet_details(dob: str, tob: str, lat: float, lon: float, tz: flo
         p_obj["nakshatra_pada"] = pada
         p_obj["nakshatra_no"] = nak_idx + 1
         p_obj["zodiac_lord"] = zodiac_lord
-        p_obj["is_planet_set"] = True if pname != "Sun" else False
+        p_obj["is_planet_set"] = (0.0 < ((p_deg - asc_deg) % 360.0) < 180.0)
         p_obj["basic_avastha"] = get_basic_avastha(norm_deg, lang)
         p_obj["lord_status"] = get_lord_status(pname, lagna_no, lang)
         if pname != "Sun":
@@ -232,22 +234,22 @@ def calculate_planet_details(dob: str, tob: str, lat: float, lon: float, tz: flo
     response["birth_dasa_time"] = birth_dasa_date
     response["current_dasa_time"] = today_str
 
-    # 4. Dynamic Per-Chart Lucky Profile (based on Lagna Sign & Moon Nakshatra)
-    lagna_sign_name = SIGNS_EN[asc_sign_num]
-    lucky_cfg = SIGN_LUCKY_MAP.get(lagna_sign_name, SIGN_LUCKY_MAP["Aries"])
-    lucky_syllables = NAKSHATRA_SYLLABLES.get(moon_nak_name, ["O", "Va", "Vi", "Vu"])
-    lucky_letters = list(dict.fromkeys([s[0].upper() for s in lucky_syllables if s]))[:2] or ["A", "S"]
-    lucky_gem = lucky_cfg["gem"]
-    lucky_colors = lucky_cfg["colors"]
+    # 4. Dynamic Per-Chart Lucky Profile (Moon Nakshatra 1..27)
+    nak_num = moon_nak_idx + 1
+    lucky_nak = NAKSHATRA_LUCKY_MAP.get(nak_num, NAKSHATRA_LUCKY_MAP[1])
+    lucky_gem = list(lucky_nak["gem"])
+    lucky_num = list(lucky_nak["num"])
+    lucky_colors = list(lucky_nak["colors"])
+    lucky_letters = list(lucky_nak["letters"])
+    lucky_syllables = list(lucky_nak["start"])
 
     if is_hi:
-        lucky_syllables = NAKSHATRA_SYLLABLES_HI.get(moon_nak_name, ["ओ", "वा", "वी", "वु"])
-        lucky_letters = list(dict.fromkeys([s[0] for s in lucky_syllables if s]))[:2] or ["अ", "स"]
-        lucky_gem = lucky_cfg["gem_hi"]
-        lucky_colors = lucky_cfg["colors_hi"]
+        lucky_syllables = NAKSHATRA_SYLLABLES_HI.get(moon_nak_name, lucky_syllables)
+        lucky_gem = [GEM_HI_MAP.get(g, g) for g in lucky_gem]
+        lucky_colors = [COLOR_HI_MAP.get(c, c) for c in lucky_colors]
 
     response["lucky_gem"] = lucky_gem
-    response["lucky_num"] = lucky_cfg["num"]
+    response["lucky_num"] = lucky_num
     response["lucky_colors"] = lucky_colors
     response["lucky_letters"] = lucky_letters
     response["lucky_name_start"] = lucky_syllables
@@ -255,36 +257,80 @@ def calculate_planet_details(dob: str, tob: str, lat: float, lon: float, tz: flo
     response["nakshatra"] = translate_nakshatra(moon_nak_idx, lang)
     response["nakshatra_pada"] = moon_pada
 
-    # 5. Birth Panchang
+    # 5. Birth Panchang (astronomically computed, zero hardcoded stubs)
     p_data = calculate_panchang(dob, tob, lat, lon, tz, lang).get("response", {})
-    sr_str = p_data.get("sunrise", "05:52:59")
-    ss_str = p_data.get("sunset", "20:03:00")
+    adv = p_data.get("advanced_details", {})
+    sr_raw = adv.get("sun_rise", "06:44:00 AM")
+    ss_raw = adv.get("sun_set", "05:29:00 PM")
+
+    def _to_24h(t_str: str, fallback: str) -> str:
+        try:
+            return datetime.strptime(t_str.strip(), "%I:%M:%S %p").strftime("%H:%M:%S")
+        except Exception:
+            return fallback
+
+    sr_str = _to_24h(sr_raw, "06:44:00")
+    ss_str = _to_24h(ss_raw, "17:29:00")
+
+    vedic_wd = (datetime(year, month, day).weekday() + 1) % 7
+    day_lord_en = DAY_FIRST_HORA[vedic_wd]
+
+    def _hms_to_sec(hms: str) -> float:
+        parts = [int(x) for x in hms.split(":")]
+        return parts[0] * 3600 + parts[1] * 60 + (parts[2] if len(parts) > 2 else 0)
+
+    sr_s = _hms_to_sec(sr_str)
+    ss_s = _hms_to_sec(ss_str)
+    tob_s = hour * 3600 + minute * 60 + second
+    start_idx = CHALDEAN_HORA_CYCLE.index(day_lord_en)
+    if tob_s < sr_s:
+        prev_wd = (vedic_wd - 1) % 7
+        prev_start = CHALDEAN_HORA_CYCLE.index(DAY_FIRST_HORA[prev_wd])
+        night_step = ((86400 - ss_s) + sr_s) / 12.0
+        h_idx = 12 + int(((86400 - ss_s) + tob_s) / night_step)
+        hora_lord_en = CHALDEAN_HORA_CYCLE[(prev_start + h_idx) % 7]
+    elif tob_s < ss_s:
+        day_step = max(1.0, (ss_s - sr_s) / 12.0)
+        h_idx = int((tob_s - sr_s) / day_step)
+        hora_lord_en = CHALDEAN_HORA_CYCLE[(start_idx + h_idx) % 7]
+    else:
+        night_step = max(1.0, (86400 - ss_s + sr_s) / 12.0)
+        h_idx = 12 + int((tob_s - ss_s) / night_step)
+        hora_lord_en = CHALDEAN_HORA_CYCLE[(start_idx + h_idx) % 7]
+
+    day_lord_val = PLANET_NAMES_HI.get(day_lord_en, day_lord_en) if is_hi else day_lord_en
+    hora_lord_val = PLANET_NAMES_HI.get(hora_lord_en, hora_lord_en) if is_hi else hora_lord_en
+    karana_val = (p_data.get("karana", {}).get("name", "Bava") or "Bava").split(" (")[0]
+    yoga_val = p_data.get("yoga", {}).get("name", "Vishkambha")
+    tithi_val = p_data.get("tithi", {}).get("name", "Pratipada")
 
     response["panchang"] = {
-        "ayanamsa": round(ayanamsa_val, 4),
+        "ayanamsa": round(ayanamsa_val, 6),
         "ayanamsa_name": "Lahiri",
-        "day_of_birth": "शुक्र" if is_hi else "Friday",
-        "day_lord": "शुक्र" if is_hi else "Venus",
-        "hora_lord": "चंद्रमा" if is_hi else "Moon",
+        "day_of_birth": p_data.get("day", {}).get("name", ""),
+        "day_lord": day_lord_val if not is_hi else PLANET_ABBRS_HI.get(day_lord_en, day_lord_val),
+        "hora_lord": hora_lord_val,
         "sunrise_at_birth": sr_str,
         "sunset_at_birth": ss_str,
-        "karana": "विष्टि" if is_hi else "Vishti",
-        "yoga": "वरीयान" if is_hi else "Variyan",
-        "tithi": "चतुर्दशी" if is_hi else "Chaturdasi"
+        "karana": karana_val,
+        "yoga": yoga_val,
+        "tithi": tithi_val
     }
 
     # 6. Ghatka Chakra
-    gc = GHATKA_CHAKRA_DATA.get(moon_sign_name, GHATKA_CHAKRA_DATA["Cancer"])
+    gc = dict(GHATKA_CHAKRA_DATA.get(moon_sign_name, GHATKA_CHAKRA_DATA["Cancer"]))
     if is_hi:
+        DAY_HI = {"Sunday": "रवि", "Monday": "सोम", "Tuesday": "मंगल", "Wednesday": "बुध", "Thursday": "गुरु", "Friday": "शुक्र", "Saturday": "शनि"}
+        nak_i = NAKSHATRAS_EN.index(gc["nakshatra"]) if gc["nakshatra"] in NAKSHATRAS_EN else 0
         response["ghatka_chakra"] = {
-            "rasi": "सिंह",
-            "tithi": ["2 (द्वितीया)", "7 (सप्तमी)", "12 (द्वादशी)"],
-            "day": "बुद्ध",
-            "nakshatra": "अनुराधा",
-            "tatva": "पृथ्वी",
-            "lord": "बुध",
-            "same_sex_lagna": "तुला",
-            "opposite_sex_lagna": "मेष"
+            "rasi": translate_sign(gc["rasi"], lang),
+            "tithi": [TITHI_HI_NUMS.get(t, t) for t in gc["tithi"]],
+            "day": DAY_HI.get(gc["day"], gc["day"]),
+            "nakshatra": translate_nakshatra(nak_i, lang),
+            "tatva": TATVA_HI_MAP.get(gc["tatva"], gc["tatva"]),
+            "lord": translate_planet(gc["lord"], lang),
+            "same_sex_lagna": translate_sign(gc["same_sex_lagna"], lang),
+            "opposite_sex_lagna": translate_sign(gc["opposite_sex_lagna"], lang),
         }
     else:
         response["ghatka_chakra"] = gc

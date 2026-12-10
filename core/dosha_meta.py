@@ -58,15 +58,26 @@ KAALSARP_BOT_HAS_DOSHA = {
 
 KAALSARP_REMEDIES = {
     "en": [
-        "Kaal Sarpa Dosh Nivaran Puja is recommended. A person having Kaal Sarpa Yoga in their horoscope should perform Shiv Puja daily.",
-        "Wear energized 8 Mukhi and 9 Mukhi Rudraksha to get protection from malefic Rahu-Ketu effects.",
-        "Chant 'Om Namah Shivaya' 108 times daily.",
-        "Offer water, milk, and bilva patra on a Shivling on Mondays."
+        "Kaal Sarpa Dosh Nivaran Puja is recommended. A person having Kaal Sarpa Yoga in their horoscope should worship Lord Shiva regularly and chant the Shiva Moola Mantra 'Om Namah Shivaya' daily.",
+        "Offer three pieces of coal in flowing water one at a time in an auspicious Muhurat, and chant Hanuman Chalisa 108 times regularly while visiting Lord Hanuman's temple.",
+        "Chant Maha Mrityunjaya Mantra 108 times on a Rudraksha Rosary daily for protection and relief.",
+        "Keep a peacock feather at home and study area to harmonize planetary energies.",
+        "On Saturdays, worship Lord Shani, chant 'Om Sham Shanicharaya Namaha', and donate sesame seeds and black gram.",
+        "Place an energized Kaal Sarpa Yoga Yantra at home after auspicious invocation.",
+        "Offer prayers on Nag Panchami and perform Pitra/Nag Tarpan with reverence.",
+        "Perform regular Lord Shiva Abhishek and recite Shiva Stotra with devotion.",
+        "Offer raw milk, water, wheat, and bilva patra on a Shivling for 21 consecutive Mondays."
     ],
     "hi": [
-        "जिस व्यक्ति की कुंडली में काल सर्प योग होता है, उसे नियमित रूप से भगवान शिव की पूजा करनी चाहिए।",
-        "काल सर्प दोष निवारण पूजा की सलाह दी जाती है।",
-        "प्रतिदिन 108 बार 'ओम नमः शिवाय' का जाप करें।"
+        "जिस व्यक्ति की कुंडली में काल सर्प योग होता है, उसे नियमित रूप से भगवान शिव की पूजा और 'ॐ नमः शिवाय' का जाप करना चाहिए।",
+        "शुभ मुहूर्त में बहते जल में कोयले के तीन टुकड़े प्रवाहित करें और नियमित रूप से हनुमान चालीसा का पाठ करें।",
+        "रुद्राक्ष की माला से प्रतिदिन 108 बार महामृत्युंजय मंत्र का जाप करें।",
+        "सकारात्मक ऊर्जा और मानसिक शांति के लिए घर में मोर पंख रखें।",
+        "प्रत्येक शनिवार को शनिदेव की पूजा करें और तिल व काली उड़द का दान करें।",
+        "शुभ मुहूर्त में घर में अभिमंत्रित काल सर्प दोष निवारण यंत्र स्थापित करें।",
+        "नाग पंचमी के दिन विधिपूर्वक पूजा एवं तर्पण करें।",
+        "नियमित रूप से भगवान शिव का अभिषेक और शिव स्तोत्र का पाठ करें।",
+        "लगातार 21 सोमवार शिवलिंग पर जल, दूध और बिल्वपत्र अर्पित करें।"
     ]
 }
 

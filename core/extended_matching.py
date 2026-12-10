@@ -11,10 +11,10 @@ Implements:
 import swisseph as swe
 from typing import Dict, Any, List, Union
 from core.planets import calculate_planet_positions, calculate_planet_details
-from core.matching import calculate_ashtakoot, NAKSHATRAS, NAKSHATRA_DATA, SIGN_LORDS
+from core.matching import calculate_ashtakoot, NAKSHATRAS, NAKSHATRA_DATA, SIGN_LORDS, PLANET_FRIENDS, get_yoni_score
 from core.extended_kundli import PAYA_MAP, ELEMENT_MAP, VARNA_MAP, VASYA_MAP
 from core.ephemeris import SIGNS_EN, NAKSHATRAS_EN, parse_date_time, get_julian_day
-from core.doshas import check_manglik_dosha, check_kaalsarp_dosha
+from core.doshas import check_manglik_dosha, check_mangal_dosha, check_kaalsarp_dosha
 from core.pitra import check_pitra_dosha
 
 # 10 Porutham Classical Tables
@@ -25,14 +25,14 @@ RAJJU_MAP = {
     # Kanta (neck): Rohini, Punarvasu, Hasta, Swati, Shravana, Shatabhisha
     "Rohini": "kanta(neck)", "Ardra": "kanta(neck)", "Punarvasu": "kanta(neck)", 
     "Hasta": "kanta(neck)", "Swati": "kanta(neck)", "Shravana": "kanta(neck)", "Shatabhisha": "kanta(neck)",
-    # Nabhi (navel): Krittika, Pushya, Uttara Phalguni, Vishakha, Uttara Ashadha, Purva Bhadrapada
-    "Krittika": "nabhi(navel)", "Pushya": "nabhi(navel)", "Uttara Phalguni": "nabhi(navel)",
+    # Nabhi (navel): Krittika, Punarvasu, Uttara Phalguni, Vishakha, Uttara Ashadha, Purva Bhadrapada
+    "Krittika": "nabhi(navel)", "Punarvasu": "nabhi(navel)", "Uttara Phalguni": "nabhi(navel)",
     "Vishakha": "nabhi(navel)", "Uttara Ashadha": "nabhi(navel)", "Purva Bhadrapada": "nabhi(navel)",
-    # Ooru (thigh): Bharani, Ashlesha, Purva Phalguni, Anuradha, Purva Ashadha, Uttara Bhadrapada
-    "Bharani": "ooru(thigh)", "Ashlesha": "ooru(thigh)", "Purva Phalguni": "ooru(thigh)",
+    # Ooru (thigh): Bharani, Pushya, Purva Phalguni, Anuradha, Purva Ashadha, Uttara Bhadrapada
+    "Bharani": "ooru(thigh)", "Pushya": "ooru(thigh)", "Purva Phalguni": "ooru(thigh)",
     "Anuradha": "ooru(thigh)", "Purva Ashadha": "ooru(thigh)", "Uttara Bhadrapada": "ooru(thigh)",
-    # Pada (foot): Ashwini, Magha, Mula, Revati, Jyeshtha
-    "Ashwini": "pada(foot)", "Magha": "pada(foot)", "Mula": "pada(foot)", 
+    # Pada (foot): Ashwini, Ashlesha, Magha, Jyeshtha, Mula, Revati
+    "Ashwini": "pada(foot)", "Ashlesha": "pada(foot)", "Magha": "pada(foot)", "Mula": "pada(foot)", 
     "Jyeshtha": "pada(foot)", "Revati": "pada(foot)"
 }
 
@@ -60,46 +60,36 @@ DEFAULT_STAR_SIGNS = [
 ]
 
 def calculate_papasamaya(dob: str, tob: str, lat: float, lon: float, tz: float = 5.5) -> Dict[str, float]:
-    """Calculates South Indian malefic papa units for Mars, Saturn, Sun, and Rahu."""
+    """Calculates classical Papa Samyam dosha points for Mars, Saturn, Sun, and Rahu."""
     positions = calculate_planet_positions(dob, tob, lat, lon, tz)
     lagna_sign = positions.get("0", {}).get("rasi_no", 1)
     moon_sign = positions.get("2", {}).get("rasi_no", 1)
     venus_sign = positions.get("6", {}).get("rasi_no", 1)
 
-    # Reference weights: Lagna=1.0, Moon=0.5, Venus=0.25
+    # Chart weights: Lagna=1.0, Moon=0.5, Venus=0.25
     ref_points = [(lagna_sign, 1.0), (moon_sign, 0.5), (venus_sign, 0.25)]
 
-    # Planet base factors and house points
-    # Classical Papa Samyam points:
-    # Mars: 7th=10, 8th=7.5, 1st=5, 4th=4, 2nd=3, 12th=2
-    # Saturn: 7th=15, 8th=9, 1st=6, 4th=4.5, 2nd=3.75, 12th=2.5
-    # Sun: 7th=8, 8th=12, 1st=6, 4th=6, 2nd=6, 12th=2
-    # Rahu: 7th=8, 8th=6, 1st=4, 4th=4.5, 2nd=3, 12th=1.5
+    # Base house weights (multiplied by 1x Rahu, 2x Sun, 3x Saturn, 4x Mars)
+    base_weights = {1: 3.0, 2: 3.0, 4: 3.0, 7: 5.0, 8: 6.0, 12: 1.0}
+    planet_mult = {"rahu": 1.0, "sun": 2.0, "saturn": 3.0, "mars": 4.0}
+    dignity_mult = {
+        "sun":    {1: 0.0, 5: 0.25, 7: 1.25},
+        "mars":   {10: 0.0, 8: 0.25, 1: 0.5, 4: 1.25},
+        "saturn": {7: 0.0, 11: 0.25, 10: 0.5, 1: 1.25},
+        "rahu":   {},
+    }
 
     def get_points(p_sign: int, p_name: str) -> float:
-        total = 0.0
-        # Check exemption: Mars in Capricorn (exalted)
-        if p_name == "mars" and p_sign == 10:
+        d_mult = dignity_mult[p_name].get(p_sign, 1.0)
+        if d_mult == 0.0:
             return 0.0
-
-        for ref_sign, factor in ref_points:
+        p_mult = planet_mult[p_name]
+        raw = 0.0
+        for ref_sign, chart_w in ref_points:
             h = (p_sign - ref_sign) % 12 + 1
-            pts = 0.0
-            if p_name == "mars":
-                weights = {7: 20.0, 8: 15.0, 1: 10.0, 4: 10.0, 2: 6.0, 12: 5.0}
-                pts = weights.get(h, 0.0)
-            elif p_name == "saturn":
-                weights = {7: 15.0, 8: 6.0, 1: 5.0, 4: 1.0, 2: 5.0, 12: 2.5}
-                pts = weights.get(h, 0.0)
-            elif p_name == "sun":
-                weights = {7: 10.0, 8: 12.0, 1: 6.0, 4: 6.0, 2: 6.0, 12: 2.0}
-                pts = weights.get(h, 0.0)
-            elif p_name == "rahu":
-                weights = {7: 10.0, 8: 6.0, 1: 4.0, 4: 1.0, 2: 3.0, 12: 1.5}
-                pts = weights.get(h, 0.0)
-
-            total += pts * factor
-        return round(total, 2)
+            raw += base_weights.get(h, 0.0) * p_mult * chart_w
+        val = raw * d_mult
+        return int(val) if val == int(val) else round(val, 4)
 
     sun_sign = positions.get("1", {}).get("rasi_no", 1)
     mars_sign = positions.get("3", {}).get("rasi_no", 1)
@@ -113,10 +103,40 @@ def calculate_papasamaya(dob: str, tob: str, lat: float, lon: float, tz: float =
         "mars_papa": get_points(mars_sign, "mars")
     }
 
+def _normalize_nak_name(name: str) -> str:
+    """Normalizes nakshatra spellings (e.g. 'PurvaShadha', 'Purva Ashadha', 'Svati', 'UttraShadha') to canonical NAKSHATRAS keys."""
+    if not name:
+        return "Ashwini"
+    key = name.strip().lower().replace(" ", "").replace("-", "")
+    for nk in NAKSHATRAS:
+        if nk.lower().replace(" ", "") == key:
+            return nk
+    aliases = {
+        "ashvini": "Ashwini",
+        "mrigasira": "Mrigashira",
+        "purvaphalguni": "Purva Phalguni",
+        "uttaraphalguni": "Uttara Phalguni",
+        "chithra": "Chitra",
+        "svati": "Swati",
+        "visakha": "Vishakha",
+        "jyeshta": "Jyeshtha",
+        "moola": "Mula",
+        "purvashadha": "Purva Ashadha",
+        "purvaashada": "Purva Ashadha",
+        "uttarashadha": "Uttara Ashadha",
+        "uttrashadha": "Uttara Ashadha",
+        "sravana": "Shravana",
+        "dhanista": "Dhanishta",
+        "shatabhisaj": "Shatabhisha",
+        "purvabhadra": "Purva Bhadrapada",
+        "uttarabhadra": "Uttara Bhadrapada",
+    }
+    return aliases.get(key, name.strip().title())
+
 def calculate_dashakoot(boy_star_name: str, girl_star_name: str, boy_rasi: str, girl_rasi: str) -> Dict[str, Any]:
     """Calculates South Indian Dashakoot 10-Poruthams system."""
-    b_star = boy_star_name.capitalize()
-    g_star = girl_star_name.capitalize()
+    b_star = _normalize_nak_name(boy_star_name)
+    g_star = _normalize_nak_name(girl_star_name)
     
     b_idx = NAKSHATRAS.index(b_star) if b_star in NAKSHATRAS else 0
     g_idx = NAKSHATRAS.index(g_star) if g_star in NAKSHATRAS else 0
@@ -156,31 +176,53 @@ def calculate_dashakoot(boy_star_name: str, girl_star_name: str, boy_rasi: str, 
     # Accumulation of wealth: dist > 15
     sthree_score = 1 if dist > 15 else 0
 
-    # 5. Yoni Porutham
+    # 5. Yoni Porutham (sworn enemies = 0, compatible >= 1 -> 1)
     b_yoni = NAKSHATRA_DATA.get(b_star, {}).get("yoni", "horse")
     g_yoni = NAKSHATRA_DATA.get(g_star, {}).get("yoni", "snake")
-    yoni_score = 1 if b_yoni == g_yoni or dist % 2 == 1 else 0.5
+    yoni_mat = get_yoni_score(b_yoni, g_yoni)
+    yoni_score = 1 if yoni_mat >= 1 else 0
 
     # 6. Rasi Porutham
-    # Distance between moon signs: 7 (Sama Saptaka) is optimal = 1
+    # Counted from girl's rasi to boy's rasi: 1 (same) & 7 = 1.0; 9, 10, 11 = 0.5; others = 0
     rasi_dist = (b_rasi_num - g_rasi_num) % 12 + 1
-    if rasi_dist in [7, 11, 10, 9]:
+    if rasi_dist in [1, 7]:
         rasi_score = 1
-    elif rasi_dist in [3, 4]:
+    elif rasi_dist in [9, 10, 11]:
         rasi_score = 0.5
     else:
         rasi_score = 0
 
-    # 7. Rasi Adhipathi (Graha Maitri)
-    if b_lord == g_lord:
-        rasiathi_score = 1
-    elif (b_lord, g_lord) in [("jupiter", "sun"), ("sun", "mars"), ("mercury", "venus")]:
+    # 7. Rasi Adhipathi (Graha Maitri via Brihat Parashara Planetary Friendship)
+    bl_t, gl_t = b_lord.capitalize(), g_lord.capitalize()
+    if bl_t == gl_t:
         rasiathi_score = 1
     else:
-        rasiathi_score = 0
+        bf = PLANET_FRIENDS.get(bl_t, {})
+        gf = PLANET_FRIENDS.get(gl_t, {})
+        if gl_t in bf.get("friends", []) or bl_t in gf.get("friends", []):
+            rasiathi_score = 1
+        elif gl_t in bf.get("neutrals", []) and bl_t in gf.get("neutrals", []):
+            rasiathi_score = 0.5
+        else:
+            rasiathi_score = 0
 
-    # 8. Vasya Porutham
-    vasya_score = 0.5 if rasi_dist in [7, 2, 8] else 0
+    # 8. Vasya Porutham (Classical Sign-Vasya mapping: mutual = 1, one-way = 0.5)
+    DASH_VASYA = {
+        "aries": ["leo", "scorpio"], "taurus": ["cancer", "libra"],
+        "gemini": ["virgo"], "cancer": ["scorpio", "sagittarius"],
+        "leo": ["libra"], "virgo": ["pisces", "gemini"],
+        "libra": ["capricorn", "virgo"], "scorpio": ["cancer"],
+        "sagittarius": ["pisces"], "capricorn": ["aries", "aquarius"],
+        "aquarius": ["aries"], "pisces": ["capricorn"]
+    }
+    in_b = g_rasi_lower in DASH_VASYA.get(b_rasi_lower, [])
+    in_g = b_rasi_lower in DASH_VASYA.get(g_rasi_lower, [])
+    if in_b and in_g:
+        vasya_score = 1
+    elif in_b or in_g:
+        vasya_score = 0.5
+    else:
+        vasya_score = 0
 
     # 9. Rajju Porutham
     b_rajju = RAJJU_MAP.get(b_star, "pada(foot)")
@@ -233,10 +275,17 @@ def calculate_aggregate_match(boy_dob: str, boy_tob: str, boy_lat: float, boy_lo
     dash_score = dasha.get("score", 5.0)
 
     # Doshas
+    b_mangal = check_mangal_dosha(boy_dob, boy_tob, boy_lat, boy_lon, boy_tz).get("response", {})
+    g_mangal = check_mangal_dosha(girl_dob, girl_tob, girl_lat, girl_lon, girl_tz).get("response", {})
+    b_m_pts = b_mangal.get("score", 0)
+    g_m_pts = g_mangal.get("score", 0)
+
     b_manglik = check_manglik_dosha(boy_dob, boy_tob, boy_lat, boy_lon, boy_tz).get("response", {})
     g_manglik = check_manglik_dosha(girl_dob, girl_tob, girl_lat, girl_lon, girl_tz).get("response", {})
-    b_m_pts = b_manglik.get("percentage_manglik", 0)
-    g_m_pts = g_manglik.get("percentage_manglik", 0)
+    b_sat_m = bool(b_manglik.get("manglik_by_saturn", False))
+    g_sat_m = bool(g_manglik.get("manglik_by_saturn", False))
+    b_rk_m = bool(b_manglik.get("manglik_by_rahuketu", False))
+    g_rk_m = bool(g_manglik.get("manglik_by_rahuketu", False))
 
     b_pitra = check_pitra_dosha(boy_dob, boy_tob, boy_lat, boy_lon, boy_tz).get("response", {}).get("is_dosha_present", False)
     g_pitra = check_pitra_dosha(girl_dob, girl_tob, girl_lat, girl_lon, girl_tz).get("response", {}).get("is_dosha_present", False)
@@ -248,27 +297,26 @@ def calculate_aggregate_match(boy_dob: str, boy_tob: str, boy_lat: float, boy_lo
     rajjudosh = (dasha["rajju"]["rajju"] == 0)
     vedhadosh = (dasha["vedha"]["vedha"] == 0)
 
-    # Calculate 100-point composite score
-    # Base: Ashtakoot (max 36) + Dashakoot (max 10 -> scaled to 36) + dosha balance
+    # Calculate 100-point composite score (Ashtakoot 50% + Dashakoot 50%, adjusted only for unmitigated Saturn/Rahu-Ketu mismatch)
     norm_ashta = (ashta_score / 36.0) * 50.0
-    norm_dasha = (dash_score / 10.0) * 30.0
-    dosha_pts = 20.0
-    if abs(b_m_pts - g_m_pts) > 30:
-        dosha_pts -= 5
-    if b_pitra != g_pitra:
-        dosha_pts -= 5
-    if rajjudosh:
-        dosha_pts -= 5
-    if vedhadosh:
-        dosha_pts -= 5
-
-    comp_score = int(round(norm_ashta + norm_dasha + dosha_pts))
+    norm_dasha = (dash_score / 10.0) * 50.0
+    penalty = 0.0
+    if b_sat_m != g_sat_m and b_rk_m != g_rk_m:
+        penalty += 15.0
+    comp_score = int(norm_ashta + norm_dasha - penalty)
     comp_score = max(10, min(100, comp_score))
 
     # Bot response texts
-    mangal_text = "mangal dosha of the girl is lesser than the boy's mangal dosha, this is favorable for marriage" if g_m_pts <= b_m_pts else "mangal dosha needs propitiation"
+    if g_m_pts == b_m_pts:
+        mangal_text = "mangal dosha of the girl is equal to that of the boy, this is acceptable for marriage"
+    elif g_m_pts < b_m_pts:
+        mangal_text = "mangal dosha of the girl is lesser than the boy's mangal dosha, this is favorable for marriage"
+    else:
+        mangal_text = "mangal dosha of the girl is greater than the boy's mangal dosha, this is not favorable for marriage"
     pitra_text = "Only girl has pitra dosha, this is not favourable for marriage" if (g_pitra and not b_pitra) else ("Neither has pitra dosha" if not (g_pitra or b_pitra) else "Both have pitra dosha")
     kaal_text = "Both girl and boy does not have kaal-sarp dosha, this is good for marriage" if not (b_kaal or g_kaal) else "Kaal-sarp dosha should be evaluated"
+    sat_text = "Both girl and boy do not have manglik dosha by saturn, this is a good match" if not (b_sat_m or g_sat_m) else ("Only the boy has manglik dosha by saturn, this is not favourable for marriage" if (b_sat_m and not g_sat_m) else "Saturn manglik dosha requires evaluation")
+    rk_text = "Both girl and boy do not have manglik dosha by rahu and ketu, this is a good match" if not (b_rk_m or g_rk_m) else ("Only the boy has manglik dosha by rahu and ketu, this is not favourable for marriage" if (b_rk_m and not g_rk_m) else "Rahu-Ketu manglik dosha requires evaluation")
 
     return {
         "ashtakoot_score": f"{ashta_score}/36",
@@ -281,10 +329,10 @@ def calculate_aggregate_match(boy_dob: str, boy_tob: str, boy_lat: float, boy_lo
         "pitradosh_points": {"boy": b_pitra, "girl": g_pitra},
         "kaalsarpdosh": kaal_text,
         "kaalsarp_points": {"boy": b_kaal, "girl": g_kaal},
-        "manglikdosh_saturn": "Both girl and boy do not have manglik dosha by saturn, this is a good match",
-        "manglikdosh_saturn_points": {"boy": False, "girl": False},
-        "manglikdosh_rahuketu": "Both girl and boy do not have manglik dosha by rahu and ketu, this is a good match",
-        "manglikdosh_rahuketu_points": {"boy": False, "girl": False},
+        "manglikdosh_saturn": sat_text,
+        "manglikdosh_saturn_points": {"boy": b_sat_m, "girl": g_sat_m},
+        "manglikdosh_rahuketu": rk_text,
+        "manglikdosh_rahuketu_points": {"boy": b_rk_m, "girl": g_rk_m},
         "score": comp_score,
         "extended_response": "The guna scores of this match is good, also when comparing the other dosha factors influencing the pair, this match seems favourable to proceed. The couple will be in harmony and will be in good status in the the eyes of the society. Both will be empathetic towards one another transforming the relationship to a mutually beneficial one. ",
         "bot_response": f"Your compatibility score is {comp_score} out of 100, There is good compatibility"
@@ -292,26 +340,25 @@ def calculate_aggregate_match(boy_dob: str, boy_tob: str, boy_lat: float, boy_lo
 
 def calculate_papasamaya_match(boy_dob: str, boy_tob: str, boy_lat: float, boy_lon: float, boy_tz: float,
                                girl_dob: str, girl_tob: str, girl_lat: float, girl_lon: float, girl_tz: float) -> Dict[str, Any]:
-    """Evaluates compatibility based on balance of malefic Papa points."""
+    """Evaluates compatibility based on normalized percentage balance of malefic Papa points."""
     boy_papa = calculate_papasamaya(boy_dob, boy_tob, boy_lat, boy_lon, boy_tz)
     girl_papa = calculate_papasamaya(girl_dob, girl_tob, girl_lat, girl_lon, girl_tz)
 
     b_total = sum(boy_papa.values())
     g_total = sum(girl_papa.values())
+    max_t = max(b_total, g_total)
+    score = (abs(b_total - g_total) / max_t) * 100.0 if max_t > 0 else 0.0
 
-    diff = abs(b_total - g_total)
     if b_total >= g_total:
-        score = 80 if diff <= 5 else 65
-        resp = "Boy's papa points balance or exceed the girl's, indicating auspicious neutralization of malefic energies."
+        resp = "Papasamaya for the  boy is higher, This is favourable " if score <= 50 else "Papasamaya for the  boy is higher, but the papasamaya difference is high, this is generally not preferred "
     else:
-        score = 50 if diff <= 5 else 35
-        resp = "Girl's papa points exceed boy's papa points, requiring remedial astrological considerations."
+        resp = "Papasamaya for the  girl is higher, requiring remedial astrological considerations."
 
     return {
         "boy_papa": boy_papa,
         "girl_papa": girl_papa,
-        "boy_total": round(b_total, 2),
-        "girl_total": round(g_total, 2),
+        "boy_total": int(b_total) if b_total == int(b_total) else round(b_total, 4),
+        "girl_total": int(g_total) if g_total == int(g_total) else round(g_total, 4),
         "score": score,
         "bot_response": resp
     }
@@ -436,18 +483,29 @@ def format_matching_planet_details(dob: str, tob: str, lat: float, lon: float, t
     if "0" in planets:
         planets["0"]["tithi_no"] = str(tithi_in_paksha)
         
+    # J2000 Mean Longitude polynomials (Meeus Ch. 31), Standish perihelion + node (apogee), and aphelion distance a*(1+e)
+    T = (jd - 2451545.0) / 36525.0
+    ORBITAL_ELEMENTS = {
+        1: {"l0": 100.46645,  "l1": 35999.37285,  "ap0": 91.68,  "ap1": -4.70, "ap_dist": 1.0167086, "hel": swe.EARTH},
+        3: {"l0": 355.433000, "l1": 19140.299304, "ap0": 25.60,  "ap1": 0.22,  "ap_dist": 1.66599,   "hel": swe.MARS},
+        4: {"l0": 252.250906, "l1": 149472.674636,"ap0": 125.79, "ap1": 0.04,  "ap_dist": 0.466697,  "hel": swe.MERCURY},
+        5: {"l0": 34.351519,  "l1": 3034.905661,  "ap0": 115.31, "ap1": 0.57,  "ap_dist": 5.45516,   "hel": swe.JUPITER},
+        6: {"l0": 181.979801, "l1": 58517.815676, "ap0": 208.21, "ap1": -0.30, "ap_dist": 0.72823,   "hel": swe.VENUS},
+        7: {"l0": 50.077444,  "l1": 1222.113849,  "ap0": 206.15, "ap1": -0.99, "ap_dist": 10.0535,   "hel": swe.SATURN},
+    }
     swe_map = {1: swe.SUN, 3: swe.MARS, 4: swe.MERCURY, 5: swe.JUPITER, 6: swe.VENUS, 7: swe.SATURN}
     for pid, swe_id in swe_map.items():
         k = str(pid)
         if k in planets:
-            res_eq, _ = swe.calc_ut(jd, swe_id, swe.FLG_EQUATORIAL)
-            res_ecl, _ = swe.calc_ut(jd, swe_id)
+            elem = ORBITAL_ELEMENTS[pid]
+            res_geo_j2000, _ = swe.calc_ut(jd, swe_id, swe.FLG_J2000 | swe.FLG_NONUT)
+            res_hel_j2000, _ = swe.calc_ut(jd, elem["hel"], swe.FLG_J2000 | swe.FLG_HELCTR | swe.FLG_NONUT)
             planets[k]["mean_values"] = {
-                "ra": round(res_eq[0], 4),
-                "apogee": round((res_ecl[0] + 90.0) % 360.0, 4),
-                "trueLongitude": round(res_ecl[0], 4),
-                "meanLongitude": round((res_ecl[0] - 1.25) % 360.0, 4),
-                "apogeeDistance": round(res_ecl[2], 4)
+                "ra": round(res_geo_j2000[0] % 360.0, 4),
+                "apogee": round((elem["ap0"] + elem["ap1"] * T) % 360.0, 4),
+                "trueLongitude": round(res_hel_j2000[0] % 360.0, 4),
+                "meanLongitude": round((elem["l0"] + elem["l1"] * T) % 360.0, 4),
+                "apogeeDistance": round(elem["ap_dist"], 6)
             }
     return planets
 

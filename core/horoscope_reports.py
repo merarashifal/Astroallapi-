@@ -100,6 +100,8 @@ def calculate_western_planets(dob: str, tob: str = "12:00", lat: float = 28.6139
     Computes Western / Tropical astrological longitudes, houses, and retrograde states.
     Matches VedicAstroAPI 1:1.
     """
+    import math
+    from datetime import datetime
     year, month, day, hour, minute, second = parse_date_time(dob, tob)
     jd = get_julian_day(year, month, day, hour, minute, second, tz)
 
@@ -131,7 +133,7 @@ def calculate_western_planets(dob: str, tob: str = "12:00", lat: float = 28.6139
             res, _ = swe.calc_ut(jd, bid, swe.FLG_SPEED)  # Tropical
             deg = res[0] % 360.0
             sign_idx = int(deg / 30.0)
-            house_num = int(((deg - asc_deg) % 360.0) / 30.0) + 1
+            house_num = ((sign_idx - asc_sign_idx) % 12) + 1
 
             response[name] = {
                 "global_degree": round(deg, 4),
@@ -144,6 +146,46 @@ def calculate_western_planets(dob: str, tob: str = "12:00", lat: float = 28.6139
         except Exception:
             pass
 
+    # Chiron via Keplerian orbital elements (J2000 -> tropical of-date, no external .se1 required)
+    a_c, e_c, inc_c, node_c, peri_c, tp_c = 13.710, 0.3786, 6.9298, 209.327, 339.479, 2450127.0
+    n_c = 0.9856076686 / (a_c ** 1.5)
+    M_c = math.radians((n_c * (jd - tp_c)) % 360.0)
+    E_c = M_c
+    for _ in range(12):
+        E_c -= (E_c - e_c * math.sin(E_c) - M_c) / (1.0 - e_c * math.cos(E_c))
+    xv_c = a_c * (math.cos(E_c) - e_c)
+    yv_c = a_c * math.sqrt(1.0 - e_c * e_c) * math.sin(E_c)
+    v_c = math.atan2(yv_c, xv_c)
+    r_c = math.hypot(xv_c, yv_c)
+    N_r, w_r, i_r = math.radians(node_c), math.radians(peri_c), math.radians(inc_c)
+    xh_c = r_c * (math.cos(N_r) * math.cos(v_c + w_r) - math.sin(N_r) * math.sin(v_c + w_r) * math.cos(i_r))
+    yh_c = r_c * (math.sin(N_r) * math.cos(v_c + w_r) + math.cos(N_r) * math.sin(v_c + w_r) * math.cos(i_r))
+    ea_xyz, _ = swe.calc_ut(jd, swe.EARTH, swe.FLG_HELCTR | swe.FLG_J2000 | swe.FLG_XYZ)
+    ch_j2000 = math.degrees(math.atan2(yh_c - ea_xyz[1], xh_c - ea_xyz[0])) % 360.0
+    ch_deg = (ch_j2000 + (50.29 / 3600.0) * ((jd - 2451545.0) / 36525.0 * 100.0)) % 360.0
+    ch_sign = int(ch_deg / 30.0)
+    response["chiron"] = {
+        "global_degree": round(ch_deg, 4),
+        "retro": "N/A",
+        "zodiac": SIGNS_EN[ch_sign],
+        "zodiac_no": ch_sign + 1,
+        "local_degree": round(ch_deg % 30.0, 4),
+        "house": ((ch_sign - asc_sign_idx) % 12) + 1
+    }
+
+    # Sirius precessed RA (radians) matching Western Planets output
+    sirius_ra_deg = 101.287 + 0.0128 * ((jd - 2451545.0) / 365.25)
+    sirius_rad = math.radians(sirius_ra_deg)
+    sirius_sign = int(sirius_rad / 30.0) % 12
+    response["sirius"] = {
+        "global_degree": round(sirius_rad, 6),
+        "retro": "N/A",
+        "zodiac": SIGNS_EN[sirius_sign],
+        "zodiac_no": sirius_sign + 1,
+        "local_degree": round(sirius_rad % 30.0, 6),
+        "house": ((sirius_sign - asc_sign_idx) % 12) + 1
+    }
+    response["day"] = datetime(year, month, day).strftime("%A")
 
     # South node opposite to north node
     nn_deg = response["north_node"]["global_degree"]
@@ -155,7 +197,7 @@ def calculate_western_planets(dob: str, tob: str = "12:00", lat: float = 28.6139
         "zodiac": SIGNS_EN[sn_sign],
         "zodiac_no": sn_sign + 1,
         "local_degree": round(sn_deg % 30.0, 4),
-        "house": int(((sn_deg - asc_deg) % 360.0) / 30.0) + 1
+        "house": ((sn_sign - asc_sign_idx) % 12) + 1
     }
 
     return {

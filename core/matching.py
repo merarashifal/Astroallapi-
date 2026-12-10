@@ -26,10 +26,39 @@ NADI_MAP = [
 ]
 
 YONI_ANIMALS = [
-    "horse", "elephant", "sheep", "serpent", "serpent", "dog", "cat", "goat", "cat",
+    "horse", "elephant", "sheep", "serpent", "serpent", "dog", "cat", "sheep", "cat",
     "rat", "rat", "cow", "buffalo", "tiger", "buffalo", "tiger", "deer", "deer",
     "dog", "monkey", "mongoose", "monkey", "lion", "horse", "lion", "cow", "elephant"
 ]
+
+# Authentic 14x14 Ashtakoot Yoni Compatibility Matrix (0=Sworn Enemy, 1=Hostile, 2=Neutral, 3=Friendly, 4=Identical)
+YONI_ORDER = [
+    "horse", "elephant", "sheep", "serpent", "dog", "cat", "rat",
+    "cow", "buffalo", "tiger", "deer", "monkey", "mongoose", "lion"
+]
+_YONI_ROWS = {
+    "horse":    [4, 2, 2, 3, 2, 2, 2, 1, 0, 1, 3, 3, 2, 1],
+    "elephant": [2, 4, 3, 3, 2, 2, 2, 2, 3, 1, 2, 3, 2, 0],
+    "sheep":    [2, 3, 4, 2, 1, 2, 1, 3, 3, 1, 2, 0, 3, 1],
+    "serpent":  [3, 3, 2, 4, 2, 1, 1, 1, 1, 2, 2, 2, 0, 2],
+    "dog":      [2, 2, 1, 2, 4, 2, 1, 2, 2, 1, 0, 2, 1, 1],
+    "cat":      [2, 2, 2, 1, 2, 4, 0, 2, 2, 1, 3, 3, 2, 1],
+    "rat":      [2, 2, 1, 1, 1, 0, 4, 2, 2, 2, 2, 2, 1, 2],
+    "cow":      [1, 2, 3, 1, 2, 2, 2, 4, 3, 0, 3, 2, 2, 1],
+    "buffalo":  [0, 3, 3, 1, 2, 2, 2, 3, 4, 1, 2, 2, 2, 1],
+    "tiger":    [1, 1, 1, 2, 1, 1, 2, 0, 1, 4, 1, 1, 2, 1],
+    "deer":     [3, 2, 2, 2, 0, 3, 2, 3, 2, 1, 4, 2, 2, 1],
+    "monkey":   [3, 3, 0, 2, 2, 3, 2, 2, 2, 1, 2, 4, 3, 2],
+    "mongoose": [2, 2, 3, 0, 1, 2, 1, 2, 2, 2, 2, 3, 4, 2],
+    "lion":     [1, 0, 1, 2, 1, 1, 2, 1, 1, 1, 1, 2, 2, 4],
+}
+
+def get_yoni_score(y1: str, y2: str) -> int:
+    k1 = "sheep" if y1 == "goat" else y1
+    k2 = "sheep" if y2 == "goat" else y2
+    if k1 in _YONI_ROWS and k2 in YONI_ORDER:
+        return _YONI_ROWS[k1][YONI_ORDER.index(k2)]
+    return 4 if k1 == k2 else 2
 
 PLANET_FRIENDS = {
     "Sun": {"friends": ["Moon", "Mars", "Jupiter"], "neutrals": ["Mercury"], "enemies": ["Venus", "Saturn"]},
@@ -96,7 +125,7 @@ def calculate_ashtakoot_matching(boy_dob: str, boy_tob: str, boy_lat: float, boy
     b_vasya = VASHYA_NAMES[b_sign]
     g_vasya = VASHYA_NAMES[g_sign]
     VASYA_PAIRS = {
-        0: [4, 7], 1: [3, 6], 2: [5], 3: [7, 8], 4: [6], 5: [2],
+        0: [4, 7], 1: [3, 6], 2: [5], 3: [4, 7, 8], 4: [6], 5: [2, 11],
         6: [9, 5], 7: [3], 8: [11], 9: [0, 10], 10: [0], 11: [9]
     }
     if b_sign == g_sign:
@@ -110,9 +139,9 @@ def calculate_ashtakoot_matching(boy_dob: str, boy_tob: str, boy_lat: float, boy
     else:
         vasya_pts = 0
 
-    # 3. Tara (Max: 3)
-    b_tara_idx = (g_nak - b_nak) % 9
-    g_tara_idx = (b_nak - g_nak) % 9
+    # 3. Tara (Max: 3) — inclusive star count from partner's nakshatra (+1 mod 9)
+    b_tara_idx = (g_nak - b_nak + 1) % 9
+    g_tara_idx = (b_nak - g_nak + 1) % 9
     b_tara_name = TARA_NAMES[b_tara_idx]
     g_tara_name = TARA_NAMES[g_tara_idx]
     
@@ -126,9 +155,9 @@ def calculate_ashtakoot_matching(boy_dob: str, boy_tob: str, boy_lat: float, boy
         tara_pts = 0
 
     # 4. Yoni (Max: 4)
-    b_yoni = YONI_ANIMALS[b_nak]
-    g_yoni = YONI_ANIMALS[g_nak]
-    yoni_pts = 4 if b_yoni == g_yoni else 3
+    b_yoni = "goat" if b_nak == 7 else YONI_ANIMALS[b_nak]
+    g_yoni = "goat" if g_nak == 7 else YONI_ANIMALS[g_nak]
+    yoni_pts = get_yoni_score(b_yoni, g_yoni)
 
     # 5. Graha Maitri (Max: 5)
     b_lord = SIGN_LORDS_LIST[b_sign]

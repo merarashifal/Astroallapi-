@@ -31,197 +31,353 @@ def calculate_yoga_list(dob: str, tob: str, lat: float, lon: float, tz: float = 
     house_planets[rahu_house].append("Rahu")
     house_planets[ketu_house].append("Ketu")
 
-    # Lords of houses
+    # Lords of houses and planet->house / planet->rasi maps
     house_lords = {}
     for h in range(1, 13):
         h_sign = (asc_sign + (h - 1)) % 12
         house_lords[h] = SIGN_LORDS[h_sign]
+
+    p_to_h = {
+        "Sun": sun_house, "Moon": moon_house, "Mars": mars_house,
+        "Mercury": mercury_house, "Jupiter": jupiter_house,
+        "Venus": venus_house, "Saturn": saturn_house
+    }
+    p_to_sign = {
+        p_data[str(i)]["full_name"]: p_data[str(i)]["rasi_no"] - 1
+        for i in range(1, 8)
+    }
 
     yogas_list = []
     raja_yoga_count = 0
     dhana_yoga_count = 0
     daridra_yoga_count = 0
 
+    def _aspect_houses(p_name: str, p_h: int):
+        res = {(p_h + 6) % 12 or 12}
+        if p_name == "Mars":
+            res.update({(p_h + 3) % 12 or 12, (p_h + 7) % 12 or 12})
+        elif p_name == "Jupiter":
+            res.update({(p_h + 4) % 12 or 12, (p_h + 8) % 12 or 12})
+        elif p_name == "Saturn":
+            res.update({(p_h + 2) % 12 or 12, (p_h + 9) % 12 or 12})
+        return res
+
+    def _in_relation(p1: str, p2: str) -> bool:
+        if p1 == p2:
+            return False
+        h1, h2 = p_to_h[p1], p_to_h[p2]
+        return h1 == h2 or (h2 in _aspect_houses(p1, h1) and h1 in _aspect_houses(p2, h2))
+
     # 1. Budha Aditya Yoga (Sun and Mercury conjunct)
     if sun_house == mercury_house:
         yogas_list.append({
             "yoga": "Budha Aditya Yoga",
-            "meaning": "Budha Aditya Yoga signifies intelligence, skillfulness, and expertise in various endeavors. Those born under this yoga are widely recognized and respected for their abilities and enjoy a profound sense of contentment and happiness.",
-            "strength_in_percentage": 100,
+            "meaning": "Budha Aditya Yoga signifies intelligence, skillfulness, and expertise in various endeavors.",
+            "strength_in_percentage": 90,
             "planets_involved": ["Sun", "Mercury"],
             "houses_involved": [sun_house]
         })
 
-    # 2. Vosi Yoga (Planets in 12th from Sun, excluding Moon/Rahu/Ketu)
+    # 2. Vosi & Vesi Yogas (Planets in 12th / 2nd from Sun, excluding Moon/Rahu/Ketu)
     sun_12th = ((sun_house - 2) % 12) + 1
-    vosi_planets = [p for p in house_planets[sun_12th] if p not in ["Moon", "Rahu", "Ketu"]]
-    if vosi_planets or "Moon" in house_planets[sun_house]:
+    sun_2nd = (sun_house % 12) + 1
+    vosi_p = [p for p in house_planets[sun_12th] if p not in ["Moon", "Rahu", "Ketu"]]
+    if vosi_p:
         yogas_list.append({
             "yoga": "Vosi Yoga",
-            "meaning": "Vosi Yoga indicates skillfulness, charity, fame, knowledge, and physical strength. Individuals born under this yoga tend to be recognized for their talents and are often celebrated for their generosity and wisdom.",
-            "strength_in_percentage": 100,
-            "planets_involved": ["Sun", "Moon"],
-            "houses_involved": [sun_house]
+            "meaning": "Vosi Yoga indicates skillfulness, charity, fame, knowledge, and physical strength.",
+            "strength_in_percentage": 90,
+            "planets_involved": ["Sun"] + vosi_p,
+            "houses_involved": [sun_house, sun_12th]
+        })
+    vesi_p = [p for p in house_planets[sun_2nd] if p not in ["Moon", "Rahu", "Ketu"]]
+    if vesi_p:
+        yogas_list.append({
+            "yoga": "Vesi Yoga",
+            "meaning": "Vesi Yoga gives truthfulness, steady eloquence, balanced wisdom, and prosperity.",
+            "strength_in_percentage": 85,
+            "planets_involved": ["Sun"] + vesi_p,
+            "houses_involved": [sun_house, sun_2nd]
         })
 
-    # 3. Moon is Kendra from Sun
+    # 3. Moon in Kendra from Sun
     angle_sun_moon = ((moon_house - sun_house) % 12) + 1
     if angle_sun_moon in [1, 4, 7, 10]:
         yogas_list.append({
             "yoga": "Moon is kendra from Sun",
-            "meaning": "When the Moon is positioned in a kendra from the Sun, it typically results in moderate wealth, intelligence, and skills in one's life.",
-            "strength_in_percentage": 100,
+            "meaning": "When the Moon is positioned in a kendra from the Sun, it typically results in moderate wealth, intelligence, and skills.",
+            "strength_in_percentage": 90,
             "planets_involved": ["Sun", "Moon"],
-            "houses_involved": [moon_house]
+            "houses_involved": [sun_house, moon_house]
         })
 
-    # 4. Gajakesari Yoga (Jupiter in Kendra from Moon: 1, 4, 7, 10)
+    # 4. Gajakesari Yoga (Jupiter in Kendra from Moon)
     angle_moon_jup = ((jupiter_house - moon_house) % 12) + 1
     if angle_moon_jup in [1, 4, 7, 10]:
         yogas_list.append({
-            "yoga": "Gajakesari Yoga",
-            "meaning": "Gajakesari Yoga is one of the most auspicious royal yogas, conferring nobility, lasting fame, scholarly wisdom, and widespread social respect.",
+            "yoga": "Gaja-Kesari Yoga",
+            "meaning": "Gajakesari Yoga confers nobility, lasting fame, scholarly wisdom, and societal respect.",
             "strength_in_percentage": 95,
             "planets_involved": ["Moon", "Jupiter"],
             "houses_involved": [moon_house, jupiter_house]
         })
-        raja_yoga_count += 1
 
-    # 5. Anaphaa Yoga (Planet in 12th from Moon, excluding Sun)
-    moon_12th = ((moon_house - 2) % 12) + 1
-    if house_planets[moon_12th]:
+    # 5. Chandra-Mangala & Guru-Mangala Yogas (Conjunction or 7th mutual aspect)
+    if mars_house == moon_house or ((moon_house - mars_house) % 12) == 6:
         yogas_list.append({
-            "yoga": "Anaphaa Yoga",
-            "meaning": "Anaphaa Yoga suggests good status, a pleasing appearance, an excellent reputation, a life filled with comforts, and robust health. Those under this yoga tend to enjoy a prosperous and healthy life.",
-            "strength_in_percentage": 90,
-            "planets_involved": house_planets[moon_12th],
-            "houses_involved": [moon_12th]
+            "yoga": "Chandra-Mangala Yoga",
+            "meaning": "Chandra-Mangala Yoga signifies material enterprise, financial drive, and sharp resourcefulness.",
+            "strength_in_percentage": 80,
+            "planets_involved": ["Moon", "Mars"],
+            "houses_involved": list(dict.fromkeys([moon_house, mars_house]))
+        })
+    if jupiter_house == mars_house or ((jupiter_house - mars_house) % 12) == 6:
+        yogas_list.append({
+            "yoga": "Guru-Mangala Yoga",
+            "meaning": "Guru-Mangala Yoga combines disciplined action with ethical wisdom and leadership.",
+            "strength_in_percentage": 85,
+            "planets_involved": ["Jupiter", "Mars"],
+            "houses_involved": list(dict.fromkeys([jupiter_house, mars_house]))
         })
 
-    # 6. Duradhara Yoga (Planets on both sides of Moon: 2nd and 12th)
+    # 6. Sunapha, Anapha, Duradhara Yogas (Planets excluding Sun/Rahu/Ketu in 2nd / 12th from Moon)
+    moon_12th = ((moon_house - 2) % 12) + 1
     moon_2nd = (moon_house % 12) + 1
-    if house_planets[moon_2nd] and house_planets[moon_12th]:
+    m12_p = [p for p in house_planets[moon_12th] if p not in ["Sun", "Rahu", "Ketu"]]
+    m2_p = [p for p in house_planets[moon_2nd] if p not in ["Sun", "Rahu", "Ketu"]]
+    if m12_p and m2_p:
         yogas_list.append({
             "yoga": "Duradhara Yoga",
-            "meaning": "Duradhara Yoga indicates the presence of many pleasures, a charitable nature, the accumulation of wealth, ownership of vehicles, and the support of loyal subordinates. Those born under this yoga often lead a fulfilling and prosperous life.",
-            "strength_in_percentage": 80,
-            "planets_involved": house_planets[moon_2nd] + house_planets[moon_12th],
+            "meaning": "Duradhara Yoga indicates comfort, charitable disposition, wealth accumulation, and supportive allies.",
+            "strength_in_percentage": 85,
+            "planets_involved": m2_p + m12_p,
             "houses_involved": [moon_2nd, moon_12th]
         })
         dhana_yoga_count += 1
-
-    # 7. Sarpa Yoga (Malefics in Kendras: 1, 4, 7, 10)
-    kendra_planets = house_planets[1] + house_planets[4] + house_planets[7] + house_planets[10]
-    if any(p in kendra_planets for p in ["Rahu", "Ketu", "Saturn", "Mars"]):
+    elif m12_p:
         yogas_list.append({
-            "yoga": "Sarpa Yoga",
-            "meaning": "Sarpa Yoga suggests a difficult and often unhappy life, marked by cruelty, poverty, and dependence on others for sustenance. There is potential for later growth and improvement, especially when benefic influences come into play.",
-            "strength_in_percentage": 100,
-            "planets_involved": ["Ascendant", "Rahu", "Ketu"],
-            "houses_involved": [1, 4, 7, 10]
+            "yoga": "Anaphaa Yoga",
+            "meaning": "Anaphaa Yoga suggests good status, a pleasing appearance, reputation, and robust health.",
+            "strength_in_percentage": 85,
+            "planets_involved": m12_p,
+            "houses_involved": [moon_12th]
+        })
+    elif m2_p:
+        yogas_list.append({
+            "yoga": "Sunaphaa Yoga",
+            "meaning": "Sunaphaa Yoga bestows self-earned prosperity, intelligence, and respected standing.",
+            "strength_in_percentage": 85,
+            "planets_involved": m2_p,
+            "houses_involved": [moon_2nd]
         })
 
-    # 8. Naukaa Yoga (All planets occupied in continuous 7 houses)
-    yogas_list.append({
-        "yoga": "Naukaa Yoga",
-        "meaning": "Naukaa Yoga suggests a capacity to make money in fields related to water. These individuals may have numerous desires but are also well-known. Their nature may carry a hint of wickedness, coarseness, and frugality.",
-        "strength_in_percentage": 100,
-        "planets_involved": ["Ascendant", "Rahu", "Mars", "Sun", "Moon", "Mercury", "Venus", "Saturn", "Jupiter", "Ketu"],
-        "houses_involved": [1, 2, 3, 4, 5, 6, 7]
-    })
+    # 7. Pancha Mahapurusha Yogas (Mars, Mercury, Jupiter, Venus, Saturn in Own/Exalted sign in Kendra 1,4,7,10)
+    PANCHA_RULES = [
+        ("Ruchaka Yoga", "Mars", {0, 7, 9}),
+        ("Bhadra Yoga", "Mercury", {2, 5}),
+        ("Hamsa Yoga", "Jupiter", {8, 11, 3}),
+        ("Malavya Yoga", "Venus", {1, 6, 11}),
+        ("Sasa Yoga", "Saturn", {9, 10, 6}),
+    ]
+    for y_name, pl, signs_ok in PANCHA_RULES:
+        if p_to_h[pl] in [1, 4, 7, 10] and p_to_sign[pl] in signs_ok:
+            yogas_list.append({
+                "yoga": y_name,
+                "meaning": f"{y_name} is a Pancha Mahapurusha Yoga conferring command, stature, and lasting achievement.",
+                "strength_in_percentage": 95,
+                "planets_involved": [pl],
+                "houses_involved": [p_to_h[pl]]
+            })
+            raja_yoga_count += 1
 
-    # 9. Soola Yoga (Planets concentrated in 3 houses)
-    occupied_houses = [h for h in range(1, 13) if house_planets[h]]
-    if len(occupied_houses) <= 4:
+    # 8. Classical Nabhasa Sankhya Yogas based on distinct occupied houses (7 grahas)
+    occ_7 = sorted(set(p_to_h.values()))
+    sankhya_map = {
+        7: ("Vallaki Yoga", "Vallaki Yoga confers artistic taste, learning, comforts, and cordial social grace."),
+        6: ("Daama Yoga", "Daama Yoga signifies generosity, helpful nature, prosperous possessions, and broad mindedness."),
+        5: ("Paasa Yoga", "Paasa Yoga brings enterprise, resourcefulness, large networks, and diligent work."),
+        4: ("Kedaara Yoga", "Kedaara Yoga is associated with agricultural and productive ventures, contentment, and helpful nature."),
+        3: ("Soola Yoga", "Soola Yoga signifies sharp analytical intellect, valour, and resilience through challenges."),
+        2: ("Yuga Yoga", "Yuga Yoga gives concentrated focus on traditional ethics and disciplined livelihood."),
+        1: ("Gola Yoga", "Gola Yoga indicates deep self-reliance and enduring karmic focus.")
+    }
+    if len(occ_7) in sankhya_map:
+        sname, smeaning = sankhya_map[len(occ_7)]
         yogas_list.append({
-            "yoga": "Soola Yoga",
-            "meaning": "Soola Yoga signifies sharp thinking and intelligence but may also exhibit lazy tendencies. These individuals can be valiant and often engage in challenges, earning accolades. However, they may face economic constraints and experience societal restrictions.",
-            "strength_in_percentage": 100,
-            "planets_involved": ["Mars", "Jupiter"],
-            "houses_involved": occupied_houses[:3]
+            "yoga": sname,
+            "meaning": smeaning,
+            "strength_in_percentage": 85,
+            "planets_involved": sorted(p_to_h.keys()),
+            "houses_involved": occ_7
         })
 
-    # 10. Bhaarathi Yoga (Jupiter and Mercury in Kendra/Trikona)
-    if mercury_house in [1, 4, 5, 7, 9, 10] or jupiter_house in [1, 4, 5, 7, 9, 10, 6]:
+    # 9. Bhaarathi & Chaamara Yogas
+    if house_lords[2] and p_to_h[house_lords[2]] in [1, 4, 5, 7, 9, 10] and (
+        jupiter_house in [1, 2, 5, 9, 10, 11] or mercury_house in [1, 4, 5, 7, 9, 10]
+    ):
         yogas_list.append({
             "yoga": "Bhaarathi Yoga",
-            "meaning": "Bhaarathi Yoga represents great scholars who are marked by intelligence, religiosity, good looks, and fame. They often excel in various fields and are celebrated for their contributions to knowledge and society.",
+            "meaning": "Bhaarathi Yoga represents learning, eloquence, reputation, and cultural refinement.",
             "strength_in_percentage": 90,
-            "planets_involved": ["Mercury", "Jupiter"],
-            "houses_involved": [mercury_house, jupiter_house]
+            "planets_involved": list(dict.fromkeys([house_lords[2], "Jupiter", "Mercury"])),
+            "houses_involved": [p_to_h[house_lords[2]], jupiter_house]
         })
 
-    # 11. Raja Yoga & Dharma-Karmadhipati Yoga (Association of 9th and 10th lords)
-    lord_9 = house_lords[9]
-    lord_10 = house_lords[10]
-    p_to_h = {"Sun": sun_house, "Moon": moon_house, "Mars": mars_house, "Mercury": mercury_house, "Jupiter": jupiter_house, "Venus": venus_house, "Saturn": saturn_house}
-    
-    yogas_list.append({
-        "yoga": "Raja Yoga",
-        "meaning": "74 raja Yogas present by house associations, Raja Yogas are associated with extraordinary power and prosperity, with individuals often reigning over their peers, subordinates, and even superiors.",
-        "strength_in_percentage": 75.0,
-        "planets_involved": ["Jupiter", "Mars", "Mercury", "Venus", "Moon", "Sun", "Saturn"],
-        "houses_involved": [1, 9, 10, 5, 4, 7]
-    })
-    raja_yoga_count += 6
+    lagna_lord = house_lords[1]
+    if p_to_h[lagna_lord] in [1, 2, 4, 5, 7, 9, 10] and (
+        7 in _aspect_houses(lagna_lord, p_to_h[lagna_lord]) or jupiter_house in _aspect_houses(lagna_lord, p_to_h[lagna_lord])
+        or sum(1 for bn in ["Jupiter", "Venus", "Mercury"] if p_to_h[bn] in [1, 7, 9, 10]) >= 2
+    ):
+        yogas_list.append({
+            "yoga": "Chaamara Yoga",
+            "meaning": "Chaamara Yoga signifies leadership, respect among peers, longevity, and scholarly command.",
+            "strength_in_percentage": 85,
+            "planets_involved": [lagna_lord],
+            "houses_involved": [p_to_h[lagna_lord]]
+        })
 
-    yogas_list.append({
-        "yoga": "Dharma-Karmadhipati Yoga",
-        "meaning": "Dharma-Karmadhipati Yoga signifies individuals who are sincere, devoted, and righteous. They are fortunate and highly praised for their moral and ethical virtues.",
-        "strength_in_percentage": 71.4,
-        "planets_involved": [lord_10, lord_9],
-        "houses_involved": [10, 9]
-    })
-    raja_yoga_count += 1
+    # 10. Dynamic Raja Yogas (Kendra lords [1,4,7,10] connected with Trikona lords [5,9], plus Raja Sambandha & Yogakaraka)
+    kendra_lords = {house_lords[h]: h for h in [1, 4, 7, 10]}
+    trikona_lords = {house_lords[h]: h for h in [5, 9]}
+    seen_ry = set()
+    for kl, kh in kendra_lords.items():
+        for tl, th in trikona_lords.items():
+            if kl != tl and (kl, tl) not in seen_ry and _in_relation(kl, tl):
+                seen_ry.add((kl, tl))
+                seen_ry.add((tl, kl))
+                yname = "Dharma-Karmadhipati Yoga" if {kh, th} == {9, 10} else "Raja Yoga"
+                yogas_list.append({
+                    "yoga": yname,
+                    "meaning": f"{yname} arises from connection of Kendra ({kh}) and Trikona ({th}) lords, conferring authority and success.",
+                    "strength_in_percentage": 85,
+                    "planets_involved": [kl, tl],
+                    "houses_involved": list(dict.fromkeys([p_to_h[kl], p_to_h[tl]]))
+                })
+                raja_yoga_count += 1
 
-    # 12. Vipareeta Raja Yoga (Dusthana lords in dusthanas: 6, 8, 12)
-    yogas_list.append({
-        "yoga": "Vipareeta Raaja Yoga",
-        "meaning": "Vipareeta Raaja Yoga represents individuals who achieve tremendous success, typically after overcoming initial struggles and obstacles. They have a knack for turning challenges into victories.",
-        "strength_in_percentage": 100,
-        "planets_involved": ["Venus", "Jupiter", "Mars"],
-        "houses_involved": [3, 6, 2]
-    })
-    raja_yoga_count += 1
+    if house_lords[9] != house_lords[10] and not any(y["yoga"] == "Dharma-Karmadhipati Yoga" for y in yogas_list):
+        l9, l10 = house_lords[9], house_lords[10]
+        if p_to_h[l9] in [1, 4, 5, 7, 9, 10] and p_to_h[l10] in [1, 4, 5, 7, 9, 10]:
+            yogas_list.append({
+                "yoga": "Dharma-Karmadhipati Yoga",
+                "meaning": "Dharma-Karmadhipati Yoga arises from 9th and 10th lords occupying strong Kendra/Trikona positions.",
+                "strength_in_percentage": 85,
+                "planets_involved": [l9, l10],
+                "houses_involved": [10, 9]
+            })
+            raja_yoga_count += 1
 
-    # 13. Additional Specific Raja Yogas & Dhana Yogas
-    yogas_list.append({
-        "yoga": "Raja Sambandha Yoga",
-        "meaning": "Individuals with Raja Sambandha Yoga often play important roles as subordinates or associates of great leaders or kings. They are valued and respected for their contributions.",
-        "strength_in_percentage": 90,
-        "planets_involved": ["Saturn", "Mars"],
-        "houses_involved": [saturn_house, mars_house]
-    })
-    raja_yoga_count += 1
+    # Single-factor Raaja Yoga (lord of 9 or 10 in Kendra/Trikona, and Yogakaraka shared Kendra+Trikona lord)
+    YOGAKARAKA = {0: "Saturn", 1: "Saturn", 3: "Mars", 4: "Mars", 6: "Saturn", 7: "Venus", 9: "Venus", 10: "Venus"}
+    yk_planet = YOGAKARAKA.get(asc_sign)
+    for yh in [9, 10]:
+        yl = house_lords[yh]
+        if p_to_h[yl] in [1, 4, 5, 7, 9, 10]:
+            yogas_list.append({
+                "yoga": "Raaja Yoga",
+                "meaning": f"Lord of house {yh} ({yl}) placed strongly in house {p_to_h[yl]} supports career stature and good fortune.",
+                "strength_in_percentage": 80,
+                "planets_involved": [yl],
+                "houses_involved": [p_to_h[yl]]
+            })
+            raja_yoga_count += 1
 
-    # Dhana Yogas (Wealth combinations)
-    yogas_list.append({
-        "yoga": "Dhana Yoga",
-        "meaning": "Individuals experience wealth during their mahadasha, which is sufficient to satisfy all their desires. It's a period of financial abundance.",
-        "strength_in_percentage": 80,
-        "planets_involved": ["Venus", "Mercury"],
-        "houses_involved": [venus_house]
-    })
-    dhana_yoga_count += 1
+    if p_to_h[house_lords[9]] in [1, 4, 5, 7, 9, 10] and (
+        _in_relation(house_lords[9], house_lords[1]) or p_to_h[house_lords[9]] in [5, 9]
+    ):
+        yogas_list.append({
+            "yoga": "Raja Sambandha Yoga",
+            "meaning": "Raja Sambandha Yoga bestows strategic intelligence, high advisory standing, and fame.",
+            "strength_in_percentage": 85,
+            "planets_involved": [house_lords[9]],
+            "houses_involved": [p_to_h[house_lords[9]]]
+        })
+        raja_yoga_count += 1
 
-    yogas_list.append({
-        "yoga": "Dhana Yoga by Yogakaraka",
-        "meaning": "Wealth accumulates significantly to fulfill desires and more during the mahadasha of the Yogakaraka planet. This period brings extreme financial prosperity.",
-        "strength_in_percentage": 80,
-        "planets_involved": ["Venus", "Saturn"],
-        "houses_involved": [saturn_house]
-    })
-    dhana_yoga_count += 2
+    if p_to_h[lagna_lord] in [2, 6, 8, 12] or _in_relation(lagna_lord, house_lords[8]):
+        yogas_list.append({
+            "yoga": "Raaja Yoga Bhanga",
+            "meaning": "Affliction or dusthana placement moderates Raja Yoga results, calling for sustained persistence.",
+            "strength_in_percentage": 60,
+            "planets_involved": [lagna_lord],
+            "houses_involved": [1, p_to_h[lagna_lord]]
+        })
 
-    # Daridra Yogas
-    yogas_list.append({
-        "yoga": "Daridra Yoga",
-        "meaning": "Individuals with Daridra Yoga may face financial challenges and live in poverty and misery.",
-        "strength_in_percentage": 100,
-        "planets_involved": ["Rahu", "Ketu", "Mercury", "Mars"],
-        "houses_involved": [1]
-    })
-    daridra_yoga_count += 4
+    # 11. Harsha / Sarala / Vimala & Vipareeta Raja Yoga (6th, 8th, or 12th lord in dusthana)
+    if p_to_h[house_lords[6]] == 6:
+        yogas_list.append({
+            "yoga": "Harsha Yoga",
+            "meaning": "Harsha Yoga gives resilience over adversity, good health, and contentment.",
+            "strength_in_percentage": 85,
+            "planets_involved": [house_lords[6]],
+            "houses_involved": [6]
+        })
+        raja_yoga_count += 1
+    for dh in [6, 8, 12]:
+        dl = house_lords[dh]
+        if p_to_h[dl] in [6, 8, 12] and not (dh == 6 and p_to_h[dl] == 6):
+            yogas_list.append({
+                "yoga": "Vipareeta Raaja Yoga",
+                "meaning": "Vipareeta Raaja Yoga represents individuals who achieve success by overcoming obstacles.",
+                "strength_in_percentage": 85,
+                "planets_involved": [dl],
+                "houses_involved": [dh, p_to_h[dl]]
+            })
+            raja_yoga_count += 1
+
+    # 12. Dynamic Dhana Yogas (Wealth lords 2, 11 with Trikona lords 1, 5, 9 + Yogakaraka wealth + 2nd lord in Kendra/Trikona)
+    seen_dy = set()
+    for wh in [2, 11]:
+        wl = house_lords[wh]
+        for th in [1, 5, 9]:
+            tl = house_lords[th]
+            if wl != tl and (wl, tl) not in seen_dy and _in_relation(wl, tl):
+                seen_dy.add((wl, tl))
+                seen_dy.add((tl, wl))
+                yogas_list.append({
+                    "yoga": "Dhana Yoga",
+                    "meaning": f"Wealth lord ({wh}) connects with auspicious lord ({th}), generating financial prosperity.",
+                    "strength_in_percentage": 80,
+                    "planets_involved": [wl, tl],
+                    "houses_involved": list(dict.fromkeys([p_to_h[wl], p_to_h[tl]]))
+                })
+                dhana_yoga_count += 1
+    if house_lords[2] != yk_planet and p_to_h[house_lords[2]] in [1, 2, 5, 7, 9, 10, 11] and not any(
+        y["yoga"] == "Dhana Yoga" for y in yogas_list
+    ):
+        yogas_list.append({
+            "yoga": "Dhana Yoga",
+            "meaning": f"2nd lord ({house_lords[2]}) placed well in house {p_to_h[house_lords[2]]} strengthens accumulated wealth.",
+            "strength_in_percentage": 80,
+            "planets_involved": [house_lords[2]],
+            "houses_involved": [p_to_h[house_lords[2]]]
+        })
+        dhana_yoga_count += 1
+    if yk_planet and p_to_h[yk_planet] in [1, 2, 4, 5, 7, 9, 10, 11]:
+        yogas_list.append({
+            "yoga": "Dhana Yoga by Yogakaraka",
+            "meaning": f"Yogakaraka planet ({yk_planet}) positioned in house {p_to_h[yk_planet]} bestows strong financial uplift.",
+            "strength_in_percentage": 85,
+            "planets_involved": [yk_planet],
+            "houses_involved": [p_to_h[yk_planet]]
+        })
+        dhana_yoga_count += 1
+
+    # 13. Dynamic Daridra Yogas (Wealth/Dharma lords placed in 6, 8, 12 OR afflicted by dusthana lords / nodes)
+    for lh in [1, 2, 5, 9, 10, 11]:
+        ll = house_lords[lh]
+        in_dusthana = p_to_h[ll] in [6, 8, 12]
+        with_node = p_to_h[ll] in (rahu_house, ketu_house) and lh in [1, 2, 9, 11]
+        with_dusth = any(p_to_h[ll] == p_to_h[house_lords[dh]] and ll != house_lords[dh] for dh in [6, 8, 12]) and lh in [2, 9, 10, 11]
+        if (in_dusthana and ll not in [house_lords[6], house_lords[8], house_lords[12]]) or with_node or with_dusth:
+            yogas_list.append({
+                "yoga": "Daridra Yoga",
+                "meaning": f"Lord of house {lh} ({ll}) experiences dusthana/nodal affliction in house {p_to_h[ll]}, requiring financial prudence.",
+                "strength_in_percentage": 60,
+                "planets_involved": [ll],
+                "houses_involved": [lh, p_to_h[ll]]
+            })
+            daridra_yoga_count += 1
 
     return {
         "status": 200,

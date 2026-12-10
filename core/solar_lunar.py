@@ -90,15 +90,15 @@ def calculate_moon_phase(date: str, tz: float = 5.5, lang: str = "en"):
     Paksha, state, and formatted date. Matches VedicAstroAPI 1:1.
     """
     init_thread_ephe()
-    year, month, day, _, _, _ = parse_date_time(date, "12:00")
-    jd = get_julian_day(year, month, day, 12, 0, 0, tz)
+    year, month, day, _, _, _ = parse_date_time(date, "06:00")
+    jd = get_julian_day(year, month, day, 6, 0, 0, tz)
 
     sun_res, _ = swe.calc_ut(jd, swe.SUN, 0)
     moon_res, _ = swe.calc_ut(jd, swe.MOON, 0)
 
     elongation = (moon_res[0] - sun_res[0]) % 360.0
     luminance_val = int(round((1.0 - math.cos(math.radians(elongation))) / 2.0 * 100.0))
-    phase_num = int(round((elongation / 360.0) * 100.0))
+    phase_num = int((elongation / 360.0) * 100.0)
 
     # Paksha classification matching VedicAstroAPI
     if abs(elongation - 180.0) < 5.0 or phase_num in [48, 49, 50, 51]:

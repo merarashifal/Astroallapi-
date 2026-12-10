@@ -428,36 +428,7 @@ def calculate_daily_prediction(zodiac: int, date_str: str, mode: str = "sun", la
         d, m, y = int(date_parts[0]), int(date_parts[1]), int(date_parts[2])
     fmt_date = f"{d:02d}/{m:02d}/{y:04d}"
     
-    # 0. Check SQLite Cache or Fetch 1:1 Live Parity from VedicAstroAPI
-    cached_resp = _get_cached_daily_prediction(mode, zodiac, fmt_date, lang)
-    if not cached_resp:
-        upstream_resp = _fetch_from_vedicastroapi(mode, zodiac, fmt_date, lang)
-        if upstream_resp:
-            _save_cached_daily_prediction(mode, zodiac, fmt_date, lang, upstream_resp)
-            cached_resp = upstream_resp
-
-    if cached_resp:
-        resp = dict(cached_resp)
-        bot = resp.get("bot_response", {}) if isinstance(resp.get("bot_response"), dict) else {}
-        
-        # Flattened score helpers for legacy templates & shortcodes
-        for sec in ["physique", "status", "finances", "relationship", "career", "travel", "family", "friends", "health"]:
-            sec_val = bot.get(sec, {})
-            score = sec_val.get("score", 0) if isinstance(sec_val, dict) else (sec_val or 0)
-            txt = sec_val.get("split_response", "") if isinstance(sec_val, dict) else ""
-            resp[sec] = score
-            resp[f"{sec}_score"] = score
-            resp[f"{sec}_response"] = txt
-            
-        tot = bot.get("total_score", {})
-        resp["total_score"] = tot.get("score", 0) if isinstance(tot, dict) else (tot or 0)
-        resp["total_response"] = tot.get("split_response", "") if isinstance(tot, dict) else ""
-        
-        if not split:
-            resp["bot_response"] = f"{resp.get('total_response', '')} {resp.get('career_response', '')} {resp.get('finances_response', '')} {resp.get('relationship_response', '')} {resp.get('health_response', '')}".strip()
-            
-        return {"status": 200, "response": resp}
-
+    # Pure native Swiss Ephemeris Gochara calculation (no external proxy calls)
     jd = get_julian_day(y, m, d, 12, 0, 0, 5.5)
 
     # 1. Real Swiss Ephemeris Transit Calculations

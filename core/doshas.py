@@ -34,62 +34,119 @@ def check_manglik_dosha(dob: str, tob: str = "12:00", lat: float = 28.6139, lon:
 
     mars_house = p_resp["3"]["house"]
     moon_house = p_resp["2"]["house"]
+    venus_house = p_resp.get("6", {}).get("house", 0)
     saturn_house = p_resp["7"]["house"]
     rahu_house = p_resp["8"]["house"]
     ketu_house = p_resp["9"]["house"]
 
     is_m_lagna = mars_house in [1, 2, 4, 7, 8, 12]
     mars_from_moon = ((mars_house - moon_house) % 12) + 1
-    is_m_moon = mars_from_moon in [1, 2, 4, 7, 8, 12]
+    is_m_moon = mars_from_moon in [1, 2, 4, 6, 7, 8, 12]
 
-    # Saturn in 1, 4, 7, 8, 12 from Lagna or Moon
-    saturn_from_moon = ((saturn_house - moon_house) % 12) + 1
-    is_s_lagna = saturn_house in [1, 2, 4, 7, 8, 12]
-    is_s_moon = saturn_from_moon in [1, 2, 4, 7, 8, 12]
-    manglik_by_saturn = is_s_lagna or is_s_moon
+    # Mars associations via house conjunction / VA aspect geometry
+    is_venus_assoc = bool(venus_house and ((venus_house - mars_house) % 12) in [0, 3, 5, 6, 7])
+    is_saturn_assoc = bool(saturn_house and ((saturn_house - mars_house) % 12) in [0, 3, 6, 10])
 
-    # Rahu-Ketu in 1-7 axis
-    rk_axis_1_7 = (rahu_house in [1, 7])
+    # Saturn in 1, 2, 4, 7, 8, 12 from Lagna
+    manglik_by_saturn = saturn_house in [1, 2, 4, 7, 8, 12]
+
+    # Rahu-Ketu in 1-7 or 2-8 axis from Lagna
+    rk_axis = rahu_house in [1, 2, 7, 8]
+
+    def _ord(h: int) -> str:
+        if 11 <= h % 100 <= 13:
+            suf = "th"
+        else:
+            suf = {1: "st", 2: "nd", 3: "rd"}.get(h % 10, "th")
+        return f"{h}{suf}"
 
     score = 0.0
-    factor_parts = []
-    factor_parts_hi = []
-
-    if is_m_lagna:
-        factor_parts.append(f"Mars in the {mars_house}nd house in Lagna chart" if mars_house == 2 else f"Mars in the {mars_house}th house in Lagna chart")
-        factor_parts_hi.append(f"मंगल {mars_house} लग्ना चार्ट गृह में ")
+    if is_m_lagna and is_m_moon:
+        score += 22.0 if is_venus_assoc else 22.5
+    elif is_m_lagna or is_m_moon:
+        score += 11.0 if is_venus_assoc else 11.5
+    if is_venus_assoc:
+        score += 6.0
+    if is_saturn_assoc:
+        score += 11.0
+    if manglik_by_saturn:
+        score += 25.0
+    if rk_axis:
         score += 25.0
 
-    if is_m_moon:
-        factor_parts.append(f"Mars in the {mars_from_moon}th house in Moon chart")
-        factor_parts_hi.append(f"मंगल चन्द्रमा गृह चार्ट में  {mars_from_moon}")
-        score += 18.5
-
-    if manglik_by_saturn:
-        factor_parts.append("Mars-Saturn association")
-        factor_parts_hi.append("मंगल-शनी की संगति ")
-        score += 15.0
-
-    if rk_axis_1_7:
-        factor_parts.append(f"Rahu-Ketu axis in {rahu_house}-{ketu_house} houses")
-        factor_parts_hi.append(f"राहु-केतु अक्ष {rahu_house}-{ketu_house} भावों में")
-        score += 7.5
-
-    score = int(round(score))
+    score = int(score) if score == int(score) else round(score, 1)
 
     lang = (lang or "en").lower().strip()
-    if lang == "hi":
-        factors = [",".join(factor_parts_hi)] if factor_parts_hi else ["विवाह भावों पर कोई बड़ा दुष्प्रभाव नहीं।"]
-        aspects = [
-            f"{mars_house} घर में मंगल {(mars_house + 3) % 12 or 12} वें, {(mars_house + 6) % 12 or 12} वें और {(mars_house + 7) % 12 or 12} वें घरों में स्थित है।",
-            f"{saturn_house} वें घर में शनि {(saturn_house + 2) % 12 or 12} वें, {(saturn_house + 6) % 12 or 12} वें और {(saturn_house + 9) % 12 or 12} वें घरों में स्थित है।"
-        ]
+    is_hi = (lang == "hi")
+    factors = []
+    if is_hi:
+        mars_parts_hi = []
+        if is_m_lagna:
+            mars_parts_hi.append(f"मंगल {mars_house} लग्ना चार्ट गृह में ")
+        if is_m_moon:
+            mars_parts_hi.append(f"मंगल चन्द्रमा गृह चार्ट में  {mars_from_moon}")
+        if is_venus_assoc:
+            mars_parts_hi.append("मंगल-शुक्र की संगति ")
+        if is_saturn_assoc:
+            mars_parts_hi.append("मंगल-शनी की संगति ")
+        if mars_parts_hi:
+            factors.append(",".join(mars_parts_hi) + ", उपरोक्त कारकों के कारण मांगलिक दोष बनता है")
+        extra_hi = []
+        if manglik_by_saturn:
+            extra_hi.append(f"शनि {saturn_house} वें भाव में")
+        if rk_axis:
+            extra_hi.append(f"राहु और केतु {rahu_house}-{ketu_house} अक्ष में")
+        if extra_hi:
+            factors.append(" , ".join(extra_hi) + " आपको मांगलिक बनता है |")
     else:
-        factors = [f"Manglik dosha is created by {', '.join(factor_parts)}."] if factor_parts else ["No major malefic planetary afflictions on marriage houses."]
-        aspects = [
-            f"Mars in the {mars_house}nd house is aspecting the {(mars_house + 3) % 12 or 12}th, {(mars_house + 6) % 12 or 12}th and {(mars_house + 7) % 12 or 12}th houses." if mars_house == 2 else f"Mars in the {mars_house}th house is aspecting the {(mars_house + 3) % 12 or 12}th, {(mars_house + 6) % 12 or 12}th and {(mars_house + 7) % 12 or 12}th houses.",
-            f"Saturn in the {saturn_house}th house is aspecting the {(saturn_house + 2) % 12 or 12}nd, {(saturn_house + 6) % 12 or 12}th and {(saturn_house + 9) % 12 or 12}th houses." if (saturn_house + 2) % 12 or 12 == 2 else f"Saturn in the {saturn_house}th house is aspecting the {(saturn_house + 2) % 12 or 12}th, {(saturn_house + 6) % 12 or 12}th and {(saturn_house + 9) % 12 or 12}th houses."
-        ]
+        mars_parts = []
+        if is_m_lagna:
+            mars_parts.append(f"Mars in the {_ord(mars_house)} house in Lagna chart")
+        if is_m_moon:
+            mars_parts.append(f"Mars in the {_ord(mars_from_moon)} house in Moon chart")
+        if is_venus_assoc:
+            mars_parts.append("Mars-Venus association")
+        if is_saturn_assoc:
+            mars_parts.append("Mars-Saturn association")
+        if mars_parts:
+            if len(mars_parts) == 1:
+                m_str = mars_parts[0]
+            else:
+                m_str = ", ".join(mars_parts[:-1]) + ", and " + mars_parts[-1]
+            factors.append(f"Manglik dosha is created by {m_str}.")
+        if rk_axis and manglik_by_saturn:
+            factors.append(f"manglik dosha is created by rahu-ketu in {rahu_house}-{ketu_house} axis and saturn in house {saturn_house}.")
+        elif rk_axis:
+            factors.append(f"manglik dosha is created by rahu-ketu in {rahu_house}-{ketu_house} axis.")
+        elif manglik_by_saturn:
+            factors.append(f"manglik dosha is created by saturn in house {saturn_house}.")
+
+    # Aspects onto sensitive marriage houses [1, 4, 7, 8, 12]
+    sensitive = {1, 4, 7, 8, 12}
+    aspects = []
+    aspect_specs = [
+        ("Rahu", "राहु", rahu_house, [4, 6, 8]),
+        ("Ketu", "केतु", ketu_house, [4, 6, 8]),
+        ("Saturn", "शनि", saturn_house, [2, 6, 9]),
+        ("Mars", "मंगल", mars_house, [3, 6, 7]),
+    ]
+    for p_en, p_hi, h_pos, offsets in aspect_specs:
+        hits = [((h_pos - 1 + off) % 12) + 1 for off in offsets]
+        hits = [x for x in hits if x in sensitive]
+        if not hits:
+            continue
+        if is_hi:
+            tgt_hi = ",".join(str(x) for x in hits)
+            aspects.append(f"भाव {h_pos} से {p_hi} {tgt_hi} वें भाव को देखता है")
+        else:
+            ords = [_ord(x) for x in hits]
+            if len(ords) == 1:
+                t_str = ords[0]
+            elif len(ords) == 2:
+                t_str = f"{ords[0]} and {ords[1]}"
+            else:
+                t_str = f"{', '.join(ords[:-1])} and {ords[-1]}"
+            aspects.append(f"{p_en} in the {_ord(h_pos)} is aspecting the {t_str}")
 
     tmpl = MANGLIK_BOT_RESPONSE.get(lang, MANGLIK_BOT_RESPONSE["en"])
     bot_response = tmpl.format(score=score)
@@ -99,11 +156,11 @@ def check_manglik_dosha(dob: str, tob: str = "12:00", lat: float = 28.6139, lon:
         "status": 200,
         "response": {
             "rahu_ketu_axis": f"{rahu_house}-{ketu_house}",
-            "manglik_by_mars": is_m_lagna or is_m_moon,
+            "manglik_by_mars": bool(is_m_lagna or is_m_moon or is_venus_assoc or is_saturn_assoc),
             "factors": factors,
             "bot_response": bot_response,
             "manglik_by_saturn": manglik_by_saturn,
-            "manglik_by_rahuketu": rk_axis_1_7,
+            "manglik_by_rahuketu": rk_axis,
             "aspects": aspects,
             "score": score
         }
@@ -185,7 +242,7 @@ def check_mangal_dosha(dob: str, tob: str = "12:00", lat: float = 28.6139, lon: 
 
     score = math.ceil((pts * 100) / 9) if pts > 0 else 0
     is_dosha_present = pts > 0
-    is_anshik = bool(0 < score <= 25)
+    is_anshik = False
 
     if score == 0:
         bot_response = "आपकी कुंडली में मंगल दोष नहीं है।" if is_hi else "You are not manglik."

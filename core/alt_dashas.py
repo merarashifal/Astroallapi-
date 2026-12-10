@@ -65,6 +65,7 @@ def get_sub_periods(parent_name: str, parent_start: datetime, parent_duration_da
             "name": get_translated_planet(sub, lang),
             "start": format_dasha_date_full(curr_time, lang),
             "end": format_dasha_date_full(end_time, lang),
+            "key": sub,
             "start_dt": curr_time,
             "end_dt": end_time
         })
@@ -182,7 +183,8 @@ def calculate_current_mahadasha_full(dob: str, tob: str, tz: float = 5.5, lang: 
         md_item = {
             "name": get_translated_planet(md["name"], lang),
             "start": format_dasha_date_full(md["start_dt"], lang),
-            "end": format_dasha_date_full(md["end_dt"], lang)
+            "end": format_dasha_date_full(md["end_dt"], lang),
+            "key": md["name"]
         }
         md_list.append(md_item)
         if md["start_dt"] <= now <= md["end_dt"]:
@@ -227,7 +229,9 @@ def calculate_current_mahadasha_full(dob: str, tob: str, tz: float = 5.5, lang: 
     pr_list = get_sub_periods(curr_sd_base, curr_sd["start_dt"], sd_days, lang)
     curr_pr = next((pr for pr in pr_list if pr["start_dt"] <= now <= pr["end_dt"]), pr_list[0])
 
-    def clean(sub_list):
+    def clean(sub_list, include_key=True):
+        if include_key:
+            return [{"name": s["name"], "start": s["start"], "end": s["end"], "key": s["key"]} for s in sub_list]
         return [{"name": s["name"], "start": s["start"], "end": s["end"]} for s in sub_list]
 
     order_of_dashas = {
@@ -239,10 +243,10 @@ def calculate_current_mahadasha_full(dob: str, tob: str, tz: float = 5.5, lang: 
 
     return {
         "mahadasha": md_list,
-        "antardasha": clean(ad_list),
-        "paryantardasha": clean(pd_list),
-        "Shookshamadasha": clean(sd_list),
-        "Pranadasha": clean(pr_list),
+        "antardasha": clean(ad_list, True),
+        "paryantardasha": clean(pd_list, True),
+        "Shookshamadasha": clean(sd_list, True),
+        "Pranadasha": clean(pr_list, True),
         "order_names": ["mahadasha", "antardasha", "paryantardasha", "Shookshamadasha", "Pranadasha"],
         "order_of_dashas": order_of_dashas
     }
@@ -276,7 +280,9 @@ def calculate_specific_sub_dasha(dob: str, tob: str, tz: float = 5.5, md: Option
             break
     pd_list = get_sub_periods(target_ad_base, target_ad["start_dt"], ad_days, lang)
 
-    def clean(sub_list):
+    def clean(sub_list, include_key=True):
+        if include_key:
+            return [{"name": s["name"], "start": s["start"], "end": s["end"], "key": s["key"]} for s in sub_list]
         return [{"name": s["name"], "start": s["start"], "end": s["end"]} for s in sub_list]
 
     clean_md = [{"name": get_translated_planet(m["name"], lang), "start": format_dasha_date_full(m["start_dt"], lang), "end": format_dasha_date_full(m["end_dt"], lang)} for m in all_md]
@@ -424,7 +430,8 @@ def calculate_yogini_dasha_sub(dob: str, tob: str, lat: float, lon: float, tz: f
             "main_dasha": get_translated_yogini(main_name, lang),
             "main_dasha_lord": get_translated_yogini_lord(main_lord, lang),
             "sub_dasha_list": sub_list,
-            "sub_dasha_end_dates": sub_ends
+            "sub_dasha_end_dates": sub_ends,
+            "sub_dasha_start_date": format_dasha_date_full(prev_end, lang)
         })
         prev_end = sub_curr
 
@@ -492,27 +499,39 @@ def calculate_char_dasha_sub(dob: str, tob: str, lat: float, lon: float, tz: flo
     day, month, year = map(int, dob.split("/"))
     curr_start = datetime(year, month, day, 0, 0, 0)
 
+    # Align durations with calculate_char_dasha_main
+    durations = []
+    for s_name in signs:
+        s_num = ZODIAC_NAMES.index(s_name) + 1
+        lord = SIGN_LORDS[s_name]
+        p_key = next((k for k, v in positions.items() if v.get("full_name") == lord or v.get("name") == lord[:2]), "1")
+        lord_rasi = positions.get(p_key, {}).get("rasi_no", s_num)
+        diff = (lord_rasi - s_num) % 12
+        dur_years = diff if diff > 0 else 12
+        durations.append(dur_years)
+
     sub_dashas = []
     for i, s_name in enumerate(signs):
         lord = SIGN_LORDS[s_name]
         s_num = ZODIAC_NAMES.index(s_name) + 1
-        
         sub_list = [get_translated_sign(ZODIAC_NAMES[(s_num - 1 + j) % 12], lang) for j in range(12)]
-        
-        total_days = 365.25 * 5
+        dur_years = durations[i]
+        total_days = dur_years * 365.25
+        start_str = format_date_short(curr_start)
         sub_ends = []
         sub_curr = curr_start
         step_days = total_days / 12.0
         for _ in range(12):
             sub_curr = sub_curr + timedelta(days=step_days)
             sub_ends.append(format_dasha_date_full(sub_curr, lang))
-            
         sub_dashas.append({
             "main_dasha": get_translated_sign(s_name, lang),
             "main_dasha_lord": get_translated_planet(lord, lang),
             "sub_dasha_list": sub_list,
+            "sub_dasha_start_date": start_str,
             "sub_dasha_end_dates": sub_ends
         })
+        curr_start = sub_curr
 
     return sub_dashas
 

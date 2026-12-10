@@ -272,16 +272,9 @@ def get_chart_image(
     target_tob = str(time or tob or "12:00")
     try:
         svg_content = generate_chart_svg(target_dob, target_tob, float(lat), float(lon), float(tz), str(div), str(style), str(color), str(lang))
-        headers = {
-            "x-astro-engine": "In-House-FastAPI-DE431",
-            "x-engine-source": "http://127.0.0.1:8000"
-        }
-        return Response(content=svg_content, media_type="image/svg+xml", headers=headers)
-    except Exception as e:
-        import traceback
-        err_msg = traceback.format_exc()
-        print(f"ERROR in get_chart_image: {err_msg}")
-        return Response(content=f"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'><text x='20' y='50' fill='red'>Chart Error: {str(e)}</text></svg>", media_type="image/svg+xml", headers={"x-error": str(e)})
+        return Response(content=svg_content, media_type="image/svg+xml")
+    except Exception:
+        return Response(content="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 500 500'><text x='20' y='50' fill='red'>Chart unavailable</text></svg>", media_type="image/svg+xml")
 
 @router.get("/horoscope/chart-data", tags=["Horoscope"])
 def get_chart_data_endpoint(
@@ -726,8 +719,9 @@ def get_biorhythm(
     date: Optional[str] = Query(None, description="Current date in DD/MM/YYYY"),
     lang: str = Query("en", description="Output language code: en, hi")
 ):
+    from datetime import datetime, timezone
     target_dob = dob or "15/08/1947"
-    target_date = date or "15/11/2026"
+    target_date = date or datetime.now(timezone.utc).strftime("%d/%m/%Y")
     return calculate_biorhythm(target_dob, target_date, lang)
 
 @router.get("/extended-horoscope/numero-table", tags=["Extended Horoscope"])
@@ -1220,10 +1214,31 @@ def get_papasamaya_match(
 
 @router.get("/matching/nakshatra-match", tags=["Matching"])
 def get_nakshatra_match(
-    boy_star: int = Query(..., description="Boy's Star index 1 to 27"),
-    girl_star: int = Query(..., description="Girl's Star index 1 to 27")
+    boy_star: Optional[int] = Query(None, description="Boy's Star index 1 to 27"),
+    girl_star: Optional[int] = Query(None, description="Girl's Star index 1 to 27"),
+    boystar: Optional[int] = Query(None, include_in_schema=False),
+    girlstar: Optional[int] = Query(None, include_in_schema=False),
+    boy_dob: Optional[str] = Query(None, include_in_schema=False),
+    boy_tob: Optional[str] = Query("12:00", include_in_schema=False),
+    boy_lat: float = Query(28.6139, include_in_schema=False),
+    boy_lon: float = Query(77.2090, include_in_schema=False),
+    boy_tz: float = Query(5.5, include_in_schema=False),
+    girl_dob: Optional[str] = Query(None, include_in_schema=False),
+    girl_tob: Optional[str] = Query("12:00", include_in_schema=False),
+    girl_lat: float = Query(28.6139, include_in_schema=False),
+    girl_lon: float = Query(77.2090, include_in_schema=False),
+    girl_tz: float = Query(5.5, include_in_schema=False),
 ):
-    return {"status": 200, "response": calculate_nakshatra_match(boy_star, girl_star)}
+    bs = boy_star or boystar
+    gs = girl_star or girlstar
+    if (bs is None or gs is None) and boy_dob and girl_dob:
+        b_pd = calculate_planet_details(boy_dob, boy_tob or "12:00", boy_lat, boy_lon, boy_tz, "en")["response"]
+        g_pd = calculate_planet_details(girl_dob, girl_tob or "12:00", girl_lat, girl_lon, girl_tz, "en")["response"]
+        bs = bs or b_pd["2"]["nakshatra_no"]
+        gs = gs or g_pd["2"]["nakshatra_no"]
+    if bs is None or gs is None:
+        raise HTTPException(status_code=422, detail="boy_star/girl_star (or boystar/girlstar or boy_dob/girl_dob) are required")
+    return {"status": 200, "response": calculate_nakshatra_match(bs, gs)}
 
 @router.get("/matching/western-match", tags=["Matching"])
 def get_western_match(

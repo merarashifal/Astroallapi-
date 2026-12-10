@@ -302,41 +302,41 @@ PLANET_MUKHI_MAP = {
     "Jupiter": 5, "Venus": 6, "Saturn": 7, "Rahu": 8, "Ketu": 9
 }
 
+MOON_RASI_RUDRAKSHA = {
+    1:  ([1, 12, 12], [3, 5], "Agni Rudraksha"),
+    2:  ([2],         [4, 6, 7], "Brahma Rudraksha"),
+    3:  ([2],         [4, 6], "Brahma Rudraksha"),
+    4:  ([3],         [3, 2], "Agni Rudraksha"),
+    5:  ([4],         [12, 3], "Dwadash Aditya"),
+    6:  ([5],         [4, 6], "Brahma Rudraksha"),
+    7:  ([5],         [6, 7], "Kartikeya Rudraksha"),
+    8:  ([6],         [2, 5], "Ardhnareshwar(Gauri-Shankar) Rudraksha"),
+    9:  ([7, 14],     [12, 5], "Dwadash Aditya"),
+    10: ([8],         [6, 7], "Kartikeya Rudraksha"),
+    11: ([8],         [6, 7], "Kartikeya Rudraksha"),
+    12: ([9],         [5, 3], "Brahma-Saraswati Rudraksha"),
+}
+
 def calculate_rudraksh_suggestion(dob: str, tob: str, lat: float, lon: float, tz: float = 5.5, lang: str = "en"):
     """
-    Suggests Rudraksha mukhis based on birth Janma Nakshatra and chart planetary significations.
+    Suggests Rudraksha mukhis based on Moon Rasi and classical planetary significations.
     Matches VedicAstroAPI 1:1.
     """
     p_data = calculate_planet_details(dob, tob, lat, lon, tz, lang)["response"]
-    moon_nak_lord = p_data["2"]["nakshatra_lord"]
-    asc_lord = p_data["0"]["zodiac_lord"]
+    moon_rasi_no = p_data["2"]["rasi_no"]
+    disease_mukhis, money_mukhis, rudra_name = MOON_RASI_RUDRAKSHA.get(moon_rasi_no, ([4], [12, 3], "Dwadash Aditya"))
 
-    disease_mukhi = PLANET_MUKHI_MAP.get(moon_nak_lord, 2)
-    
-    # Wealth mukhis derived from benefic lords
-    if disease_mukhi == 2:
-        money_mukhis = [4, 6, 7]
-        prim_mukhi = 4
-    elif disease_mukhi == 3:
-        money_mukhis = [3, 2]
-        prim_mukhi = 3
-    elif disease_mukhi == 5:
-        money_mukhis = [6, 7]
-        prim_mukhi = 6
-    else:
-        money_mukhis = [disease_mukhi, (disease_mukhi + 3) % 9 + 1]
-        prim_mukhi = disease_mukhi
-
-    rudra_name, rudra_desc = RUDRAKSHA_NAMED_MAP.get(prim_mukhi, RUDRAKSHA_NAMED_MAP[4])
-    money_str = ", ".join(str(m) for m in money_mukhis[:-1]) + f", and {money_mukhis[-1]}" if len(money_mukhis) > 1 else str(money_mukhis[0])
-    
-    bot_msg = f"You are recommended to wear {disease_mukhi} mukhi rudraksh for your health . You can wear {money_str} mukhi rudraksh for wealth & prosperity"
+    prim_mukhi = money_mukhis[0] if money_mukhis[0] in RUDRAKSHA_NAMED_MAP else 4
+    _, rudra_desc = RUDRAKSHA_NAMED_MAP.get(prim_mukhi, RUDRAKSHA_NAMED_MAP[4])
+    d_str = " and ".join(str(x) for x in disease_mukhis)
+    m_str = " and ".join(str(x) for x in money_mukhis)
+    bot_msg = f"You are recommended to wear {d_str} mukhi rudraksh for your health . You can wear {m_str} mukhi rudraksh for wealth & prosperity"
 
     return {
         "status": 200,
         "response": {
-            "mukhi_for_disease_cure": [disease_mukhi],
-            "mukhi_for_money": money_mukhis,
+            "mukhi_for_disease_cure": list(disease_mukhis),
+            "mukhi_for_money": list(money_mukhis),
             "mukhi_description": rudra_desc,
             "bot_response": bot_msg,
             "name": rudra_name

@@ -73,8 +73,8 @@ def calculate_vimshottari_timeline(dob: str, tob: str = "12:00", lat: float = 28
     })
     current_dt = first_end_dt
 
-    # Subsequent full Dashas (9 cycles = 120 years)
-    for i in range(1, 10):
+    # Subsequent full Dashas (9 total = 120 years)
+    for i in range(1, 9):
         idx = (starting_order_idx + i) % 9
         lord = DASHA_ORDER[idx]
         yrs = DASHA_YEARS[lord]

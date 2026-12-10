@@ -849,77 +849,41 @@ def calculate_monthly_transits(month: int = 11, year: int = 2026, tz: float = 0.
     }
 
 
-# 14. Daily Sun Horoscope (Western)
+# 14. Daily Sun Horoscope (Western -> delegates to VedicAstroAPI schema)
 def calculate_western_daily_sun(zodiac: Union[int, str], date: Optional[str] = None) -> Dict[str, Any]:
     """Daily horoscope for Western Sun sign (1-12 or Sign Name)."""
+    from core.predictions import calculate_daily_prediction
     if isinstance(zodiac, int) or (isinstance(zodiac, str) and zodiac.isdigit()):
-        z_idx = (int(zodiac) - 1) % 12
+        z_num = ((int(zodiac) - 1) % 12) + 1
     else:
         z_name = str(zodiac).capitalize()
-        z_idx = ZODIAC_NAMES.index(z_name) if z_name in ZODIAC_NAMES else 0
-
-    sign = ZODIAC_NAMES[z_idx]
+        z_num = (ZODIAC_NAMES.index(z_name) + 1) if z_name in ZODIAC_NAMES else 1
     t_date = date or datetime.utcnow().strftime("%d/%m/%Y")
-    if date:
-        parse_datetime(t_date)
-    elem = ELEMENTS[sign]
-
-    return {
-        "zodiac": sign,
-        "date": t_date,
-        "element": elem,
-        "overview": f"As a {elem} sign, today's planetary alignment inspires {sign} to pursue opportunities with clarity and renewed optimism.",
-        "love": f"Romantic vibrations are favorable for {sign}. Open communication resolves subtle misunderstandings.",
-        "career": f"Professional endeavors receive a boost. Maintain disciplined focus to turn initiatives into tangible results.",
-        "health": "Vitality is steady. Nourish your body with wholesome nutrition and light exercise.",
-        "lucky_numbers": [3, 7, 12, 21],
-        "lucky_color": "Gold" if elem == "Fire" else ("Emerald Green" if elem == "Earth" else ("Azure Blue" if elem == "Air" else "Silver")),
-        "bot_response": f"Daily horoscope for {sign} on {t_date}: Focus on constructive momentum and authentic connection."
-    }
+    return calculate_daily_prediction(zodiac=z_num, date_str=t_date, mode="sun", lang="en", split=False).get("response", {})
 
 
-# 15. Weekly Sun Horoscope (Western)
+# 15. Weekly Sun Horoscope (Western -> delegates to VedicAstroAPI schema)
 def calculate_western_weekly_sun(zodiac: Union[int, str], week: str = "thisweek") -> Dict[str, Any]:
     """Weekly horoscope for Western Sun sign."""
+    from core.extended_predictions import calculate_weekly_prediction
     if isinstance(zodiac, int) or (isinstance(zodiac, str) and zodiac.isdigit()):
-        z_idx = (int(zodiac) - 1) % 12
+        z_num = ((int(zodiac) - 1) % 12) + 1
     else:
         z_name = str(zodiac).capitalize()
-        z_idx = ZODIAC_NAMES.index(z_name) if z_name in ZODIAC_NAMES else 0
-
-    sign = ZODIAC_NAMES[z_idx]
-    return {
-        "zodiac": sign,
-        "week": week,
-        "theme": f"Expansion and purposeful execution for {sign}.",
-        "love_forecast": "Deepening emotional maturity enhances relationship bonds. Single natives may encounter someone intriguing.",
-        "career_forecast": "Favorable negotiations and collaborative ventures take center stage mid-week.",
-        "financial_outlook": "Stable cash flow; exercise thoughtful discretion on luxury discretionary purchases.",
-        "wellness_advice": "Balance high-output work sessions with intentional mental pauses."
-    }
+        z_num = (ZODIAC_NAMES.index(z_name) + 1) if z_name in ZODIAC_NAMES else 1
+    return calculate_weekly_prediction(zodiac=z_num, week=week, mode="sun", lang="en", split=False).get("response", {})
 
 
-# 16. Yearly Sun Horoscope (Western)
+# 16. Yearly Sun Horoscope (Western -> delegates to VedicAstroAPI schema)
 def calculate_western_yearly_sun(zodiac: Union[int, str], year: int = 2026) -> Dict[str, Any]:
     """4-Quarter yearly forecast for Western Sun sign."""
+    from core.extended_predictions import calculate_yearly_prediction
     if isinstance(zodiac, int) or (isinstance(zodiac, str) and zodiac.isdigit()):
-        z_idx = (int(zodiac) - 1) % 12
+        z_num = ((int(zodiac) - 1) % 12) + 1
     else:
         z_name = str(zodiac).capitalize()
-        z_idx = ZODIAC_NAMES.index(z_name) if z_name in ZODIAC_NAMES else 0
-
-    sign = ZODIAC_NAMES[z_idx]
-    return {
-        "zodiac": sign,
-        "year": year,
-        "annual_overview": f"{year} stands as a pivotal milestone year of growth, self-realization, and elevation for {sign}.",
-        "quarters": {
-            "q1": {"title": "Laying Foundations", "prediction": "Consolidating skills, financial budgeting, and clarifying goals."},
-            "q2": {"title": "Expansion & Momentum", "prediction": "Career breakthroughs, creative recognition, and romantic vibrancy."},
-            "q3": {"title": "Evaluation & Maturation", "prediction": "Refining long-term investments and strengthening family bonds."},
-            "q4": {"title": "Harvest & Triumph", "prediction": "Reaping the rewards of your perseverance across material and personal spheres."}
-        }
-    }
+        z_num = (ZODIAC_NAMES.index(z_name) + 1) if z_name in ZODIAC_NAMES else 1
+    return calculate_yearly_prediction(zodiac=z_num, year=year, lang="en").get("response", {})
 
 
 # 17. Planet Transit Dates

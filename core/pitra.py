@@ -19,28 +19,20 @@ def check_pitra_dosha(dob: str, tob: str, lat: float, lon: float, tz: float = 5.
     # 9th House sign from Lagna
     ninth_house_sign = ((asc_sign - 1 + 8) % 12) + 1
 
-    # Classical VedicAstroAPI rule: Saturn conjunct or aspecting Sun/Moon, or Rahu conjunct Sun/Moon
-    # Saturn aspects 0 (conjunct), 3rd (h=2), 7th (h=6), 10th (h=9)
-    saturn_aspects = [(saturn_sign - 1 + h) % 12 + 1 for h in [0, 2, 6, 9]]
+    # Classical Pitra Dosha rule:
+    # Saturn conjunct or aspecting Sun (1, 3, 7, 10), OR Saturn aspecting Moon (3, 7, 10)
+    sun_rel_sat = (sun_sign - saturn_sign) % 12
+    moon_rel_sat = (moon_sign - saturn_sign) % 12
 
     is_pitra_dosh = False
     reasons = []
 
-    # 1. Saturn conjunct or aspecting Sun or Moon
-    if sun_sign in saturn_aspects:
+    if sun_rel_sat in (0, 2, 6, 9):
         is_pitra_dosh = True
         reasons.append("Saturn conjunct or aspecting Sun")
-    if moon_sign in saturn_aspects:
+    if moon_rel_sat in (2, 6, 9):
         is_pitra_dosh = True
-        reasons.append("Saturn conjunct or aspecting Moon")
-
-    # 2. Rahu conjunct Sun or Moon
-    if sun_sign == rahu_sign:
-        is_pitra_dosh = True
-        reasons.append("Rahu conjunct Sun")
-    if moon_sign == rahu_sign:
-        is_pitra_dosh = True
-        reasons.append("Rahu conjunct Moon")
+        reasons.append("Saturn aspecting Moon")
 
     lang = (lang or "en").lower().strip()
     if is_pitra_dosh:

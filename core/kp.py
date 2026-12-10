@@ -62,43 +62,67 @@ def get_kp_sub_and_sub_sub_lord(global_deg: float):
 
 def calculate_kp_planets(dob: str, tob: str, lat: float, lon: float, tz: float = 5.5, lang: str = "en"):
     """
-    Computes Krishnamurti Paddhati (KP) Planetary positions, pseudo rashis, sub lords, and sub-sub lords.
-    Matches VedicAstroAPI 1:1.
+    Computes Krishnamurti Paddhati (KP) Planetary positions (Krishnamurti Ayanamsa),
+    cusp placement, sub lords, and sub-sub lords.
     """
-    p_data = {k: v for k, v in calculate_planet_details(dob, tob, lat, lon, tz, lang)["response"].items() if k.isdigit()}
+    lahiri_data = {k: v for k, v in calculate_planet_details(dob, tob, lat, lon, tz, lang)["response"].items() if k.isdigit()}
+
+    year, month, day, hour, minute, second = parse_date_time(dob, tob)
+    jd = get_julian_day(year, month, day, hour, minute, second, tz)
+    try:
+        swe.set_sid_mode(swe.SIDM_KRISHNAMURTI)
+        aya_kp = swe.get_ayanamsa_ut(jd)
+        swe.set_sid_mode(swe.SIDM_LAHIRI)
+        aya_lah = swe.get_ayanamsa_ut(jd)
+        aya_delta = aya_lah - aya_kp  # KP longitudes are ahead of Lahiri by ~0.097°
+        swe.set_sid_mode(swe.SIDM_KRISHNAMURTI)
+        cusps, ascmc = swe.houses_ex(jd, lat, lon, b'B', swe.FLG_SIDEREAL)
+    finally:
+        init_thread_ephe()
+
+    def _kp_house_of(deg_val: float) -> int:
+        for idx in range(12):
+            c1 = cusps[idx] % 360.0
+            c2 = cusps[(idx + 1) % 12] % 360.0
+            span = (c2 - c1) % 360.0
+            arc = (deg_val - c1 + 1e-6) % 360.0
+            if arc < span:
+                return idx + 1
+        return 1
 
     response = {}
-    for key, p in p_data.items():
-        g_deg = p["global_degree"]
+    for key, p in lahiri_data.items():
+        g_deg = (p["global_degree"] + aya_delta) % 360.0
+        l_deg = g_deg % 30.0
+        sign_idx = int(g_deg / 30.0) % 12
+        nak_idx = int(g_deg / (360.0 / 27.0)) % 27
+        pada = int((g_deg % (360.0 / 27.0)) / (360.0 / 108.0)) + 1
         sub_lord, sub_sub_lord = get_kp_sub_and_sub_sub_lord(g_deg)
         full_name = p["full_name"]
+        kp_house = 1 if key == "0" else _kp_house_of(g_deg)
 
         response[key] = {
-            "rasi_no": p["rasi_no"],
-            "zodiac": p["zodiac"],
+            "rasi_no": sign_idx + 1,
+            "zodiac": SIGNS_EN[sign_idx],
             "retro": p.get("retro", False),
             "name": PLANET_SHORT.get(full_name, full_name[:2]),
-            "house": p["house"],
-            "global_degree": g_deg,
-            "local_degree": p["local_degree"],
-            "pseudo_rasi_no": p["rasi_no"],
-            "pseudo_rasi": p["zodiac"],
-            "pseudo_rasi_lord": p["zodiac_lord"],
-            "pseudo_nakshatra": p["nakshatra"],
-            "pseudo_nakshatra_no": p["nakshatra_no"],
-            "pseudo_nakshatra_pada": p["nakshatra_pada"],
-            "pseudo_nakshatra_lord": p["nakshatra_lord"],
+            "house": kp_house,
+            "global_degree": round(g_deg, 6),
+            "local_degree": round(l_deg, 6),
+            "pseudo_rasi_no": sign_idx + 1,
+            "pseudo_rasi": SIGNS_EN[sign_idx],
+            "pseudo_rasi_lord": SIGN_LORDS[sign_idx],
+            "pseudo_nakshatra": NAKSHATRAS_EN[nak_idx],
+            "pseudo_nakshatra_no": nak_idx + 1,
+            "pseudo_nakshatra_pada": pada,
+            "pseudo_nakshatra_lord": NAKSHATRA_LORDS[nak_idx],
             "sub_lord": sub_lord,
             "sub_sub_lord": sub_sub_lord,
             "full_name": full_name
         }
 
-    init_thread_ephe()
-    year, month, day, hour, minute, second = parse_date_time(dob, tob)
-    jd = get_julian_day(year, month, day, hour, minute, second, tz)
-    cusps, ascmc = swe.houses_ex(jd, lat, lon, b'P', swe.FLG_SIDEREAL)
-    response["midheaven"] = ascmc[1] % 30.0
-    response["ascendant"] = ascmc[0] % 30.0
+    response["midheaven"] = round(ascmc[1] % 30.0, 6)
+    response["ascendant"] = round(ascmc[0] % 30.0, 6)
 
     return {
         "status": 200,
@@ -107,48 +131,49 @@ def calculate_kp_planets(dob: str, tob: str, lat: float, lon: float, tz: float =
 
 def calculate_kp_houses(dob: str, tob: str, lat: float, lon: float, tz: float = 5.5, lang: str = "en"):
     """
-    Computes KP Placidus Bhava Cusps, cusp sub lords, lengths, and occupying planets.
-    Matches VedicAstroAPI 1:1.
+    Computes KP Alcabitius/Placidus Bhava Cusps (Krishnamurti Ayanamsa),
+    cusp sub lords, lengths, and occupying planets.
     """
-    init_thread_ephe()
+    kp_planets = {k: v for k, v in calculate_kp_planets(dob, tob, lat, lon, tz, lang)["response"].items() if k.isdigit()}
+
     year, month, day, hour, minute, second = parse_date_time(dob, tob)
     jd = get_julian_day(year, month, day, hour, minute, second, tz)
-
-    # KP Placidus house cusps (b'P')
-    cusps, ascmc = swe.houses_ex(jd, lat, lon, b'P', swe.FLG_SIDEREAL)
-
-    p_data = {k: v for k, v in calculate_planet_details(dob, tob, lat, lon, tz, lang)["response"].items() if k.isdigit()}
+    try:
+        swe.set_sid_mode(swe.SIDM_KRISHNAMURTI)
+        cusps, _ = swe.houses_ex(jd, lat, lon, b'B', swe.FLG_SIDEREAL)
+    finally:
+        init_thread_ephe()
 
     kp_houses_list = []
     for h in range(12):
         start_deg = cusps[h] % 360.0
         end_deg = cusps[(h + 1) % 12] % 360.0
         length = (end_deg - start_deg) % 360.0
+        bhavmadhya = start_deg % 30.0
+        local_start_deg = (bhavmadhya - (length / 2.0)) % 30.0
+        local_end_deg = (bhavmadhya + (length / 2.0)) % 30.0
 
-        bhavmadhya = (start_deg + (length / 2.0)) % 360.0
-
-        start_sign_idx = int(start_deg / 30.0)
-        end_sign_idx = int(end_deg / 30.0)
-
+        start_sign_idx = int(start_deg / 30.0) % 12
+        end_sign_idx = int(end_deg / 30.0) % 12
         start_nak_idx = int(start_deg / (360.0 / 27.0)) % 27
         end_nak_idx = int(end_deg / (360.0 / 27.0)) % 27
 
         sub_lord, sub_sub_lord = get_kp_sub_and_sub_sub_lord(start_deg)
 
-        # Find planets occupied in this KP house
         planets_in_house = []
-        for pid_str, p in p_data.items():
+        for pid_str, p in kp_planets.items():
+            if pid_str == "0":
+                continue
             pg_deg = p["global_degree"]
-            # Check if pg_deg is between start_deg and end_deg along zodiac circle
             arc = (pg_deg - start_deg) % 360.0
             if arc < length:
                 planets_in_house.append({
                     "planetId": pid_str,
                     "full_name": p["full_name"],
                     "name": PLANET_SHORT.get(p["full_name"], p["full_name"][:2]),
-                    "nakshatra": p["nakshatra"],
-                    "nakshatra_no": p["nakshatra_no"],
-                    "nakshatra_pada": p["nakshatra_pada"],
+                    "nakshatra": p["pseudo_nakshatra"],
+                    "nakshatra_no": p["pseudo_nakshatra_no"],
+                    "nakshatra_pada": p["pseudo_nakshatra_pada"],
                     "retro": p.get("retro", False)
                 })
 
@@ -156,11 +181,11 @@ def calculate_kp_houses(dob: str, tob: str, lat: float, lon: float, tz: float = 
             "start_rasi": SIGNS_EN[start_sign_idx],
             "end_rasi": SIGNS_EN[end_sign_idx],
             "end_rasi_lord": SIGN_LORDS[end_sign_idx],
-            "local_start_degree": start_deg % 30.0,
-            "local_end_degree": end_deg % 30.0,
+            "local_start_degree": round(local_start_deg, 6),
+            "local_end_degree": round(local_end_deg, 6),
             "length": round(length, 4),
             "house": h + 1,
-            "bhavmadhya": round(bhavmadhya, 4),
+            "bhavmadhya": round(bhavmadhya, 6),
             "global_start_degree": round(start_deg, 4),
             "global_end_degree": round(end_deg, 4),
             "start_nakshatra": NAKSHATRAS_EN[start_nak_idx],

@@ -77,18 +77,91 @@ LAGNA_LORD_STATUS = {
 }
 
 GHATKA_CHAKRA_DATA = {
-    "Aries": { "rasi": "Aries", "tithi": ["1 (pratipada)", "6 (shashti)", "11 (ekadasi)"], "day": "Sunday", "nakshatra": "Magha", "tatva": "Agni (Fire)", "lord": "Mars", "same_sex_lagna": "Aries", "opposite_sex_lagna": "Libra" },
-    "Taurus": { "rasi": "Virgo", "tithi": ["5 (panchami)", "10 (dasami)", "15 (purnima)"], "day": "Saturday", "nakshatra": "Hasta", "tatva": "Prithvi (Earth)", "lord": "Venus", "same_sex_lagna": "Taurus", "opposite_sex_lagna": "Scorpio" },
-    "Gemini": { "rasi": "Cancer", "tithi": ["2 (dvitiya)", "7 (saptami)", "12 (dwadasi)"], "day": "Monday", "nakshatra": "Swati", "tatva": "Vayu (Air)", "lord": "Mercury", "same_sex_lagna": "Gemini", "opposite_sex_lagna": "Sagittarius" },
-    "Cancer": { "rasi": "Leo", "tithi": ["2 (dvitiya)", "7 (saptami)", "12 (dwadasi)"], "day": "Wednesday", "nakshatra": "Anuradha", "tatva": "Prithvi (Earth)", "lord": "Mercury", "same_sex_lagna": "Libra", "opposite_sex_lagna": "Aries" },
-    "Leo": { "rasi": "Capricorn", "tithi": ["3 (tritiya)", "8 (ashtami)", "13 (trayodasi)"], "day": "Wednesday", "nakshatra": "Mula", "tatva": "Jala (Water)", "lord": "Sun", "same_sex_lagna": "Leo", "opposite_sex_lagna": "Aquarius" },
-    "Virgo": { "rasi": "Pisces", "tithi": ["5 (panchami)", "10 (dasami)", "15 (purnima)"], "day": "Saturday", "nakshatra": "Shravana", "tatva": "Vayu (Air)", "lord": "Mercury", "same_sex_lagna": "Virgo", "opposite_sex_lagna": "Pisces" },
-    "Libra": { "rasi": "Sagittarius", "tithi": ["4 (chaturthi)", "9 (navami)", "14 (chaturdasi)"], "day": "Thursday", "nakshatra": "Shatabhisha", "tatva": "Agni (Fire)", "lord": "Venus", "same_sex_lagna": "Libra", "opposite_sex_lagna": "Aries" },
-    "Scorpio": { "rasi": "Taurus", "tithi": ["1 (pratipada)", "6 (shashti)", "11 (ekadasi)"], "day": "Friday", "nakshatra": "Revati", "tatva": "Vayu (Air)", "lord": "Mars", "same_sex_lagna": "Scorpio", "opposite_sex_lagna": "Taurus" },
-    "Sagittarius": { "rasi": "Gemini", "tithi": ["3 (tritiya)", "8 (ashtami)", "13 (trayodasi)"], "day": "Friday", "nakshatra": "Bharani", "tatva": "Jala (Water)", "lord": "Jupiter", "same_sex_lagna": "Sagittarius", "opposite_sex_lagna": "Gemini" },
-    "Capricorn": { "rasi": "Leo", "tithi": ["4 (chaturthi)", "9 (navami)", "14 (chaturdasi)"], "day": "Tuesday", "nakshatra": "Rohini", "tatva": "Agni (Fire)", "lord": "Saturn", "same_sex_lagna": "Capricorn", "opposite_sex_lagna": "Cancer" },
-    "Aquarius": { "rasi": "Sagittarius", "tithi": ["3 (tritiya)", "8 (ashtami)", "13 (trayodasi)"], "day": "Thursday", "nakshatra": "Ardra", "tatva": "Jala (Water)", "lord": "Saturn", "same_sex_lagna": "Aquarius", "opposite_sex_lagna": "Leo" },
-    "Pisces": { "rasi": "Aquarius", "tithi": ["1 (pratipada)", "6 (shashti)", "11 (ekadasi)"], "day": "Friday", "nakshatra": "Ashlesha", "tatva": "Agni (Fire)", "lord": "Jupiter", "same_sex_lagna": "Pisces", "opposite_sex_lagna": "Virgo" }
+    "Aries":       { "rasi": "Aries",       "tithi": ["1 (pratipada)", "6 (shashti)", "11 (ekadasi)"],  "day": "Sunday",    "nakshatra": "Magha",       "tatva": "Jal (Water)",    "lord": "Venus",   "same_sex_lagna": "Aries",       "opposite_sex_lagna": "Libra" },
+    "Taurus":      { "rasi": "Virgo",       "tithi": ["5 (panchami)",  "10 (dasami)", "15 (purnima)"],   "day": "Saturday",  "nakshatra": "Hasta",       "tatva": "Akasha (Sky)",   "lord": "Jupiter", "same_sex_lagna": "Taurus",      "opposite_sex_lagna": "Scorpio" },
+    "Gemini":      { "rasi": "Aquarius",    "tithi": ["2 (dvitiya)",   "7 (saptami)", "12 (dwadasi)"],   "day": "Monday",    "nakshatra": "Swati",       "tatva": "Prithvi (Earth)","lord": "Mercury", "same_sex_lagna": "Cancer",      "opposite_sex_lagna": "Capricorn" },
+    "Cancer":      { "rasi": "Leo",         "tithi": ["2 (dvitiya)",   "7 (saptami)", "12 (dwadasi)"],   "day": "Wednesday", "nakshatra": "Anuradha",    "tatva": "Prithvi (Earth)","lord": "Mercury", "same_sex_lagna": "Libra",       "opposite_sex_lagna": "Aries" },
+    "Leo":         { "rasi": "Capricorn",   "tithi": ["3 (tritiya)",   "8 (ashtami)", "13 (trayodasi)"], "day": "Saturday",  "nakshatra": "Mula",        "tatva": "Agni (Fire)",    "lord": "Mars",    "same_sex_lagna": "Capricorn",   "opposite_sex_lagna": "Cancer" },
+    "Virgo":       { "rasi": "Gemini",      "tithi": ["5 (panchami)",  "10 (dasami)", "15 (purnima)"],   "day": "Saturday",  "nakshatra": "Shravana",    "tatva": "Akasha (Sky)",   "lord": "Jupiter", "same_sex_lagna": "Pisces",      "opposite_sex_lagna": "Virgo" },
+    "Libra":       { "rasi": "Sagittarius", "tithi": ["4 (chaturthi)", "9 (navami)",  "14 (chaturdasi)"],"day": "Thursday",  "nakshatra": "Shatabhisha", "tatva": "Vayu (Air)",     "lord": "Saturn",  "same_sex_lagna": "Virgo",       "opposite_sex_lagna": "Pisces" },
+    "Scorpio":     { "rasi": "Taurus",      "tithi": ["1 (pratipada)", "6 (shashti)", "11 (ekadasi)"],  "day": "Friday",    "nakshatra": "Revati",      "tatva": "Jal (Water)",    "lord": "Venus",   "same_sex_lagna": "Scorpio",     "opposite_sex_lagna": "Taurus" },
+    "Sagittarius": { "rasi": "Pisces",      "tithi": ["3 (tritiya)",   "8 (ashtami)", "13 (trayodasi)"], "day": "Friday",    "nakshatra": "Dhanishta",   "tatva": "Agni (Fire)",    "lord": "Mars",    "same_sex_lagna": "Sagittarius", "opposite_sex_lagna": "Gemini" },
+    "Capricorn":   { "rasi": "Leo",         "tithi": ["4 (chaturthi)", "9 (navami)",  "14 (chaturdasi)"],"day": "Tuesday",   "nakshatra": "Rohini",      "tatva": "Vayu (Air)",     "lord": "Saturn",  "same_sex_lagna": "Aquarius",    "opposite_sex_lagna": "Leo" },
+    "Aquarius":    { "rasi": "Sagittarius", "tithi": ["3 (tritiya)",   "8 (ashtami)", "13 (trayodasi)"], "day": "Thursday",  "nakshatra": "Ardra",       "tatva": "Agni (Fire)",    "lord": "Mars",    "same_sex_lagna": "Gemini",      "opposite_sex_lagna": "Sagittarius" },
+    "Pisces":      { "rasi": "Aquarius",    "tithi": ["5 (panchami)",  "10 (dasami)", "15 (purnima)"],   "day": "Friday",    "nakshatra": "Ashlesha",    "tatva": "Akasha (Sky)",   "lord": "Jupiter", "same_sex_lagna": "Leo",         "opposite_sex_lagna": "Aquarius" }
+}
+
+TATVA_HI_MAP = {
+    "Agni (Fire)": "अग्नि",
+    "Prithvi (Earth)": "पृथ्वी",
+    "Vayu (Air)": "वायु",
+    "Jal (Water)": "जल",
+    "Akasha (Sky)": "आकाश",
+}
+
+TITHI_HI_NUMS = {
+    "1 (pratipada)": "1 (प्रतिपदा)",
+    "2 (dvitiya)": "2 (द्वितीया)",
+    "3 (tritiya)": "3 (तृतीया)",
+    "4 (chaturthi)": "4 (चतुर्थी)",
+    "5 (panchami)": "5 (पञ्चमी)",
+    "6 (shashti)": "6 (षष्ठी)",
+    "7 (saptami)": "7 (सप्तमी)",
+    "8 (ashtami)": "8 (अष्टमी)",
+    "9 (navami)": "9 (नवमी)",
+    "10 (dasami)": "10 (दशमी)",
+    "11 (ekadasi)": "11 (एकादशी)",
+    "12 (dwadasi)": "12 (द्वादशी)",
+    "13 (trayodasi)": "13 (त्रयोदशी)",
+    "14 (chaturdasi)": "14 (चतुर्दशी)",
+    "15 (purnima)": "15 (पूर्णिमा / अमावस्या)",
+}
+
+# Classical Moon Nakshatra (1..27) lucky gem, numbers, colors, letters & starting syllables
+NAKSHATRA_LUCKY_MAP = {
+    1:  {"gem": ["cat's eye"],                   "num": [7, 9], "colors": ["black"],                        "letters": ["C", "L"],           "start": ["Chu", "Che", "Cho", "La"]},
+    2:  {"gem": ["diamond"],                     "num": [2, 9], "colors": ["blood red", "red-orange"],      "letters": ["L"],                "start": ["Lee", "Lu", "Lay", "Lo"]},
+    3:  {"gem": ["ruby"],                        "num": [1],    "colors": ["white", "pale yellow"],         "letters": ["A", "I", "U", "V"], "start": ["Ah", "Ee", "Oo", "Ay"]},
+    4:  {"gem": ["pearl"],                       "num": [2],    "colors": ["white"],                        "letters": ["O", "V"],           "start": ["O", "Va", "Vi", "Vu"]},
+    5:  {"gem": ["coral"],                       "num": [9],    "colors": ["Silver", "grey"],               "letters": ["V", "K"],           "start": ["Ve", "Vo", "Ka", "Kee"]},
+    6:  {"gem": ["gomedhaka"],                   "num": [4],    "colors": ["Green"],                        "letters": ["K", "G", "N", "C"], "start": ["Ku", "Kham", "Ja", "Chha"]},
+    7:  {"gem": ["yellow sapphire"],             "num": [3],    "colors": ["grey", "red"],                  "letters": ["K", "H"],           "start": ["Kay", "Ko", "Ha", "Hee"]},
+    8:  {"gem": ["blue sapphire"],               "num": [8],    "colors": ["red"],                          "letters": ["H", "D"],           "start": ["Hoo", "He", "Ho", "Dah"]},
+    9:  {"gem": ["emerald"],                     "num": [5],    "colors": ["black", "red"],                 "letters": ["D"],                "start": ["Di", "Du", "Dae", "Do"]},
+    10: {"gem": ["cat's eye"],                   "num": [7],    "colors": ["ivory", "cream"],               "letters": ["M"],                "start": ["Ma", "Mi", "Mu", "Me"]},
+    11: {"gem": ["diamond"],                     "num": [9],    "colors": ["light brown"],                  "letters": ["M", "T"],           "start": ["Mo", "Ta", "Tee", "Too"]},
+    12: {"gem": ["ruby"],                        "num": [1],    "colors": ["bright blue"],                  "letters": ["T", "P"],           "start": ["Tay", "To", "Pa", "Pee"]},
+    13: {"gem": ["pearl"],                       "num": [2],    "colors": ["deep green", "aquamarine"],     "letters": ["P", "S", "N", "D"], "start": ["Poo", "Sham", "Naa", "Taa"]},
+    14: {"gem": ["coral"],                       "num": [9],    "colors": ["black", "bright red"],          "letters": ["P", "R"],           "start": ["Pe", "Po", "Ra", "Re"]},
+    15: {"gem": ["gomedhaka"],                   "num": [4],    "colors": ["black"],                        "letters": ["R", "L"],           "start": ["Ru", "Re", "Ro", "Ta"]},
+    16: {"gem": ["yellow sapphire"],             "num": [3],    "colors": ["golden", "turmeric yellow"],    "letters": ["Z"],                "start": ["Ti", "Tu", "Te", "To"]},
+    17: {"gem": ["blue sapphire", "plain silver"],"num": [8],   "colors": ["red", "brown"],                 "letters": ["N"],                "start": ["Naa", "Nee", "Nuu", "Nae"]},
+    18: {"gem": ["emerald"],                     "num": [5],    "colors": ["cream"],                        "letters": ["N", "Y"],           "start": ["No", "Ya", "Yi", "Yu"]},
+    19: {"gem": ["cat's eye"],                   "num": [7],    "colors": ["brown", "yellow"],              "letters": ["Y", "B"],           "start": ["Ye", "Yo", "Bha", "Bhe"]},
+    20: {"gem": ["diamond"],                     "num": [6],    "colors": ["black", "red"],                 "letters": ["B", "G"],           "start": ["Bu", "Dah", "Bha", "Dha"]},
+    21: {"gem": ["ruby"],                        "num": [1],    "colors": ["copper"],                       "letters": ["B", "G"],           "start": ["Be", "Bo", "Ja", "Ji"]},
+    22: {"gem": ["pearl"],                       "num": [2],    "colors": ["light blue"],                   "letters": ["K"],                "start": ["Ju", "Je", "Jo", "Gha"]},
+    23: {"gem": ["coral"],                       "num": [9],    "colors": ["silver grey"],                  "letters": ["G"],                "start": ["Ga", "Gee", "Gu", "Ge"]},
+    24: {"gem": ["gomedhaka"],                   "num": [4],    "colors": ["blue-green", "aquamarine"],     "letters": ["G", "S"],           "start": ["Go", "Sa", "Si", "Su"]},
+    25: {"gem": ["yellow sapphire"],             "num": [3],    "colors": ["silver grey"],                  "letters": ["S", "D"],           "start": ["Se", "So", "The", "Di"]},
+    26: {"gem": ["blue sapphire"],               "num": [8],    "colors": ["purple"],                       "letters": ["D", "Z", "N", "Y"], "start": ["Du", "Tha", "Jha", "Jna"]},
+    27: {"gem": ["emerald"],                     "num": [5],    "colors": ["brown"],                        "letters": ["D", "C"],           "start": ["The", "Tho", "Cha", "Chi"]},
+}
+
+GEM_HI_MAP = {
+    "cat's eye": "लहसुनिया", "diamond": "हीरा", "ruby": "माणिक्य", "pearl": "मोती",
+    "coral": "मूंगा", "gomedhaka": "गोमेद", "yellow sapphire": "पुखराज",
+    "blue sapphire": "नीलम", "plain silver": "चांदी", "emerald": "पन्ना",
+}
+
+COLOR_HI_MAP = {
+    "black": "काला", "blood red": "रक्त लाल", "red-orange": "लाल-नारंगी", "white": "सफेद",
+    "pale yellow": "हल्का पीला", "Silver": "चांदी", "grey": "स्लेटी", "Green": "हरा",
+    "red": "लाल", "ivory": "हाथीदांत", "cream": "क्रीम", "light brown": "हल्का भूरा",
+    "bright blue": "चमकदार नीला", "deep green": "गहरा हरा", "aquamarine": "फ़िरोज़ी",
+    "bright red": "चमकदार लाल", "golden": "सुनहरा", "turmeric yellow": "हल्दी पीला",
+    "brown": "भूरा", "yellow": "पीला", "copper": "तांबा", "light blue": "हल्का नीला",
+    "silver grey": "चांदी स्लेटी", "blue-green": "नीला-हरा", "purple": "बैंगनी",
 }
 
 GHATKA_CHAKRA_DATA_HI = {

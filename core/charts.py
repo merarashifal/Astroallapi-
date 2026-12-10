@@ -126,8 +126,7 @@ def _render_north_indian_svg(houses, stroke, bg, text_col, rasi_col):
 
     svg_lines = [
         f'<?xml version="1.0" encoding="UTF-8"?>',
-        f'<!-- Engine: MeraRashifal In-House Standalone Microservice (Swiss Ephemeris 2.10) -->',
-        f'<svg height="500" width="500" xmlns="http://www.w3.org/2000/svg" data-engine="in-house-local-api" data-source="http://127.0.0.1:8000" style="background:{bg}; font-family:sans-serif;">',
+        f'<svg height="500" width="500" xmlns="http://www.w3.org/2000/svg" style="background:{bg}; font-family:sans-serif;">',
         # Outer Border
         f'<rect x="2" y="2" width="496" height="496" fill="none" stroke="{stroke}" stroke-width="3"/>',
         # Main Diagonals
@@ -177,8 +176,7 @@ def _render_south_indian_svg(houses, stroke, bg, text_col, rasi_col):
 
     svg_lines = [
         f'<?xml version="1.0" encoding="UTF-8"?>',
-        f'<!-- Engine: MeraRashifal In-House Standalone Microservice (Swiss Ephemeris 2.10) -->',
-        f'<svg height="500" width="500" xmlns="http://www.w3.org/2000/svg" data-engine="in-house-local-api" data-source="http://127.0.0.1:8000" style="background:{bg}; font-family:sans-serif;">',
+        f'<svg height="500" width="500" xmlns="http://www.w3.org/2000/svg" style="background:{bg}; font-family:sans-serif;">',
         # Outer Border
         f'<rect x="2" y="2" width="496" height="496" fill="none" stroke="{stroke}" stroke-width="3"/>',
         # Inner 2x2 empty box cutout

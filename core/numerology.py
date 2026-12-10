@@ -19,7 +19,7 @@ PYTHAGOREAN_MAP = {
     'S': 1, 'T': 2, 'U': 3, 'V': 4, 'W': 5, 'X': 6, 'Y': 7, 'Z': 8
 }
 
-VOWELS = set('AEIOU')
+VOWELS = set('AEIOUY')
 
 RADICAL_DATA = {
     1: {
@@ -118,20 +118,20 @@ def calculate_numerology(name: str = "Client", date: str = "15/08/1947", lang: s
     if not clean_name:
         clean_name = "CLIENT"
 
-    # 4. Character (Consonants sum)
-    consonants_sum = sum(PYTHAGOREAN_MAP[c] for c in clean_name if c not in VOWELS)
-    char_num, is_char_master = _reduce_to_single_digit(consonants_sum, keep_masters=True)
+    # 4. Character (Full Name Pythagorean sum: A-Z)
+    all_sum = sum(PYTHAGOREAN_MAP[c] for c in clean_name)
+    char_num, is_char_master = _reduce_to_single_digit(all_sum, keep_masters=True)
 
-    # 5. Soul Urge (Vowels sum)
+    # 5. Soul Urge (Vowels A,E,I,O,U,Y Pythagorean sum)
     vowels_sum = sum(PYTHAGOREAN_MAP[c] for c in clean_name if c in VOWELS)
-    soul_num, is_soul_master = _reduce_to_single_digit(vowels_sum if vowels_sum > 0 else 1, keep_masters=True)
+    soul_num, is_soul_master = _reduce_to_single_digit(vowels_sum, keep_masters=True) if vowels_sum > 0 else (0, False)
 
-    # 6. Hidden Agenda (Agenda = Soul + Character or name vibration)
-    agenda_sum = consonants_sum + vowels_sum
-    agenda_num, is_agenda_master = _reduce_to_single_digit(agenda_sum, keep_masters=True)
+    # 6. Hidden Agenda (Consonants Pythagorean sum)
+    consonants_sum = sum(PYTHAGOREAN_MAP[c] for c in clean_name if c not in VOWELS)
+    agenda_num, is_agenda_master = _reduce_to_single_digit(consonants_sum, keep_masters=True) if consonants_sum > 0 else (0, False)
 
-    # 7. Divine Purpose (Destiny + Soul / Master 11)
-    purpose_num = 11
+    # 7. Divine Purpose (Destiny + Character reduced keeping Masters 11/22/33)
+    purpose_num, is_purpose_master = _reduce_to_single_digit(dest_num + char_num, keep_masters=True)
 
     return {
         "status": 200,
@@ -188,7 +188,7 @@ def calculate_numerology(name: str = "Client", date: str = "15/08/1947", lang: s
                 "title": "Divine Purpose",
                 "category": "purpose",
                 "number": str(purpose_num),
-                "master": True,
+                "master": is_purpose_master,
                 "meaning": "Your Divine Purpose is to help people on the spiritual, psychological, and mental planes. To uplift others with words of wisdom; to listen, advise, and help others to move forward on their life's journey.",
                 "description": "This is your farewell-performance number vibration. It is what your Soulful Self has chosen to achieve in your latter years of life."
             }
@@ -229,19 +229,24 @@ def calculate_biorhythm(dob: str, date: str = "15/11/2026", lang: str = "en"):
     days_diff = (dt2 - dt1).days
 
     res = {}
-    total_score = 0
+    signed_sum = 0.0
     for name, period in [("physical", 23), ("emotional", 28), ("intellectual", 33)]:
         sin_val = math.sin(2.0 * math.pi * days_diff / period)
         cos_val = math.cos(2.0 * math.pi * days_diff / period)
         score = int(round(abs(sin_val) * 100))
-        trend = "Benefic" if (sin_val >= 0 and cos_val >= -0.5) or cos_val >= 0 else "Malefic"
+        if score == 0:
+            trend = "Mildly Benefic"
+        elif (sin_val >= 0 and cos_val >= -0.5) or cos_val >= 0:
+            trend = "Benefic"
+        else:
+            trend = "Malefic"
         res[name] = {
             "score": score,
             "trend": trend
         }
-        total_score += score
+        signed_sum += sin_val * 100.0
 
-    avg_score = int(round(total_score / 3.0 / 2.0))
+    avg_score = int(abs(signed_sum / 3.0))
     res["average"] = {
         "score": avg_score,
         "trend": "Benefic"
@@ -264,10 +269,9 @@ def calculate_numero_table(dob: str, tob: str = "12:00", lat: float = 28.6139, l
     dest_total = day + month + year
     dest_num, _ = _reduce_to_single_digit(dest_total, keep_masters=True)
 
-    # Name number (Chaldean)
+    # Name number (Pythagorean expression initial vibration)
     clean_name = ''.join(c.upper() for c in name if c.isalpha())
-    name_sum = sum(CHALDEAN_MAP.get(c, 1) for c in clean_name) if clean_name else 6
-    name_num, _ = _reduce_to_single_digit(name_sum)
+    name_num = PYTHAGOREAN_MAP.get(clean_name[0], 1) if clean_name else 1
 
     if lang == "hi":
         d_info = NUMERO_DATA_HI.get(rad_num, NUMERO_DATA_HI[1])

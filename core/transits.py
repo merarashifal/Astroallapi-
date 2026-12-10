@@ -71,8 +71,8 @@ def calculate_transit_dates(year: int, planet: str, lang: str = "en"):
             prev_sign = sign_idx
             prev_retro = is_retro
             seg_start = current_dt
-        elif sign_idx != prev_sign or is_retro != prev_retro:
-            # Interval ended
+        elif sign_idx != prev_sign:
+            # Interval ended at sign transition
             if seg_start.year == year or current_dt.year == year:
                 intervals.append({
                     "start_date": seg_start.strftime("%a %b %d %Y"),

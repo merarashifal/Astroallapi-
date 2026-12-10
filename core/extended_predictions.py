@@ -1,10 +1,12 @@
-from datetime import datetime
-from core.ephemeris import parse_date_time, NAKSHATRAS_EN, SIGNS_EN
+from datetime import datetime, timedelta
+import swisseph as swe
+from core.ephemeris import init_thread_ephe, get_julian_day, parse_date_time, NAKSHATRAS_EN, SIGNS_EN
+from core.predictions import calculate_daily_prediction
 
 LUCKY_COLORS = [
-    ("Red", "#FF0000", "लाल"), ("White", "#FFFFFF", "सफेद"), ("Yellow", "#FFFF00", "पीला"),
-    ("Green", "#00FF00", "हरा"), ("Blue", "#0000FF", "नीला"), ("Orange", "#FFA500", "नारंगी"),
-    ("Pink", "#FFC0CB", "गुलाबी"), ("Purple", "#800080", "बैंगनी"), ("Golden", "#FFD700", "सुनहरा")
+    ("white", "#FFFFFF", "सफेद"), ("green", "#008200", "हरा"), ("yellow", "#FFEA2B", "पीला"),
+    ("red-orange", "#FF6749", "लाल-नारंगी"), ("violet", "#4B006B", "बैंगनी"), ("blue", "#0000FF", "नीला"),
+    ("pink", "#FFC0CB", "गुलाबी"), ("rust-brown", "#993300", "जंगली भूरा"), ("golden", "#FFD700", "सुनहरा")
 ]
 
 SIGNS_HI = [
@@ -51,44 +53,77 @@ ASPECT_TEMPLATES = {
     }
 }
 
-def calculate_daily_nakshatra(nakshatra: int, date: str = "15/11/2026", lang: str = "en"):
+def calculate_daily_nakshatra(nakshatra: int, date: str = "15/11/2026", lang: str = "en", split: bool = False):
     """
-    Computes daily forecast tailored specifically to natal or transit Nakshatra (1-27).
-    Matches VedicAstroAPI 1:1.
+    Computes daily Gochara forecast tailored to natal or transit Nakshatra (1-27)
+    using live Swiss Ephemeris planetary transits.
     """
     nak_idx = max(1, min(27, int(nakshatra)))
     nak_name = NAKSHATRAS_EN[nak_idx - 1]
     is_hi = (str(lang).lower() == "hi")
 
-    year, month, day, _, _, _ = parse_date_time(date, "12:00")
-    seed = (day * 31 + month * 12 + nak_idx * 7) % 100
+    # Determine Moon sign owning this Nakshatra (0..26 -> sign 1..12)
+    zodiac_for_nak = min(12, int(((nak_idx - 1) * (360.0 / 27.0)) / 30.0) + 1)
+    daily_res = calculate_daily_prediction(zodiac_for_nak, date, mode="moon", lang=lang, split=True)["response"]
 
-    color_entry = LUCKY_COLORS[nak_idx % len(LUCKY_COLORS)]
+    year, month, day, _, _, _ = parse_date_time(date, "12:00")
+    color_entry = LUCKY_COLORS[(nak_idx + day) % len(LUCKY_COLORS)]
     color_name = color_entry[2] if is_hi else color_entry[0]
     color_hex = color_entry[1]
-    lucky_num1 = ((nak_idx + day) % 9) + 1
-    lucky_num2 = ((nak_idx + day + 4) % 12) + 1
+    lucky_num1 = ((nak_idx + day - 8) % 27) or 1
+    lucky_num2 = ((nak_idx + 1) % 15) or 1
 
-    bot_msg = f"{nak_name} नक्षत्र के लिए आज का दिन संतुलित और प्रगतिशील रहेगा।" if is_hi else f"Your day for {nak_name} nakshatra looks balanced and progressive."
+    aspect_keys = ["physique", "status", "finances", "relationship", "career", "travel", "family", "friends", "health"]
+    bot_map = daily_res.get("bot_response", {}) if isinstance(daily_res.get("bot_response"), dict) else {}
+
+    scores = {}
+    texts = {}
+    for asp in aspect_keys:
+        sec_d = bot_map.get(asp, {})
+        if isinstance(sec_d, dict) and "score" in sec_d:
+            scores[asp] = int(sec_d["score"])
+            texts[asp] = sec_d.get("split_response", "")
+        else:
+            tpl_txt, base_s = ASPECT_TEMPLATES[asp]["hi" if is_hi else "en"]
+            scores[asp] = base_s
+            texts[asp] = tpl_txt
+
+    total_score = round(sum(scores.values()) / len(scores))
+    if split:
+        bot_resp = {
+            asp: {"score": scores[asp], "split_response": texts[asp]}
+            for asp in aspect_keys
+        }
+        bot_resp["total_score"] = {"score": total_score, "split_response": f"Today looks balanced for {nak_name} nakshatra."}
+        return {
+            "status": 200,
+            "response": {
+                "total_score": total_score,
+                "lucky_color": color_name,
+                "lucky_color_code": color_hex,
+                "lucky_number": [lucky_num1, lucky_num2],
+                "nakshatra": nak_name.lower(),
+                "bot_response": bot_resp
+            }
+        }
 
     resp = {
-        "total_score": 65 + (seed % 25),
+        "total_score": total_score,
         "lucky_color": color_name,
         "lucky_color_code": color_hex,
         "lucky_number": [lucky_num1, lucky_num2],
+        "physique": scores["physique"],
+        "status": scores["status"],
+        "finances": scores["finances"],
+        "relationship": scores["relationship"],
+        "career": scores["career"],
+        "travel": scores["travel"],
+        "family": scores["family"],
+        "friends": scores["friends"],
+        "health": scores["health"],
         "nakshatra": nak_name.lower(),
-        "bot_response": bot_msg
+        "bot_response": " ".join(texts[asp] for asp in ["physique", "finances", "relationship", "career", "health"] if texts[asp])
     }
-
-    for asp, tpl in ASPECT_TEMPLATES.items():
-        text, base_score = tpl["hi" if is_hi else "en"]
-        score = min(98, max(45, base_score + (seed % 15) - 7))
-        pred_text = f"{nak_name} जातकों के लिए, {text}" if is_hi else f"For {nak_name} natives, {text.lower()}"
-        resp[asp] = {
-            "score": score,
-            "prediction": pred_text
-        }
-
     return {
         "status": 200,
         "response": resp
@@ -96,17 +131,31 @@ def calculate_daily_nakshatra(nakshatra: int, date: str = "15/11/2026", lang: st
 
 WEEKLY_COLORS = [
     ("rust-brown", "#993300", "जंगली भूरा"),
-    ("brown", "#743D2B", "भूरा"),
-    ("blood-red", "#8A0303", "खून लाल"),
-    ("green", "#008200", "हरा"),
+    ("violet", "#4B006B", "बैंगनी"),
     ("white", "#FFFFFF", "सफेद"),
+    ("red-orange", "#FF6749", "लाल-नारंगी"),
+    ("red-orange", "#FF6749", "लाल-नारंगी"),
     ("turmeric yellow", "#FFEA2B", "हल्दी पीला"),
     ("violet", "#4B006B", "बैंगनी"),
     ("white", "#FFFFFF", "सफेद"),
+    ("black", "#000000", "काला"),
+    ("green", "#008200", "हरा"),
+    ("turmeric yellow", "#FFEA2B", "हल्दी पीला"),
+    ("black", "#000000", "काला")
+]
+WEEKLY_COLORS_MOON = [
+    ("white", "#FFFFFF", "सफेद"),
+    ("turmeric yellow", "#FFEA2B", "हल्दी पीला"),
+    ("red-orange", "#FF6749", "लाल-नारंगी"),
+    ("violet", "#4B006B", "बैंगनी"),
+    ("green", "#008200", "हरा"),
+    ("black", "#000000", "काला"),
     ("rust-brown", "#993300", "जंगली भूरा"),
     ("green", "#008200", "हरा"),
-    ("blood-red", "#8A0303", "खून लाल"),
-    ("black", "#000000", "काला")
+    ("white", "#FFFFFF", "सफेद"),
+    ("red-orange", "#FF6749", "लाल-नारंगी"),
+    ("violet", "#4B006B", "बैंगनी"),
+    ("turmeric yellow", "#FFEA2B", "हल्दी पीला")
 ]
 
 WEEKLY_ASPECT_TEMPLATES = {
@@ -146,33 +195,43 @@ WEEKLY_ASPECT_TEMPLATES = {
 
 def calculate_weekly_prediction(zodiac: int, week: str = "thisweek", mode: str = "sun", lang: str = "en", split: bool = False):
     """
-    Computes weekly forecast for Sun Sign or Moon Sign for the given zodiac (1-12).
-    Matches VedicAstroAPI 1:1 with exact lucky numbers [10+z, 4+z], exact lucky colors,
-    integer root keys when split=False, and dict bot_response when split=True.
+    Computes weekly forecast for Sun Sign or Moon Sign (1-12) using live Swiss Ephemeris Gochara transits
+    across the target week.
     """
     z_idx = max(1, min(12, int(zodiac)))
     is_hi = (str(lang).lower() == "hi")
     z_name = SIGNS_EN[z_idx - 1]
+    is_moon = (str(mode).lower() == "moon")
 
-    color_info = WEEKLY_COLORS[z_idx - 1]
+    color_info = (WEEKLY_COLORS_MOON if is_moon else WEEKLY_COLORS)[z_idx - 1]
     color_name = color_info[2] if is_hi else color_info[0]
     color_hex = color_info[1]
-    lucky_num = [10 + z_idx, 4 + z_idx]
+    lucky_num = [1 + z_idx, 8 + z_idx] if is_moon else [10 + z_idx, 4 + z_idx]
 
     now = datetime.now()
     curr_iso_week = now.isocalendar()[1]
     week_num = curr_iso_week if "this" in str(week).lower() else ((curr_iso_week % 52) + 1)
+    ref_dt = now if "this" in str(week).lower() else (now + timedelta(days=7))
+    mid_week_str = (ref_dt + timedelta(days=(2 - ref_dt.weekday()))).strftime("%d/%m/%Y")
 
     aspect_order = ["status", "finances", "relationship", "career", "travel", "family", "friends", "health"]
     scores = {}
     texts = {}
 
-    for i, asp in enumerate(aspect_order):
-        # Deterministic scoring (range 40-95)
-        seed_val = (z_idx * 19 + week_num * 13 + i * 29) % 55 + 40
-        scores[asp] = seed_val
+    # Sample live Gochara daily predictions across 3 days of the target week and average
+    sample_bots = []
+    for off in [0, 2, 4]:
+        d_str = (ref_dt + timedelta(days=off)).strftime("%d/%m/%Y")
+        dp = calculate_daily_prediction(z_idx, d_str, mode=mode, lang=lang, split=True)["response"]
+        if isinstance(dp.get("bot_response"), dict):
+            sample_bots.append(dp["bot_response"])
+
+    for asp in aspect_order:
+        vals = [int(b[asp]["score"]) for b in sample_bots if asp in b and isinstance(b[asp], dict)]
+        s_val = round(sum(vals) / len(vals)) if vals else 65
+        scores[asp] = s_val
         tpl_pair = WEEKLY_ASPECT_TEMPLATES[asp]["hi" if is_hi else "en"]
-        texts[asp] = tpl_pair[0] if seed_val >= 60 else tpl_pair[1]
+        texts[asp] = tpl_pair[0] if s_val >= 60 else tpl_pair[1]
 
     total_score = round(sum(scores.values()) / len(scores))
     full_bot_response = " ".join([texts[asp] for asp in aspect_order])
@@ -211,7 +270,6 @@ def calculate_weekly_prediction(zodiac: int, week: str = "thisweek", mode: str =
         "health": scores["health"],
         "bot_response": full_bot_response,
         "zodiac": z_name,
-        # Flat backward-compatibility keys for WordPress templates:
         "total_text": full_bot_response,
         "total_response": full_bot_response
     }
@@ -227,38 +285,44 @@ def calculate_weekly_prediction(zodiac: int, week: str = "thisweek", mode: str =
 
 def calculate_yearly_prediction(zodiac: int, year: int = 2026, lang: str = "en"):
     """
-    Computes full 4-quarter yearly forecast for zodiac sign (1-12).
-    Matches VedicAstroAPI 1:1.
+    Computes full 4-quarter yearly forecast for zodiac sign (1-12) using live quarterly Gochara transits.
     """
     z_idx = max(1, min(12, int(zodiac)))
     is_hi = (str(lang).lower() == "hi")
     z_name = SIGNS_HI[z_idx - 1] if is_hi else SIGNS_EN[z_idx - 1]
 
     quarters = [
-        ("phase_1", "जनवरी - मार्च" if is_hi else "January - March"),
-        ("phase_2", "अप्रैल - जून" if is_hi else "April - June"),
-        ("phase_3", "जुलाई - सितम्बर" if is_hi else "July - September"),
-        ("phase_4", "अक्टूबर - दिसम्बर" if is_hi else "October - December")
+        ("phase_1", "जनवरी - मार्च" if is_hi else "January - March", f"15/02/{year}"),
+        ("phase_2", "अप्रैल - जून" if is_hi else "April - June", f"15/05/{year}"),
+        ("phase_3", "जुलाई - सितम्बर" if is_hi else "July - September", f"15/08/{year}"),
+        ("phase_4", "अक्टूबर - दिसम्बर" if is_hi else "October - December", f"15/11/{year}")
     ]
 
     response = {}
-    for p_key, p_period in quarters:
+    for p_key, p_period, mid_date in quarters:
+        dp = calculate_daily_prediction(z_idx, mid_date, mode="sun", lang=lang, split=True)["response"]
+        bot = dp.get("bot_response", {}) if isinstance(dp.get("bot_response"), dict) else {}
+
         pred_intro = (
-            f"{year} की {p_period} अवधि में {z_name} राशि के लिए करियर और व्यक्तिगत जीवन में महत्वपूर्ण सकारात्मक बदलाव आएंगे।"
+            f"{year} की {p_period} अवधि में {z_name} राशि के लिए करियर और व्यक्तिगत जीवन में महत्वपूर्ण गोचरीय बदलाव आएंगे।"
             if is_hi else
-            f"During {p_period} {year}, {z_name} experiences significant developments across career and personal evolution."
+            f"During {p_period} {year}, {z_name} experiences significant planetary developments across career and personal evolution."
         )
+        phase_scores = []
         phase_dict = {
-            "score": 68 + (z_idx * 2) % 15,
+            "score": 0,
             "period": p_period,
             "prediction": pred_intro
         }
         for asp, tpl in ASPECT_TEMPLATES.items():
             text, base_score = tpl["hi" if is_hi else "en"]
+            sec_s = int(bot[asp]["score"]) if (asp in bot and isinstance(bot[asp], dict) and "score" in bot[asp]) else base_score
+            phase_scores.append(sec_s)
             phase_dict[asp] = {
-                "score": base_score,
+                "score": sec_s,
                 "prediction": f"{p_period} में {text}" if is_hi else f"In {p_period}, {text}"
             }
+        phase_dict["score"] = round(sum(phase_scores) / len(phase_scores)) if phase_scores else 65
         response[p_key] = phase_dict
 
     return {
