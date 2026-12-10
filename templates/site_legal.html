@@ -5,29 +5,132 @@
 <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
   <span class="text-xs font-bold uppercase tracking-wider text-[#C2410C]">Legal &amp; DPDP Act 2023 Governance</span>
   <h1 class="mt-2 text-3xl sm:text-4xl font-extrabold text-stone-900 tracking-tight">{{ page_title }}</h1>
+  {% if legal_type == 'terms' %}
+  <p class="mt-2 text-xs text-stone-500">Effective date: December 9, 2026 · Operated by MeraRashifal Technologies (astroallapi.com)</p>
+  {% else %}
   <p class="mt-2 text-xs text-stone-500">Notice Version: 2026-12-v1 · Effective December 2026 · Data Fiduciary: MeraRashifal Technologies (AstroAllAPI &amp; Chat.AstroAllAPI.com)</p>
+  {% endif %}
 
   <div class="mt-8 paper-card rounded-xl p-6 sm:p-8 space-y-6 text-sm text-stone-700 leading-relaxed max-w-none">
     {% if legal_type == 'terms' %}
-      <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">1. Acceptance of Terms</h2>
-        <p>By accessing <strong>astroallapi.com</strong>, <strong>api.astroallapi.com</strong>, <strong>chat.astroallapi.com</strong>, or authenticating via an AstroAllAPI secret key, you agree to these Terms &amp; Conditions, our Digital Personal Data Protection (DPDP) Privacy Notice, and confirm that you are 18 years of age or older.</p>
+      <div class="space-y-3">
+        <p>The following terms and conditions govern all use of the <strong>astroallapi.com</strong> website and all content, APIs, endpoints, dashboards, test suites, AI-powered tools, services, and products available at or through the website operated by <strong>MeraRashifal Technologies</strong> ("MeraRashifal Technologies", "we", "us", or "our"), (taken together, the "Services"). The Services are offered subject to your acceptance without modification of all of the terms and conditions contained herein and all other operating rules, policies, and procedures that may be published from time to time on this Site by MeraRashifal Technologies (collectively, the "Agreement").</p>
+        <p>Please read this Agreement carefully before accessing or using the Services. By accessing or using any part of the website or Services, you agree to become bound by the terms and conditions of this Agreement. If you do not agree to all the terms and conditions of this Agreement, then you may not access or use the Services.</p>
       </div>
+
       <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">2. API Keys &amp; Account Security</h2>
-        <p>Your secret API key (<code class="text-xs px-1 py-0.5 rounded bg-stone-100 border border-stone-200 text-[#C2410C]">ask_...</code>) is strictly confidential and tied to your verified developer account. Once your email is verified, your API key remains active 24/7 for live websites and server integrations even when you sign out of the web portal. Automated credential sharing or reselling raw API access without an Enterprise agreement is prohibited.</p>
+        <h2 class="text-base font-bold text-stone-900 mb-2">Your AstroAllAPI Account</h2>
+        <p>You are responsible for maintaining the security of your account credentials, API keys, and access tokens, and for all activities that occur under your account. We provide an integrated test suite where you can test our APIs, endpoints, and response data prior to production rollout.</p>
       </div>
-      <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">3. Billing, Credits &amp; Refunds</h2>
-        <p>Standard JSON API calls consume 1 credit; PDF reports and AI 12-Month forecasts consume 5 credits. Prepaid wallet credits and monthly subscriptions generate compliant invoices from MeraRashifal Technologies in your <a href="/accounts" class="text-[#C2410C] font-medium underline">Accounts</a> console. Once credits are provisioned, purchases are non-refundable unless caused by verifiable platform downtime.</p>
+
+      <div class="space-y-2.5">
+        <h2 class="text-base font-bold text-stone-900">Payment and Renewal</h2>
+        <p>Optional paid services such as extra capacity, higher quotas, or add-on features are available on the Services (any such services, an "Upgrade"). By selecting an Upgrade or signing up for a paid account, you agree to pay MeraRashifal Technologies the monthly, annual, or package subscription fees indicated for that service when you register or upgrade (additional payment terms are described below).</p>
+        <p>Payments will be charged on a pre-pay basis on the day you sign up for an account or Upgrade and in advance of using such services, covering the applicable billing period as indicated. MeraRashifal Technologies reserves the right to change the payment terms and fees upon thirty (30) days prior written notice to you (unless otherwise specified for promotional or new plans).</p>
+        <p>You may cancel your account or subscription at any time in accordance with your account settings or by providing thirty (30) days written notice to <a href="mailto:support@astroallapi.com" class="text-[#C2410C] font-medium underline">support@astroallapi.com</a>. Subscription and Upgrade payments once made are non-refundable; if you cancel a subscription mid-cycle, your access generally continues until the end of the already-paid billing period unless terminated earlier for breach or service shutdown.</p>
       </div>
+
       <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">4. B2B Data Processing Role (Chat SaaS &amp; API Partners)</h2>
-        <p>When B2B partners send end-user birth details or seeker messages via our APIs or <a href="https://chat.astroallapi.com/privacy" class="text-[#3730A3] font-medium underline">chat.astroallapi.com</a>, the partner acts as the primary <strong>Data Fiduciary</strong> responsible for obtaining valid end-user consent under DPDP Act Section 6, while MeraRashifal Technologies acts as a <strong>Data Processor</strong> offering instant seeker export/erasure tools.</p>
+        <h2 class="text-base font-bold text-stone-900 mb-2">Support</h2>
+        <p>The Services include access to email support. "Email support" means the ability to submit requests for technical support assistance by email at <a href="mailto:support@astroallapi.com" class="text-[#C2410C] font-medium underline">support@astroallapi.com</a> (with reasonable efforts by MeraRashifal Technologies to respond within one business day (not bounded by time)) concerning the use of the Services. All support is provided in accordance with MeraRashifal Technologies' standard practices, procedures, and policies.</p>
       </div>
+
+      <div class="space-y-2.5">
+        <h2 class="text-base font-bold text-stone-900">API Usage, Liability, Rate Limiting, and Discontinuation</h2>
+        <p>Customers may access Services and account data via an API (Application Program Interface) or related integration tools. Any use of the API, including use of the API through a third-party product or application that accesses astroallapi.com, is bound by this Agreement plus the following specific terms:</p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li><strong>API Damages and Liability:</strong> You expressly understand and agree that MeraRashifal Technologies shall not be liable for any direct, indirect, incidental, special, consequential, or exemplary damages, including without limitation damages for loss of profits, goodwill, use, data, or other intangible losses (even if MeraRashifal Technologies has been advised of the possibility of such damages), resulting from your use of the API or third-party products that access data via the API.</li>
+          <li><strong>Rate Limiting:</strong> Abuse or excessively frequent requests to the Services via the API may result in temporary or permanent suspension of your account's access to the API. MeraRashifal Technologies, in its sole discretion, will determine abuse or excessive usage of the API and will make a reasonable attempt via email to warn the account owner prior to suspension where practicable.</li>
+          <li><strong>Discontinuation:</strong> MeraRashifal Technologies reserves the right at any time to modify or discontinue, temporarily or permanently, your access to the API or any feature/endpoint (or any part thereof) with or without notice.</li>
+        </ul>
+      </div>
+
       <div>
-        <h2 class="text-base font-bold text-stone-900 mb-2">5. Fair Usage &amp; Astrological Disclaimer</h2>
-        <p>Rate limits apply based on your active tier (30–1,000 requests/minute). Scraping documentation portals or attempting to bypass authentication checks results in key suspension. Astronomical calculations use Swiss Ephemeris and traditional Vedic/Western interpretive frameworks for informational and entertainment applications only and do not constitute medical, legal, or financial advice.</p>
+        <h2 class="text-base font-bold text-stone-900 mb-2">Marketing and Promotion</h2>
+        <p>As a paid customer, you grant MeraRashifal Technologies a non-exclusive, worldwide, royalty-free license to use your company name, brand assets, and logos in connection with marketing, customer lists, and sales materials (such as displaying customer logos on the website or promotional decks), unless MeraRashifal Technologies agrees otherwise in writing or you opt out via written notice to <a href="mailto:support@astroallapi.com" class="text-[#C2410C] font-medium underline">support@astroallapi.com</a>.</p>
+      </div>
+
+      <div class="space-y-2.5">
+        <h2 class="text-base font-bold text-stone-900">Copyright Infringement</h2>
+        <p>As MeraRashifal Technologies asks others to respect its intellectual property rights, it respects the intellectual property rights of others. If you believe that material located on or linked to by astroallapi.com violates your copyright, please notify us at <a href="mailto:support@astroallapi.com" class="text-[#C2410C] font-medium underline">support@astroallapi.com</a>. MeraRashifal Technologies will respond to all such notices, including as required or appropriate by removing the infringing material or disabling access/links to it.</p>
+        <p>MeraRashifal Technologies will terminate a user's or customer's access to and use of the Services if, under appropriate circumstances, the party is determined to be a repeat infringer of the copyrights or other intellectual property rights of MeraRashifal Technologies or others. In the case of such termination, MeraRashifal Technologies will have no obligation to provide a refund of any amounts previously paid.</p>
+      </div>
+
+      <div class="space-y-2.5">
+        <h2 class="text-base font-bold text-stone-900">Intellectual Property</h2>
+        <p>This Agreement does not transfer from MeraRashifal Technologies to you any MeraRashifal Technologies or third-party intellectual property, and all right, title, and interest in and to such property (including APIs, schemas, calculation logic, software, documentation, designs, and branding) remain solely with MeraRashifal Technologies or its licensors.</p>
+        <p>The astroallapi.com and MeraRashifal Technologies names, logos, and all other trademarks, service marks, graphics, and logos used in connection with the Services are trademarks or registered trademarks of MeraRashifal Technologies or its licensors. Other trademarks, service marks, graphics, and logos used in connection with the Services may be trademarks of third parties. Your use of the Services grants you no right or license to reproduce or otherwise use any MeraRashifal Technologies or third-party trademarks without prior written permission.</p>
+      </div>
+
+      <div class="space-y-2.5">
+        <h2 class="text-base font-bold text-stone-900">Use License</h2>
+        <p>Subject to your compliance with this Agreement, MeraRashifal Technologies grants you a limited, non-exclusive, non-transferable, revocable license to access and use the Services for your permitted business or personal purposes.</p>
+        <p>Under this license you may not:</p>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li>Attempt to decompile, disassemble, or reverse engineer any software, algorithms, or backend systems contained on or powering astroallapi.com or its APIs.</li>
+          <li>Access, scrape, benchmark, or use the Site or Services in order to build, train, or operate a similar or competing service or dataset.</li>
+          <li>Circumvent rate limits, authentication, quotas, or security controls.</li>
+        </ul>
+        <p>This license automatically terminates if you violate any of these restrictions and may be terminated or suspended by MeraRashifal Technologies at any time in accordance with this Agreement.</p>
+      </div>
+
+      <div>
+        <h2 class="text-base font-bold text-stone-900 mb-2">Changes</h2>
+        <p>MeraRashifal Technologies reserves the right, at its sole discretion, to modify or replace any part of this Agreement. It is your responsibility to check this Agreement periodically for changes. Your continued use of or access to the Services following the posting of any changes to this Agreement constitutes acceptance of those changes. MeraRashifal Technologies may also, in the future, offer new services, endpoints, or features through the Services (including new tools, models, and resources), and such new features or services shall be subject to this Agreement unless stated otherwise.</p>
+      </div>
+
+      <div class="space-y-2.5">
+        <h2 class="text-base font-bold text-stone-900">Termination</h2>
+        <p>MeraRashifal Technologies may suspend or terminate your access to all or any part of the Services at any time, with or without cause, with or without notice, effective immediately, subject to the paid-account provisions below. If you wish to terminate this Agreement or your account, you may discontinue using the Services and request account closure via <a href="mailto:support@astroallapi.com" class="text-[#C2410C] font-medium underline">support@astroallapi.com</a>.</p>
+        <p>If you have a paid account, MeraRashifal Technologies may terminate your account if you materially breach this Agreement and fail to cure such breach within thirty (30) days of notice (or immediately if the breach involves security abuse, fraud, illegal activity, or severe API misuse), and may terminate the Services immediately as part of a general shutdown of the Services. All provisions of this Agreement which by their nature should survive termination shall survive termination, including ownership provisions, disclaimers, indemnification, payment/no-refund terms, and limitations of liability.</p>
+      </div>
+
+      <div>
+        <h2 class="text-base font-bold text-stone-900 mb-2">Disclaimer of Warranties</h2>
+        <p>The Services are provided "as is" and "as available". MeraRashifal Technologies and its suppliers and licensors hereby disclaim all warranties of any kind, express or implied, including, without limitation, warranties of merchantability, fitness for a particular purpose, accuracy, and non-infringement. Neither MeraRashifal Technologies nor its suppliers and licensors make any warranty that the Services will be error-free or that access thereto will be continuous, timely, or uninterrupted. You download from, integrate with, or otherwise obtain content or services through the Services at your own discretion and risk.</p>
+      </div>
+
+      <div class="space-y-2.5">
+        <h2 class="text-base font-bold text-stone-900">Software-as-a-Service: Bugs and Evaluation</h2>
+        <p>Bugs, defects, and occasional service interruptions are inherent to any software-as-a-service offering. Certain features, including AI Chat and related generative AI capabilities, may be offered on a beta or experimental basis and may exhibit unexpected behavior, intermittent errors, or delayed responses. In some cases, response times for AI features may take up to one (1) minute or longer depending on system load, model behavior, or third-party dependencies.</p>
+        <p>By signing up for and paying for the Services, you acknowledge that you have been given the opportunity to evaluate, test, and verify the Services before subscribing. You are encouraged to review the API documentation, use the integrated test suite or any trial/evaluation access, and confirm that the Services fit your requirements prior to payment. MeraRashifal Technologies shall not be liable for claims, damages, or disputes arising from bugs, defects, delays, or issues that could have been identified during evaluation. If you are dissatisfied with the Services (including if new bugs or issues arise), you may discontinue use and switch providers at any time; no refunds are provided upon discontinuation.</p>
+      </div>
+
+      <div class="space-y-2.5">
+        <h2 class="text-base font-bold text-stone-900">Limitation of Liability</h2>
+        <p>In no event will MeraRashifal Technologies, or its directors, officers, employees, affiliates, suppliers, or licensors, be liable with respect to any subject matter of this Agreement under any contract, negligence, strict liability, or other legal or equitable theory for:</p>
+        <ol class="list-decimal pl-5 space-y-1.5">
+          <li>Any special, incidental, indirect, punitive, or consequential damages;</li>
+          <li>The cost of procurement of substitute products or services;</li>
+          <li>Interruption of use, or loss, inaccuracy, or corruption of data; or</li>
+          <li>Any aggregate amounts that exceed the total fees paid by you to MeraRashifal Technologies under this Agreement during the twelve (12) month period immediately preceding the event giving rise to liability.</li>
+        </ol>
+        <p>MeraRashifal Technologies shall have no liability for any failure or delay due to matters beyond its reasonable control (force majeure). The foregoing limitations apply to the maximum extent permitted by applicable law.</p>
+      </div>
+
+      <div>
+        <h2 class="text-base font-bold text-stone-900 mb-2">Indemnification</h2>
+        <p>You agree to indemnify, defend, and hold harmless MeraRashifal Technologies and its affiliates, officers, and employees from and against any claims, liabilities, damages, losses, and expenses (including reasonable attorneys' fees) arising out of or relating to: (i) your use of the Services in violation of this Agreement, our Privacy Policy, or applicable laws and regulations (including laws governing acceptable content, data privacy, and cross-border data transmission); (ii) any data, birth/input parameters, or content you submit or transmit through the Services; or (iii) your infringement or misappropriation of third-party intellectual property or other rights.</p>
+      </div>
+
+      <div class="space-y-2.5">
+        <h2 class="text-base font-bold text-stone-900">AI-Generated Content and Astrological Predictions Disclaimer</h2>
+        <p>Some or all astrological calculations, predictions, reports, recommendations, and responses provided by MeraRashifal Technologies (including through APIs, endpoints, or AI Chat) may be generated using artificial intelligence (AI), machine learning models, or automated rules/algorithms. AI and automated outputs are probabilistic and may contain errors, omissions, delays, hallucinations, or outdated information. These outputs are provided for informational, entertainment, and assistive purposes only and do not constitute professional advice of any kind (including legal, medical, financial, tax, regulatory, or psychological advice). MeraRashifal Technologies does not guarantee the accuracy, reliability, completeness, or suitability of any content.</p>
+        <p>You are solely responsible for reviewing, validating, and approving outputs before using, publishing, sharing, or relying on them. If you expose outputs or AI-generated content to your own clients, customers, or end users, you agree to display a clear notice/disclaimer that such content is automated or AI-generated and may be inaccurate. MeraRashifal Technologies is not responsible for any direct, indirect, incidental, consequential, or special loss arising from reliance on such outputs.</p>
+        <p>For data handling practices—including how AI Chat conversations, saved astrological outputs, and account/billing details are handled—please review our <a href="/privacy" class="text-[#C2410C] font-medium underline">Privacy Policy</a> on astroallapi.com.</p>
+      </div>
+
+      <div>
+        <h2 class="text-base font-bold text-stone-900 mb-2">Refund Policy</h2>
+        <p>All payments made to MeraRashifal Technologies are final and non-refundable. No refunds will be provided for any reason, including without limitation unused portions of a subscription or credit/quota pack, early cancellation, or dissatisfaction with the service, API behavior, or content (including AI-generated or astrological predictions), except where strictly required by non-waivable applicable law. By using our Services, you acknowledge and agree to this no-refund policy.</p>
+      </div>
+
+      <div class="space-y-2.5">
+        <h2 class="text-base font-bold text-stone-900">Miscellaneous</h2>
+        <p>This Agreement, together with our <a href="/privacy" class="text-[#C2410C] font-medium underline">Privacy Policy</a> and any order/plan terms published on astroallapi.com, constitutes the entire agreement between MeraRashifal Technologies and you concerning the subject matter hereof, and may only be modified by a written amendment signed by an authorized representative of MeraRashifal Technologies or by posting a revised version on the Site.</p>
+        <p>Except to the extent applicable law provides otherwise, this Agreement and any access to or use of the Services will be governed by the laws of Uttar Pradesh, India, excluding its conflict-of-law rules, and the courts located in Ghaziabad, India shall have jurisdiction, subject to applicable law.</p>
+        <p>If any part of this Agreement is held invalid or unenforceable, that part will be construed to reflect the parties' original intent to the extent possible, and the remaining portions will remain in full force and effect. A waiver by either party of any term or condition in one instance does not waive that term or any subsequent breach. You may not assign this Agreement without prior written consent of MeraRashifal Technologies (except to a successor in connection with a merger or acquisition where permitted); MeraRashifal Technologies may assign its rights and obligations under this Agreement. This Agreement binds and benefits the parties and their respective successors and permitted assigns.</p>
+        <p>Contact inquiries regarding these Terms and Conditions may be sent to <a href="mailto:support@astroallapi.com" class="text-[#C2410C] font-medium underline">support@astroallapi.com</a>.</p>
       </div>
     {% else %}
       <!-- DPDP ACT 2023 ITEMISED NOTICE -->
