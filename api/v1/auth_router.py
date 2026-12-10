@@ -50,6 +50,7 @@ from core.dpdp import (
     get_user_consent_state,
     list_user_grievances,
     record_dpdp_consent,
+    record_login_consents,
     record_signup_consents,
     submit_grievance,
     update_user_nominee,
@@ -145,16 +146,23 @@ class EmailRegisterRequest(BaseModel):
     email: str
     password: str
     dpdp_consent: Optional[bool] = None
+    tnc_consent: Optional[bool] = None
     marketing_consent: Optional[bool] = False
 
 
 class EmailLoginRequest(BaseModel):
     email: str
     password: str
+    dpdp_consent: Optional[bool] = None
+    tnc_consent: Optional[bool] = None
+    marketing_consent: Optional[bool] = None
 
 
 class MagicLinkRequest(BaseModel):
     email: str
+    dpdp_consent: Optional[bool] = None
+    tnc_consent: Optional[bool] = None
+    marketing_consent: Optional[bool] = False
 
 
 class ResendVerificationRequest(BaseModel):
@@ -316,12 +324,12 @@ def _dispatch_verification_email(request: Request, user: dict) -> dict:
 
 @router.post("/api/auth/register-email")
 def register_email_endpoint(body: EmailRegisterRequest, request: Request):
-    if body.dpdp_consent is False:
+    if body.dpdp_consent is not True or body.tnc_consent is not True:
         raise HTTPException(
             status_code=400,
             detail={
                 "status": 400,
-                "error": "Under the DPDP Act 2023, explicit consent to the core Privacy Notice and 18+ eligibility declaration is required to register.",
+                "error": "Please accept the Privacy Policy and Terms & Conditions (and confirm 18+ DPDP consent) to register.",
             },
         )
     if not body.password or len(body.password) < 6:
@@ -374,6 +382,14 @@ def register_email_endpoint(body: EmailRegisterRequest, request: Request):
 
 @router.post("/api/auth/login-email")
 def login_email_endpoint(body: EmailLoginRequest, request: Request):
+    if body.dpdp_consent is not True or body.tnc_consent is not True:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "status": 400,
+                "error": "Please agree to the Privacy Policy and Terms & Conditions (and confirm you are 18+ years old) to sign in.",
+            },
+        )
     user = authenticate_email_user(body.email, body.password)
     if not user:
         raise HTTPException(status_code=401, detail={"status": 401, "error": "Invalid email or password."})
@@ -399,6 +415,17 @@ def login_email_endpoint(body: EmailLoginRequest, request: Request):
                 "error": err_msg,
             },
         )
+
+    client_ip = (request.headers.get("x-real-ip") or (request.client.host if request.client else ""))[:64]
+    ua = request.headers.get("user-agent") or ""
+    record_login_consents(
+        user["id"],
+        user.get("email", ""),
+        marketing_opt_in=body.marketing_consent,
+        source="login_web",
+        ip_address=client_ip,
+        user_agent=ua,
+    )
 
     resp = JSONResponse(
         content={
@@ -523,11 +550,20 @@ def reset_password_endpoint(body: ResetPasswordRequest):
 
 @router.post("/api/auth/magic-link")
 def request_magic_link(body: MagicLinkRequest, request: Request):
+    if body.dpdp_consent is not True or body.tnc_consent is not True:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "status": 400,
+                "error": "Please agree to the Privacy Policy and Terms & Conditions (and confirm you are 18+ years old) to request a magic sign-in link.",
+            },
+        )
     try:
         token, email_clean = create_magic_link(body.email)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
-    verify_url = f"{_base_url(request)}/api/auth/magic-verify?token={urllib.parse.quote(token)}"
+    mkt_q = "&mkt=1" if body.marketing_consent else ""
+    verify_url = f"{_base_url(request)}/api/auth/magic-verify?token={urllib.parse.quote(token)}{mkt_q}"
     mail_res = send_magic_link_email(email_clean, verify_url)
     if not mail_res.get("sent"):
         raise HTTPException(
@@ -547,10 +583,20 @@ def request_magic_link(body: MagicLinkRequest, request: Request):
 
 
 @router.get("/api/auth/magic-verify")
-def verify_magic_link_route(token: str, request: Request):
+def verify_magic_link_route(token: str, request: Request, mkt: Optional[str] = None):
     user = verify_magic_link(token)
     if not user:
         return RedirectResponse(url="/login?err=invalid_magic_link", status_code=303)
+    client_ip = (request.headers.get("x-real-ip") or (request.client.host if request.client else ""))[:64]
+    ua = request.headers.get("user-agent") or ""
+    record_login_consents(
+        user["id"],
+        user.get("email", ""),
+        marketing_opt_in=True if mkt == "1" else None,
+        source="magic_link",
+        ip_address=client_ip,
+        user_agent=ua,
+    )
     resp = RedirectResponse(url="/accounts", status_code=303)
     _set_session_cookie(resp, request, user["id"])
     return resp
@@ -582,7 +628,9 @@ def _oauth_unconfigured_page(provider: str, env_vars: str) -> HTMLResponse:
 
 
 @router.get("/api/auth/oauth/google")
-def oauth_google_start(request: Request):
+def oauth_google_start(request: Request, consent: Optional[str] = None, mkt: Optional[str] = "0"):
+    if consent != "1":
+        return RedirectResponse(url="/login?err=consent_required", status_code=303)
     cid = os.getenv("GOOGLE_CLIENT_ID", "").strip()
     csec = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
     if not cid or not csec:
@@ -602,6 +650,7 @@ def oauth_google_start(request: Request):
     )
     resp = RedirectResponse(url=f"https://accounts.google.com/o/oauth2/v2/auth?{params}", status_code=302)
     resp.set_cookie("oauth_state", state, httponly=True, max_age=600)
+    resp.set_cookie("oauth_consent", f"1:{'1' if mkt == '1' else '0'}", httponly=True, max_age=600)
     return resp
 
 
@@ -687,13 +736,27 @@ async def oauth_google_callback(request: Request, code: Optional[str] = None, st
         return RedirectResponse(url="/login?err=oauth_network_timeout", status_code=303)
 
     user = upsert_oauth_user("google", str(prof.get("id", "")), prof.get("email", ""), prof.get("name", ""))
+    consent_ck = request.cookies.get("oauth_consent", "")
+    client_ip = (request.headers.get("x-real-ip") or (request.client.host if request.client else ""))[:64]
+    ua = request.headers.get("user-agent") or ""
+    record_login_consents(
+        user["id"],
+        user.get("email", ""),
+        marketing_opt_in=True if consent_ck == "1:1" else None,
+        source="oauth_google",
+        ip_address=client_ip,
+        user_agent=ua,
+    )
     resp = RedirectResponse(url="/accounts", status_code=303)
+    resp.delete_cookie("oauth_consent")
     _set_session_cookie(resp, request, user["id"])
     return resp
 
 
 @router.get("/api/auth/oauth/github")
-def oauth_github_start(request: Request):
+def oauth_github_start(request: Request, consent: Optional[str] = None, mkt: Optional[str] = "0"):
+    if consent != "1":
+        return RedirectResponse(url="/login?err=consent_required", status_code=303)
     cid = os.getenv("GITHUB_CLIENT_ID", "").strip()
     csec = os.getenv("GITHUB_CLIENT_SECRET", "").strip()
     if not cid or not csec:
@@ -710,6 +773,7 @@ def oauth_github_start(request: Request):
     )
     resp = RedirectResponse(url=f"https://github.com/login/oauth/authorize?{params}", status_code=302)
     resp.set_cookie("oauth_state", state, httponly=True, max_age=600)
+    resp.set_cookie("oauth_consent", f"1:{'1' if mkt == '1' else '0'}", httponly=True, max_age=600)
     return resp
 
 
@@ -746,7 +810,19 @@ async def oauth_github_callback(request: Request, code: Optional[str] = None, st
         return RedirectResponse(url="/login?err=oauth_network_timeout", status_code=303)
 
     user = upsert_oauth_user("github", str(prof.get("id", "")), email, prof.get("name") or prof.get("login") or "")
+    consent_ck = request.cookies.get("oauth_consent", "")
+    client_ip = (request.headers.get("x-real-ip") or (request.client.host if request.client else ""))[:64]
+    ua = request.headers.get("user-agent") or ""
+    record_login_consents(
+        user["id"],
+        user.get("email", ""),
+        marketing_opt_in=True if consent_ck == "1:1" else None,
+        source="oauth_github",
+        ip_address=client_ip,
+        user_agent=ua,
+    )
     resp = RedirectResponse(url="/accounts", status_code=303)
+    resp.delete_cookie("oauth_consent")
     _set_session_cookie(resp, request, user["id"])
     return resp
 
@@ -766,6 +842,17 @@ def logout_endpoint(request: Request, body: Optional[LogoutRequest] = None):
             logout_user(body.user_id)
         elif body.api_key:
             logout_user_by_key(body.api_key)
+    client_ip = (request.headers.get("x-real-ip") or (request.client.host if request.client else ""))[:64]
+    ua = request.headers.get("user-agent") or ""
+    record_login_consents(
+        user["id"],
+        user.get("email", ""),
+        marketing_opt_in=body.marketing_consent,
+        source="login_web",
+        ip_address=client_ip,
+        user_agent=ua,
+    )
+
     resp = JSONResponse(
         content={"status": 200, "response": {"message": "Successfully logged out of the web console. Your API key remains active."}}
     )

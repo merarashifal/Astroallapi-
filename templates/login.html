@@ -57,15 +57,28 @@
         <div id="banner-msg" class="hidden mb-5 px-3.5 py-3 rounded-lg text-xs"></div>
 
         <!-- Social Logins -->
-        <div class="grid grid-cols-2 gap-3 mb-5">
-          <a href="/api/auth/oauth/google" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-white hover:bg-stone-50 border border-stone-300 text-stone-800 text-xs font-semibold transition">
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <a href="/api/auth/oauth/google" onclick="return startOAuth(event, 'google')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-white hover:bg-stone-50 border border-stone-300 text-stone-800 text-xs font-semibold transition">
             <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z"/></svg>
             <span>Google</span>
           </a>
-          <a href="/api/auth/oauth/github" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[#111827] hover:bg-stone-800 text-white text-xs font-semibold transition">
+          <a href="/api/auth/oauth/github" onclick="return startOAuth(event, 'github')" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg bg-[#111827] hover:bg-stone-800 text-white text-xs font-semibold transition">
             <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
             <span>GitHub</span>
           </a>
+        </div>
+
+        <!-- Unified Privacy Policy, Terms & Conditions & DPDP Consent (Required for All Login & Signup Methods) -->
+        <div id="dpdp-legal-wrap" class="mb-5 p-3.5 rounded-lg bg-[#FAF9F6] border border-stone-200 space-y-2 text-[11px] text-stone-700 transition-colors">
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="checkbox" id="legal-consent-check" onchange="clearLegalErr()" class="mt-0.5 accent-[#C2410C]">
+            <span>I confirm I am <strong>18+ years old</strong> and agree to the <a href="/privacy" target="_blank" rel="noopener" class="text-[#C2410C] font-semibold underline">Privacy Policy</a> (including the DPDP Act 2023 Notice) and <a href="/terms" target="_blank" rel="noopener" class="text-[#C2410C] font-semibold underline">Terms &amp; Conditions</a>.</span>
+          </label>
+          <label id="dpdp-marketing-wrap" class="flex items-start gap-2 cursor-pointer text-stone-600">
+            <input type="checkbox" id="dpdp-marketing-check" class="mt-0.5 accent-[#C2410C]">
+            <span>Optional: Receive checkout recovery reminders &amp; API release updates (withdrawable anytime).</span>
+          </label>
+          <div id="legal-consent-err" class="hidden text-[11px] font-medium text-rose-700 pt-0.5"></div>
         </div>
 
         <div class="relative flex py-2 items-center mb-5">
@@ -101,16 +114,6 @@
                 <button type="button" id="forgot-pass-link" onclick="showForgotPassword()" class="text-[11px] text-[#C2410C] hover:underline font-semibold">Forgot password?</button>
               </div>
               <input type="password" id="email-pass" placeholder="Min. 6 characters" class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-stone-300 text-sm text-stone-900 focus:border-[#C2410C] focus:outline-none">
-            </div>
-            <div id="dpdp-signup-wrap" class="hidden p-3.5 rounded-lg bg-[#FAF9F6] border border-stone-200 space-y-2 text-[11px] text-stone-700">
-              <label class="flex items-start gap-2 cursor-pointer">
-                <input type="checkbox" id="dpdp-consent-check" class="mt-0.5 accent-[#C2410C]">
-                <span>I confirm I am <strong>18+ years old</strong> and consent to MeraRashifal Technologies processing my account, billing &amp; API telemetry under the <a href="/privacy" target="_blank" class="text-[#C2410C] font-semibold underline">DPDP Act 2023 Itemised Privacy Notice</a>.</span>
-              </label>
-              <label class="flex items-start gap-2 cursor-pointer text-stone-600">
-                <input type="checkbox" id="dpdp-marketing-check" class="mt-0.5 accent-[#C2410C]">
-                <span>Optional: Receive checkout recovery reminders &amp; API release updates (withdrawable anytime).</span>
-              </label>
             </div>
             <div id="email-info" class="hidden text-xs rounded-lg px-3.5 py-3 space-y-2"></div>
             <div id="email-err" class="hidden text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
@@ -225,10 +228,42 @@
     document.getElementById('resend-wrap').classList.add('hidden');
   }
 
+  function clearLegalErr() {
+    const errEl = document.getElementById('legal-consent-err');
+    const wrap = document.getElementById('dpdp-legal-wrap');
+    if (errEl) errEl.classList.add('hidden');
+    if (wrap) wrap.className = 'mb-5 p-3.5 rounded-lg bg-[#FAF9F6] border border-stone-200 space-y-2 text-[11px] text-stone-700 transition-colors';
+  }
+
+  function requireLegalConsent(fallbackErrId) {
+    const ok = !!document.getElementById('legal-consent-check')?.checked;
+    if (ok) return true;
+    const msg = 'Please agree to the Privacy Policy and Terms & Conditions (and confirm you are 18+ years old) to continue.';
+    const errEl = document.getElementById('legal-consent-err');
+    const wrap = document.getElementById('dpdp-legal-wrap');
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+    }
+    if (wrap) {
+      wrap.className = 'mb-5 p-3.5 rounded-lg bg-rose-50 border border-rose-300 space-y-2 text-[11px] text-stone-700 transition-colors';
+      wrap.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+    }
+    if (fallbackErrId) showErr(fallbackErrId, msg);
+    return false;
+  }
+
+  function startOAuth(ev, provider) {
+    ev.preventDefault();
+    if (!requireLegalConsent(null)) return false;
+    const mkt = document.getElementById('dpdp-marketing-check')?.checked ? '1' : '0';
+    window.location.href = `/api/auth/oauth/${provider}?consent=1&mkt=${mkt}`;
+    return false;
+  }
+
   function toggleEmailMode() {
     isSignup = !isSignup;
     document.getElementById('email-name-wrap').classList.toggle('hidden', !isSignup);
-    document.getElementById('dpdp-signup-wrap').classList.toggle('hidden', !isSignup);
     document.getElementById('forgot-pass-link').classList.toggle('hidden', isSignup);
     document.getElementById('email-mode-title').textContent = isSignup ? 'Create Developer Account' : 'Sign In with Email';
     document.getElementById('email-mode-toggle').textContent = isSignup ? 'Already have an account?' : 'Create new account';
@@ -251,19 +286,15 @@
 
   async function submitEmailAuth() {
     clearEmailNotices();
+    if (!requireLegalConsent('email-err')) return;
     const email = document.getElementById('email-addr').value.trim();
     const password = document.getElementById('email-pass').value;
     const name = document.getElementById('email-name').value.trim();
-    const dpdpChecked = document.getElementById('dpdp-consent-check')?.checked;
     const mktChecked = document.getElementById('dpdp-marketing-check')?.checked || false;
-    if (isSignup && !dpdpChecked) {
-      showErr('email-err', 'Please accept the DPDP Act 2023 Privacy Notice & 18+ eligibility consent checkbox to create your account.');
-      return;
-    }
     const endpoint = isSignup ? '/api/auth/register-email' : '/api/auth/login-email';
     const payload = isSignup
-      ? {name, email, password, dpdp_consent: true, marketing_consent: mktChecked}
-      : {email, password};
+      ? {name, email, password, dpdp_consent: true, tnc_consent: true, marketing_consent: mktChecked}
+      : {email, password, dpdp_consent: true, tnc_consent: true, marketing_consent: mktChecked ? true : null};
     const btn = document.getElementById('email-submit-btn');
     btn.disabled = true;
     try {
@@ -280,7 +311,6 @@
           if (isSignup) {
             isSignup = false;
             document.getElementById('email-name-wrap').classList.add('hidden');
-            document.getElementById('dpdp-signup-wrap').classList.add('hidden');
             document.getElementById('forgot-pass-link').classList.remove('hidden');
             document.getElementById('email-mode-title').textContent = 'Sign In with Email';
             document.getElementById('email-mode-toggle').textContent = 'Create new account';
@@ -369,12 +399,15 @@
   async function sendMagicLink() {
     const email = document.getElementById('magic-email').value.trim();
     const st = document.getElementById('magic-status');
+    st.classList.add('hidden');
+    if (!requireLegalConsent('magic-status')) return;
+    const mktChecked = document.getElementById('dpdp-marketing-check')?.checked || false;
     const btn = document.getElementById('magic-btn');
     btn.disabled = true; btn.textContent = 'Sending...';
     try {
       const res = await fetch('/api/auth/magic-link', {
         method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({email})
+        body: JSON.stringify({email, dpdp_consent: true, tnc_consent: true, marketing_consent: mktChecked})
       });
       const data = await res.json();
       st.classList.remove('hidden');
@@ -424,7 +457,8 @@
         oauth_profile_failed: 'Could not fetch profile details from OAuth provider. Please try again.',
         oauth_failed: 'OAuth sign-in was cancelled or misconfigured.',
         invalid_verification_link: 'Verification link is invalid or expired. Sign in with your email/password to receive a new link from noreply@astroallapi.com.',
-        invalid_magic_link: 'Magic sign-in link is invalid or expired. Please request a fresh one.'
+        invalid_magic_link: 'Magic sign-in link is invalid or expired. Please request a fresh one.',
+        consent_required: 'Please check the Privacy Policy & Terms & Conditions consent box before signing in.'
       };
       if (p.get('err') === 'invalid_verification_link') switchTab('email');
       b.className = 'mb-5 px-3.5 py-3 rounded-lg text-xs bg-rose-50 border border-rose-200 text-rose-800';

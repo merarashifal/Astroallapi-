@@ -47,6 +47,13 @@ DPDP_PURPOSES: Dict[str, Dict[str, Any]] = {
         "data_categories": ["Query parameters (dob, tob, lat, lon, tz, lang)"],
         "retention": "Processed transiently in RAM; only aggregate endpoint telemetry (status, latency, credit delta) is logged.",
     },
+    "terms_and_privacy_acceptance": {
+        "label": "Terms & Conditions and Privacy Policy Agreement",
+        "required": True,
+        "description": "Explicit acceptance of AstroAllAPI / MeraRashifal Technologies Terms & Conditions (/terms) and Privacy Policy (/privacy) at sign-in or sign-up.",
+        "data_categories": ["Consent timestamp", "Notice version", "Source channel", "IP & User-Agent audit trail"],
+        "retention": "Active account lifetime + statutory compliance audit log.",
+    },
     "age_18_plus_confirmation": {
         "label": "Adult Eligibility Confirmation (18+ Years)",
         "required": True,
@@ -198,7 +205,7 @@ def record_signup_consents(
     ip_address: str = "",
     user_agent: str = "",
 ) -> None:
-    for pkey in ("core_account_billing", "ephemeral_astrology_api", "age_18_plus_confirmation"):
+    for pkey in ("terms_and_privacy_acceptance", "core_account_billing", "ephemeral_astrology_api", "age_18_plus_confirmation"):
         record_dpdp_consent(user_id, email, pkey, "GIVEN", source=source, ip_address=ip_address, user_agent=user_agent)
     record_dpdp_consent(
         user_id,
@@ -209,6 +216,24 @@ def record_signup_consents(
         ip_address=ip_address,
         user_agent=user_agent,
     )
+
+
+def record_login_consents(
+    user_id: str,
+    email: str,
+    marketing_opt_in: Optional[bool] = None,
+    source: str = "login_web",
+    ip_address: str = "",
+    user_agent: str = "",
+) -> None:
+    """Records Terms, Privacy & DPDP consent at sign-in without overwriting existing marketing preference unless chosen."""
+    for pkey in ("terms_and_privacy_acceptance", "core_account_billing", "ephemeral_astrology_api", "age_18_plus_confirmation"):
+        record_dpdp_consent(user_id, email, pkey, "GIVEN", source=source, ip_address=ip_address, user_agent=user_agent)
+    if marketing_opt_in is True:
+        record_dpdp_consent(
+            user_id, email, "recovery_and_product_updates", "GIVEN",
+            source=source, ip_address=ip_address, user_agent=user_agent,
+        )
 
 
 def has_marketing_consent(user_id: str) -> bool:
