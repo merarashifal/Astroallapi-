@@ -535,7 +535,7 @@ def init_db():
                     1799.0, 25000, 500, 25000, 90, "120 req/min", "API + Chat Combined",
                     json.dumps([
                         "25,000 Astrology API Credits (130+ endpoints)",
-                        "500 Cumulative Chat & Voice Credits (Gemini + Chirp 3 TTS)",
+                        "500 Cumulative Chat & Voice Credits (Text + HD Voice)",
                         "Single Unified API Key (ask_...) across both products",
                     ]),
                     1, 25,
@@ -555,7 +555,7 @@ def init_db():
                     999.0, 0, 500, 0, 180, "", "Chat + Voice Only",
                     json.dumps([
                         "500 Cumulative Text & Voice Consultation Credits",
-                        "Multi-Astrologer Studio, Google Chirp 3 HD & JS/WP SDK",
+                        "Multi-Astrologer Studio, HD Voice & JS/WP SDK",
                     ]),
                     0, 150,
                 ),
@@ -564,7 +564,7 @@ def init_db():
                     3999.0, 0, 2500, 0, 365, "", "Most Popular Chat",
                     json.dumps([
                         "2,500 Cumulative Text & Voice Consultation Credits",
-                        "Covers Gemini Text, Spoken Audio, Deep-Dives & On-Demand Listen",
+                        "Covers Text Replies, Spoken Audio, Deep-Dives & On-Demand Listen",
                     ]),
                     0, 160,
                 ),

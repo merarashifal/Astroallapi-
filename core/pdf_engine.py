@@ -98,7 +98,7 @@ class NumberedCanvas(canvas.Canvas):
         
         self.setFont('Helvetica-Oblique', 7.5)
         self.setFillColor(TEXT_MUTED)
-        self.drawRightString(559, 808, "Swiss Ephemeris 2.10 | NASA JPL DE431")
+        self.drawRightString(559, 808, "AstroAllAPI | High-Precision Astronomical Report")
 
         # Top Accent Line
         self.setStrokeColor(GOLD)
