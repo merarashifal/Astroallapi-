@@ -303,6 +303,14 @@ def validate_and_standardize_email(raw_email: str) -> Tuple[str, str]:
 
 # ─── Zoho SMTP Mailer ─────────────────────────────────────────────────────────
 
+def get_support_email() -> str:
+    return (os.getenv("SUPPORT_EMAIL") or "support@astroallapi.com").strip()
+
+
+def _clean_header(val: str) -> str:
+    return re.sub(r"[\r\n]+", " ", str(val or "")).strip()
+
+
 def get_smtp_config() -> Dict[str, str]:
     smtp_user = (os.getenv("SMTP_USER") or "noreply@astroallapi.com").strip()
     smtp_from = (os.getenv("SMTP_FROM_EMAIL") or smtp_user).strip()
@@ -321,30 +329,21 @@ def is_smtp_configured() -> bool:
     return bool(cfg["host"] and cfg["user"] and cfg["password"])
 
 
-def send_email(
+def _build_email_message(
+    cfg: Dict[str, str],
+    *,
     to_email: str,
     subject: str,
     html_body: str,
     text_body: str,
     attachments: Optional[List[Dict[str, Any]]] = None,
-) -> Dict[str, Any]:
-    """
-    Send transactional email via Zoho Mail SMTP (noreply@astroallapi.com).
-    Supports port 465 (SSL) and 587 (STARTTLS).
-    """
-    cfg = get_smtp_config()
-    if not cfg["password"]:
-        return {
-            "sent": False,
-            "reason": "smtp_not_configured",
-            "error": "Zoho SMTP password (SMTP_PASS) is not configured on the server.",
-        }
-
+    reply_to: Optional[str] = None,
+) -> EmailMessage:
     msg = EmailMessage()
-    msg["Subject"] = subject
-    msg["From"] = formataddr((cfg["from_name"], cfg["from_email"]))
-    msg["To"] = to_email
-    msg["Reply-To"] = cfg["from_email"]
+    msg["Subject"] = _clean_header(subject)
+    msg["From"] = formataddr((_clean_header(cfg["from_name"]), _clean_header(cfg["from_email"])))
+    msg["To"] = _clean_header(to_email)
+    msg["Reply-To"] = _clean_header(reply_to or cfg["from_email"])
     msg.set_content(text_body)
     msg.add_alternative(html_body, subtype="html")
     for att in attachments or []:
@@ -354,36 +353,91 @@ def send_email(
             subtype=att.get("subtype", "pdf"),
             filename=att.get("filename", "attachment.pdf"),
         )
+    return msg
+
+
+def _deliver_smtp_messages(messages: List[EmailMessage]) -> List[Dict[str, Any]]:
+    cfg = get_smtp_config()
+    if not cfg["password"]:
+        return [
+            {
+                "sent": False,
+                "reason": "smtp_not_configured",
+                "error": "Zoho SMTP password (SMTP_PASS) is not configured on the server.",
+            }
+            for _ in messages
+        ]
 
     port = int(cfg["port"] or "465")
     timeout_sec = float(os.getenv("SMTP_TIMEOUT", "15"))
     context = ssl.create_default_context()
+    results: List[Dict[str, Any]] = []
 
     try:
         if port == 465:
-            with smtplib.SMTP_SSL(cfg["host"], port, timeout=timeout_sec, context=context) as server:
-                server.login(cfg["user"], cfg["password"])
-                server.send_message(msg)
+            ctx_mgr = smtplib.SMTP_SSL(cfg["host"], port, timeout=timeout_sec, context=context)
         else:
-            with smtplib.SMTP(cfg["host"], port, timeout=timeout_sec) as server:
+            ctx_mgr = smtplib.SMTP(cfg["host"], port, timeout=timeout_sec)
+
+        with ctx_mgr as server:
+            if port != 465:
                 server.ehlo()
                 server.starttls(context=context)
                 server.ehlo()
-                server.login(cfg["user"], cfg["password"])
-                server.send_message(msg)
-        return {
-            "sent": True,
-            "provider": "zoho_smtp",
-            "host": cfg["host"],
-            "from": cfg["from_email"],
-            "to": to_email,
-        }
+            server.login(cfg["user"], cfg["password"])
+            for msg in messages:
+                try:
+                    server.send_message(msg)
+                    results.append({
+                        "sent": True,
+                        "provider": "zoho_smtp",
+                        "host": cfg["host"],
+                        "from": cfg["from_email"],
+                        "to": msg["To"],
+                    })
+                except Exception as exc:
+                    results.append({
+                        "sent": False,
+                        "reason": "smtp_send_failed",
+                        "error": str(exc),
+                        "to": msg["To"],
+                    })
+        return results
     except Exception as exc:
-        return {
-            "sent": False,
-            "reason": "smtp_send_failed",
-            "error": str(exc),
-        }
+        return [
+            {
+                "sent": False,
+                "reason": "smtp_send_failed",
+                "error": str(exc),
+                "to": m["To"],
+            }
+            for m in messages
+        ]
+
+
+def send_email(
+    to_email: str,
+    subject: str,
+    html_body: str,
+    text_body: str,
+    attachments: Optional[List[Dict[str, Any]]] = None,
+    reply_to: Optional[str] = None,
+) -> Dict[str, Any]:
+    """
+    Send transactional email via Zoho Mail SMTP (noreply@astroallapi.com).
+    Supports port 465 (SSL) and 587 (STARTTLS).
+    """
+    cfg = get_smtp_config()
+    msg = _build_email_message(
+        cfg,
+        to_email=to_email,
+        subject=subject,
+        html_body=html_body,
+        text_body=text_body,
+        attachments=attachments,
+        reply_to=reply_to,
+    )
+    return _deliver_smtp_messages([msg])[0]
 
 
 def _brand_email_html(title: str, preheader: str, greeting: str, intro: str, cta_label: str, cta_url: str, footer_note: str) -> str:
@@ -581,4 +635,363 @@ def send_abandoned_cart_email(
     )
     text_body = f"{greet}\n\n{intro}\n\nContinue here: {checkout_url}\n\n{footer}\n\n— AstroAllAPI"
     return send_email(to_email, subject, html_body, text_body)
+
+
+_DPDP_CATEGORY_LABELS = {
+    "access": "Right to Access / Data Copy (Section 11)",
+    "correction": "Right to Correction / Update (Section 12)",
+    "erasure": "Right to Erasure / Account Deletion (Section 12)",
+    "consent_withdrawal": "Consent Withdrawal (Section 6)",
+    "nomination": "Right to Nominate (Section 14)",
+    "breach_report": "Personal Data Breach / Security Report",
+    "general": "General DPDP Grievance (Section 13)",
+}
+
+
+def _ticket_email_html(
+    *,
+    badge: str,
+    title: str,
+    preheader: str,
+    greeting: str,
+    intro: str,
+    rows: List[tuple],
+    detail_label: str,
+    detail_body: str,
+    cta_label: str,
+    cta_url: str,
+    footer_note: str,
+) -> str:
+    safe_badge = html_lib.escape(badge)
+    safe_title = html_lib.escape(title)
+    safe_pre = html_lib.escape(preheader)
+    safe_greet = html_lib.escape(greeting)
+    safe_intro = html_lib.escape(intro)
+    safe_dlbl = html_lib.escape(detail_label)
+    safe_dbody = html_lib.escape(detail_body).replace("\n", "<br>")
+    safe_cta = html_lib.escape(cta_label)
+    safe_url = html_lib.escape(cta_url, quote=True)
+    safe_foot = html_lib.escape(footer_note)
+
+    rows_html = "".join(
+        f'<tr><td style="padding:7px 10px;border-bottom:1px solid #1e293b;color:#94a3b8;font-size:12px;width:36%;vertical-align:top;">{html_lib.escape(str(k))}</td>'
+        f'<td style="padding:7px 10px;border-bottom:1px solid #1e293b;color:#f8fafc;font-size:12px;font-weight:600;word-break:break-word;">{html_lib.escape(str(v))}</td></tr>'
+        for k, v in rows
+        if v
+    )
+
+    return f"""<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>{safe_title}</title></head>
+<body style="margin:0;padding:0;background:#070b14;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#e2e8f0;">
+  <span style="display:none;max-height:0;overflow:hidden;">{safe_pre}</span>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" style="max-width:580px;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:30px;">
+          <tr>
+            <td style="padding-bottom:18px;">
+              <span style="display:inline-block;background:linear-gradient(135deg,#f97316,#d97706);color:#ffffff;font-weight:800;font-size:15px;padding:7px 13px;border-radius:9px;">AstroAllAPI</span>
+              <span style="display:inline-block;margin-left:8px;background:#1e293b;color:#fb923c;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid #334155;">{safe_badge}</span>
+            </td>
+          </tr>
+          <tr>
+            <td style="font-size:19px;font-weight:700;color:#ffffff;padding-bottom:10px;">{safe_title}</td>
+          </tr>
+          <tr>
+            <td style="font-size:14px;line-height:1.6;color:#cbd5e1;padding-bottom:8px;">{safe_greet}</td>
+          </tr>
+          <tr>
+            <td style="font-size:14px;line-height:1.6;color:#cbd5e1;padding-bottom:18px;">{safe_intro}</td>
+          </tr>
+          <tr>
+            <td style="padding-bottom:16px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#070b14;border:1px solid #1e293b;border-radius:10px;border-collapse:collapse;">
+                {rows_html}
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding-bottom:22px;">
+              <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#94a3b8;margin-bottom:6px;">{safe_dlbl}</div>
+              <div style="background:#070b14;border:1px solid #1e293b;border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.55;color:#e2e8f0;">{safe_dbody}</div>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding-bottom:20px;">
+              <a href="{safe_url}" style="display:inline-block;background:linear-gradient(90deg,#f97316,#d97706);color:#ffffff;text-decoration:none;font-weight:700;font-size:13px;padding:12px 24px;border-radius:10px;">{safe_cta}</a>
+            </td>
+          </tr>
+          <tr>
+            <td style="font-size:12px;line-height:1.55;color:#94a3b8;border-top:1px solid #1e293b;padding-top:14px;">
+              {safe_foot}
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>"""
+
+
+def _ticket_text_body(
+    greeting: str,
+    intro: str,
+    rows: List[tuple],
+    detail_label: str,
+    detail_body: str,
+    cta_label: str,
+    cta_url: str,
+    footer_note: str,
+) -> str:
+    meta = "\n".join(f"- {k}: {v}" for k, v in rows if v)
+    return (
+        f"{greeting}\n\n{intro}\n\n{meta}\n\n"
+        f"{detail_label}:\n{detail_body}\n\n"
+        f"{cta_label}: {cta_url}\n\n{footer_note}\n\n"
+        "— MeraRashifal Technologies (AstroAllAPI)"
+    )
+
+
+def build_dpdp_grievance_ack_email(
+    ticket: Dict[str, Any],
+    officer: Dict[str, str],
+    base_url: str = "https://astroallapi.com",
+) -> Dict[str, str]:
+    tno = ticket.get("ticket_no") or "DPDP"
+    cat_key = (ticket.get("category") or "general").lower()
+    cat_label = _DPDP_CATEGORY_LABELS.get(cat_key, cat_key.replace("_", " ").title())
+    name = (ticket.get("requester_name") or "Data Principal").strip()
+    email = (ticket.get("requester_email") or "").strip()
+    subj = (ticket.get("subject") or "").strip()
+    details = (ticket.get("details") or "").strip()
+    created_at = (ticket.get("created_at") or "").replace("T", " ")[:19]
+    officer_name = officer.get("name") or "Tushar Singhal"
+    support_email = get_support_email()
+    clean_base = base_url.rstrip("/")
+    portal_url = f"{clean_base}/privacy#grievance"
+
+    title = f"DPDP Grievance Acknowledgement — {tno}"
+    email_subject = f"Grievance Acknowledgement [{tno}] — AstroAllAPI DPDP Act Section 13"
+    greet = f"Dear {name},"
+    intro = (
+        f"This is an automated confirmation that your request under India's Digital Personal Data Protection Act, 2023 "
+        f"(DPDP Act Section 13) has been registered under Ticket {tno} and routed to our Grievance Redressal Officer."
+    )
+    rows = [
+        ("Ticket Number", tno),
+        ("Category", cat_label),
+        ("Subject", subj),
+        ("Registered Email", email),
+        ("Submitted On", f"{created_at} UTC" if created_at else "Just now"),
+        ("Grievance Officer", f"{officer_name} ({officer.get('organization') or 'MeraRashifal Technologies'})"),
+        ("Statutory SLA", officer.get("response_sla") or "Acknowledgement within 48 hours; statutory resolution within 90 days."),
+    ]
+    footer = (
+        f"Automated acknowledgement sent from noreply@astroallapi.com (no-reply mailbox). "
+        f"For follow-ups or identity verification, email {support_email} quoting Ticket {tno}."
+    )
+    html_body = _ticket_email_html(
+        badge="DPDP Section 13",
+        title=title,
+        preheader=f"Your DPDP request {tno} has been logged for Grievance Officer review.",
+        greeting=greet,
+        intro=intro,
+        rows=rows,
+        detail_label="Submitted Request Summary",
+        detail_body=details,
+        cta_label="View Privacy & Grievance Portal",
+        cta_url=portal_url,
+        footer_note=footer,
+    )
+    text_body = _ticket_text_body(greet, intro, rows, "Submitted Request Summary", details, "Portal Link", portal_url, footer)
+    return {"subject": email_subject, "html": html_body, "text": text_body}
+
+
+def build_contact_ack_email(
+    *,
+    ticket_id: str,
+    name: str,
+    email: str,
+    subject: str,
+    message: str,
+    submitted_at: str = "",
+    base_url: str = "https://astroallapi.com",
+) -> Dict[str, str]:
+    clean_name = (name or "Customer").strip()
+    support_email = get_support_email()
+    clean_base = base_url.rstrip("/")
+    contact_url = f"{clean_base}/contact"
+    email_subject = f"We Received Your Inquiry [{ticket_id}] — AstroAllAPI Support"
+    greet = f"Hi {clean_name},"
+    intro = (
+        f"Thank you for contacting MeraRashifal Technologies (AstroAllAPI). Your inquiry has been logged under "
+        f"Ticket {ticket_id} and forwarded to our support team ({support_email})."
+    )
+    rows = [
+        ("Ticket Number", ticket_id),
+        ("Subject", subject),
+        ("Registered Email", email),
+        ("Submitted On", submitted_at or "Just now"),
+        ("Expected Response", "Within 1 business day (Mon–Sat, 10 AM – 7 PM IST)"),
+    ]
+    footer = (
+        f"Automated acknowledgement sent from noreply@astroallapi.com (no-reply mailbox). "
+        f"Our team will reply from {support_email}; please quote Ticket {ticket_id} in any follow-up."
+    )
+    html_body = _ticket_email_html(
+        badge="Support Receipt",
+        title=f"Inquiry Received — {ticket_id}",
+        preheader=f"Ticket {ticket_id} logged with AstroAllAPI Support.",
+        greeting=greet,
+        intro=intro,
+        rows=rows,
+        detail_label="Your Message",
+        detail_body=message,
+        cta_label="Visit AstroAllAPI",
+        cta_url=contact_url,
+        footer_note=footer,
+    )
+    text_body = _ticket_text_body(greet, intro, rows, "Your Message", message, "Contact Page", contact_url, footer)
+    return {"subject": email_subject, "html": html_body, "text": text_body}
+
+
+def send_dpdp_grievance_emails(
+    ticket: Dict[str, Any],
+    officer: Dict[str, str],
+    base_url: str = "https://astroallapi.com",
+) -> Dict[str, Any]:
+    support_email = get_support_email()
+    tno = ticket.get("ticket_no") or "DPDP"
+    cat_key = (ticket.get("category") or "general").lower()
+    cat_label = _DPDP_CATEGORY_LABELS.get(cat_key, cat_key.replace("_", " ").title())
+    req_name = (ticket.get("requester_name") or "Data Principal").strip()
+    req_email = (ticket.get("requester_email") or "").strip()
+    subj = (ticket.get("subject") or "").strip()
+    details = (ticket.get("details") or "").strip()
+    created_at = (ticket.get("created_at") or "").replace("T", " ")[:19]
+    admin_url = f"{base_url.rstrip('/')}/admin"
+
+    # 1. Customer-initiated grievance alert -> support@astroallapi.com (Reply-To: customer)
+    sup_rows = [
+        ("Ticket Number", tno),
+        ("Requester Name", req_name),
+        ("Requester Email", req_email),
+        ("Linked User ID", ticket.get("user_id") or "Guest / Unauthenticated"),
+        ("DPDP Category", cat_label),
+        ("Subject", subj),
+        ("Submitted On", f"{created_at} UTC" if created_at else ""),
+        ("Action SLA", "Acknowledge <= 48 hrs · Statutory Resolution <= 90 days"),
+    ]
+    sup_greet = f"Hello {officer.get('name') or 'Grievance Officer'},"
+    sup_intro = f"A customer submitted a DPDP Act 2023 grievance ({tno}) from {base_url.rstrip('/')}/privacy#grievance."
+    sup_footer = f"Reply directly to this email to respond to {req_email}, or mark resolved in {admin_url}."
+    sup_html = _ticket_email_html(
+        badge="DPDP Alert",
+        title=f"New DPDP Grievance — {tno}",
+        preheader=f"{tno}: {subj} ({req_email})",
+        greeting=sup_greet,
+        intro=sup_intro,
+        rows=sup_rows,
+        detail_label="Grievance Details",
+        detail_body=details,
+        cta_label="Open Super Admin DPDP Desk",
+        cta_url=admin_url,
+        footer_note=sup_footer,
+    )
+    sup_text = _ticket_text_body(sup_greet, sup_intro, sup_rows, "Grievance Details", details, "Admin Desk", admin_url, sup_footer)
+    ack_payload = build_dpdp_grievance_ack_email(ticket, officer, base_url=base_url)
+
+    cfg = get_smtp_config()
+    sup_msg = _build_email_message(
+        cfg,
+        to_email=support_email,
+        subject=f"[DPDP Grievance {tno}] {subj}",
+        html_body=sup_html,
+        text_body=sup_text,
+        reply_to=req_email or support_email,
+    )
+    ack_msg = _build_email_message(
+        cfg,
+        to_email=req_email,
+        subject=ack_payload["subject"],
+        html_body=ack_payload["html"],
+        text_body=ack_payload["text"],
+    )
+    support_res, ack_res = _deliver_smtp_messages([sup_msg, ack_msg])
+    return {"support": support_res, "acknowledgement": ack_res}
+
+
+def send_contact_inquiry_emails(
+    *,
+    ticket_id: str,
+    name: str,
+    email: str,
+    phone: str = "",
+    subject: str,
+    message: str,
+    submitted_at: str = "",
+    base_url: str = "https://astroallapi.com",
+) -> Dict[str, Any]:
+    support_email = get_support_email()
+    clean_name = (name or "Customer").strip()
+    clean_email = (email or "").strip()
+    clean_base = base_url.rstrip("/")
+
+    # 1. Customer-initiated contact inquiry -> support@astroallapi.com (Reply-To: customer)
+    sup_rows = [
+        ("Ticket Number", ticket_id),
+        ("Customer Name", clean_name),
+        ("Customer Email", clean_email),
+        ("Phone / WhatsApp", (phone or "").strip() or "Not provided"),
+        ("Subject", subject),
+        ("Submitted On", submitted_at or ""),
+    ]
+    sup_greet = "Hello AstroAllAPI Support,"
+    sup_intro = f"A new customer contact inquiry ({ticket_id}) was submitted on {clean_base}/contact."
+    sup_footer = f"Click Reply in your mailbox to respond directly to {clean_email}."
+    sup_html = _ticket_email_html(
+        badge="Contact Inquiry",
+        title=f"New Contact Ticket — {ticket_id}",
+        preheader=f"{ticket_id}: {subject} ({clean_email})",
+        greeting=sup_greet,
+        intro=sup_intro,
+        rows=sup_rows,
+        detail_label="Customer Message",
+        detail_body=message,
+        cta_label="Open Admin Console",
+        cta_url=f"{clean_base}/admin",
+        footer_note=sup_footer,
+    )
+    sup_text = _ticket_text_body(sup_greet, sup_intro, sup_rows, "Customer Message", message, "Admin Console", f"{clean_base}/admin", sup_footer)
+    ack_payload = build_contact_ack_email(
+        ticket_id=ticket_id,
+        name=clean_name,
+        email=clean_email,
+        subject=subject,
+        message=message,
+        submitted_at=submitted_at,
+        base_url=clean_base,
+    )
+
+    cfg = get_smtp_config()
+    sup_msg = _build_email_message(
+        cfg,
+        to_email=support_email,
+        subject=f"[Contact {ticket_id}] {subject} — {clean_name}",
+        html_body=sup_html,
+        text_body=sup_text,
+        reply_to=clean_email or support_email,
+    )
+    ack_msg = _build_email_message(
+        cfg,
+        to_email=clean_email,
+        subject=ack_payload["subject"],
+        html_body=ack_payload["html"],
+        text_body=ack_payload["text"],
+    )
+    support_res, ack_res = _deliver_smtp_messages([sup_msg, ack_msg])
+    return {"support": support_res, "acknowledgement": ack_res}
+
 

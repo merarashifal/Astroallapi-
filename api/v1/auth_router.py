@@ -67,6 +67,8 @@ from core.email_service import (
     send_password_reset_email,
     send_magic_link_email,
     send_invoice_email,
+    send_contact_inquiry_emails,
+    send_dpdp_grievance_emails,
 )
 from core.payments import (
     create_razorpay_order,
@@ -1305,14 +1307,26 @@ def account_profile_endpoint(body: ProfileUpdateRequest, request: Request):
 
 
 @router.post("/api/contact")
-def contact_submit_endpoint(body: ContactFormRequest):
+def contact_submit_endpoint(body: ContactFormRequest, request: Request):
     if not body.name.strip() or "@" not in body.email or not body.message.strip():
         raise HTTPException(status_code=400, detail={"status": 400, "error": "Please fill in your name, valid email, and message."})
     msg_id = save_contact_message(body.name, body.email, body.phone, body.subject, body.message)
+    ticket_id = f"TKT-{msg_id:05d}"
+    mail_status = send_contact_inquiry_emails(
+        ticket_id=ticket_id,
+        name=body.name.strip(),
+        email=body.email.strip(),
+        phone=(body.phone or "").strip(),
+        subject=(body.subject or "").strip() or "General Inquiry",
+        message=body.message.strip(),
+        base_url=_base_url(request),
+    )
     return {
         "status": 200,
         "response": {
-            "ticket_id": f"TKT-{msg_id:05d}",
+            "ticket_id": ticket_id,
+            "support_email_sent": bool((mail_status.get("support") or {}).get("sent")),
+            "ack_email_sent": bool((mail_status.get("acknowledgement") or {}).get("sent")),
             "message": "Thank you for reaching out! Our team will respond within 1 business day.",
         },
     }
@@ -1402,11 +1416,18 @@ def dpdp_submit_grievance_endpoint(body: DPDPGrievanceRequest, request: Request)
         )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+    mail_status = send_dpdp_grievance_emails(
+        ticket=ticket,
+        officer=GRIEVANCE_OFFICER,
+        base_url=_base_url(request),
+    )
     return {
         "status": 200,
         "response": {
             "ticket": ticket,
             "grievance_officer": GRIEVANCE_OFFICER,
+            "support_email_sent": bool((mail_status.get("support") or {}).get("sent")),
+            "ack_email_sent": bool((mail_status.get("acknowledgement") or {}).get("sent")),
             "message": f"Grievance registered ({ticket['ticket_no']}). {GRIEVANCE_OFFICER['response_sla']}",
         },
     }
