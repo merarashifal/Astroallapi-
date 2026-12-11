@@ -73,7 +73,7 @@
   {% include "_ga_head.html" %}
   {% block extra_head %}{% endblock %}
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-orange-200 selection:text-stone-900">
+<body class="min-h-screen flex flex-col overflow-x-hidden antialiased selection:bg-orange-200 selection:text-stone-900">
 
   <!-- ECOSYSTEM BAR -->
   <div class="bg-[#111827] text-stone-300 text-[11px] border-b border-stone-800">
@@ -116,20 +116,20 @@
         <a href="/contact" class="hover:text-stone-950 transition {% if active_page == 'contact' %}text-[#C2410C] font-semibold{% endif %}">Contact</a>
       </nav>
 
-      <div class="flex items-center gap-2.5 shrink-0">
+      <div class="flex items-center gap-2 shrink-0">
         {% if current_user %}
           {% if is_admin %}
-            <a href="/admin" class="inline-flex items-center px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-xs font-semibold text-amber-900 transition">
-              Super Admin
+            <a href="/admin" class="inline-flex items-center px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-300 text-[11px] sm:text-xs font-semibold text-amber-900 transition whitespace-nowrap">
+              <span class="sm:hidden">Admin</span><span class="hidden sm:inline">Super Admin</span>
             </a>
           {% endif %}
-          <a href="/accounts" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#111827] hover:bg-stone-800 text-xs font-semibold text-white transition tabular">
+          <a href="/accounts" class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg bg-[#111827] hover:bg-stone-800 text-[11px] sm:text-xs font-semibold text-white transition tabular whitespace-nowrap">
             <span>Console</span>
             <span class="text-stone-300">({% if is_admin %}Unlimited{% else %}{{ current_user.credit_balance|int }} cr{% endif %})</span>
           </a>
         {% else %}
           <a href="/login" class="hidden sm:inline-block text-sm font-medium text-stone-700 hover:text-stone-950 px-3 py-1.5 transition">Sign In</a>
-          <a href="/login" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-xs sm:text-sm font-semibold text-white transition">
+          <a href="/login" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-xs sm:text-sm font-semibold text-white transition whitespace-nowrap">
             <span>Get API Key</span>
             <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
           </a>
@@ -138,15 +138,15 @@
     </div>
 
     <!-- Mobile nav strip -->
-    <div class="md:hidden border-t border-stone-200 bg-stone-50 px-4 py-2 flex items-center gap-5 overflow-x-auto text-xs font-medium text-stone-600">
-      <a href="/products" class="shrink-0 hover:text-stone-950">Modules</a>
-      <a href="/pricing" class="shrink-0 hover:text-stone-950">Pricing</a>
-      <a href="https://api.astroallapi.com" class="shrink-0 hover:text-stone-950">Explorer</a>
-      <a href="/api-explorer" class="shrink-0 hover:text-stone-950">Preview</a>
+    <div class="md:hidden border-t border-stone-200 bg-stone-50 px-4 py-2 flex items-center gap-4 overflow-x-auto whitespace-nowrap text-xs font-medium text-stone-600">
+      <a href="/products" class="shrink-0 hover:text-stone-950 {% if active_page == 'products' %}text-[#C2410C] font-semibold{% endif %}">Modules</a>
+      <a href="/pricing" class="shrink-0 hover:text-stone-950 {% if active_page == 'pricing' %}text-[#C2410C] font-semibold{% endif %}">Pricing</a>
+      <a href="https://api.astroallapi.com" class="shrink-0 hover:text-stone-950">Explorer (130+)</a>
       <a href="https://chat.astroallapi.com" class="shrink-0 hover:text-stone-950">Chat SaaS</a>
-      <a href="/about" class="shrink-0 hover:text-stone-950">About</a>
-      <a href="/team" class="shrink-0 hover:text-stone-950">Team</a>
-      <a href="/contact" class="shrink-0 hover:text-stone-950">Contact</a>
+      <a href="/about" class="shrink-0 hover:text-stone-950 {% if active_page == 'about' %}text-[#C2410C] font-semibold{% endif %}">About</a>
+      <a href="/team" class="shrink-0 hover:text-stone-950 {% if active_page == 'team' %}text-[#C2410C] font-semibold{% endif %}">Team</a>
+      <a href="/contact" class="shrink-0 hover:text-stone-950 {% if active_page == 'contact' %}text-[#C2410C] font-semibold{% endif %}">Contact</a>
+      <a href="{% if current_user %}/accounts{% else %}/login{% endif %}" class="shrink-0 text-[#C2410C] font-semibold">{% if current_user %}Console{% else %}Sign In{% endif %}</a>
     </div>
   </header>
 

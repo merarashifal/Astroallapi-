@@ -57,16 +57,16 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- TOASTS -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-4 py-2.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold shadow-lg border border-emerald-800"></div>
-  <div id="err-toast" class="fixed bottom-6 left-6 z-50 hidden px-4 py-2.5 rounded-lg bg-rose-600 text-white text-xs font-semibold shadow-lg border border-rose-700"></div>
+  <div id="toast" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 hidden px-4 py-2.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold shadow-lg border border-emerald-800"></div>
+  <div id="err-toast" class="fixed bottom-4 left-4 sm:bottom-6 sm:left-6 z-50 hidden px-4 py-2.5 rounded-lg bg-rose-600 text-white text-xs font-semibold shadow-lg border border-rose-700"></div>
 
   <!-- ECOSYSTEM TOP BAR -->
   <div class="bg-[#111827] text-stone-300 text-[11px] font-medium border-b border-stone-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-between">
-      <div class="flex items-center space-x-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-8 flex items-center justify-between gap-3 overflow-x-auto whitespace-nowrap">
+      <div class="flex items-center space-x-4 shrink-0">
         <span class="text-stone-400 hidden sm:inline">MeraRashifal Platform:</span>
         <a href="/" class="hover:text-white transition">Data APIs</a>
         <span class="text-stone-700">|</span>
@@ -74,37 +74,37 @@
         <span class="text-stone-700">|</span>
         <a href="https://chat.astroallapi.com/" class="hover:text-white transition">AI Chat &amp; Voice SaaS</a>
       </div>
-      <div class="font-mono text-[10px] text-amber-300 tracking-wide uppercase">Internal Operations</div>
+      <div class="font-mono text-[10px] text-amber-300 tracking-wide uppercase hidden sm:block shrink-0">Internal Operations</div>
     </div>
   </div>
 
   <!-- HEADER -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-stone-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 sm:py-0 sm:h-16 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center space-x-2.5 sm:space-x-3">
         <a href="/" class="flex items-center space-x-2.5 group">
           <img src="/static/img/logo.png" alt="AstroAllAPI" class="w-8 h-8 rounded-lg object-cover border border-stone-200">
           <span class="font-bold text-base tracking-tight text-stone-900">AstroAllAPI</span>
         </a>
-        <span class="text-stone-300">/</span>
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-orange-50 border border-orange-200 text-[11px] font-semibold text-[#C2410C]">
+        <span class="hidden sm:inline text-stone-300">/</span>
+        <span class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-md bg-orange-50 border border-orange-200 text-[10px] sm:text-[11px] font-semibold text-[#C2410C] whitespace-nowrap">
           <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-          Unified Super Admin
+          Super Admin
         </span>
       </div>
-      <div class="flex items-center space-x-4 text-xs font-medium">
+      <div class="flex items-center space-x-3 sm:space-x-4 text-xs font-medium">
         <a href="/pricing" class="hidden md:inline-flex items-center gap-1 text-stone-600 hover:text-stone-900 transition">
           Live Pricing <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
         </a>
-        <a href="/accounts" class="inline-flex items-center gap-1 text-stone-700 hover:text-[#C2410C] font-semibold transition">
-          Developer Console <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+        <a href="/accounts" class="inline-flex items-center gap-1 text-stone-700 hover:text-[#C2410C] font-semibold transition whitespace-nowrap">
+          Console <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
         </a>
-        <span class="px-3 py-1.5 rounded-lg bg-[#FAF9F6] border border-stone-200 text-stone-800 font-mono text-[11px]">{{ admin_user.email }}</span>
+        <span class="hidden md:inline-block max-w-[180px] truncate px-3 py-1.5 rounded-lg bg-[#FAF9F6] border border-stone-200 text-stone-800 font-mono text-[11px]">{{ admin_user.email }}</span>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 flex-1 space-y-6">
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 flex-1 space-y-6 min-w-0">
 
     <!-- NAVIGATION TABS -->
     <div class="flex items-center space-x-1.5 overflow-x-auto border-b border-stone-200 pb-3 text-xs font-semibold">
@@ -119,10 +119,10 @@
 
     <!-- TAB 1: OVERVIEW -->
     <section id="tab-overview" class="adm-pane space-y-6">
-      <div class="grid grid-cols-2 lg:grid-cols-6 gap-4" id="ov-kpis"></div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4" id="ov-kpis"></div>
 
       <div class="grid lg:grid-cols-2 gap-6">
-        <div class="card rounded-xl overflow-hidden">
+        <div class="card rounded-xl overflow-hidden min-w-0">
           <div class="px-5 py-3.5 border-b border-stone-200 flex items-center justify-between bg-[#FAF9F6]/60">
             <h2 class="text-sm font-bold text-stone-900">Recent Razorpay Orders</h2>
             <button onclick="loadOverview()" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C2410C] hover:underline">
@@ -139,7 +139,7 @@
           </div>
         </div>
 
-        <div class="card rounded-xl overflow-hidden">
+        <div class="card rounded-xl overflow-hidden min-w-0">
           <div class="px-5 py-3.5 border-b border-stone-200 flex items-center justify-between bg-[#FAF9F6]/60">
             <h2 class="text-sm font-bold text-stone-900">Recent Paid Invoices (0% GST)</h2>
             <a href="/api/admin/invoices/export-csv" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline">
@@ -220,7 +220,7 @@
     <!-- TAB 2: API USERS & VALIDITY -->
     <section id="tab-users" class="adm-pane hidden space-y-5">
       <div class="card rounded-xl p-4 flex flex-wrap items-center gap-3">
-        <div class="relative flex-1 min-w-[220px]">
+        <div class="relative w-full sm:flex-1 sm:min-w-[220px]">
           <input id="usr-q" oninput="debouncedLoadUsers()" placeholder="Search email, name, API key, user ID..." class="adm-input">
         </div>
         <select id="usr-status" onchange="loadUsers()" class="px-3 py-2 rounded-lg bg-white border border-stone-300 text-xs text-stone-900 focus:border-[#C2410C] focus:outline-none">

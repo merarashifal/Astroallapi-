@@ -62,11 +62,11 @@
   </style>
   {% include "_ga_head.html" %}
 </head>
-<body class="bg-[#FAF9F6] text-stone-800 antialiased h-screen flex flex-col overflow-hidden" x-data="postmanDocs()" x-init="init()">
+<body class="bg-[#FAF9F6] text-stone-800 antialiased min-h-screen md:h-screen flex flex-col overflow-x-hidden md:overflow-hidden" x-data="postmanDocs()" x-init="init()">
 
   <!-- ECOSYSTEM BAR -->
-  <div class="bg-[#111827] text-stone-300 text-[11px] border-b border-stone-800 shrink-0 px-4 h-7 flex items-center justify-between">
-    <div class="flex items-center gap-4">
+  <div class="bg-[#111827] text-stone-300 text-[11px] border-b border-stone-800 shrink-0 px-3 sm:px-4 h-7 flex items-center justify-between">
+    <div class="flex items-center gap-4 overflow-x-auto whitespace-nowrap">
       <span class="text-stone-400 hidden sm:inline">MeraRashifal Platform:</span>
       <a href="https://astroallapi.com" class="hover:text-white transition">Data APIs</a>
       <a href="https://api.astroallapi.com" class="font-semibold text-white border-b border-[#EA580C]">API Explorer</a>
@@ -76,8 +76,8 @@
   </div>
 
   <!-- TOP HEADER (Postman Documenter Style) -->
-  <header class="h-14 border-b border-stone-200 bg-white px-4 flex items-center justify-between shrink-0 z-30">
-    <div class="flex items-center space-x-3">
+  <header class="min-h-14 py-2 md:py-0 md:h-14 border-b border-stone-200 bg-white px-3 sm:px-4 flex flex-wrap items-center justify-between gap-2 shrink-0 z-30">
+    <div class="flex items-center space-x-2.5 sm:space-x-3">
       <a href="https://astroallapi.com" class="shrink-0" title="AstroAllAPI Home">
         <img src="/static/img/logo.png" alt="AstroAllAPI" class="w-8 h-8 rounded-lg object-cover border border-stone-200">
       </a>
@@ -91,14 +91,14 @@
     </div>
 
     <!-- Search & Global Controls -->
-    <div class="flex items-center space-x-2 sm:space-x-3">
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2.5">
       <div class="relative hidden sm:block">
         <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-2.5"></i>
         <input
           type="text"
           x-model="searchQuery"
           placeholder="Search APIs (e.g. panchang, dosha)..."
-          class="pl-8 pr-3 py-1.5 w-48 lg:w-64 text-xs bg-stone-100 border border-stone-200 rounded-md focus:bg-white focus:border-[#C2410C] focus:outline-none transition"
+          class="pl-8 pr-3 py-1.5 w-44 lg:w-64 text-xs bg-stone-100 border border-stone-200 rounded-md focus:bg-white focus:border-[#C2410C] focus:outline-none transition"
         />
       </div>
 
@@ -111,12 +111,13 @@
       </div>
 
       <div class="flex items-center bg-stone-100 border border-stone-200 rounded-md px-2 py-1 text-xs">
-        <span class="text-[#C2410C] font-semibold mr-1.5">api_key:</span>
-        <input type="text" x-model="apiKey" class="bg-transparent font-mono text-xs text-stone-800 w-28 sm:w-36 focus:outline-none" />
+        <span class="text-[#C2410C] font-semibold mr-1">key:</span>
+        <input type="text" x-model="apiKey" aria-label="API Key" class="bg-transparent font-mono text-xs text-stone-800 w-24 sm:w-36 focus:outline-none" />
       </div>
 
-      <a :href="isAuthenticated ? 'https://astroallapi.com/accounts' : 'https://astroallapi.com/login'" class="inline-flex items-center px-3 py-1.5 rounded-md bg-[#C2410C] hover:bg-[#9A3412] text-xs font-semibold text-white transition">
-        <span x-text="isAuthenticated ? 'Accounts Console →' : 'Get API Key / Login →'"></span>
+      <a :href="isAuthenticated ? 'https://astroallapi.com/accounts' : 'https://astroallapi.com/login'" class="inline-flex items-center px-2.5 sm:px-3 py-1.5 rounded-md bg-[#C2410C] hover:bg-[#9A3412] text-xs font-semibold text-white transition whitespace-nowrap">
+        <span class="sm:hidden" x-text="isAuthenticated ? 'Console →' : 'API Key →'"></span>
+        <span class="hidden sm:inline" x-text="isAuthenticated ? 'Accounts Console →' : 'Get API Key / Login →'"></span>
       </a>
 
       <a href="/docs" target="_blank" class="hidden md:inline-flex items-center px-2.5 py-1.5 rounded-md border border-stone-200 text-xs font-medium text-stone-700 hover:bg-stone-50 transition">
@@ -125,11 +126,24 @@
     </div>
   </header>
 
+  <!-- MOBILE PANE SWITCHER -->
+  <div class="md:hidden bg-white border-b border-stone-200 px-3 py-1.5 grid grid-cols-3 gap-1.5 text-[11px] font-semibold shrink-0 z-20">
+    <button @click="mobilePane = 'tree'" :class="mobilePane === 'tree' ? 'bg-[#111827] text-white' : 'bg-stone-100 text-stone-700'" class="py-1.5 px-2 rounded-md text-center transition truncate">
+      Endpoints (<span x-text="totalEndpoints || '130+'"></span>)
+    </button>
+    <button @click="mobilePane = 'docs'" :class="mobilePane === 'docs' ? 'bg-[#C2410C] text-white' : 'bg-stone-100 text-stone-700'" class="py-1.5 px-2 rounded-md text-center transition truncate">
+      Docs &amp; Params
+    </button>
+    <button @click="mobilePane = 'output'" :class="mobilePane === 'output' ? 'bg-[#1e293b] text-orange-300' : 'bg-stone-100 text-stone-700'" class="py-1.5 px-2 rounded-md text-center transition truncate">
+      Code &amp; Output
+    </button>
+  </div>
+
   <!-- MAIN 3-PANE WORKSPACE -->
-  <div class="flex-1 flex overflow-hidden">
+  <div class="flex-1 flex flex-col md:flex-row md:overflow-hidden min-h-0">
 
     <!-- LEFT SIDEBAR: COLLECTION TREE -->
-    <aside class="w-64 lg:w-72 border-r border-slate-200 bg-slate-50/70 flex flex-col shrink-0 overflow-hidden">
+    <aside :class="mobilePane === 'tree' ? 'flex w-full flex-1' : 'hidden md:flex'" class="md:w-64 lg:w-72 md:border-r border-slate-200 bg-slate-50/70 flex-col shrink-0 overflow-hidden">
       <div class="p-3 border-b border-slate-200 sm:hidden">
         <input
           type="text"
@@ -160,7 +174,7 @@
             <div x-show="openCategories[cat.id] || searchQuery.length > 0" class="mt-0.5 ml-3 pl-2 border-l border-slate-200 space-y-0.5">
               <template x-for="ep in cat.endpoints" :key="ep.id">
                 <button
-                  @click="selectEndpoint(cat, ep)"
+                  @click="selectEndpoint(cat, ep, true)"
                   class="w-full flex items-center space-x-2 px-2 py-1.5 rounded-md text-left text-xs transition"
                   :class="selectedEndpoint && selectedEndpoint.id === ep.id ? 'bg-orange-50 text-orange-800 font-semibold border border-orange-200/80' : 'text-slate-600 hover:bg-slate-200/50'"
                 >
@@ -179,7 +193,7 @@
     </aside>
 
     <!-- CENTER PANE: ENDPOINT DOCUMENTATION & PARAMETERS -->
-    <main class="flex-1 overflow-y-auto bg-white p-6 lg:p-8 min-w-0" x-show="selectedEndpoint" x-cloak>
+    <main :class="mobilePane === 'docs' ? 'block flex-1' : 'hidden md:block'" class="flex-1 overflow-y-auto bg-white p-4 sm:p-6 lg:p-8 min-w-0" x-show="selectedEndpoint" x-cloak>
       <div class="max-w-3xl mx-auto space-y-6">
 
         <!-- Breadcrumb & Title -->
@@ -190,7 +204,7 @@
             <span class="text-slate-600 font-medium" x-text="selectedCategory?.name"></span>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-2xl font-bold text-slate-900 tracking-tight" x-text="selectedEndpoint?.name"></h1>
+            <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight" x-text="selectedEndpoint?.name"></h1>
             <button
               @click="sendLiveRequest()"
               :disabled="loadingLive"
@@ -224,7 +238,7 @@
         <!-- Authentication Block -->
         <div>
           <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider mb-2">Authorization</h2>
-          <div class="border border-slate-200 rounded-lg overflow-hidden text-xs">
+          <div class="border border-slate-200 rounded-lg overflow-x-auto text-xs">
             <table class="w-full text-left border-collapse">
               <thead class="bg-slate-50 border-b border-slate-200 text-slate-500">
                 <tr>
@@ -246,7 +260,7 @@
 
         <!-- Variables / Query Parameters Table -->
         <div>
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
             <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Query Variables &amp; Accepted Values</h2>
             <span class="text-xs text-slate-400">Edit values below to test live &amp; update code snippets</span>
           </div>
@@ -297,7 +311,7 @@
     </main>
 
     <!-- RIGHT PANE: DARK POSTMAN CODE & RESPONSE VIEWER -->
-    <section class="w-full md:w-[430px] lg:w-[490px] bg-[#1e293b] text-slate-100 border-l border-slate-800 flex flex-col shrink-0 overflow-hidden" x-show="selectedEndpoint" x-cloak>
+    <section :class="mobilePane === 'output' ? 'flex flex-1 min-h-[420px]' : 'hidden md:flex'" class="w-full md:w-[430px] lg:w-[490px] bg-[#1e293b] text-slate-100 md:border-l border-slate-800 flex-col shrink-0 overflow-hidden min-w-0" x-show="selectedEndpoint" x-cloak>
 
       <!-- Code Snippet Header -->
       <div class="px-4 pt-3 pb-2 border-b border-slate-700/80 flex items-center justify-between bg-[#0f172a]">
@@ -419,6 +433,7 @@
           { id: 'node', label: 'Node.js' },
         ],
         responseTab: 'sample',
+        mobilePane: 'docs',
         loadingLive: false,
         liveRawText: '',
         liveStatus: null,
@@ -488,7 +503,7 @@
           this.openCategories[catId] = !this.openCategories[catId];
         },
 
-        selectEndpoint(cat, ep) {
+        selectEndpoint(cat, ep, fromClick = false) {
           this.selectedCategory = cat;
           this.selectedEndpoint = ep;
           this.paramValues = {};
@@ -500,6 +515,9 @@
           this.liveLatency = null;
           this.liveIsSvg = false;
           this.responseTab = 'sample';
+          if (fromClick && window.innerWidth < 768) {
+            this.mobilePane = 'docs';
+          }
           window.history.replaceState(null, '', '#' + ep.id);
         },
 
@@ -553,6 +571,9 @@
         async sendLiveRequest() {
           if (!this.selectedEndpoint) return;
           this.responseTab = 'live';
+          if (window.innerWidth < 768) {
+            this.mobilePane = 'output';
+          }
           
           if (!this.apiKey || this.apiKey === 'YOUR_API_KEY' || this.apiKey.trim() === '') {
             this.liveStatus = 401;

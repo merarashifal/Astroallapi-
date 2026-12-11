@@ -36,9 +36,9 @@
       ("09", "Publication-Grade PDF Reports", "/v3-json/pdf/*", "Multi-page vector PDF reports with embedded North/South Indian Kundli charts, Panchang calendars, Varshapal, Matchmaking & Tarot readings (URL or Base64).")
     ] %}
     {% for num, title, path, desc in modules %}
-      <div class="paper-card rounded-xl p-6 flex flex-col justify-between hover:border-stone-400 transition">
+      <div class="paper-card rounded-xl p-5 sm:p-6 flex flex-col justify-between hover:border-stone-400 transition">
         <div>
-          <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-mono text-xs font-bold text-stone-400">{{ num }}</span>
             <span class="text-[11px] font-mono text-[#C2410C] bg-orange-50 border border-orange-200 px-2 py-0.5 rounded">{{ path }}</span>
           </div>
@@ -54,8 +54,8 @@
   </div>
 
   <!-- Tarot Artwork Showcase -->
-  <div class="mt-12 paper-card rounded-xl p-7 sm:p-8 grid lg:grid-cols-2 gap-8 items-center">
-    <div>
+  <div class="mt-12 paper-card rounded-xl p-5 sm:p-8 grid lg:grid-cols-2 gap-6 sm:gap-8 items-center">
+    <div class="min-w-0">
       <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded">Hosted Commercial Card Assets</span>
       <h2 class="mt-3 text-2xl font-bold text-stone-900 tracking-tight">78 Classic 1909 Tarot Card Images Ready for Production Apps</h2>
       <p class="mt-3 text-sm text-stone-600 leading-relaxed">
@@ -69,7 +69,7 @@
         <span class="px-2.5 py-1 rounded bg-stone-100 border border-stone-200">14 Pentacles</span>
       </div>
     </div>
-    <div class="grid grid-cols-4 gap-3">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <img src="/static/tarot/m00.jpg" alt="The Fool" class="rounded-lg border border-stone-200 shadow-sm w-full object-cover">
       <img src="/static/tarot/m19.jpg" alt="The Sun" class="rounded-lg border border-stone-200 shadow-sm w-full object-cover">
       <img src="/static/tarot/m01.jpg" alt="The Magician" class="rounded-lg border border-stone-200 shadow-sm w-full object-cover">

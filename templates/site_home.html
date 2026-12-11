@@ -5,8 +5,8 @@
 <!-- HERO SECTION -->
 <section class="relative overflow-hidden border-b border-stone-200 bg-white/85">
   <img src="/static/img/celestial-astrolabe.svg" alt="" aria-hidden="true" class="pointer-events-none select-none absolute -right-24 -top-20 w-[560px] h-[560px] opacity-80 hidden md:block">
-  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid lg:grid-cols-12 gap-10 items-start">
-    <div class="lg:col-span-6 pt-2">
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-20 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+    <div class="lg:col-span-6 pt-1 sm:pt-2 min-w-0">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-stone-100 border border-stone-200 text-stone-700 text-xs font-semibold mb-5">
         <i data-lucide="compass" class="w-3.5 h-3.5 text-[#C2410C]"></i>
         <span>Swiss Ephemeris 2.10 &amp; NASA JPL DE431 Engine</span>
@@ -35,42 +35,42 @@
       </div>
 
       <!-- Engineering Proof Strip -->
-      <div class="mt-10 pt-7 border-t border-stone-200 grid grid-cols-3 gap-6">
+      <div class="mt-8 sm:mt-10 pt-6 sm:pt-7 border-t border-stone-200 grid grid-cols-3 gap-3 sm:gap-6">
         <div>
-          <div class="text-2xl font-extrabold text-stone-900 tabular">130+</div>
-          <div class="text-xs text-stone-500 mt-1">REST &amp; PDF Endpoints</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-stone-900 tabular">130+</div>
+          <div class="text-[11px] sm:text-xs text-stone-500 mt-1">REST &amp; PDF Endpoints</div>
         </div>
         <div>
-          <div class="text-2xl font-extrabold text-[#C2410C] tabular">16</div>
-          <div class="text-xs text-stone-500 mt-1">Native Languages</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-[#C2410C] tabular">16</div>
+          <div class="text-[11px] sm:text-xs text-stone-500 mt-1">Native Languages</div>
         </div>
         <div>
-          <div class="text-2xl font-extrabold text-emerald-700 tabular">0.0001°</div>
-          <div class="text-xs text-stone-500 mt-1">Arc-Second Ephemeris</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-emerald-700 tabular">0.0001°</div>
+          <div class="text-[11px] sm:text-xs text-stone-500 mt-1">Arc-Second Ephemeris</div>
         </div>
       </div>
     </div>
 
     <!-- RIGHT: INTERACTIVE OUTPUT & VISUAL PROOF INSPECTOR -->
-    <div class="lg:col-span-6 code-panel rounded-xl overflow-hidden shadow-sm">
-      <div class="px-4 py-3 bg-[#0B1120] border-b border-slate-800 flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center gap-1 overflow-x-auto text-xs font-medium" id="sample-tabs">
-          <button onclick="showSample('ashtakoot', this)" class="sample-tab px-3 py-1.5 rounded-md bg-[#C2410C] text-white transition">Ashtakoot</button>
-          <button onclick="showSample('kundli_chart', this)" class="sample-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Kundli SVG</button>
-          <button onclick="showSample('panchang', this)" class="sample-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Panchang</button>
-          <button onclick="showSample('tarot', this)" class="sample-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Tarot 1909</button>
+    <div class="lg:col-span-6 min-w-0 code-panel rounded-xl overflow-hidden shadow-sm">
+      <div class="px-3 sm:px-4 py-3 bg-[#0B1120] border-b border-slate-800 flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap text-xs font-medium" id="sample-tabs">
+          <button onclick="showSample('ashtakoot', this)" class="sample-tab shrink-0 px-3 py-1.5 rounded-md bg-[#C2410C] text-white transition">Ashtakoot</button>
+          <button onclick="showSample('kundli_chart', this)" class="sample-tab shrink-0 px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Kundli SVG</button>
+          <button onclick="showSample('panchang', this)" class="sample-tab shrink-0 px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Panchang</button>
+          <button onclick="showSample('tarot', this)" class="sample-tab shrink-0 px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Tarot 1909</button>
         </div>
-        <span class="text-[11px] font-mono text-emerald-400">200 OK · JSON</span>
+        <span class="text-[11px] font-mono text-emerald-400 shrink-0">200 OK · JSON</span>
       </div>
 
       <div class="px-4 py-2 bg-[#070B14] border-b border-slate-800 text-[11px] font-mono text-slate-400 truncate" id="sample-url"></div>
 
       <!-- Visual Preview Area for SVG Chart / Tarot Card when selected -->
-      <div id="sample-visual" class="hidden border-b border-slate-800 bg-slate-950 p-4 flex items-center gap-4"></div>
+      <div id="sample-visual" class="hidden border-b border-slate-800 bg-slate-950 p-4 flex flex-col sm:flex-row sm:items-center gap-4"></div>
 
-      <pre class="p-5 text-xs font-mono text-slate-200 overflow-x-auto max-h-[360px] leading-relaxed bg-[#0F172A]" id="sample-json"></pre>
+      <pre class="p-4 sm:p-5 text-[11px] sm:text-xs font-mono text-slate-200 overflow-x-auto max-h-[360px] leading-relaxed bg-[#0F172A]" id="sample-json"></pre>
 
-      <div class="px-4 py-2.5 bg-[#0B1120] border-t border-slate-800 flex items-center justify-between text-xs">
+      <div class="px-4 py-2.5 bg-[#0B1120] border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span class="text-slate-400">Schema parity with legacy v3-json responses</span>
         <a href="https://api.astroallapi.com" class="text-orange-400 hover:text-orange-300 font-semibold">Test Live in Explorer →</a>
       </div>
@@ -94,10 +94,10 @@
   <!-- Asymmetric Product Proof Bento -->
   <div class="grid lg:grid-cols-12 gap-5">
     <!-- Large Featured Card: Vedic Charts & Matchmaking -->
-    <div class="lg:col-span-7 paper-card rounded-xl p-6 sm:p-7 flex flex-col justify-between">
+    <div class="lg:col-span-7 min-w-0 paper-card rounded-xl p-5 sm:p-7 flex flex-col justify-between">
       <div>
-        <div class="flex items-center justify-between gap-2 mb-4">
-          <span class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded bg-orange-50 text-[#C2410C] border border-orange-200">/v3-json/horoscope/* &amp; /matching/*</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded bg-orange-50 text-[#C2410C] border border-orange-200 break-all">/v3-json/horoscope/* &amp; /matching/*</span>
           <span class="text-xs font-medium text-stone-500 tabular">1 Credit / Call</span>
         </div>
         <h3 class="text-xl font-bold text-stone-900">Vedic Kundli, Divisional D1–D60 &amp; Ashtakoot Engine</h3>
@@ -126,9 +126,9 @@
     </div>
 
     <!-- Right Feature Card: 1909 Tarot Assets Showcase -->
-    <div class="lg:col-span-5 paper-card rounded-xl p-6 sm:p-7 flex flex-col justify-between">
+    <div class="lg:col-span-5 min-w-0 paper-card rounded-xl p-5 sm:p-7 flex flex-col justify-between">
       <div>
-        <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <span class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded bg-stone-100 text-stone-700 border border-stone-200">/v3-json/tarot/*</span>
           <span class="text-xs font-medium text-emerald-700">Commercial CDN Assets</span>
         </div>
@@ -137,7 +137,7 @@
           Yes/No confidence scores, Three-Card, Celtic Cross, Love &amp; Career spreads—each returning fast, hotlink-safe <code class="text-xs text-[#C2410C]">image_url</code> assets hosted on AstroAllAPI.
         </p>
       </div>
-      <div class="mt-5 grid grid-cols-4 gap-2.5">
+      <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         <img src="/static/tarot/m00.jpg" alt="The Fool" class="rounded-md border border-stone-200 w-full aspect-[2/3] object-cover">
         <img src="/static/tarot/m01.jpg" alt="The Magician" class="rounded-md border border-stone-200 w-full aspect-[2/3] object-cover">
         <img src="/static/tarot/m19.jpg" alt="The Sun" class="rounded-md border border-stone-200 w-full aspect-[2/3] object-cover">
@@ -196,20 +196,20 @@
       </div>
     </div>
 
-    <div class="lg:col-span-5 paper-card rounded-xl p-5 bg-[#FAF9F6] space-y-3 text-xs">
-      <div class="flex items-center justify-between pb-2.5 border-b border-stone-200">
+    <div class="lg:col-span-5 min-w-0 paper-card rounded-xl p-5 bg-[#FAF9F6] space-y-3 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-stone-200">
         <span class="font-bold text-stone-900">Single Developer Credentials</span>
         <span class="font-mono text-emerald-700 font-semibold">Active 24/7</span>
       </div>
-      <div class="flex items-center justify-between py-1">
+      <div class="flex flex-wrap items-center justify-between gap-2 py-1">
         <span class="text-stone-600">Authentication Key</span>
         <code class="px-2 py-0.5 rounded bg-white border border-stone-200 text-stone-900">ask_live_••••••••••</code>
       </div>
-      <div class="flex items-center justify-between py-1">
+      <div class="flex flex-wrap items-center justify-between gap-2 py-1">
         <span class="text-stone-600">Billing Entity &amp; Invoicing</span>
         <span class="font-semibold text-stone-900">MeraRashifal Technologies</span>
       </div>
-      <div class="flex items-center justify-between py-1">
+      <div class="flex flex-wrap items-center justify-between gap-2 py-1">
         <span class="text-stone-600">API Logout Behavior</span>
         <span class="font-semibold text-emerald-700">Live keys stay active 24/7</span>
       </div>

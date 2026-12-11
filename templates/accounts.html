@@ -29,27 +29,27 @@
   </style>
   {% include "_ga_head.html" %}
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col overflow-x-hidden">
 
   <!-- Toast -->
-  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-4 py-2.5 rounded-lg bg-[#111827] text-white text-xs font-semibold shadow-lg"></div>
+  <div id="toast" class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 hidden px-4 py-2.5 rounded-lg bg-[#111827] text-white text-xs font-semibold shadow-lg"></div>
 
   <!-- Ecosystem Bar -->
   <div class="bg-[#111827] text-stone-300 text-[11px] border-b border-stone-800 px-4 h-7 flex items-center justify-between">
-    <div class="max-w-7xl w-full mx-auto flex items-center justify-between">
-      <div class="flex items-center gap-4">
+    <div class="max-w-7xl w-full mx-auto flex items-center justify-between gap-3 overflow-x-auto whitespace-nowrap">
+      <div class="flex items-center gap-4 shrink-0">
         <a href="https://astroallapi.com" class="font-semibold text-white border-b border-[#EA580C]">Data APIs</a>
         <a href="https://api.astroallapi.com" class="hover:text-white transition">API Explorer</a>
         <a href="https://chat.astroallapi.com/dashboard" class="hover:text-white transition">Chat &amp; Voice Studio</a>
       </div>
-      <span class="hidden sm:inline font-mono text-stone-400">Developer Console</span>
+      <span class="hidden sm:inline font-mono text-stone-400 shrink-0">Developer Console</span>
     </div>
   </div>
 
   <!-- Header -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 sm:py-0 sm:h-16 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center space-x-2.5 sm:space-x-3">
         <a href="/" class="flex items-center space-x-2.5">
           <img src="/static/img/logo.png" alt="AstroAllAPI" class="w-8 h-8 rounded-lg object-cover border border-stone-200">
           <span class="font-bold text-base text-stone-900 tracking-tight">AstroAllAPI</span>
@@ -58,37 +58,37 @@
         <span class="hidden sm:inline text-xs font-semibold text-[#C2410C]">Developer Accounts</span>
       </div>
 
-      <div class="flex items-center space-x-3 sm:space-x-4 text-xs font-medium">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-4 text-xs font-medium">
         <a href="/" class="hidden md:inline text-stone-500 hover:text-stone-900">Home</a>
         <a href="/pricing" class="hidden md:inline text-stone-500 hover:text-stone-900">Pricing</a>
-        <a href="https://api.astroallapi.com" class="text-stone-700 hover:text-[#C2410C] font-semibold">API Explorer ↗</a>
-        <a id="hdr-admin-link" href="/admin" class="hidden px-3 py-1 rounded-md bg-amber-50 border border-amber-300 text-amber-900 font-semibold hover:bg-amber-100">Super Admin</a>
-        <span id="hdr-identity" class="px-2.5 py-1 rounded-md bg-stone-100 border border-stone-200 text-stone-800 font-mono text-[11px]">Loading...</span>
-        <button onclick="performLogout()" class="text-rose-700 hover:text-rose-900 font-semibold cursor-pointer">Logout</button>
+        <a href="https://api.astroallapi.com" class="text-stone-700 hover:text-[#C2410C] font-semibold whitespace-nowrap">Explorer ↗</a>
+        <a id="hdr-admin-link" href="/admin" class="hidden px-2.5 py-1 rounded-md bg-amber-50 border border-amber-300 text-amber-900 font-semibold hover:bg-amber-100 whitespace-nowrap">Admin</a>
+        <span id="hdr-identity" class="hidden sm:inline-block max-w-[180px] truncate px-2.5 py-1 rounded-md bg-stone-100 border border-stone-200 text-stone-800 font-mono text-[11px]">Loading...</span>
+        <button onclick="performLogout()" class="text-rose-700 hover:text-rose-900 font-semibold cursor-pointer whitespace-nowrap">Logout</button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-7 flex-1 space-y-6">
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-7 flex-1 space-y-6">
 
     <!-- KPI ROW -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular">
-      <div class="card rounded-xl p-5">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 tabular">
+      <div class="card rounded-xl p-4 sm:p-5 min-w-0">
         <div class="text-[11px] uppercase tracking-wider text-stone-500 font-semibold">Credit Balance</div>
-        <div class="mt-2 text-2xl font-extrabold text-emerald-700" id="kpi-credits">—</div>
+        <div class="mt-2 text-lg sm:text-2xl font-extrabold text-emerald-700 truncate" id="kpi-credits">—</div>
         <div class="text-[11px] text-stone-500 mt-1" id="kpi-spent">0 credits spent</div>
       </div>
-      <div class="card rounded-xl p-5">
+      <div class="card rounded-xl p-4 sm:p-5 min-w-0">
         <div class="text-[11px] uppercase tracking-wider text-stone-500 font-semibold">Active Plan</div>
-        <div class="mt-2 text-lg font-bold text-[#C2410C]" id="kpi-plan">—</div>
+        <div class="mt-2 text-base sm:text-lg font-bold text-[#C2410C] truncate" id="kpi-plan">—</div>
         <div class="text-[11px] text-stone-500 mt-1" id="kpi-plan-exp">Developer Tier</div>
       </div>
-      <div class="card rounded-xl p-5">
+      <div class="card rounded-xl p-4 sm:p-5 min-w-0">
         <div class="text-[11px] uppercase tracking-wider text-stone-500 font-semibold">API Calls (Today / Total)</div>
-        <div class="mt-2 text-2xl font-extrabold text-stone-900" id="kpi-calls">—</div>
+        <div class="mt-2 text-lg sm:text-2xl font-extrabold text-stone-900 truncate" id="kpi-calls">—</div>
         <div class="text-[11px] text-stone-500 mt-1" id="kpi-quota">Quota: —</div>
       </div>
-      <div class="card rounded-xl p-5">
+      <div class="card rounded-xl p-4 sm:p-5 min-w-0">
         <div class="text-[11px] uppercase tracking-wider text-stone-500 font-semibold">Secret Key Status</div>
         <div class="mt-2 text-base font-bold text-emerald-700 flex items-center gap-1.5">
           <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
@@ -146,18 +146,18 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5 bg-[#0F172A] border border-slate-800 rounded-lg p-3.5">
-              <div id="key-text" class="flex-1 font-mono text-sm text-slate-400 tracking-widest truncate">••••••••••••••••••••••••••••••••••••</div>
+              <div id="key-text" class="flex-1 min-w-0 font-mono text-sm text-slate-400 tracking-widest truncate">••••••••••••••••••••••••••••••••••••</div>
               <button onclick="toggleKey()" id="btn-toggle-key" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white">Show</button>
               <button onclick="copyKey()" class="px-3 py-1.5 rounded-md bg-[#C2410C] hover:bg-[#9A3412] text-xs font-semibold text-white">Copy</button>
             </div>
           </div>
 
           <div class="grid md:grid-cols-2 gap-5">
-            <div class="card rounded-xl p-6">
+            <div class="card rounded-xl p-5 sm:p-6 min-w-0">
               <h3 class="font-bold text-stone-900 text-sm mb-3">Quick cURL Test</h3>
               <pre id="quick-curl" class="p-4 rounded-lg bg-[#0F172A] border border-slate-800 text-[11px] font-mono text-emerald-300 overflow-x-auto"></pre>
             </div>
-            <div class="card rounded-xl p-6 flex flex-col justify-between">
+            <div class="card rounded-xl p-5 sm:p-6 min-w-0 flex flex-col justify-between">
               <div>
                 <h3 class="font-bold text-stone-900 text-sm mb-2">Interactive API Explorer &amp; Chat Studio</h3>
                 <p class="text-xs text-stone-600 leading-relaxed">Browse all 130+ REST endpoints on our Postman documentation portal, or manage AI Astrologer personas in Chat Studio using SSO.</p>
@@ -292,7 +292,7 @@
         <!-- TAB 6: LIVE API TESTER -->
         <section id="tab-tester" class="acc-pane hidden">
           <div class="card rounded-xl overflow-hidden grid lg:grid-cols-2">
-            <div class="p-6 border-b lg:border-b-0 lg:border-r border-stone-200 space-y-4">
+            <div class="p-5 sm:p-6 min-w-0 border-b lg:border-b-0 lg:border-r border-stone-200 space-y-4">
               <h3 class="font-bold text-stone-900 text-sm">Test Live Endpoint</h3>
               <div>
                 <label class="block text-xs font-semibold text-stone-600 uppercase mb-1.5">Endpoint</label>
@@ -302,7 +302,7 @@
               <div id="ep-url-preview" class="p-3 rounded-lg bg-stone-100 border border-stone-200 font-mono text-[11px] text-stone-700 break-all">Select an endpoint</div>
               <button onclick="runLiveCall()" id="btn-run-api" class="w-full py-2.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-xs font-semibold text-white transition">Send Live Request →</button>
             </div>
-            <div class="p-6 bg-[#0F172A] flex flex-col">
+            <div class="p-5 sm:p-6 min-w-0 bg-[#0F172A] flex flex-col">
               <div class="flex items-center justify-between mb-3">
                 <span class="text-xs font-bold text-slate-200">Live JSON Response</span>
                 <span id="tester-status" class="hidden text-[11px] font-mono px-2.5 py-0.5 rounded"></span>
@@ -454,7 +454,7 @@
               Permantly revokes your API keys, terminates all active sessions, purges telemetry usage logs and cart intents, and scrubs your profile PII. Note: Under DPDP Section 17 statutory obligations, paid GST/tax invoice amounts and invoice numbers are anonymized and retained up to 8 years.
             </p>
             <div class="flex flex-wrap items-center gap-3 pt-1">
-              <input id="dp-erase-confirm" placeholder="Type DELETE MY ACCOUNT" class="px-3.5 py-2 rounded-lg bg-white border border-rose-300 text-stone-900 font-mono w-60">
+              <input id="dp-erase-confirm" placeholder="Type DELETE MY ACCOUNT" class="px-3.5 py-2 rounded-lg bg-white border border-rose-300 text-stone-900 font-mono w-full sm:w-60">
               <button type="button" onclick="eraseMyAccountDpdp()" class="px-4 py-2 rounded-lg bg-rose-700 hover:bg-rose-800 text-white font-semibold transition">Permanently Erase My Data</button>
             </div>
           </div>

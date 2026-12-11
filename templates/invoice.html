@@ -15,8 +15,8 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-900 min-h-screen py-10 px-4">
-  <div class="max-w-3xl mx-auto mb-4 flex justify-between items-center no-print">
+<body class="bg-slate-100 text-slate-900 min-h-screen py-5 sm:py-10 px-3 sm:px-4 overflow-x-hidden">
+  <div class="max-w-3xl mx-auto mb-4 flex flex-wrap justify-between items-center gap-2 no-print">
     <a href="/accounts" class="text-sm font-semibold text-slate-600 hover:text-slate-900">← Back to Accounts</a>
     <div class="flex items-center gap-2">
       <a href="/accounts/invoice/{{ invoice.id }}/pdf" class="px-4 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold transition">⬇ Download PDF</a>
@@ -24,7 +24,7 @@
     </div>
   </div>
 
-  <div class="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl p-8 sm:p-10 shadow-sm">
+  <div class="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl p-5 sm:p-10 shadow-sm">
     <div class="flex flex-wrap justify-between items-start gap-4 border-b border-slate-200 pb-6">
       <div>
         <div class="flex items-center space-x-2.5">
@@ -41,7 +41,7 @@
           {% if seller.seller_gstin %}<br>GSTIN: <span class="font-mono">{{ seller.seller_gstin }}</span>{% endif %}
         </p>
       </div>
-      <div class="text-right">
+      <div class="text-left sm:text-right">
         <div class="text-xs uppercase tracking-wider text-slate-400 font-bold">{% if (invoice.tax_rate or 0) > 0 %}Tax Invoice{% else %}Invoice / Payment Receipt{% endif %}</div>
         <div class="text-xl font-extrabold text-slate-900 font-mono mt-1">{{ invoice.invoice_number }}</div>
         {% if invoice.invoice_number.startswith('TMP-') %}
@@ -88,6 +88,7 @@
       </div>
     </div>
 
+    <div class="overflow-x-auto">
     <table class="w-full text-left text-xs my-6">
       <thead class="bg-slate-50 border-y border-slate-200 text-slate-500 uppercase">
         <tr>
@@ -102,6 +103,7 @@
         </tr>
       </tbody>
     </table>
+    </div>
 
     <div class="flex justify-end border-t border-slate-200 pt-4">
       <div class="w-72 space-y-2 text-xs">
