@@ -171,12 +171,11 @@ def calculate_paryantardashas(dob: str, tob: str, tz: float = 5.5, lang: str = "
         "paryantardasha_order": paryantardasha_order
     }
 
-def calculate_current_mahadasha_full(dob: str, tob: str, tz: float = 5.5, lang: str = "en") -> Dict[str, Any]:
-    """Returns the full 5-level dasha hierarchy active at the current moment."""
+def _compute_hierarchy(dob: str, tob: str, tz: float = 5.5, lang: str = "en"):
+    """Compute full 5-level active Dasha lists and active hierarchy objects."""
     now = datetime.utcnow()
     all_md = calculate_all_mahadashas(dob, tob, tz)
-    
-    # Clean list of mahadashas for response
+
     md_list = []
     curr_md = None
     for md in all_md:
@@ -189,50 +188,23 @@ def calculate_current_mahadasha_full(dob: str, tob: str, tz: float = 5.5, lang: 
         md_list.append(md_item)
         if md["start_dt"] <= now <= md["end_dt"]:
             curr_md = md
-            
+
     if not curr_md:
         curr_md = all_md[0]
 
-    # Level 2: Antardashas
-    md_days = (curr_md["end_dt"] - curr_md["start_dt"]).total_seconds() / 86400.0
-    ad_list = get_sub_periods(curr_md["name"], curr_md["start_dt"], md_days, lang)
-    curr_ad = next((ad for ad in ad_list if ad["start_dt"] <= now <= ad["end_dt"]), ad_list[0])
+    def _pick(parent_key: str, start_dt: datetime, end_dt: datetime):
+        days = (end_dt - start_dt).total_seconds() / 86400.0
+        lst = get_sub_periods(parent_key, start_dt, days, lang)
+        curr = next((item for item in lst if item["start_dt"] <= now <= item["end_dt"]), lst[0])
+        return lst, curr, curr["key"]
 
-    # Level 3: Paryantardashas
-    ad_days = (curr_ad["end_dt"] - curr_ad["start_dt"]).total_seconds() / 86400.0
-    # Determine base name for finding sub periods
-    curr_ad_base = DASHA_ORDER[0]
-    for p in DASHA_ORDER:
-        if get_translated_planet(p, lang) == curr_ad["name"]:
-            curr_ad_base = p
-            break
-    pd_list = get_sub_periods(curr_ad_base, curr_ad["start_dt"], ad_days, lang)
-    curr_pd = next((pd for pd in pd_list if pd["start_dt"] <= now <= pd["end_dt"]), pd_list[0])
+    ad_list, curr_ad, curr_ad_base = _pick(curr_md["name"], curr_md["start_dt"], curr_md["end_dt"])
+    pd_list, curr_pd, curr_pd_base = _pick(curr_ad_base, curr_ad["start_dt"], curr_ad["end_dt"])
+    sd_list, curr_sd, curr_sd_base = _pick(curr_pd_base, curr_pd["start_dt"], curr_pd["end_dt"])
+    pr_list, curr_pr, curr_pr_base = _pick(curr_sd_base, curr_sd["start_dt"], curr_sd["end_dt"])
 
-    # Level 4: Shookshamadashas
-    pd_days = (curr_pd["end_dt"] - curr_pd["start_dt"]).total_seconds() / 86400.0
-    curr_pd_base = DASHA_ORDER[0]
-    for p in DASHA_ORDER:
-        if get_translated_planet(p, lang) == curr_pd["name"]:
-            curr_pd_base = p
-            break
-    sd_list = get_sub_periods(curr_pd_base, curr_pd["start_dt"], pd_days, lang)
-    curr_sd = next((sd for sd in sd_list if sd["start_dt"] <= now <= sd["end_dt"]), sd_list[0])
-
-    # Level 5: Pranadashas
-    sd_days = (curr_sd["end_dt"] - curr_sd["start_dt"]).total_seconds() / 86400.0
-    curr_sd_base = DASHA_ORDER[0]
-    for p in DASHA_ORDER:
-        if get_translated_planet(p, lang) == curr_sd["name"]:
-            curr_sd_base = p
-            break
-    pr_list = get_sub_periods(curr_sd_base, curr_sd["start_dt"], sd_days, lang)
-    curr_pr = next((pr for pr in pr_list if pr["start_dt"] <= now <= pr["end_dt"]), pr_list[0])
-
-    def clean(sub_list, include_key=True):
-        if include_key:
-            return [{"name": s["name"], "start": s["start"], "end": s["end"], "key": s["key"]} for s in sub_list]
-        return [{"name": s["name"], "start": s["start"], "end": s["end"]} for s in sub_list]
+    def clean(sub_list):
+        return [{"name": s["name"], "start": s["start"], "end": s["end"], "key": s["key"]} for s in sub_list]
 
     order_of_dashas = {
         "major": {"name": get_translated_planet(curr_md["name"], lang), "start": format_dasha_date_full(curr_md["start_dt"], lang), "end": format_dasha_date_full(curr_md["end_dt"], lang), "key": curr_md["name"]},
@@ -240,13 +212,19 @@ def calculate_current_mahadasha_full(dob: str, tob: str, tz: float = 5.5, lang: 
         "sub_minor": {"name": curr_pd["name"], "start": curr_pd["start"], "end": curr_pd["end"], "key": curr_pd_base},
         "sub_sub_minor": {"name": curr_sd["name"], "start": curr_sd["start"], "end": curr_sd["end"], "key": curr_sd_base}
     }
+    prana_obj = {"name": curr_pr["name"], "start": curr_pr["start"], "end": curr_pr["end"], "key": curr_pr_base}
+    return md_list, clean(ad_list), clean(pd_list), clean(sd_list), clean(pr_list), order_of_dashas, prana_obj
 
+
+def calculate_current_mahadasha_full(dob: str, tob: str, tz: float = 5.5, lang: str = "en") -> Dict[str, Any]:
+    """Returns the full 5-level dasha hierarchy active at the current moment."""
+    md_list, ad_list, pd_list, sd_list, pr_list, order_of_dashas, _ = _compute_hierarchy(dob, tob, tz, lang)
     return {
         "mahadasha": md_list,
-        "antardasha": clean(ad_list, True),
-        "paryantardasha": clean(pd_list, True),
-        "Shookshamadasha": clean(sd_list, True),
-        "Pranadasha": clean(pr_list, True),
+        "antardasha": ad_list,
+        "paryantardasha": pd_list,
+        "Shookshamadasha": sd_list,
+        "Pranadasha": pr_list,
         "order_names": ["mahadasha", "antardasha", "paryantardasha", "Shookshamadasha", "Pranadasha"],
         "order_of_dashas": order_of_dashas
     }

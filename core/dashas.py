@@ -107,108 +107,26 @@ def calculate_vimshottari_timeline(dob: str, tob: str = "12:00", lat: float = 28
     }
 
 def get_current_dasha_details(dob: str, tob: str = "12:00", lat: float = 28.6139, lon: float = 77.2090, tz: float = 5.5, lang: str = "en"):
-    timeline_res = calculate_vimshottari_timeline(dob, tob, lat, lon, tz, lang)
-    timeline = timeline_res.get("response", {}).get("timeline", [])
+    from core.alt_dashas import _compute_hierarchy
 
-    now = datetime.now()
-    active_mahadasha = None
-
-    for d in timeline:
-        s_dt = datetime.strptime(d["start"], "%d/%m/%Y")
-        e_dt = datetime.strptime(d["end"], "%d/%m/%Y")
-        if s_dt <= now <= e_dt:
-            active_mahadasha = d
-            break
-
-    if not active_mahadasha and timeline:
-        active_mahadasha = timeline[0]
-
-    maha_lord = active_mahadasha["planet_name"]
-    maha_start = datetime.strptime(active_mahadasha["start"], "%d/%m/%Y")
-    maha_end = datetime.strptime(active_mahadasha["end"], "%d/%m/%Y")
-
-    start_idx = DASHA_ORDER.index(maha_lord)
-    curr_sub_start = maha_start
-    active_antardasha = None
-    sub_lord_found = maha_lord
-    sub_start_found = curr_sub_start
-    sub_end_found = maha_end
-
-    for i in range(9):
-        sub_lord = DASHA_ORDER[(start_idx + i) % 9]
-        sub_days = (DASHA_YEARS[maha_lord] * DASHA_YEARS[sub_lord] / 120.0) * 365.25
-        curr_sub_end = curr_sub_start + timedelta(days=sub_days)
-        if curr_sub_start <= now <= curr_sub_end:
-            sub_lord_found = sub_lord
-            sub_start_found = curr_sub_start
-            sub_end_found = curr_sub_end
-            break
-        curr_sub_start = curr_sub_end
-
-    # Paryantardasha (sub-sub dasha)
-    p_start_idx = DASHA_ORDER.index(sub_lord_found)
-    p_curr_start = sub_start_found
-    p_lord_found = sub_lord_found
-    p_start_final = p_curr_start
-    p_end_final = sub_end_found
-
-    for j in range(9):
-        p_lord = DASHA_ORDER[(p_start_idx + j) % 9]
-        p_days = (DASHA_YEARS[maha_lord] * DASHA_YEARS[sub_lord_found] * DASHA_YEARS[p_lord] / (120.0 * 120.0)) * 365.25
-        p_curr_end = p_curr_start + timedelta(days=p_days)
-        if p_curr_start <= now <= p_curr_end:
-            p_lord_found = p_lord
-            p_start_final = p_curr_start
-            p_end_final = p_curr_end
-            break
-        p_curr_start = p_curr_end
-
-    fmt_date = "%a %b %d %Y %H:%M:%S GMT+0000 (Coordinated Universal Time)"
-    
-    major_obj = {
-        "name": get_translated_planet(maha_lord, lang),
-        "start": format_dasha_date_full(maha_start, lang),
-        "end": format_dasha_date_full(maha_end, lang),
-        "key": maha_lord
-    }
-
-    minor_obj = {
-        "name": get_translated_planet(sub_lord_found, lang),
-        "start": format_dasha_date_full(sub_start_found, lang),
-        "end": format_dasha_date_full(sub_end_found, lang),
-        "key": sub_lord_found
-    }
-
-    sub_minor_obj = {
-        "name": get_translated_planet(p_lord_found, lang),
-        "start": format_dasha_date_full(p_start_final, lang),
-        "end": format_dasha_date_full(p_end_final, lang),
-        "key": p_lord_found
-    }
-
-    # 1:1 match with VedicAstroAPI current-mahadasha schema
+    _, _, _, _, _, order_of_dashas, prana_obj = _compute_hierarchy(dob, tob, tz, lang)
     return {
         "status": 200,
         "response": {
-            "mahadasha": major_obj,
-            "antardasha": minor_obj,
-            "paryantardasha": sub_minor_obj,
-            "Shookshamadasha": sub_minor_obj,
-            "Pranadasha": sub_minor_obj,
+            "mahadasha": order_of_dashas["major"],
+            "antardasha": order_of_dashas["minor"],
+            "paryantardasha": order_of_dashas["sub_minor"],
+            "Shookshamadasha": order_of_dashas["sub_sub_minor"],
+            "Pranadasha": prana_obj,
             "order_names": [
                 "mahadasha",
                 "antardasha",
                 "paryantardasha",
                 "Shookshamadasha",
-                "Pranadasha"
+                "Pranadasha",
             ],
-            "order_of_dashas": {
-                "major": major_obj,
-                "minor": minor_obj,
-                "sub_minor": sub_minor_obj,
-                "sub_sub_minor": sub_minor_obj
-            }
-        }
+            "order_of_dashas": order_of_dashas,
+        },
     }
 
 VIMSHOTTARI_YEARS = DASHA_YEARS
