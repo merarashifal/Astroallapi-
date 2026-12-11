@@ -43,13 +43,13 @@ ENDPOINT_FAMILIES = [
     ("Western Tropical Astrology", "/v3-json/western/*", "Placidus, Whole Sign & Equal houses, major/minor aspects, solar return, transit predictions & synastry."),
     ("Chaldean & Vedic Numerology", "/v3-json/numerology/*", "Radical, Destiny & Name numbers, compatibility, lucky attributes, daily/yearly predictions & biorhythm."),
     ("Classic 1909 Tarot Engine", "/v3-json/tarot/*", "78-card Smith-Waite 1909 Tarot artwork hosted on AstroAllAPI with Daily, Yes/No, Three-Card, Celtic Cross, Love & Career spreads."),
-    ("Publication-Grade PDF Reports", "/v3-json/pdf/*", "Multi-page vector ReportLab PDF horoscopes, matching reports, Varshapal & Tarot readings."),
+    ("Publication-Grade PDF Reports", "/v3-json/pdf/*", "Multi-page vector PDF horoscopes, matching reports, Varshapal & Tarot readings."),
 ]
 
 HOME_FAQS = [
     (
-        "Which astronomical engine powers AstroAllAPI calculations?",
-        "Every planetary longitude, Nakshatra, Dasha, Panchang, and house cusp runs locally on Swiss Ephemeris 2.10 C-bindings and NASA JPL DE431 ephemeris data with 0.0001 degree arc-second precision and zero third-party API bottlenecks.",
+        "What astronomical precision does AstroAllAPI provide?",
+        "Every planetary longitude, Nakshatra, Dasha, Panchang, and house cusp runs on our in-house high-precision calculation engine with 0.0001 degree arc-second precision and zero third-party API bottlenecks.",
     ),
     (
         "Does AstroAllAPI support /v3-json schema parity for migrations?",
@@ -203,7 +203,7 @@ def build_llms_txt(
     lines = [
         "# AstroAllAPI (MeraRashifal Technologies)",
         "",
-        "> Production Vedic, Western Tropical, KP, Numerology, 1909 Tarot, and Vector PDF Astrology API powered by Swiss Ephemeris 2.10 and NASA JPL DE431.",
+        "> Production Vedic, Western Tropical, KP, Numerology, 1909 Tarot, and Vector PDF Astrology API across 16 supported languages.",
         "",
         f"- Main Website: {PUBLIC_SITE_BASE}/",
         f"- Interactive API Explorer: {API_EXPLORER_BASE}/",
@@ -217,7 +217,7 @@ def build_llms_txt(
         f"- [API Endpoint Modules Catalog]({PUBLIC_SITE_BASE}/products): Full breakdown of all 9 endpoint families (130+ endpoints).",
         f"- [Plans, Prepaid Packs & Credit Metering]({PUBLIC_SITE_BASE}/pricing): Transparent INR subscriptions and pay-as-you-go bundles.",
         f"- [Interactive Postman-Style Explorer]({API_EXPLORER_BASE}/): Live request/response tester and OpenAPI reference.",
-        f"- [Swagger / ReDoc OpenAPI Reference]({API_EXPLORER_BASE}/docs): Machine-readable FastAPI endpoint definitions.",
+        f"- [Swagger / ReDoc OpenAPI Reference]({API_EXPLORER_BASE}/docs): Machine-readable OpenAPI endpoint definitions.",
         f"- [About & Ephemeris Architecture]({PUBLIC_SITE_BASE}/about): Zero third-party upstream rate limits and schema parity.",
         f"- [AI Astrology Chat & Voice SaaS]({CHAT_SAAS_BASE}/): Embeddable 2-line JS SDK, REST/SSE & WordPress integration using the same ask_ key.",
         "",
@@ -308,8 +308,8 @@ def get_page_seo(
     pages: Dict[str, Dict[str, Any]] = {
         "home": {
             "title": "AstroAllAPI — Vedic, Western & Tarot Astrology API (130+ Endpoints)",
-            "description": "Production Kundli API, 36-point Ashtakoot matchmaking, Panchang, Vimshottari Dasha, 1909 Tarot & vector PDF reports powered by Swiss Ephemeris 2.10 in 16 languages.",
-            "keywords": "vedic astrology api, kundli api, horoscopes api, panchang api, ashtakoot matchmaking api, tarot api, pdf horoscope api, swiss ephemeris api, astrologer api",
+            "description": "Production Kundli API, 36-point Ashtakoot matchmaking, Panchang, Vimshottari Dasha, 1909 Tarot & vector PDF reports in 16 supported languages.",
+            "keywords": "vedic astrology api, kundli api, horoscopes api, panchang api, ashtakoot matchmaking api, tarot api, pdf horoscope api, astrologer api",
             "canonical_url": f"{PUBLIC_SITE_BASE}/",
             "og_type": "website",
             "og_image": og_default,
@@ -318,7 +318,7 @@ def get_page_seo(
         "products": {
             "title": "Astrology API Modules & Endpoints — Kundli, Panchang, Tarot & PDF",
             "description": "Explore 9 production astrology API families covering D1-D60 divisional charts, 36-point Kundli Milan, Panchang, KP & Jaimini Dashas, Doshas, Western, Numerology & PDFs.",
-            "keywords": "horoscope api endpoints, divisional chart api, kp astrology api, dasha api, dosha api, 1909 tarot api, numerology api, reportlab pdf astrology",
+            "keywords": "horoscope api endpoints, divisional chart api, kp astrology api, dasha api, dosha api, 1909 tarot api, numerology api, pdf astrology api",
             "canonical_url": f"{PUBLIC_SITE_BASE}/products",
             "og_type": "website",
             "og_image": og_default,
@@ -334,9 +334,9 @@ def get_page_seo(
             "og_image_alt": "AstroAllAPI Monthly Plans & Prepaid Credit Packs",
         },
         "about": {
-            "title": "About AstroAllAPI — Swiss Ephemeris 2.10 Architecture & Story",
-            "description": "Learn how MeraRashifal Technologies engineered a standalone Swiss Ephemeris 2.10 & NASA JPL DE431 astrology pipeline with zero third-party rate limits.",
-            "keywords": "merarashifal technologies, swiss ephemeris astrology engine, jpl de431 vedic api architecture",
+            "title": "About AstroAllAPI — Platform Architecture & Story",
+            "description": "Learn how MeraRashifal Technologies engineered a standalone high-precision astrology calculation pipeline with zero third-party rate limits.",
+            "keywords": "merarashifal technologies, astrology calculation engine, vedic api architecture",
             "canonical_url": f"{PUBLIC_SITE_BASE}/about",
             "og_type": "website",
             "og_image": og_default,

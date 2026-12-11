@@ -59,7 +59,7 @@ templates.env.globals["get_ga_measurement_id"] = get_ga_measurement_id
 
 app = FastAPI(
     title="AstroAllAPI — Universal Vedic, Western & Tarot Astrology API",
-    description="High-performance, standalone astronomical & astrological calculation engine powered by Swiss Ephemeris 2.10 and NASA JPL DE431 data.",
+    description="High-performance, standalone astronomical & astrological calculation engine across 16 supported languages.",
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
@@ -453,8 +453,7 @@ app.include_router(v1_router, prefix="", include_in_schema=False)
 def health_check():
     return {
         "status": "online",
-        "engine": "Swiss Ephemeris 2.10 (NASA JPL)",
-        "ayanamsha": "Lahiri (Chitra Paksha)",
+        "languages": 16,
         "mode": "standalone_microservice",
     }
 
