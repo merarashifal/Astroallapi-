@@ -970,7 +970,7 @@ def admin_get_billing_settings() -> Dict[str, str]:
 
 
 def admin_update_billing_settings(updates: Dict[str, Any]) -> Dict[str, str]:
-    from core.auth_db import get_billing_settings
+    from core.auth_db import get_billing_settings, validate_ga_measurement_id
 
     allowed = {
         "invoice_prefix",
@@ -981,6 +981,7 @@ def admin_update_billing_settings(updates: Dict[str, Any]) -> Dict[str, str]:
         "seller_gstin",
         "seller_address",
         "bill_mode_note",
+        "ga_measurement_id",
     }
     now = datetime.now().isoformat()
     with get_conn() as conn:
@@ -995,6 +996,8 @@ def admin_update_billing_settings(updates: Dict[str, Any]) -> Dict[str, str]:
                     raise ValueError("Next sequence number must be a positive integer.")
             if k == "invoice_prefix" and not v:
                 raise ValueError("Invoice prefix cannot be empty.")
+            if k == "ga_measurement_id":
+                v = validate_ga_measurement_id(v)
             conn.execute(
                 """
                 INSERT INTO billing_settings (key, value, updated_at)

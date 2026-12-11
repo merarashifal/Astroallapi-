@@ -1694,6 +1694,29 @@ def _compute_purchase_quote(
     }
 
 
+def validate_ga_measurement_id(raw_id: str) -> str:
+    val = (raw_id or "").strip().upper()
+    if not val:
+        return ""
+    if not re.match(r"^(G|GT)-[A-Z0-9]{4,20}$", val):
+        raise ValueError("Invalid GA4 Measurement ID. Expected format like G-XXXXXXXXXX or GT-XXXXXXXXX.")
+    return val
+
+
+def get_ga_measurement_id() -> str:
+    try:
+        bset = get_billing_settings()
+        db_val = (bset.get("ga_measurement_id") or "").strip().upper()
+        if db_val and re.match(r"^(G|GT)-[A-Z0-9]{4,20}$", db_val):
+            return db_val
+    except Exception:
+        pass
+    env_val = (os.getenv("GA_MEASUREMENT_ID") or "").strip().upper()
+    if env_val and re.match(r"^(G|GT)-[A-Z0-9]{4,20}$", env_val):
+        return env_val
+    return ""
+
+
 def get_billing_settings(conn: Optional[sqlite3.Connection] = None) -> Dict[str, str]:
     defaults = {
         "invoice_prefix": (os.getenv("INVOICE_PREFIX") or "TMP-MRAPI-").strip(),
@@ -1707,6 +1730,7 @@ def get_billing_settings(conn: Optional[sqlite3.Connection] = None) -> Dict[str,
         "seller_gstin": (os.getenv("INVOICE_SELLER_GSTIN") or "").strip(),
         "seller_address": (os.getenv("INVOICE_SELLER_ADDRESS") or "").strip(),
         "bill_mode_note": "Temporary provisional bill numbers until consolidated with MeraRashifal.com billing.",
+        "ga_measurement_id": (os.getenv("GA_MEASUREMENT_ID") or "").strip().upper(),
     }
     own_conn = conn is None
     c = conn or get_conn()

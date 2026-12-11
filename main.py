@@ -41,13 +41,21 @@ from core.auth_db import (
     log_api_usage_and_deduct,
     get_invoice_by_id,
     validate_password_reset_token,
+    get_ga_measurement_id,
 )
 
 # Initialize database schema on startup
 init_db()
 
 BASE_DIR = os.path.dirname(__file__)
+try:
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(BASE_DIR, ".env"))
+except ImportError:
+    pass
+
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
+templates.env.globals["get_ga_measurement_id"] = get_ga_measurement_id
 
 app = FastAPI(
     title="AstroAllAPI — Universal Vedic, Western & Tarot Astrology API",
@@ -242,8 +250,7 @@ app.include_router(admin_router)
 def root_router(request: Request):
     host = (request.headers.get("host") or "").split(":")[0].lower()
     if host.startswith("api."):
-        with open(os.path.join(BASE_DIR, "templates", "portal.html"), "r", encoding="utf-8") as f:
-            return HTMLResponse(content=f.read())
+        return templates.TemplateResponse(request, "portal.html", {"request": request})
     return templates.TemplateResponse(
         request,
         "site_home.html",
@@ -307,9 +314,8 @@ def privacy_page(request: Request):
 @app.get("/portal", response_class=HTMLResponse, tags=["Documentation"])
 @app.get("/developer", response_class=HTMLResponse, include_in_schema=False)
 @app.get("/docs/portal", response_class=HTMLResponse, include_in_schema=False)
-def get_developer_portal():
-    with open(os.path.join(BASE_DIR, "templates", "portal.html"), "r", encoding="utf-8") as f:
-        return f.read()
+def get_developer_portal(request: Request):
+    return templates.TemplateResponse(request, "portal.html", {"request": request})
 
 
 # ─── Login / Logout / Accounts / Admin Portal ─────────────────────────────────
@@ -317,8 +323,7 @@ def get_developer_portal():
 def get_login_page(request: Request):
     if _current_session_user(request):
         return RedirectResponse(url="/accounts", status_code=303)
-    with open(os.path.join(BASE_DIR, "templates", "login.html"), "r", encoding="utf-8") as f:
-        return f.read()
+    return templates.TemplateResponse(request, "login.html", {"request": request})
 
 
 @app.get("/reset-password", response_class=HTMLResponse, tags=["Authentication & Accounts"])
@@ -351,8 +356,7 @@ def get_accounts_page(request: Request):
     user = _current_session_user(request)
     if not user:
         return RedirectResponse(url="/login", status_code=303)
-    with open(os.path.join(BASE_DIR, "templates", "accounts.html"), "r", encoding="utf-8") as f:
-        return f.read()
+    return templates.TemplateResponse(request, "accounts.html", {"request": request})
 
 
 @app.get("/checkout", response_class=HTMLResponse, tags=["Authentication & Accounts"])
@@ -362,8 +366,7 @@ def get_checkout_page(request: Request):
         target = request.url.path + (f"?{request.url.query}" if request.url.query else "")
         import urllib.parse as _up
         return RedirectResponse(url=f"/login?next={_up.quote(target, safe='')}", status_code=303)
-    with open(os.path.join(BASE_DIR, "templates", "checkout.html"), "r", encoding="utf-8") as f:
-        return f.read()
+    return templates.TemplateResponse(request, "checkout.html", {"request": request})
 
 
 @app.get("/admin", response_class=HTMLResponse, tags=["Super Admin"])

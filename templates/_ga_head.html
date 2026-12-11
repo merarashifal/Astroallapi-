@@ -1,0 +1,11 @@
+{% set _ga_id = get_ga_measurement_id() %}
+{% if _ga_id %}
+<!-- Google Analytics 4 (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ _ga_id }}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '{{ _ga_id }}', { anonymize_ip: true });
+</script>
+{% endif %}

@@ -421,6 +421,7 @@ class BillingSettingsUpdateRequest(BaseModel):
     seller_gstin: Optional[str] = None
     seller_address: Optional[str] = None
     bill_mode_note: Optional[str] = None
+    ga_measurement_id: Optional[str] = None
 
 
 class ExternalBillRequest(BaseModel):
