@@ -14,6 +14,12 @@ from api.v1.router import router as v1_router
 from api.v1.auth_router import router as auth_router, SESSION_COOKIE, _clear_session_cookie, _set_session_cookie
 from api.v1.admin_router import router as admin_router
 from core.admin_db import is_admin_user
+from core.blog_db import (
+    get_blog_post_by_slug,
+    init_blog_db,
+    list_blog_categories,
+    list_blog_posts,
+)
 from core.seo import (
     CANONICAL_ALIAS_PATHS,
     EXPLORER_ALIAS_PATHS,
@@ -21,6 +27,7 @@ from core.seo import (
     build_llms_txt,
     build_robots_txt,
     build_sitemap_xml,
+    get_blog_post_seo,
     get_page_seo,
     is_api_host,
 )
@@ -46,6 +53,7 @@ from core.auth_db import (
 
 # Initialize database schema on startup
 init_db()
+init_blog_db()
 
 BASE_DIR = os.path.dirname(__file__)
 try:
@@ -214,7 +222,10 @@ def robots_txt(request: Request):
 @app.get("/sitemap.xml", include_in_schema=False)
 def sitemap_xml(request: Request):
     return Response(
-        content=build_sitemap_xml(request.headers.get("host") or ""),
+        content=build_sitemap_xml(
+            request.headers.get("host") or "",
+            blog_posts=list_blog_posts(published_only=True),
+        ),
         media_type="application/xml; charset=utf-8",
         headers={"Cache-Control": "public, max-age=3600"},
     )
@@ -223,7 +234,12 @@ def sitemap_xml(request: Request):
 @app.get("/llms.txt", include_in_schema=False)
 def llms_txt():
     return PlainTextResponse(
-        content=build_llms_txt(full=False, plans=get_active_plans_list(), packs=get_active_packs_list()),
+        content=build_llms_txt(
+            full=False,
+            plans=get_active_plans_list(),
+            packs=get_active_packs_list(),
+            blog_posts=list_blog_posts(published_only=True),
+        ),
         media_type="text/plain; charset=utf-8",
         headers={"Cache-Control": "public, max-age=1800"},
     )
@@ -232,7 +248,12 @@ def llms_txt():
 @app.get("/llms-full.txt", include_in_schema=False)
 def llms_full_txt():
     return PlainTextResponse(
-        content=build_llms_txt(full=True, plans=get_active_plans_list(), packs=get_active_packs_list()),
+        content=build_llms_txt(
+            full=True,
+            plans=get_active_plans_list(),
+            packs=get_active_packs_list(),
+            blog_posts=list_blog_posts(published_only=True),
+        ),
         media_type="text/plain; charset=utf-8",
         headers={"Cache-Control": "public, max-age=1800"},
     )
@@ -254,7 +275,12 @@ def root_router(request: Request):
     return templates.TemplateResponse(
         request,
         "site_home.html",
-        _page_ctx(request, "home", plans=get_active_plans_list()),
+        _page_ctx(
+            request,
+            "home",
+            plans=get_active_plans_list(),
+            blog_posts=list_blog_posts(published_only=True)[:3],
+        ),
     )
 
 
@@ -286,6 +312,40 @@ def team_page(request: Request):
 @app.get("/contact", response_class=HTMLResponse, tags=["Website"])
 def contact_page(request: Request):
     return templates.TemplateResponse(request, "site_contact.html", _page_ctx(request, "contact"))
+
+
+@app.get("/blog", response_class=HTMLResponse, tags=["Website"])
+def blog_index_page(request: Request, category: str = ""):
+    posts = list_blog_posts(published_only=True, category=category)
+    categories = list_blog_categories(published_only=True)
+    featured_post = next((p for p in posts if p.get("featured")), posts[0] if posts else None)
+    remaining_posts = [p for p in posts if not featured_post or p["id"] != featured_post["id"]]
+    return templates.TemplateResponse(
+        request,
+        "site_blog.html",
+        _page_ctx(
+            request,
+            "blog",
+            posts=posts,
+            featured_post=featured_post,
+            remaining_posts=remaining_posts,
+            categories=categories,
+            active_category=category.strip(),
+        ),
+    )
+
+
+@app.get("/blog/{slug}", response_class=HTMLResponse, tags=["Website"])
+def blog_detail_page(request: Request, slug: str):
+    post = get_blog_post_by_slug(slug, published_only=True)
+    if not post:
+        ctx = _page_ctx(request, "blog", post=None, related_posts=list_blog_posts(published_only=True)[:3])
+        return templates.TemplateResponse(request, "site_blog_post.html", ctx, status_code=404)
+    all_posts = list_blog_posts(published_only=True)
+    related = [p for p in all_posts if p["slug"] != post["slug"]][:3]
+    ctx = _page_ctx(request, "blog", post=post, related_posts=related)
+    ctx["seo"] = get_blog_post_seo(post)
+    return templates.TemplateResponse(request, "site_blog_post.html", ctx)
 
 
 @app.get("/terms", response_class=HTMLResponse, tags=["Website"])

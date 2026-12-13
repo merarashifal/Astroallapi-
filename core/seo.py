@@ -151,7 +151,7 @@ def build_robots_txt(host: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_sitemap_xml(host: str) -> str:
+def build_sitemap_xml(host: str, blog_posts: Optional[List[Dict[str, Any]]] = None) -> str:
     today = _today_iso()
     if is_api_host(host):
         urls = [
@@ -167,6 +167,7 @@ def build_sitemap_xml(host: str) -> str:
             (f"{PUBLIC_SITE_BASE}/", today, "daily", "1.0"),
             (f"{PUBLIC_SITE_BASE}/products", today, "weekly", "0.9"),
             (f"{PUBLIC_SITE_BASE}/pricing", today, "daily", "0.9"),
+            (f"{PUBLIC_SITE_BASE}/blog", today, "weekly", "0.8"),
             (f"{PUBLIC_SITE_BASE}/about", today, "monthly", "0.7"),
             (f"{PUBLIC_SITE_BASE}/team", today, "monthly", "0.6"),
             (f"{PUBLIC_SITE_BASE}/contact", today, "monthly", "0.7"),
@@ -175,6 +176,11 @@ def build_sitemap_xml(host: str) -> str:
             (f"{PUBLIC_SITE_BASE}/llms.txt", today, "weekly", "0.7"),
             (f"{PUBLIC_SITE_BASE}/llms-full.txt", today, "weekly", "0.6"),
         ]
+        for post in (blog_posts or []):
+            slug = (post.get("slug") or "").strip()
+            if slug:
+                lastmod = (post.get("updated_at") or post.get("published_at") or today)[:10]
+                urls.append((f"{PUBLIC_SITE_BASE}/blog/{slug}", lastmod, "monthly", "0.7"))
 
     entries = "\n".join(
         f"  <url>\n"
@@ -197,9 +203,11 @@ def build_llms_txt(
     full: bool = False,
     plans: Optional[List[Dict[str, Any]]] = None,
     packs: Optional[List[Dict[str, Any]]] = None,
+    blog_posts: Optional[List[Dict[str, Any]]] = None,
 ) -> str:
     plans = plans or []
     packs = packs or []
+    blog_posts = blog_posts or []
     lines = [
         "# AstroAllAPI (MeraRashifal Technologies)",
         "",
@@ -218,6 +226,7 @@ def build_llms_txt(
         f"- [Plans, Prepaid Packs & Credit Metering]({PUBLIC_SITE_BASE}/pricing): Transparent INR subscriptions and pay-as-you-go bundles.",
         f"- [Interactive Postman-Style Explorer]({API_EXPLORER_BASE}/): Live request/response tester and OpenAPI reference.",
         f"- [Swagger / ReDoc OpenAPI Reference]({API_EXPLORER_BASE}/docs): Machine-readable OpenAPI endpoint definitions.",
+        f"- [Engineering & Astrology Blog]({PUBLIC_SITE_BASE}/blog): Deep dives on astronomical precision, /v3-json migration, 16-language localization, and DPDP Act 2023 compliance.",
         f"- [About & Ephemeris Architecture]({PUBLIC_SITE_BASE}/about): Zero third-party upstream rate limits and schema parity.",
         f"- [AI Astrology Chat & Voice SaaS]({CHAT_SAAS_BASE}/): Embeddable 2-line JS SDK, REST/SSE & WordPress integration using the same ask_ key.",
         "",
@@ -260,6 +269,11 @@ def build_llms_txt(
         ])
         for q, a in HOME_FAQS:
             lines.append(f"### {q}\n{a}\n")
+
+    if blog_posts:
+        lines.extend(["", "## Engineering & Domain Articles"])
+        for bp in blog_posts[:12]:
+            lines.append(f"- [{bp.get('title')}]({PUBLIC_SITE_BASE}/blog/{bp.get('slug')}): {bp.get('excerpt', '')}")
 
     return "\n".join(lines).strip() + "\n"
 
@@ -387,6 +401,15 @@ def get_page_seo(
             "og_image": og_explorer,
             "og_image_alt": "api.astroallapi.com Interactive API Explorer",
         },
+        "blog": {
+            "title": "AstroAllAPI Blog — Astrology Computation, API Engineering & Compliance",
+            "description": "Engineering deep-dives, migration guides, localization architecture across 16 languages, and DPDP Act 2023 compliance insights from MeraRashifal Technologies.",
+            "keywords": "astrology api blog, kundli api engineering, v3-json migration, vedic calculation accuracy, dpdp astrology compliance",
+            "canonical_url": f"{PUBLIC_SITE_BASE}/blog",
+            "og_type": "website",
+            "og_image": og_default,
+            "og_image_alt": "AstroAllAPI Engineering & Astrology Blog",
+        },
     }
 
     meta = dict(pages.get(active_page, pages["home"]))
@@ -482,6 +505,16 @@ def get_page_seo(
             "provider": {"@id": f"{PUBLIC_SITE_BASE}/#organization"},
             "description": meta["description"],
         })
+    elif active_page == "blog":
+        graph.append({
+            "@type": "Blog",
+            "@id": f"{PUBLIC_SITE_BASE}/blog#blog",
+            "url": canonical,
+            "name": "AstroAllAPI Engineering & Astrology Blog",
+            "description": meta["description"],
+            "publisher": {"@id": f"{PUBLIC_SITE_BASE}/#organization"},
+        })
+        graph.append(_breadcrumb(canonical, "Blog"))
     else:
         page_label = meta["title"].split("—")[0].strip()
         graph.append({
@@ -496,6 +529,56 @@ def get_page_seo(
     meta["json_ld"] = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)
     meta["home_faqs"] = HOME_FAQS if active_page == "home" else []
     return meta
+
+
+def get_blog_post_seo(post: Dict[str, Any]) -> Dict[str, Any]:
+    og_default = f"{PUBLIC_SITE_BASE}/static/img/og-astroallapi.png"
+    slug = (post.get("slug") or "").strip()
+    canonical = f"{PUBLIC_SITE_BASE}/blog/{slug}"
+    title = f"{post.get('title', 'Article')} — AstroAllAPI Blog"
+    desc = (post.get("excerpt") or post.get("subtitle") or "AstroAllAPI engineering and domain insights.").strip()
+    published = (post.get("published_at") or _today_iso())[:10]
+    modified = (post.get("updated_at") or published)[:10]
+    author_name = post.get("author_name") or "MeraRashifal Technologies"
+    graph: List[Dict[str, Any]] = [
+        _organization_node(),
+        _website_node(),
+        {
+            "@type": "BlogPosting",
+            "@id": f"{canonical}#article",
+            "headline": post.get("title", ""),
+            "description": desc,
+            "url": canonical,
+            "mainEntityOfPage": canonical,
+            "datePublished": published,
+            "dateModified": modified,
+            "articleSection": post.get("category") or "Engineering",
+            "keywords": post.get("tags") or "",
+            "author": {"@type": "Person", "name": author_name},
+            "publisher": {"@id": f"{PUBLIC_SITE_BASE}/#organization"},
+            "image": og_default,
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{PUBLIC_SITE_BASE}/"},
+                {"@type": "ListItem", "position": 2, "name": "Blog", "item": f"{PUBLIC_SITE_BASE}/blog"},
+                {"@type": "ListItem", "position": 3, "name": post.get("title", "Article"), "item": canonical},
+            ],
+        },
+    ]
+    return {
+        "title": title,
+        "description": desc,
+        "keywords": post.get("tags") or "astrology api, kundli api, astroallapi",
+        "canonical_url": canonical,
+        "robots_meta": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+        "og_type": "article",
+        "og_image": og_default,
+        "og_image_alt": post.get("title", "AstroAllAPI Blog"),
+        "json_ld": json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False),
+        "home_faqs": [],
+    }
 
 
 def get_private_seo(title: str, path: str) -> Dict[str, Any]:

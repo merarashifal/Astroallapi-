@@ -114,6 +114,7 @@
       <button data-tab="coupons" onclick="openAdminTab('coupons', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Discount Coupons</button>
       <button data-tab="carts" onclick="openAdminTab('carts', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Abandoned Carts</button>
       <button data-tab="chat" onclick="openAdminTab('chat', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Chat SaaS Module</button>
+      <button data-tab="blog" onclick="openAdminTab('blog', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Blog Posts</button>
       <button data-tab="dpdp" onclick="openAdminTab('dpdp', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">DPDP &amp; Grievances</button>
     </div>
 
@@ -561,6 +562,99 @@
       </div>
     </section>
 
+    <!-- TAB 8: BLOG CMS -->
+    <section id="tab-blog" class="adm-pane hidden space-y-6">
+      <div class="card rounded-xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-stone-200 flex flex-wrap items-center justify-between gap-3 bg-[#FAF9F6]/60">
+          <div>
+            <h2 class="text-sm font-bold text-stone-900">Engineering &amp; Credibility Blog Articles</h2>
+            <p class="text-[11px] text-stone-500">Published posts automatically appear on <code class="px-1 rounded bg-stone-100">/blog</code>, <code class="px-1 rounded bg-stone-100">/sitemap.xml</code>, <code class="px-1 rounded bg-stone-100">/llms.txt</code>, and the homepage.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <a href="/blog" target="_blank" class="px-3 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition">View Live /blog ↗</a>
+            <button onclick="resetBlogEditor()" class="px-3.5 py-1.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-semibold transition">+ New Article</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px] font-semibold tracking-wider">
+              <tr><th class="py-2.5 px-4">Title &amp; Slug</th><th class="py-2.5 px-4">Category</th><th class="py-2.5 px-4">Author</th><th class="py-2.5 px-4">Published</th><th class="py-2.5 px-4">Status</th><th class="py-2.5 px-4">Action</th></tr>
+            </thead>
+            <tbody id="blog-tbody" class="divide-y divide-stone-100 text-stone-700"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card rounded-xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-200 pb-3">
+          <h3 class="text-sm font-bold text-stone-900" id="blog-editor-title">Create New Blog Article</h3>
+          <button type="button" onclick="resetBlogEditor()" class="text-xs font-semibold text-stone-500 hover:text-stone-900">Clear Form</button>
+        </div>
+        <input type="hidden" id="bl-id">
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Article Title *</label>
+            <input id="bl-title" placeholder="How We Verify Sub-Degree Astronomical Precision" class="adm-input">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">URL Slug (auto if blank)</label>
+            <input id="bl-slug" placeholder="sub-degree-precision-benchmarks" class="adm-input font-mono">
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Subtitle</label>
+            <input id="bl-subtitle" placeholder="Short technical deck shown below the H1" class="adm-input">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Category</label>
+            <input id="bl-category" value="Engineering" class="adm-input">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Tags (comma separated)</label>
+            <input id="bl-tags" placeholder="precision, v3-json, kundli" class="adm-input font-mono">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Publish Date (YYYY-MM-DD)</label>
+            <input id="bl-date" placeholder="2026-12-13" class="adm-input font-mono">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Author Name</label>
+            <input id="bl-author" value="Tushar Singhal" class="adm-input">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Author Role</label>
+            <input id="bl-role" value="MeraRashifal Technologies" class="adm-input">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Read Time (minutes)</label>
+            <input id="bl-read" type="number" min="1" max="60" value="5" class="adm-input tabular-nums">
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Summary / Meta Excerpt</label>
+            <input id="bl-excerpt" placeholder="2-sentence SEO description & card preview summary" class="adm-input">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">CTA Button Label</label>
+            <input id="bl-cta-label" value="Open Live API Explorer" class="adm-input">
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">CTA URL</label>
+            <input id="bl-cta-url" value="https://api.astroallapi.com" class="adm-input font-mono">
+          </div>
+          <div class="sm:col-span-2 lg:col-span-3">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Article Body (Markdown: ## Heading, - List, > Callout, ```code```, **bold**) *</label>
+            <textarea id="bl-content" rows="9" placeholder="## Section Heading&#10;&#10;Write crisp, authoritative technical notes here..." class="adm-input font-mono leading-relaxed"></textarea>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
+          <div class="flex items-center gap-5 text-stone-700">
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input id="bl-published" type="checkbox" checked class="accent-[#C2410C]"> Published Live</label>
+            <label class="inline-flex items-center gap-2 cursor-pointer"><input id="bl-featured" type="checkbox" class="accent-[#C2410C]"> Featured on /blog</label>
+          </div>
+          <button onclick="saveBlogPost()" class="px-5 py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold transition">Save Article</button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   {% set footer_mt = 'mt-12' %}
@@ -696,6 +790,7 @@
     if (name === 'coupons') loadCoupons();
     if (name === 'carts') loadCarts();
     if (name === 'chat') loadChatAdmin();
+    if (name === 'blog') loadBlogAdmin();
     if (name === 'dpdp') loadDpdpAdmin();
   }
 
@@ -1314,6 +1409,115 @@
       });
       toast('Grievance marked RESOLVED');
       loadDpdpAdmin();
+    } catch (e) { errToast(e.message); }
+  }
+
+  let BLOG_POSTS = [];
+
+  async function loadBlogAdmin() {
+    try {
+      const res = await apiCall('/api/admin/blog');
+      BLOG_POSTS = res.posts || [];
+      document.getElementById('blog-tbody').innerHTML = BLOG_POSTS.map(p => `
+        <tr class="hover:bg-stone-50/60">
+          <td class="py-2.5 px-4">
+            <div class="font-semibold text-stone-900">${p.title}</div>
+            <div class="text-[11px] font-mono text-stone-500">/blog/${p.slug} ${p.featured ? '· ★ Featured' : ''}</div>
+          </td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-orange-50 border border-orange-200 text-[#C2410C] text-[10px] font-semibold">${p.category}</span></td>
+          <td class="py-2.5 px-4 text-stone-600">${p.author_name}</td>
+          <td class="py-2.5 px-4 font-mono text-[11px] text-stone-500">${p.published_at}</td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${p.published ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-stone-100 border-stone-200 text-stone-600'}">${p.published ? 'Published' : 'Draft'}</span></td>
+          <td class="py-2.5 px-4 whitespace-nowrap space-x-2">
+            <a href="/blog/${p.slug}" target="_blank" class="text-[11px] font-semibold text-stone-600 hover:text-stone-900 underline">View</a>
+            <button onclick="editBlogPost(${p.id})" class="px-2.5 py-1 rounded bg-stone-100 hover:bg-[#C2410C] text-stone-800 hover:text-white font-semibold transition">Edit</button>
+            <button onclick="deleteBlogPost(${p.id})" class="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white font-semibold transition">Delete</button>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" class="py-6 text-center text-stone-400">No blog posts found.</td></tr>';
+    } catch (e) { errToast(e.message); }
+  }
+
+  function resetBlogEditor() {
+    document.getElementById('blog-editor-title').textContent = 'Create New Blog Article';
+    document.getElementById('bl-id').value = '';
+    document.getElementById('bl-title').value = '';
+    document.getElementById('bl-slug').value = '';
+    document.getElementById('bl-subtitle').value = '';
+    document.getElementById('bl-category').value = 'Engineering';
+    document.getElementById('bl-tags').value = '';
+    document.getElementById('bl-date').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('bl-author').value = 'Tushar Singhal';
+    document.getElementById('bl-role').value = 'MeraRashifal Technologies';
+    document.getElementById('bl-read').value = '5';
+    document.getElementById('bl-excerpt').value = '';
+    document.getElementById('bl-cta-label').value = 'Open Live API Explorer';
+    document.getElementById('bl-cta-url').value = 'https://api.astroallapi.com';
+    document.getElementById('bl-content').value = '';
+    document.getElementById('bl-published').checked = true;
+    document.getElementById('bl-featured').checked = false;
+  }
+
+  function editBlogPost(id) {
+    const p = BLOG_POSTS.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById('blog-editor-title').textContent = 'Edit Article #' + id;
+    document.getElementById('bl-id').value = p.id;
+    document.getElementById('bl-title').value = p.title || '';
+    document.getElementById('bl-slug').value = p.slug || '';
+    document.getElementById('bl-subtitle').value = p.subtitle || '';
+    document.getElementById('bl-category').value = p.category || 'Engineering';
+    document.getElementById('bl-tags').value = p.tags || '';
+    document.getElementById('bl-date').value = p.published_at || '';
+    document.getElementById('bl-author').value = p.author_name || '';
+    document.getElementById('bl-role').value = p.author_role || '';
+    document.getElementById('bl-read').value = p.read_minutes || 5;
+    document.getElementById('bl-excerpt').value = p.excerpt || '';
+    document.getElementById('bl-cta-label').value = p.cta_label || '';
+    document.getElementById('bl-cta-url').value = p.cta_url || '';
+    document.getElementById('bl-content').value = p.content_md || '';
+    document.getElementById('bl-published').checked = !!p.published;
+    document.getElementById('bl-featured').checked = !!p.featured;
+    document.getElementById('bl-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  async function saveBlogPost() {
+    const rawId = document.getElementById('bl-id').value.trim();
+    const payload = {
+      id: rawId ? parseInt(rawId, 10) : null,
+      title: document.getElementById('bl-title').value.trim(),
+      slug: document.getElementById('bl-slug').value.trim() || null,
+      subtitle: document.getElementById('bl-subtitle').value.trim(),
+      category: document.getElementById('bl-category').value.trim() || 'Engineering',
+      tags: document.getElementById('bl-tags').value.trim(),
+      published_at: document.getElementById('bl-date').value.trim(),
+      author_name: document.getElementById('bl-author').value.trim() || 'Tushar Singhal',
+      author_role: document.getElementById('bl-role').value.trim() || 'MeraRashifal Technologies',
+      read_minutes: parseInt(document.getElementById('bl-read').value || '5', 10),
+      excerpt: document.getElementById('bl-excerpt').value.trim(),
+      cta_label: document.getElementById('bl-cta-label').value.trim(),
+      cta_url: document.getElementById('bl-cta-url').value.trim(),
+      content_md: document.getElementById('bl-content').value,
+      published: document.getElementById('bl-published').checked,
+      featured: document.getElementById('bl-featured').checked,
+    };
+    try {
+      await apiCall('/api/admin/blog', {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload),
+      });
+      toast('Blog article saved');
+      resetBlogEditor();
+      loadBlogAdmin();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function deleteBlogPost(id) {
+    if (!confirm('Delete this blog article permanently?')) return;
+    try {
+      await apiCall('/api/admin/blog/' + id, { method: 'DELETE' });
+      toast('Blog article deleted');
+      loadBlogAdmin();
     } catch (e) { errToast(e.message); }
   }
 

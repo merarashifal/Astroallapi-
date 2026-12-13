@@ -36,6 +36,7 @@ from core.admin_db import (
     is_admin_user,
 )
 from core.auth_db import get_user_by_session
+from core.blog_db import admin_delete_blog_post, admin_upsert_blog_post, list_blog_posts
 from core.dpdp import admin_list_dpdp_overview, admin_resolve_dpdp_grievance
 
 router = APIRouter(prefix="/api/admin", tags=["Super Admin"])
@@ -530,4 +531,51 @@ def admin_dpdp_resolve_endpoint(
     except ValueError as exc:
         raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
     return {"status": 200, "response": updated}
+
+
+# ─── Blog CMS Endpoints ───────────────────────────────────────────────────────
+
+class AdminBlogUpsertRequest(BaseModel):
+    id: Optional[int] = None
+    slug: Optional[str] = None
+    title: str
+    subtitle: str = ""
+    category: str = "Engineering"
+    tags: str = ""
+    author_name: str = "Tushar Singhal"
+    author_role: str = "MeraRashifal Technologies"
+    read_minutes: int = Field(5, ge=1, le=60)
+    excerpt: str = ""
+    content_md: str
+    cta_label: str = "Open Live API Explorer"
+    cta_url: str = "https://api.astroallapi.com"
+    featured: bool = False
+    published: bool = True
+    published_at: str = ""
+
+
+@router.get("/blog")
+def admin_list_blog_endpoint(admin: Dict[str, Any] = Depends(require_admin_user)):
+    return {"status": 200, "response": {"posts": list_blog_posts(published_only=False)}}
+
+
+@router.post("/blog")
+def admin_upsert_blog_endpoint(
+    body: AdminBlogUpsertRequest,
+    admin: Dict[str, Any] = Depends(require_admin_user),
+):
+    try:
+        post = admin_upsert_blog_post(body.model_dump())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+    return {"status": 200, "response": post}
+
+
+@router.delete("/blog/{post_id}")
+def admin_delete_blog_endpoint(post_id: int, admin: Dict[str, Any] = Depends(require_admin_user)):
+    ok = admin_delete_blog_post(post_id)
+    if not ok:
+        raise HTTPException(status_code=404, detail={"status": 404, "error": "Blog post not found"})
+    return {"status": 200, "response": {"deleted": True, "id": post_id}}
+
 
