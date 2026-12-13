@@ -1728,7 +1728,10 @@ def get_billing_settings(conn: Optional[sqlite3.Connection] = None) -> Dict[str,
         ).strip(),
         "seller_email": (os.getenv("INVOICE_SELLER_EMAIL") or "support@astroallapi.com").strip(),
         "seller_gstin": (os.getenv("INVOICE_SELLER_GSTIN") or "").strip(),
-        "seller_address": (os.getenv("INVOICE_SELLER_ADDRESS") or "").strip(),
+        "seller_address": (
+            os.getenv("INVOICE_SELLER_ADDRESS")
+            or "Mall Road, Ashinsa Khand 2, Indirapuram, Ghaziabad, U.P. Pin: 202014."
+        ).strip(),
         "bill_mode_note": "Temporary provisional bill numbers until consolidated with MeraRashifal.com billing.",
         "ga_measurement_id": (os.getenv("GA_MEASUREMENT_ID") or "").strip().upper(),
     }

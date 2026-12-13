@@ -34,7 +34,10 @@ except Exception:
     pass
 
 BASE_DIR = os.path.dirname(os.path.dirname(__file__))
-LOGO_PNG_PATH = os.path.join(BASE_DIR, "static", "img", "logo.png")
+LOGO_PNG_PATH = os.path.join(BASE_DIR, "static", "img", "merarashifal-logo.png")
+if not os.path.exists(LOGO_PNG_PATH):
+    LOGO_PNG_PATH = os.path.join(BASE_DIR, "static", "img", "logo.png")
+DEFAULT_SELLER_ADDRESS = "Mall Road, Ashinsa Khand 2, Indirapuram, Ghaziabad, U.P. Pin: 202014."
 
 
 def get_razorpay_config() -> Dict[str, str]:
@@ -281,30 +284,30 @@ def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) ->
     ).strip()
     seller_email = (invoice.get("seller_email") or os.getenv("INVOICE_SELLER_EMAIL") or "support@astroallapi.com").strip()
     seller_gstin = (invoice.get("seller_gstin") or os.getenv("INVOICE_SELLER_GSTIN") or "").strip()
-    seller_address = (invoice.get("seller_address") or os.getenv("INVOICE_SELLER_ADDRESS") or "").strip()
+    seller_address = (invoice.get("seller_address") or os.getenv("INVOICE_SELLER_ADDRESS") or DEFAULT_SELLER_ADDRESS).strip()
 
     story = []
 
-    # Header with Logo + Brand on left, Invoice meta on right
-    brand_cells = []
+    # Header with MeraRashifal Logo + Company Name & Address on left, Invoice meta on right
+    left_rows = []
     if os.path.exists(LOGO_PNG_PATH):
-        logo_img = RLImage(LOGO_PNG_PATH, width=40, height=40)
-        brand_cells.append(logo_img)
-    else:
-        brand_cells.append(Paragraph("<b>MeraRashifal Technologies</b>", title_style))
+        logo_img = RLImage(LOGO_PNG_PATH, width=77, height=36)
+        logo_img.hAlign = "LEFT"
+        left_rows.append([logo_img])
 
-    seller_lines = f"<b>{seller_name}</b><br/><font size='8.5' color='#475569'>{seller_sub}<br/>{seller_email} | https://astroallapi.com</font>"
-    if seller_address:
-        seller_lines += f"<br/><font size='8' color='#475569'>{seller_address}</font>"
+    seller_lines = f"<b>{seller_name}</b><br/><font size='7.5' color='#475569'>{seller_address}</font><br/><font size='8' color='#475569'>{seller_sub}<br/>{seller_email} | https://astroallapi.com</font>"
     if seller_gstin:
         seller_lines += f"<br/><font size='8' color='#334155'>GSTIN: {seller_gstin}</font>"
-    brand_text = Paragraph(seller_lines, ParagraphStyle("SellerTxt", parent=styles["Normal"], fontSize=13, leading=14))
+    brand_text = Paragraph(seller_lines, ParagraphStyle("SellerTxt", parent=styles["Normal"], fontSize=12.5, leading=13.5))
+    left_rows.append([brand_text])
 
-    left_hdr = Table([[brand_cells[0], brand_text]], colWidths=[46, 250])
+    left_hdr = Table(left_rows, colWidths=[295])
     left_hdr.setStyle(TableStyle([
-        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 0),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
     ]))
 
     inv_num = invoice.get("invoice_number", "")

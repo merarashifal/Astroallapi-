@@ -591,12 +591,13 @@ def send_invoice_email(
         footer,
     )
     text_body = f"{greet}\n\n{intro}\n\nView online: {view_url}\n\n{footer}\n\n— AstroAllAPI"
+    safe_inv = re.sub(r"[^A-Za-z0-9._-]+", "-", str(inv_num)).strip("-") or "INV"
     attachments = [
         {
             "data": pdf_bytes,
             "maintype": "application",
             "subtype": "pdf",
-            "filename": f"AstroAllAPI-{inv_num}.pdf",
+            "filename": f"MeraRashifal-{safe_inv}.pdf",
         }
     ] if pdf_bytes else None
     return send_email(to_email, subject, html_body, text_body, attachments=attachments)

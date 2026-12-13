@@ -475,10 +475,11 @@ def download_invoice_pdf(invoice_id: str, request: Request):
         return HTMLResponse(content="<h1>Invoice not found</h1>", status_code=404)
     pdf_bytes = generate_invoice_pdf_bytes(bundle["invoice"], bundle["user"])
     inv_num = bundle["invoice"].get("invoice_number") or invoice_id
+    safe_inv = str(inv_num).replace("/", "-").replace(" ", "-")
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",
-        headers={"Content-Disposition": f'attachment; filename="AstroAllAPI-{inv_num}.pdf"'},
+        headers={"Content-Disposition": f'attachment; filename="MeraRashifal-{safe_inv}.pdf"'},
     )
 
 

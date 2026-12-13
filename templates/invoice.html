@@ -27,17 +27,15 @@
   <div class="max-w-3xl mx-auto bg-white border border-slate-200 rounded-2xl p-5 sm:p-10 shadow-sm">
     <div class="flex flex-wrap justify-between items-start gap-4 border-b border-slate-200 pb-6">
       <div>
-        <div class="flex items-center space-x-2.5">
-          <img src="/static/img/logo.png" alt="AstroAllAPI" class="w-10 h-10 rounded-xl object-cover shadow-sm border border-slate-200">
-          <div>
-            <span class="text-xl font-extrabold text-slate-900">{{ seller.seller_name or 'MeraRashifal Technologies' }}</span>
-            <div class="text-[11px] font-semibold text-orange-600">AstroAllAPI Infrastructure</div>
-          </div>
+        <img src="/static/img/merarashifal-logo.png" alt="MeraRashifal Technologies" class="h-11 w-auto object-contain mb-2">
+        <div>
+          <div class="text-xl font-extrabold text-slate-900 leading-tight">{{ seller.seller_name or 'MeraRashifal Technologies' }}</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">{{ seller.seller_address or 'Mall Road, Ashinsa Khand 2, Indirapuram, Ghaziabad, U.P. Pin: 202014.' }}</div>
+          <div class="text-[11px] font-semibold text-orange-600 mt-1">AstroAllAPI Infrastructure</div>
         </div>
-        <p class="text-xs text-slate-500 mt-2">
+        <p class="text-xs text-slate-500 mt-1.5">
           {{ seller.seller_subtitle or 'Universal Vedic, Western & AI Astrology Infrastructure' }}<br>
           {{ seller.seller_email or 'support@astroallapi.com' }} · https://astroallapi.com
-          {% if seller.seller_address %}<br>{{ seller.seller_address }}{% endif %}
           {% if seller.seller_gstin %}<br>GSTIN: <span class="font-mono">{{ seller.seller_gstin }}</span>{% endif %}
         </p>
       </div>
