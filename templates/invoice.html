@@ -47,7 +47,7 @@
         {% if invoice.invoice_number.startswith('TMP-') %}
           <div class="text-[11px] font-semibold text-amber-700 mt-0.5">Provisional Temp Bill No. (MeraRashifal Ledger Sync Pending)</div>
         {% endif %}
-        {% if invoice.external_bill_no %}
+        {% if invoice.external_bill_no and invoice.external_bill_no != invoice.invoice_number %}
           <div class="text-[11px] font-mono text-slate-700 mt-0.5">MeraRashifal Bill #: <strong>{{ invoice.external_bill_no }}</strong></div>
         {% endif %}
         <div class="text-xs text-slate-500 mt-1">Date: {{ invoice.created_at[:10] }}</div>

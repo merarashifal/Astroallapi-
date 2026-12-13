@@ -35,7 +35,7 @@ from core.admin_db import (
     get_admin_overview,
     is_admin_user,
 )
-from core.auth_db import get_user_by_session
+from core.auth_db import get_user_by_session, sync_pending_central_invoices
 from core.blog_db import admin_delete_blog_post, admin_upsert_blog_post, list_blog_posts
 from core.dpdp import admin_list_dpdp_overview, admin_resolve_dpdp_grievance
 
@@ -457,6 +457,12 @@ def admin_set_external_bill_endpoint(
         return {"status": 200, "response": updated}
     except ValueError as exc:
         raise HTTPException(status_code=404, detail={"status": 404, "error": str(exc)})
+
+
+@router.post("/invoices/sync-central")
+def admin_sync_central_invoices_endpoint(admin: Dict[str, Any] = Depends(require_admin_user)):
+    res = sync_pending_central_invoices(limit=100)
+    return {"status": 200, "response": res}
 
 
 @router.get("/invoices/export-csv")

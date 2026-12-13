@@ -7,7 +7,9 @@ from __future__ import annotations
 import hmac
 import hashlib
 import io
+import json
 import os
+import time
 from typing import Any, Dict, Optional
 
 import httpx
@@ -130,6 +132,86 @@ def verify_razorpay_webhook_signature(raw_body: bytes, signature: str) -> bool:
     return hmac.compare_digest(expected, signature.strip())
 
 
+# ─── Central MeraRashifal.com Billing Bridge ──────────────────────────────────
+
+def get_central_billing_config() -> Dict[str, str]:
+    raw_secret = (os.getenv("MR_BILLING_SHARED_SECRET") or os.getenv("RAZORPAY_KEY_SECRET") or "").strip()
+    return {
+        "enabled": "0" if (os.getenv("MR_CENTRAL_BILLING_ENABLED") or "1").strip().lower() in ("0", "false", "no", "off") else "1",
+        "url": (os.getenv("MR_CENTRAL_BILLING_URL") or "https://merarashifal.com/wp-json/mr/v1/billing/issue-invoice").strip(),
+        "raw_secret": raw_secret,
+    }
+
+
+def _central_billing_signing_key(raw_secret: str) -> str:
+    return hmac.new(raw_secret.encode("utf-8"), b"mr-central-billing-v1", hashlib.sha256).hexdigest()
+
+
+def request_central_invoice_number(invoice: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Request an official MT/{FY}/{MM}/{SEQ} invoice number from central MeraRashifal.com
+    billing endpoint. Never raises on transient network failures so checkout credits are safe.
+    """
+    cfg = get_central_billing_config()
+    if cfg["enabled"] != "1" or not cfg["url"] or not cfg["raw_secret"]:
+        return {"ok": False, "error": "Central billing bridge disabled or missing secret."}
+
+    payload = {
+        "source": "astroallapi",
+        "external_invoice_id": str(invoice.get("id") or ""),
+        "provisional_bill_no": str(invoice.get("invoice_number") or ""),
+        "gateway": str(invoice.get("gateway") or "razorpay"),
+        "gateway_mode": "live" if (get_razorpay_config().get("payment_mode") == "live" or get_razorpay_config().get("key_id", "").startswith("rzp_live_")) else "test",
+        "gateway_order_id": str(invoice.get("gateway_order_id") or ""),
+        "gateway_payment_id": str(invoice.get("gateway_payment_id") or ""),
+        "item_key": str(invoice.get("item_title") or "api_pack").lower().replace(" ", "_")[:60],
+        "item_name": str(invoice.get("item_title") or "AstroAllAPI Credits"),
+        "gross_amount": float(invoice.get("original_subtotal") or invoice.get("subtotal") or invoice.get("total_amount") or 0),
+        "discount_amount": float(invoice.get("discount_amount") or 0),
+        "net_amount": float(invoice.get("total_amount") or 0),
+        "currency": str(invoice.get("currency") or "INR"),
+        "customer_name": str(invoice.get("billed_to_name") or invoice.get("billed_to_company") or "Developer Account"),
+        "customer_email": str(invoice.get("billed_to_email") or ""),
+        "customer_phone": str(invoice.get("billed_to_mobile") or ""),
+        "billing_company": str(invoice.get("billed_to_company") or ""),
+        "billing_gstin": str(invoice.get("billed_to_gstin") or ""),
+        "billing_address": str(invoice.get("billed_to_address") or ""),
+        "billing_city": str(invoice.get("billed_to_city") or ""),
+        "billing_state": str(invoice.get("billed_to_state") or ""),
+        "billing_country": str(invoice.get("billed_to_country") or ""),
+        "billing_pincode": str(invoice.get("billed_to_postal_code") or ""),
+        "coupon_code": str(invoice.get("coupon_code") or ""),
+        "credits_added": float(invoice.get("credits_added") or 0),
+        "chat_credits_added": int(invoice.get("chat_credits_added") or 0),
+    }
+    raw_body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+    ts = str(int(time.time()))
+    signing_key = _central_billing_signing_key(cfg["raw_secret"])
+    sig = hmac.new(signing_key.encode("utf-8"), f"{ts}.{raw_body}".encode("utf-8"), hashlib.sha256).hexdigest()
+
+    headers = {
+        "Content-Type": "application/json",
+        "User-Agent": "Mozilla/5.0 (compatible; AstroAllAPI-BillingSync/1.0; +https://astroallapi.com)",
+        "X-MR-Billing-Timestamp": ts,
+        "X-MR-Billing-Signature": sig,
+    }
+    try:
+        with httpx.Client(timeout=8.0) as client:
+            resp = client.post(cfg["url"], content=raw_body.encode("utf-8"), headers=headers)
+        if resp.status_code == 200:
+            data = resp.json()
+            if data.get("ok") and data.get("invoice_number"):
+                return {
+                    "ok": True,
+                    "invoice_number": str(data["invoice_number"]).strip(),
+                    "internal_txn_id": str(data.get("internal_txn_id") or ""),
+                    "invoice_url": str(data.get("invoice_url") or ""),
+                }
+        return {"ok": False, "error": f"HTTP {resp.status_code}: {resp.text[:180]}"}
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
 # ─── PDF Invoice / Receipt Generator ──────────────────────────────────────────
 
 def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) -> bytes:
@@ -231,7 +313,7 @@ def generate_invoice_pdf_bytes(invoice: Dict[str, Any], user: Dict[str, Any]) ->
     inv_status = invoice.get("payment_status", "PAID")
     is_temp_bill = str(inv_num).upper().startswith("TMP-")
     bill_subline = f"<font size='7.5' color='#b45309'>Provisional Temp Bill No.</font><br/>" if is_temp_bill else ""
-    if ext_bill:
+    if ext_bill and ext_bill != inv_num:
         bill_subline += f"<font size='8' color='#334155'>MeraRashifal Bill: <b>{ext_bill}</b></font><br/>"
 
     right_hdr = Paragraph(

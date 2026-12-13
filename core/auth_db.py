@@ -2130,25 +2130,94 @@ def finalize_paid_order(
         conn.commit()
 
         inv_row = dict(conn.execute("SELECT * FROM invoices WHERE id=?", (applied["invoice_id"],)).fetchone())
-        inv_row.update({k: bset[k] for k in ("seller_name", "seller_subtitle", "seller_email", "seller_gstin", "seller_address") if k in bset})
         updated_user = dict(conn.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone())
         updated_user.pop("password_hash", None)
-        return {
-            "already_processed": False,
-            "invoice": inv_row,
-            "user": updated_user,
-            "credit_balance": applied["new_bal"],
-            "chat_credits_added": applied.get("chat_credits_added", 0),
-            "chat_credit_balance": applied.get("chat_bal", 0),
-            "plan_id": quote["new_plan_id"],
-            "plan_expires_at": quote["new_plan_expires_at"],
-            "return_to": order["return_to"] or "",
-        }
     except Exception:
         conn.rollback()
         raise
     finally:
         conn.close()
+
+    # Allocate official MT/{FY}/{MM}/{SEQ} bill number from central MeraRashifal.com billing
+    inv_row = sync_invoice_with_central_billing(inv_row) or inv_row
+    inv_row.update({k: bset[k] for k in ("seller_name", "seller_subtitle", "seller_email", "seller_gstin", "seller_address") if k in bset})
+    return {
+        "already_processed": False,
+        "invoice": inv_row,
+        "user": updated_user,
+        "credit_balance": applied["new_bal"],
+        "chat_credits_added": applied.get("chat_credits_added", 0),
+        "chat_credit_balance": applied.get("chat_bal", 0),
+        "plan_id": quote["new_plan_id"],
+        "plan_expires_at": quote["new_plan_expires_at"],
+        "return_to": order["return_to"] or "",
+    }
+
+
+def sync_invoice_with_central_billing(inv_row: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """
+    Request an official MT/{FY}/{MM}/{SEQ} bill number from central MeraRashifal.com
+    for live paid invoices and update the local invoice + ledger reference.
+    """
+    if not inv_row or (inv_row.get("gateway") or "").lower() == "sandbox":
+        return inv_row
+    if (inv_row.get("payment_status") or "").upper() != "PAID":
+        return inv_row
+    cur_num = str(inv_row.get("invoice_number") or "")
+    cur_ext = str(inv_row.get("external_bill_no") or "").strip()
+    if cur_ext and not cur_num.upper().startswith("TMP-"):
+        return inv_row
+
+    from core.payments import request_central_invoice_number
+    res = request_central_invoice_number(inv_row)
+    if not res.get("ok") or not res.get("invoice_number"):
+        return inv_row
+
+    official_no = res["invoice_number"]
+    with get_conn() as conn:
+        conn.execute(
+            "UPDATE invoices SET invoice_number=?, external_bill_no=? WHERE id=?",
+            (official_no, official_no, inv_row["id"]),
+        )
+        if cur_num:
+            conn.execute(
+                "UPDATE ledger_entries SET reference_id=? WHERE user_id=? AND reference_id=?",
+                (official_no, inv_row["user_id"], cur_num),
+            )
+        conn.commit()
+        updated = conn.execute("SELECT * FROM invoices WHERE id=?", (inv_row["id"],)).fetchone()
+        return dict(updated) if updated else dict(inv_row, invoice_number=official_no, external_bill_no=official_no)
+
+
+def sync_pending_central_invoices(limit: int = 50) -> Dict[str, Any]:
+    """Retry central MeraRashifal.com invoice allocation for any unsynced live paid invoices."""
+    with get_conn() as conn:
+        rows = conn.execute(
+            """
+            SELECT * FROM invoices
+            WHERE payment_status='PAID'
+              AND LOWER(COALESCE(gateway, '')) != 'sandbox'
+              AND (invoice_number LIKE 'TMP-%' OR COALESCE(external_bill_no, '') = '')
+            ORDER BY created_at ASC
+            LIMIT ?
+            """,
+            (max(1, min(200, int(limit))),),
+        ).fetchall()
+
+    synced = 0
+    failed = 0
+    items: List[Dict[str, Any]] = []
+    for r in rows:
+        inv_dict = dict(r)
+        old_num = inv_dict.get("invoice_number")
+        after = sync_invoice_with_central_billing(inv_dict)
+        if after and after.get("external_bill_no"):
+            synced += 1
+            items.append({"id": inv_dict["id"], "old": old_num, "official": after["external_bill_no"], "status": "synced"})
+        else:
+            failed += 1
+            items.append({"id": inv_dict["id"], "old": old_num, "official": "", "status": "pending"})
+    return {"checked": len(rows), "synced": synced, "failed": failed, "items": items}
 
 
 def recharge_account(

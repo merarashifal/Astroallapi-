@@ -141,11 +141,16 @@
         </div>
 
         <div class="card rounded-xl overflow-hidden min-w-0">
-          <div class="px-5 py-3.5 border-b border-stone-200 flex items-center justify-between bg-[#FAF9F6]/60">
+          <div class="px-5 py-3.5 border-b border-stone-200 flex items-center justify-between gap-2 bg-[#FAF9F6]/60">
             <h2 class="text-sm font-bold text-stone-900">Recent Paid Invoices (0% GST)</h2>
-            <a href="/api/admin/invoices/export-csv" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Merge CSV
-            </a>
+            <div class="flex items-center gap-3">
+              <button onclick="syncPendingBills()" class="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C2410C] hover:underline">
+                <i data-lucide="refresh-ccw" class="w-3 h-3"></i> Sync Pending Bills
+              </button>
+              <a href="/api/admin/invoices/export-csv" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 hover:underline">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Merge CSV
+              </a>
+            </div>
           </div>
           <div class="overflow-x-auto max-h-96">
             <table class="w-full text-left text-xs tabular-nums">
@@ -883,6 +888,14 @@
         }),
       });
       toast('Billing prefix & seller settings updated!');
+      loadOverview();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function syncPendingBills() {
+    try {
+      const res = await apiCall('/api/admin/invoices/sync-central', { method: 'POST' });
+      toast(`Central billing sync: ${res.synced} synced, ${res.failed} pending (out of ${res.checked})`);
       loadOverview();
     } catch (e) { errToast(e.message); }
   }
