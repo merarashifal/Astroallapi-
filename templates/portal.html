@@ -62,7 +62,7 @@
   </style>
   {% include "_ga_head.html" %}
 </head>
-<body class="bg-[#FAF9F6] text-stone-800 antialiased min-h-screen md:h-screen flex flex-col overflow-x-hidden md:overflow-hidden" x-data="postmanDocs()" x-init="init()">
+<body class="bg-[#FAF9F6] text-stone-800 antialiased min-h-screen md:h-screen flex flex-col overflow-x-hidden md:overflow-hidden" x-data="postmanDocs()" x-init="init()" @keydown.escape.window="outputModalOpen = false">
 
   <!-- ECOSYSTEM BAR -->
   <div class="bg-[#111827] text-stone-300 text-[11px] border-b border-stone-800 shrink-0 px-3 sm:px-4 h-7 flex items-center justify-between">
@@ -357,8 +357,12 @@
         </div>
         <div class="flex items-center space-x-2 text-[11px] text-slate-400 font-mono">
           <span x-show="responseTab === 'live' && liveLatency !== null" x-text="liveLatency + ' ms'"></span>
-          <button @click="copyText(activeResponseText(), 'resp')" class="text-slate-300 hover:text-white bg-slate-800 px-2 py-0.5 rounded border border-slate-700">
+          <button @click="copyText(activeResponseText(), 'resp')" class="text-slate-300 hover:text-white bg-slate-800 px-2 py-0.5 rounded border border-slate-700 transition">
             <span x-text="copiedKey === 'resp' ? 'Copied!' : 'Copy'"></span>
+          </button>
+          <button @click="outputModalOpen = true" title="Expand output in larger modal" class="inline-flex items-center gap-1 text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 px-2 py-0.5 rounded border border-slate-600 transition">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            <span>Expand</span>
           </button>
         </div>
       </div>
@@ -419,6 +423,76 @@
     <div class="font-mono text-[10px] text-stone-400 hidden sm:block">16 Supported Languages · 130+ Endpoints</div>
   </footer>
 
+  <!-- EXPANDED OUTPUT MODAL -->
+  <div
+    x-cloak
+    x-show="outputModalOpen"
+    @click.self="outputModalOpen = false"
+    class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+  >
+    <div class="w-full max-w-5xl max-h-[90vh] bg-[#0f172a] border border-slate-700 rounded-xl shadow-2xl flex flex-col overflow-hidden text-slate-100">
+      <!-- Modal Header -->
+      <div class="px-4 sm:px-5 py-3 bg-[#1e293b] border-b border-slate-700 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 font-mono" x-text="selectedEndpoint ? selectedEndpoint.method : 'GET'"></span>
+          <span class="font-mono text-xs sm:text-sm font-semibold text-white truncate" x-text="selectedEndpoint ? (apiPrefix + selectedEndpoint.path) : ''"></span>
+          <span class="hidden sm:inline text-xs text-slate-400 truncate" x-text="selectedEndpoint ? ('· ' + selectedEndpoint.name) : ''"></span>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <div class="inline-flex rounded-md bg-slate-900 p-0.5 border border-slate-700">
+            <button
+              @click="responseTab = 'sample'"
+              class="px-2.5 py-1 rounded text-[11px] font-semibold transition"
+              :class="responseTab === 'sample' ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-slate-200'"
+            >Sample (0 cr)</button>
+            <button
+              @click="responseTab = 'live'"
+              class="px-2.5 py-1 rounded text-[11px] font-semibold transition"
+              :class="responseTab === 'live' ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-slate-200'"
+            >Live Output</button>
+          </div>
+          <button @click="copyText(activeResponseText(), 'modal-resp')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-mono text-slate-200 transition">
+            <span x-text="copiedKey === 'modal-resp' ? 'Copied!' : 'Copy'"></span>
+          </button>
+          <button @click="outputModalOpen = false" aria-label="Close modal" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-rose-600/80 border border-slate-600 text-slate-200 hover:text-white text-xs font-bold transition">✕</button>
+        </div>
+      </div>
+
+      <!-- Modal Info Banner -->
+      <div
+        x-show="responseTab === 'sample'"
+        class="px-4 sm:px-5 py-2 border-b text-[11px] shrink-0"
+        :class="selectedEndpoint && selectedEndpoint.path.startsWith('/pdf/') ? 'bg-amber-500/10 border-amber-500/20 text-amber-200' : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-200'"
+      >
+        <span x-text="selectedEndpoint && selectedEndpoint.path.startsWith('/pdf/') ? 'PDF endpoint — binary output generated live only (no static PDF preview).' : 'Static sample output (0 credits consumed) — easy full-screen inspection for developers.'"></span>
+      </div>
+
+      <!-- Modal Scrollable Output -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-6 dark-scroll bg-[#0f172a]">
+        <template x-if="responseTab === 'live' && liveIsSvg">
+          <div class="space-y-4">
+            <div class="bg-white rounded-lg p-4 flex items-center justify-center max-w-xl mx-auto" x-html="liveRawText"></div>
+            <pre class="text-xs font-mono text-slate-300 whitespace-pre-wrap break-all" x-text="liveRawText"></pre>
+          </div>
+        </template>
+        <template x-if="!(responseTab === 'live' && liveIsSvg)">
+          <div>
+            <template x-if="responseTab === 'live' && !liveRawText && !loadingLive">
+              <div class="text-center py-12 text-slate-400 text-xs">
+                No live response captured yet. Click <span class="text-orange-400 font-semibold">"Send Live Request"</span> in the Explorer or view the Sample Output tab above.
+              </div>
+            </template>
+            <pre
+              x-show="responseTab === 'sample' || (responseTab === 'live' && liveRawText && !loadingLive)"
+              class="text-xs sm:text-[13px] leading-relaxed font-mono whitespace-pre-wrap break-words"
+              x-html="highlightJson(activeResponseText())"
+            ></pre>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+
   <script>
     function postmanDocs() {
       return {
@@ -441,6 +515,7 @@
           { id: 'node', label: 'Node.js' },
         ],
         responseTab: 'sample',
+        outputModalOpen: false,
         mobilePane: 'docs',
         loadingLive: false,
         liveRawText: '',
