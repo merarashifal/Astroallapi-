@@ -14,6 +14,7 @@ Produces publication-grade, beautifully formatted PDF astrology reports:
 Built using ReportLab and vector SVG rendering via svglib.
 """
 
+import html as html_lib
 import io
 import os
 import uuid
@@ -24,10 +25,13 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether, HRFlowable
+    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether, HRFlowable,
+    Image as RLImage,
 )
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from svglib.svglib import svg2rlg
+
+from core.pdf_branding import resolve_brand_logo_image, sanitize_pdf_branding
 
 # Core astrological calculators
 from core.planets import calculate_planet_details
@@ -66,80 +70,132 @@ GREEN_PASS = colors.HexColor('#16A34A')
 RED_ALERT = colors.HexColor('#DC2626')
 
 
-class NumberedCanvas(canvas.Canvas):
-    """
-    Two-pass canvas for ReportLab that computes total page count dynamically
-    and decorates each page with running headers and footers.
-    """
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._saved_page_states = []
-
-    def showPage(self):
-        self._saved_page_states.append(dict(self.__dict__))
-        self._startPage()
-
-    def save(self):
-        num_pages = len(self._saved_page_states)
-        for state in self._saved_page_states:
-            self.__dict__.update(state)
-            self.draw_decorations(num_pages)
-            super().showPage()
-        super().save()
-
-    def draw_decorations(self, total_pages: int):
-        self.saveState()
-        self.setFont('Helvetica-Bold', 8)
-        self.setFillColor(NAVY)
-
-        # Header Title
-        report_title = getattr(self, 'report_title', 'MeraRashifal Universal Vedic Astrology Report')
-        self.drawString(36, 808, report_title)
-        
-        self.setFont('Helvetica-Oblique', 7.5)
-        self.setFillColor(TEXT_MUTED)
-        self.drawRightString(559, 808, "AstroAllAPI | High-Precision Astronomical Report")
-
-        # Top Accent Line
-        self.setStrokeColor(GOLD)
-        self.setLineWidth(1.0)
-        self.line(36, 802, 559, 802)
-
-        # Bottom Accent Line
-        self.setStrokeColor(BORDER_COLOR)
-        self.setLineWidth(0.6)
-        self.line(36, 38, 559, 38)
-
-        # Footer Text
-        self.setFont('Helvetica', 7.5)
-        self.setFillColor(TEXT_MUTED)
-        self.drawString(36, 26, "Strictly Confidential & Personalised Astrological Guidance | MeraRashifal Microservice")
-        self.drawRightString(559, 26, f"Page {self._pageNumber} of {total_pages}")
-        self.restoreState()
+def _build_pdf_theme(branding: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    cfg = sanitize_pdf_branding(branding)
+    return {
+        **cfg,
+        "bg_col": colors.HexColor(cfg["bg_color"]),
+        "card_bg_col": colors.HexColor(cfg["card_bg_color"]),
+        "header_col": colors.HexColor(cfg["header_color"]),
+        "header_text_col": colors.HexColor(cfg["header_text_color"]),
+        "accent_col": colors.HexColor(cfg["accent_color"]),
+        "text_col": colors.HexColor(cfg["text_color"]),
+        "border_col": BORDER_COLOR,
+        "muted_col": TEXT_MUTED,
+    }
 
 
-def get_pdf_styles():
-    """Builds a rich typography stylesheet for professional astrology reports."""
+def make_branded_canvas_class(theme: Dict[str, Any], report_title: str = "Astrological Report"):
+    class BrandedNumberedCanvas(canvas.Canvas):
+        """Two-pass ReportLab canvas supporting page background fill and branded header/footer."""
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            self._saved_page_states = []
+            self._draw_page_bg()
+
+        def _startPage(self):
+            super()._startPage()
+            self._draw_page_bg()
+
+        def _draw_page_bg(self):
+            if theme["bg_color"] != "#FFFFFF":
+                self.saveState()
+                self.setFillColor(theme["bg_col"])
+                self.rect(0, 0, A4[0], A4[1], fill=1, stroke=0)
+                self.restoreState()
+
+        def showPage(self):
+            self._saved_page_states.append(dict(self.__dict__))
+            self._startPage()
+
+        def save(self):
+            num_pages = len(self._saved_page_states)
+            for state in self._saved_page_states:
+                self.__dict__.update(state)
+                self.draw_decorations(num_pages)
+                super().showPage()
+            super().save()
+
+        def draw_decorations(self, total_pages: int):
+            self.saveState()
+            hf = theme["header_font_spec"]
+            tf = theme["text_font_spec"]
+
+            self.setFont(hf["bold"], 8)
+            self.setFillColor(theme["header_col"])
+            self.drawString(36, 808, report_title[:68])
+
+            top_right = (theme.get("company_name") or "Astrological Report").strip()
+            self.setFont(tf["italic"], 7.5)
+            self.setFillColor(TEXT_MUTED)
+            self.drawRightString(559, 808, top_right[:54])
+
+            self.setStrokeColor(theme["accent_col"])
+            self.setLineWidth(1.0)
+            self.line(36, 802, 559, 802)
+
+            self.setStrokeColor(BORDER_COLOR)
+            self.setLineWidth(0.6)
+            self.line(36, 38, 559, 38)
+
+            self.setFont(tf["regular"], 7.5)
+            self.setFillColor(TEXT_MUTED)
+            footer_left = (theme.get("footer_text") or "").strip()
+            if not footer_left:
+                cname = (theme.get("company_name") or "").strip()
+                footer_left = f"Strictly Confidential | {cname}" if cname else "Strictly Confidential & Personalised Astrological Guidance"
+            self.drawString(36, 26, footer_left[:85])
+            self.drawRightString(559, 26, f"Page {self._pageNumber} of {total_pages}")
+            self.restoreState()
+
+    return BrandedNumberedCanvas
+
+
+def get_pdf_styles(theme: Optional[Dict[str, Any]] = None):
+    """Builds a typography and color stylesheet parameterized by the white-label brand theme."""
+    t = theme or _build_pdf_theme(None)
+    hf = t["header_font_spec"]
+    tf = t["text_font_spec"]
     styles = getSampleStyleSheet()
+
+    styles.add(ParagraphStyle(
+        'BrandTitle',
+        parent=styles['Normal'],
+        fontName=hf['bold'],
+        fontSize=12.5,
+        leading=15,
+        textColor=t['header_col'],
+    ))
+
+    styles.add(ParagraphStyle(
+        'BrandMeta',
+        parent=styles['Normal'],
+        fontName=tf['regular'],
+        fontSize=7.5,
+        leading=10.5,
+        textColor=TEXT_MUTED,
+        alignment=2,
+    ))
 
     styles.add(ParagraphStyle(
         'ReportMainTitle',
         parent=styles['Normal'],
-        fontName='Helvetica-Bold',
+        fontName=hf['bold'],
         fontSize=18,
         leading=22,
-        textColor=NAVY,
-        alignment=1, # Center
+        textColor=t['header_col'],
+        alignment=1,
         spaceAfter=4
     ))
 
     styles.add(ParagraphStyle(
         'ReportSubtitle',
         parent=styles['Normal'],
-        fontName='Helvetica-Oblique',
+        fontName=tf['italic'],
         fontSize=10,
         leading=13,
-        textColor=GOLD,
+        textColor=t['accent_col'],
         alignment=1,
         spaceAfter=12
     ))
@@ -147,10 +203,10 @@ def get_pdf_styles():
     styles.add(ParagraphStyle(
         'SectionHeader',
         parent=styles['Normal'],
-        fontName='Helvetica-Bold',
+        fontName=hf['bold'],
         fontSize=11,
         leading=15,
-        textColor=NAVY,
+        textColor=t['header_col'],
         spaceBefore=10,
         spaceAfter=6
     ))
@@ -158,65 +214,65 @@ def get_pdf_styles():
     styles.add(ParagraphStyle(
         'TableHeader',
         parent=styles['Normal'],
-        fontName='Helvetica-Bold',
+        fontName=hf['bold'],
         fontSize=8,
         leading=10,
-        textColor=WHITE,
+        textColor=t['header_text_col'],
         alignment=1
     ))
 
     styles.add(ParagraphStyle(
         'TableCell',
         parent=styles['Normal'],
-        fontName='Helvetica',
+        fontName=tf['regular'],
         fontSize=7.5,
         leading=9.5,
-        textColor=SLATE_DARK,
+        textColor=t['text_col'],
         alignment=1
     ))
 
     styles.add(ParagraphStyle(
         'TableCellLeft',
         parent=styles['Normal'],
-        fontName='Helvetica',
+        fontName=tf['regular'],
         fontSize=7.5,
         leading=9.5,
-        textColor=SLATE_DARK,
+        textColor=t['text_col'],
         alignment=0
     ))
 
     styles.add(ParagraphStyle(
         'TableCellBold',
         parent=styles['Normal'],
-        fontName='Helvetica-Bold',
+        fontName=hf['bold'],
         fontSize=7.5,
         leading=9.5,
-        textColor=NAVY,
+        textColor=t['header_col'],
         alignment=1
     ))
 
     styles.add(ParagraphStyle(
         'InfoKey',
         parent=styles['Normal'],
-        fontName='Helvetica-Bold',
+        fontName=hf['bold'],
         fontSize=8,
         leading=10,
-        textColor=NAVY
+        textColor=t['header_col']
     ))
 
     styles.add(ParagraphStyle(
         'InfoVal',
         parent=styles['Normal'],
-        fontName='Helvetica',
+        fontName=tf['regular'],
         fontSize=8,
         leading=10,
-        textColor=SLATE_DARK
+        textColor=t['text_col']
     ))
 
     styles.add(ParagraphStyle(
         'BadgeSuccess',
         parent=styles['Normal'],
-        fontName='Helvetica-Bold',
+        fontName=hf['bold'],
         fontSize=8,
         leading=10,
         textColor=GREEN_PASS,
@@ -226,14 +282,71 @@ def get_pdf_styles():
     styles.add(ParagraphStyle(
         'BadgeAlert',
         parent=styles['Normal'],
-        fontName='Helvetica-Bold',
+        fontName=hf['bold'],
         fontSize=8,
         leading=10,
         textColor=RED_ALERT,
         alignment=1
     ))
 
+    styles._brand_theme = t  # type: ignore[attr-defined]
     return styles
+
+
+def _new_report_doc(buf: io.BytesIO, report_title: str, branding: Optional[Dict[str, Any]] = None):
+    theme = _build_pdf_theme(branding)
+    styles = get_pdf_styles(theme)
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=46, bottomMargin=44)
+    story: List[Any] = []
+
+    logo_info = resolve_brand_logo_image(theme)
+    cname = html_lib.escape(theme.get("company_name") or "")
+    tagline = html_lib.escape(theme.get("tagline") or "")
+    contact_bits = [html_lib.escape(v) for v in (theme.get("website"), theme.get("email"), theme.get("phone"), theme.get("address")) if v]
+
+    if logo_info or cname or tagline or contact_bits:
+        left_cells = []
+        if logo_info:
+            l_path, l_w, l_h = logo_info
+            left_cells.append(RLImage(l_path, width=l_w, height=l_h))
+        brand_lines = []
+        if cname:
+            brand_lines.append(f"<b>{cname}</b>")
+        if tagline:
+            brand_lines.append(f"<font size='8' color='{theme['accent_color']}'>{tagline}</font>")
+        if brand_lines:
+            left_cells.append(Paragraph("<br/>".join(brand_lines), styles['BrandTitle']))
+
+        if len(left_cells) == 2:
+            left_block = Table([[left_cells[0], left_cells[1]]], colWidths=[logo_info[1] + 8, max(120, 290 - logo_info[1])])
+            left_block.setStyle(TableStyle([
+                ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+                ('LEFTPADDING', (0, 0), (-1, -1), 0),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 4),
+                ('TOPPADDING', (0, 0), (-1, -1), 0),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 0),
+            ]))
+        elif len(left_cells) == 1:
+            left_block = left_cells[0]
+        else:
+            left_block = Paragraph("", styles['BrandTitle'])
+
+        right_html = "<br/>".join(contact_bits)
+        right_block = Paragraph(right_html, styles['BrandMeta']) if right_html else Paragraph("", styles['BrandMeta'])
+        hdr_tbl = Table([[left_block, right_block]], colWidths=[315, 208])
+        hdr_tbl.setStyle(TableStyle([
+            ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
+            ('LEFTPADDING', (0, 0), (-1, -1), 0),
+            ('RIGHTPADDING', (0, 0), (-1, -1), 0),
+            ('TOPPADDING', (0, 0), (-1, -1), 0),
+            ('BOTTOMPADDING', (0, 0), (-1, -1), 4),
+        ]))
+        story.append(hdr_tbl)
+        story.append(HRFlowable(width="100%", thickness=1.0, color=theme["accent_col"]))
+        story.append(Spacer(1, 8))
+
+    canvas_cls = make_branded_canvas_class(theme, report_title=report_title)
+    return doc, styles, theme, story, canvas_cls
 
 
 def svg_to_drawing(svg_text: str, target_width: float, target_height: float):
@@ -255,9 +368,11 @@ def svg_to_drawing(svg_text: str, target_width: float, target_height: float):
 
 def create_section_banner(title: str, styles):
     """Creates a distinct colored ribbon banner for major report sections."""
+    theme = getattr(styles, "_brand_theme", None)
+    bg_col = theme["header_col"] if theme else NAVY
     t = Table([[Paragraph(f"<b>{title.upper()}</b>", styles['TableHeader'])]], colWidths=[523])
     t.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,-1), NAVY),
+        ('BACKGROUND', (0,0), (-1,-1), bg_col),
         ('ALIGN', (0,0), (-1,-1), 'CENTER'),
         ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
         ('TOPPADDING', (0,0), (-1,-1), 4),
@@ -268,6 +383,8 @@ def create_section_banner(title: str, styles):
 
 def create_key_value_table(pairs: List[tuple], styles, cols=4):
     """Creates a neat 2 or 4 column metadata grid (Key: Value)."""
+    theme = getattr(styles, "_brand_theme", None)
+    card_bg = theme["card_bg_col"] if theme else SLATE_LIGHT
     table_data = []
     if cols == 4:
         for i in range(0, len(pairs), 2):
@@ -289,7 +406,7 @@ def create_key_value_table(pairs: List[tuple], styles, cols=4):
         t = Table(table_data, colWidths=[160, 363])
 
     t.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,-1), SLATE_LIGHT),
+        ('BACKGROUND', (0,0), (-1,-1), card_bg),
         ('BOX', (0,0), (-1,-1), 0.5, BORDER_COLOR),
         ('INNERGRID', (0,0), (-1,-1), 0.3, BORDER_COLOR),
         ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
@@ -303,6 +420,10 @@ def create_key_value_table(pairs: List[tuple], styles, cols=4):
 
 def create_styled_table(headers: List[str], rows: List[List[Any]], col_widths: List[float], styles):
     """Builds an alternating-row styled data table."""
+    theme = getattr(styles, "_brand_theme", None)
+    hdr_bg = theme["header_col"] if theme else NAVY
+    even_bg = theme["bg_col"] if theme else WHITE
+    odd_bg = theme["card_bg_col"] if theme else SLATE_LIGHT
     table_data = [[Paragraph(f"<b>{h}</b>", styles['TableHeader']) for h in headers]]
     for r in rows:
         row_cells = []
@@ -317,14 +438,15 @@ def create_styled_table(headers: List[str], rows: List[List[Any]], col_widths: L
 
     t = Table(table_data, colWidths=col_widths)
     t.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), NAVY),
+        ('BACKGROUND', (0,0), (-1,0), hdr_bg),
         ('ALIGN', (0,0), (-1,-1), 'CENTER'),
         ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
-        ('ROWBACKGROUNDS', (0,1), (-1,-1), [WHITE, SLATE_LIGHT]),
+        ('ROWBACKGROUNDS', (0,1), (-1,-1), [even_bg, odd_bg]),
         ('GRID', (0,0), (-1,-1), 0.4, BORDER_COLOR),
         ('TOPPADDING', (0,0), (-1,-1), 3),
         ('BOTTOMPADDING', (0,0), (-1,-1), 3),
     ]))
+    return t
 def extract_planet_table_rows(planets_resp: dict) -> list:
     """Extracts cleanly formatted table rows for planetary positions."""
     rows = []
@@ -366,13 +488,11 @@ def extract_planet_table_rows(planets_resp: dict) -> list:
 def generate_basic_horoscope_pdf(
     dob: str, tob: str, lat: float, lon: float, tz: float = 5.5,
     name: str = "Native", gender: str = "Unspecified", place: str = "Location",
-    style: str = "north", lang: str = "en"
+    style: str = "north", lang: str = "en", branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
     """Generates 2-page high-quality Basic Kundli PDF with D1/D9 charts, Panchang, and Dashas."""
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=44, bottomMargin=44)
-    styles = get_pdf_styles()
-    story = []
+    doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"Vedic Horoscope Report — {name}", branding)
 
     story.append(Paragraph(f"Vedic Horoscope (Kundali) Report", styles['ReportMainTitle']))
     story.append(Paragraph(f"Prepared for: <b>{name}</b> | Born on: {dob} at {tob} | {place}", styles['ReportSubtitle']))
@@ -400,8 +520,8 @@ def generate_basic_horoscope_pdf(
     story.append(create_section_banner(f"Planetary Charts ({style.capitalize()} Indian Layout)", styles))
     story.append(Spacer(1, 4))
     
-    d1_svg = generate_chart_svg(dob, tob, lat, lon, tz, "D1", style, "1B365D", lang)
-    d9_svg = generate_chart_svg(dob, tob, lat, lon, tz, "D9", style, "1B365D", lang)
+    d1_svg = generate_chart_svg(dob, tob, lat, lon, tz, "D1", style, theme["chart_hex"], lang)
+    d9_svg = generate_chart_svg(dob, tob, lat, lon, tz, "D9", style, theme["chart_hex"], lang)
 
     draw_d1 = svg_to_drawing(d1_svg, 220, 220)
     draw_d9 = svg_to_drawing(d9_svg, 220, 220)
@@ -464,14 +584,14 @@ def generate_basic_horoscope_pdf(
     story.append(Table([[
         Paragraph(f"<b>CURRENT OPERATING CYCLE:</b> Currently undergoing <b>{cur_lord} Mahadasha</b> ending on <b>{cur_end}</b>. Plan major life milestones according to {cur_lord}'s planetary aspects and placement.", styles['TableCellLeft'])
     ]], colWidths=[523], style=[
-        ('BACKGROUND', (0,0), (-1,-1), colors.HexColor('#FEF3C7')),
-        ('BOX', (0,0), (-1,-1), 1, GOLD),
+        ('BACKGROUND', (0,0), (-1,-1), theme["card_bg_col"]),
+        ('BOX', (0,0), (-1,-1), 1, theme["accent_col"]),
         ('TOPPADDING', (0,0), (-1,-1), 6),
         ('BOTTOMPADDING', (0,0), (-1,-1), 6),
         ('LEFTPADDING', (0,0), (-1,-1), 10),
     ]))
 
-    doc.build(story, canvasmaker=NumberedCanvas)
+    doc.build(story, canvasmaker=canvas_cls)
     return buf.getvalue()
 
 
@@ -481,13 +601,11 @@ def generate_basic_horoscope_pdf(
 def generate_medium_horoscope_pdf(
     dob: str, tob: str, lat: float, lon: float, tz: float = 5.5,
     name: str = "Native", gender: str = "Unspecified", place: str = "Location",
-    style: str = "north", lang: str = "en"
+    style: str = "north", lang: str = "en", branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
     """Generates 4-page Medium Kundli PDF adding House Cusps, KP details, Dosha Analysis & Sade Sati."""
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=44, bottomMargin=44)
-    styles = get_pdf_styles()
-    story = []
+    doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"In-Depth Vedic Horoscope — {name}", branding)
 
     story.append(Paragraph(f"In-Depth Vedic Horoscope & Dosha Report", styles['ReportMainTitle']))
     story.append(Paragraph(f"Prepared for: <b>{name}</b> | Born on: {dob} at {tob} | {place}", styles['ReportSubtitle']))
@@ -514,8 +632,8 @@ def generate_medium_horoscope_pdf(
 
     story.append(create_section_banner(f"Planetary Charts ({style.capitalize()} Indian Layout)", styles))
     story.append(Spacer(1, 4))
-    d1_svg = generate_chart_svg(dob, tob, lat, lon, tz, "D1", style, "1B365D", lang)
-    d9_svg = generate_chart_svg(dob, tob, lat, lon, tz, "D9", style, "1B365D", lang)
+    d1_svg = generate_chart_svg(dob, tob, lat, lon, tz, "D1", style, theme["chart_hex"], lang)
+    d9_svg = generate_chart_svg(dob, tob, lat, lon, tz, "D9", style, theme["chart_hex"], lang)
     draw_d1 = svg_to_drawing(d1_svg, 220, 220)
     draw_d9 = svg_to_drawing(d9_svg, 220, 220)
     story.append(Table([[Paragraph("<b>Lagna Kundali (D1)</b>", styles['TableCellBold']), Paragraph("<b>Navamsha (D9)</b>", styles['TableCellBold'])], [draw_d1, draw_d9]], colWidths=[261, 262]))
@@ -596,16 +714,16 @@ def generate_medium_horoscope_pdf(
     ]
     dt = Table(dosha_table_data, colWidths=[120, 140, 263])
     dt.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), NAVY),
+        ('BACKGROUND', (0,0), (-1,0), theme["header_col"]),
         ('GRID', (0,0), (-1,-1), 0.5, BORDER_COLOR),
         ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
         ('TOPPADDING', (0,0), (-1,-1), 6),
         ('BOTTOMPADDING', (0,0), (-1,-1), 6),
-        ('ROWBACKGROUNDS', (0,1), (-1,-1), [WHITE, SLATE_LIGHT])
+        ('ROWBACKGROUNDS', (0,1), (-1,-1), [theme["bg_col"], theme["card_bg_col"]])
     ]))
     story.append(dt)
 
-    doc.build(story, canvasmaker=NumberedCanvas)
+    doc.build(story, canvasmaker=canvas_cls)
     return buf.getvalue()
 
 
@@ -615,13 +733,11 @@ def generate_medium_horoscope_pdf(
 def generate_large_horoscope_pdf(
     dob: str, tob: str, lat: float, lon: float, tz: float = 5.5,
     name: str = "Native", gender: str = "Unspecified", place: str = "Location",
-    style: str = "north", lang: str = "en"
+    style: str = "north", lang: str = "en", branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
     """Generates 6-7 page Comprehensive Life Horoscope covering Divisional Charts, Ashtakvarga, Yogas, Gems."""
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=44, bottomMargin=44)
-    styles = get_pdf_styles()
-    story = []
+    doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"Comprehensive Vedic Horoscope — {name}", branding)
 
     story.append(Paragraph(f"Comprehensive Vedic Life Horoscope & Shodashvarga", styles['ReportMainTitle']))
     story.append(Paragraph(f"Complete Astrological Dossier for: <b>{name}</b> | Born: {dob} at {tob} | {place}", styles['ReportSubtitle']))
@@ -648,8 +764,8 @@ def generate_large_horoscope_pdf(
 
     story.append(create_section_banner(f"Primary Charts: Lagna (D1) & Navamsha (D9)", styles))
     story.append(Spacer(1, 4))
-    d1_svg = generate_chart_svg(dob, tob, lat, lon, tz, "D1", style, "1B365D", lang)
-    d9_svg = generate_chart_svg(dob, tob, lat, lon, tz, "D9", style, "1B365D", lang)
+    d1_svg = generate_chart_svg(dob, tob, lat, lon, tz, "D1", style, theme["chart_hex"], lang)
+    d9_svg = generate_chart_svg(dob, tob, lat, lon, tz, "D9", style, theme["chart_hex"], lang)
     draw_d1 = svg_to_drawing(d1_svg, 220, 220)
     draw_d9 = svg_to_drawing(d9_svg, 220, 220)
     story.append(Table([[Paragraph("<b>Lagna Kundali (D1)</b>", styles['TableCellBold']), Paragraph("<b>Navamsha (D9)</b>", styles['TableCellBold'])], [draw_d1, draw_d9]], colWidths=[261, 262]))
@@ -671,10 +787,10 @@ def generate_large_horoscope_pdf(
     story.append(create_section_banner("Key Divisional Charts (Shodashvarga Summary)", styles))
     story.append(Spacer(1, 4))
 
-    d2_draw = svg_to_drawing(generate_chart_svg(dob, tob, lat, lon, tz, "D2", style, "1B365D", lang), 140, 140)
-    d3_draw = svg_to_drawing(generate_chart_svg(dob, tob, lat, lon, tz, "D3", style, "1B365D", lang), 140, 140)
-    d7_draw = svg_to_drawing(generate_chart_svg(dob, tob, lat, lon, tz, "D7", style, "1B365D", lang), 140, 140)
-    d10_draw = svg_to_drawing(generate_chart_svg(dob, tob, lat, lon, tz, "D10", style, "1B365D", lang), 140, 140)
+    d2_draw = svg_to_drawing(generate_chart_svg(dob, tob, lat, lon, tz, "D2", style, theme["chart_hex"], lang), 140, 140)
+    d3_draw = svg_to_drawing(generate_chart_svg(dob, tob, lat, lon, tz, "D3", style, theme["chart_hex"], lang), 140, 140)
+    d7_draw = svg_to_drawing(generate_chart_svg(dob, tob, lat, lon, tz, "D7", style, theme["chart_hex"], lang), 140, 140)
+    d10_draw = svg_to_drawing(generate_chart_svg(dob, tob, lat, lon, tz, "D10", style, theme["chart_hex"], lang), 140, 140)
 
     div_grid = Table([
         [Paragraph("<b>Hora (D2) - Wealth</b>", styles['TableCellBold']), Paragraph("<b>Drekkana (D3) - Siblings</b>", styles['TableCellBold'])],
@@ -751,16 +867,16 @@ def generate_large_horoscope_pdf(
     ]
     gt = Table(gem_table_data, colWidths=[120, 160, 243])
     gt.setStyle(TableStyle([
-        ('BACKGROUND', (0,0), (-1,0), NAVY),
+        ('BACKGROUND', (0,0), (-1,0), theme["header_col"]),
         ('GRID', (0,0), (-1,-1), 0.5, BORDER_COLOR),
         ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
         ('TOPPADDING', (0,0), (-1,-1), 6),
         ('BOTTOMPADDING', (0,0), (-1,-1), 6),
-        ('ROWBACKGROUNDS', (0,1), (-1,-1), [WHITE, SLATE_LIGHT])
+        ('ROWBACKGROUNDS', (0,1), (-1,-1), [theme["bg_col"], theme["card_bg_col"]])
     ]))
     story.append(gt)
 
-    doc.build(story, canvasmaker=NumberedCanvas)
+    doc.build(story, canvasmaker=canvas_cls)
     return buf.getvalue()
 
 
@@ -772,13 +888,11 @@ def generate_matching_pdf(
     girl_dob: str, girl_tob: str, girl_lat: float, girl_lon: float,
     boy_tz: float = 5.5, boy_name: str = "Boy",
     girl_tz: float = 5.5, girl_name: str = "Girl",
-    style: str = "north", lang: str = "en"
+    style: str = "north", lang: str = "en", branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
     """Generates 3-page Kundli Milan report with 36 Gunas Ashtakoot, Manglik, Rajju/Vedha."""
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=44, bottomMargin=44)
-    styles = get_pdf_styles()
-    story = []
+    doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"Kundli Matching — {boy_name} & {girl_name}", branding)
 
     story.append(Paragraph(f"Horoscope Matching (Kundli Milan) Report", styles['ReportMainTitle']))
     story.append(Paragraph(f"Compatibility Analysis between <b>{boy_name}</b> and <b>{girl_name}</b>", styles['ReportSubtitle']))
@@ -801,8 +915,8 @@ def generate_matching_pdf(
 
     story.append(create_section_banner("Lagna Kundalis (D1 Comparison)", styles))
     story.append(Spacer(1, 4))
-    b_chart = svg_to_drawing(generate_chart_svg(boy_dob, boy_tob, boy_lat, boy_lon, boy_tz, "D1", style, "1B365D", lang), 220, 220)
-    g_chart = svg_to_drawing(generate_chart_svg(girl_dob, girl_tob, girl_lat, girl_lon, girl_tz, "D1", style, "1B365D", lang), 220, 220)
+    b_chart = svg_to_drawing(generate_chart_svg(boy_dob, boy_tob, boy_lat, boy_lon, boy_tz, "D1", style, theme["chart_hex"], lang), 220, 220)
+    g_chart = svg_to_drawing(generate_chart_svg(girl_dob, girl_tob, girl_lat, girl_lon, girl_tz, "D1", style, theme["chart_hex"], lang), 220, 220)
     story.append(Table([[Paragraph(f"<b>{boy_name}'s Lagna Chart</b>", styles['TableCellBold']), Paragraph(f"<b>{girl_name}'s Lagna Chart</b>", styles['TableCellBold'])], [b_chart, g_chart]], colWidths=[261, 262]))
     story.append(Spacer(1, 10))
 
@@ -845,7 +959,7 @@ def generate_matching_pdf(
     story.append(Table([[
         Paragraph(f"<b>TOTAL ASHTAKOOT SCORE: {total_score:.1f} / 36 GUNAS</b><br/><font size=8>{verdict}</font>", styles['TableHeader'])
     ]], colWidths=[523], style=[
-        ('BACKGROUND', (0,0), (-1,-1), NAVY),
+        ('BACKGROUND', (0,0), (-1,-1), theme["header_col"]),
         ('ALIGN', (0,0), (-1,-1), 'CENTER'),
         ('TOPPADDING', (0,0), (-1,-1), 8),
         ('BOTTOMPADDING', (0,0), (-1,-1), 8),
@@ -874,13 +988,13 @@ def generate_matching_pdf(
         [Paragraph(f"<b>{girl_name} Mangal Status</b>", styles['TableCellBold']), Paragraph("Manglik" if g_is_m else "Non-Manglik", styles['TableCell'])],
         [Paragraph("<b>Manglik Compatibility</b>", styles['TableCellBold']), Paragraph(m_verdict, m_badge)]
     ], colWidths=[180, 343], style=[
-        ('BACKGROUND', (0,0), (-1,-1), SLATE_LIGHT),
+        ('BACKGROUND', (0,0), (-1,-1), theme["card_bg_col"]),
         ('GRID', (0,0), (-1,-1), 0.5, BORDER_COLOR),
         ('TOPPADDING', (0,0), (-1,-1), 5),
         ('BOTTOMPADDING', (0,0), (-1,-1), 5),
     ]))
 
-    doc.build(story, canvasmaker=NumberedCanvas)
+    doc.build(story, canvasmaker=canvas_cls)
     return buf.getvalue()
 
 
@@ -889,13 +1003,12 @@ def generate_matching_pdf(
 # ============================================================================
 def generate_varshapal_pdf(
     dob: str, tob: str, lat: float, lon: float, tz: float = 5.5,
-    year: int = 2026, name: str = "Native", style: str = "north", lang: str = "en"
+    year: int = 2026, name: str = "Native", style: str = "north", lang: str = "en",
+    branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
     """Generates 2-3 page Solar Return (Varshapal) annual forecast report."""
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=44, bottomMargin=44)
-    styles = get_pdf_styles()
-    story = []
+    doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"Varshapal {year} Report — {name}", branding)
 
     story.append(Paragraph(f"Tajika Varshapal (Annual Solar Return) Report", styles['ReportMainTitle']))
     story.append(Paragraph(f"Annual Destiny Guide for <b>{name}</b> | Target Year: <b>{year} - {year+1}</b>", styles['ReportSubtitle']))
@@ -919,7 +1032,7 @@ def generate_varshapal_pdf(
 
     story.append(create_section_banner("Varshapal Kundali (Annual Solar Return Chart)", styles))
     story.append(Spacer(1, 4))
-    v_chart = svg_to_drawing(generate_chart_svg(dob, tob, lat, lon, tz, "D1", style, "1B365D", lang), 220, 220)
+    v_chart = svg_to_drawing(generate_chart_svg(dob, tob, lat, lon, tz, "D1", style, theme["chart_hex"], lang), 220, 220)
     story.append(Table([[Paragraph(f"<b>Varshapal Chart for {year}</b>", styles['TableCellBold'])], [v_chart]], colWidths=[523], style=[('ALIGN', (0,0), (-1,-1), 'CENTER')]))
     story.append(Spacer(1, 8))
 
@@ -937,7 +1050,7 @@ def generate_varshapal_pdf(
     p_rows = [[Paragraph(f"<b>{p[0]}</b>", styles['TableCellBold']), Paragraph(p[1], styles['TableCellLeft'])] for p in pillars]
     story.append(create_styled_table(["Domain", "Yearly Guidance & Insights"], p_rows, [160, 363], styles))
 
-    doc.build(story, canvasmaker=NumberedCanvas)
+    doc.build(story, canvasmaker=canvas_cls)
     return buf.getvalue()
 
 
@@ -946,13 +1059,11 @@ def generate_varshapal_pdf(
 # ============================================================================
 def generate_western_horoscope_pdf(
     dob: str, tob: str, lat: float, lon: float, tz: float = 5.5,
-    name: str = "Native", place: str = "Location"
+    name: str = "Native", place: str = "Location", branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
     """Generates 3-page Western Tropical Natal Chart Report with Placidus wheel & aspects."""
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=44, bottomMargin=44)
-    styles = get_pdf_styles()
-    story = []
+    doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"Western Natal Report — {name}", branding)
 
     story.append(Paragraph(f"Western Tropical Natal Astrology Report", styles['ReportMainTitle']))
     story.append(Paragraph(f"Psychological & Planetary Blueprint for <b>{name}</b> | {dob} at {tob} | {place}", styles['ReportSubtitle']))
@@ -1022,7 +1133,7 @@ def generate_western_horoscope_pdf(
                 ])
     story.append(create_styled_table(asp_headers, asp_rows, asp_widths, styles))
 
-    doc.build(story, canvasmaker=NumberedCanvas)
+    doc.build(story, canvasmaker=canvas_cls)
     return buf.getvalue()
 
 
@@ -1031,13 +1142,12 @@ def generate_western_horoscope_pdf(
 # ============================================================================
 def generate_tarot_reading_pdf(
     spread_type: str = "three-card", question: str = "General Life Reading",
-    querent_name: str = "Querent", cards: Optional[List[int]] = None
+    querent_name: str = "Querent", cards: Optional[List[int]] = None,
+    branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
     """Generates 2-3 page mystical Tarot Divination Report with drawn card archetypes and deep dive."""
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=44, bottomMargin=44)
-    styles = get_pdf_styles()
-    story = []
+    doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"Tarot Reading Report — {querent_name}", branding)
 
     story.append(Paragraph(f"Mystical Tarot Divination Reading", styles['ReportMainTitle']))
     story.append(Paragraph(f"Personalised Reading for <b>{querent_name}</b> | Spread: <b>{spread_type.replace('-', ' ').title()}</b>", styles['ReportSubtitle']))
@@ -1098,8 +1208,8 @@ def generate_tarot_reading_pdf(
             [Paragraph(f"<b>General Core Message:</b> {general_meaning}<br/><br/><b>Love & Connections:</b> {love_meaning}<br/><br/><b>Career & Wealth:</b> {career_meaning}", styles['TableCellLeft'])]
         ]
         ct = Table(card_block, colWidths=[523], style=[
-            ('BACKGROUND', (0,0), (-1,0), NAVY),
-            ('BACKGROUND', (0,1), (-1,1), SLATE_LIGHT),
+            ('BACKGROUND', (0,0), (-1,0), theme["header_col"]),
+            ('BACKGROUND', (0,1), (-1,1), theme["card_bg_col"]),
             ('BOX', (0,0), (-1,-1), 0.5, BORDER_COLOR),
             ('TOPPADDING', (0,0), (-1,-1), 6),
             ('BOTTOMPADDING', (0,0), (-1,-1), 6),
@@ -1109,7 +1219,7 @@ def generate_tarot_reading_pdf(
         story.append(ct)
         story.append(Spacer(1, 8))
 
-    doc.build(story, canvasmaker=NumberedCanvas)
+    doc.build(story, canvasmaker=canvas_cls)
     return buf.getvalue()
 
 
@@ -1118,13 +1228,11 @@ def generate_tarot_reading_pdf(
 # ============================================================================
 def generate_panchang_pdf(
     date_str: str, lat: float, lon: float, tz: float = 5.5,
-    place: str = "Location", lang: str = "en"
+    place: str = "Location", lang: str = "en", branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
     """Generates 2-page Daily Vedic Panchang & Choghadiya Muhurtas PDF report."""
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=44, bottomMargin=44)
-    styles = get_pdf_styles()
-    story = []
+    doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"Daily Vedic Panchang — {date_str}", branding)
 
     story.append(Paragraph(f"Daily Vedic Panchang & Muhurta Calendar", styles['ReportMainTitle']))
     story.append(Paragraph(f"Solar & Lunar Ephemeris for <b>{date_str}</b> | {place} (Lat: {lat:.2f}°, Lon: {lon:.2f}°)", styles['ReportSubtitle']))
@@ -1191,5 +1299,5 @@ def generate_panchang_pdf(
 
     story.append(create_styled_table(chog_headers, chog_rows[:16], chog_widths, styles))
 
-    doc.build(story, canvasmaker=NumberedCanvas)
+    doc.build(story, canvasmaker=canvas_cls)
     return buf.getvalue()

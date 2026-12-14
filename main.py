@@ -202,6 +202,10 @@ img_dir = os.path.join(BASE_DIR, "static", "img")
 os.makedirs(img_dir, exist_ok=True)
 app.mount("/static/img", StaticFiles(directory=img_dir), name="brand_images")
 
+brand_logo_dir = os.path.join(BASE_DIR, "static", "brand_logos")
+os.makedirs(brand_logo_dir, exist_ok=True)
+app.mount("/static/brand_logos", StaticFiles(directory=brand_logo_dir), name="pdf_brand_logos")
+
 
 @app.get("/favicon.ico", include_in_schema=False)
 def favicon():

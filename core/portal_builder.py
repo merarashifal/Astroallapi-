@@ -75,6 +75,22 @@ SMART_PARAM_DEFAULTS = {
     "name": ("Rahul Sharma", "Full name string"),
     "city": ("New Delhi", "City name for coordinate lookup"),
     "question": ("What does my career look like?", "Question string"),
+    "company_name": ("", "Optional brand/company name (uses saved Console profile if omitted)"),
+    "tagline": ("", "Optional brand tagline below company name"),
+    "logo_url": ("", "Optional HTTPS logo URL (or upload logo in Console -> PDF Branding)"),
+    "website": ("", "Optional brand website shown in report header"),
+    "email": ("", "Optional brand support email shown in report header"),
+    "phone": ("", "Optional brand phone shown in report header"),
+    "address": ("", "Optional brand address shown in report header"),
+    "footer_text": ("", "Optional custom running footer text"),
+    "bg_color": ("", "Hex page background color (default #FFFFFF)"),
+    "card_bg_color": ("", "Hex tint for metadata cards & table rows (default #F8F9FA)"),
+    "header_color": ("", "Hex color for banners, headers & charts (default #1B365D)"),
+    "header_text_color": ("", "Hex text color inside dark header banners (default #FFFFFF)"),
+    "accent_color": ("", "Hex accent line & subtitle color (default #B8860B)"),
+    "text_color": ("", "Hex body text color (default #2C3E50)"),
+    "header_font": ("", "Helvetica | Times | Courier (default Helvetica)"),
+    "text_font": ("", "Helvetica | Times | Courier (default Helvetica)"),
 }
 
 

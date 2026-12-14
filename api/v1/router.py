@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from typing import Optional, Union
 from api.deps import verify_api_key
 from core.planets import calculate_planet_details
@@ -1931,24 +1931,100 @@ def get_western_detailed_planet_report(
 # PDF REPORT ENDPOINTS (Vedic, Matchmaking, Varshapal, Western, Tarot, Panchang)
 # ============================================================================
 import base64
+import time
 import uuid
 import os
 import datetime
+from core.auth_db import get_user_pdf_branding
+from core.pdf_branding import sanitize_pdf_branding
 from core.pdf_engine import (
     generate_basic_horoscope_pdf, generate_medium_horoscope_pdf, generate_large_horoscope_pdf,
     generate_matching_pdf, generate_varshapal_pdf, generate_western_horoscope_pdf,
     generate_tarot_reading_pdf, generate_panchang_pdf
 )
 
-def _format_pdf_response(pdf_bytes: bytes, report_type: str, output_type: str = "pdf"):
+
+def resolve_request_pdf_branding(
+    request: Request,
+    company_name: Optional[str] = Query(None, description="White-label brand / company name"),
+    tagline: Optional[str] = Query(None, description="Optional brand tagline displayed under company name"),
+    logo_url: Optional[str] = Query(None, description="HTTPS URL to brand logo image (PNG/JPG/WEBP)"),
+    website: Optional[str] = Query(None, description="Brand website URL printed in report header"),
+    email: Optional[str] = Query(None, description="Brand support email printed in report header"),
+    phone: Optional[str] = Query(None, description="Brand contact phone printed in report header"),
+    address: Optional[str] = Query(None, description="Brand office address printed in report header"),
+    footer_text: Optional[str] = Query(None, description="Custom running footer text on every page"),
+    bg_color: Optional[str] = Query(None, description="Hex page background color (e.g. #FFFFFF or #FFFBEB)"),
+    card_bg_color: Optional[str] = Query(None, description="Hex tint color for info cards & alternating rows"),
+    header_color: Optional[str] = Query(None, description="Hex primary color for headers, banners & chart lines"),
+    header_text_color: Optional[str] = Query(None, description="Hex text color inside section/table headers"),
+    accent_color: Optional[str] = Query(None, description="Hex accent color for dividers & subtitles"),
+    text_color: Optional[str] = Query(None, description="Hex body text color"),
+    header_font: Optional[str] = Query(None, description="Header font family: Helvetica | Times | Courier"),
+    text_font: Optional[str] = Query(None, description="Body text font family: Helvetica | Times | Courier"),
+) -> dict:
+    user_id = getattr(request.state, "api_user_id", None)
+    saved = get_user_pdf_branding(user_id)
+    overrides = {
+        k: v for k, v in {
+            "company_name": company_name,
+            "tagline": tagline,
+            "logo_url": logo_url,
+            "website": website,
+            "email": email,
+            "phone": phone,
+            "address": address,
+            "footer_text": footer_text,
+            "bg_color": bg_color,
+            "card_bg_color": card_bg_color,
+            "header_color": header_color,
+            "header_text_color": header_text_color,
+            "accent_color": accent_color,
+            "text_color": text_color,
+            "header_font": header_font,
+            "text_font": text_font,
+        }.items() if v is not None
+    }
+    merged = sanitize_pdf_branding(overrides, base=saved)
+    if logo_url is not None and logo_url.strip():
+        merged["_override_logo_url"] = logo_url.strip()
+    return merged
+
+
+def _sweep_old_reports(static_dir: str, max_age_seconds: int = 86400) -> None:
+    try:
+        cutoff = time.time() - max_age_seconds
+        for fname in os.listdir(static_dir):
+            if not fname.endswith(".pdf"):
+                continue
+            fpath = os.path.join(static_dir, fname)
+            if os.path.isfile(fpath) and os.path.getmtime(fpath) < cutoff:
+                try:
+                    os.remove(fpath)
+                except OSError:
+                    pass
+    except Exception:
+        pass
+
+
+def _format_pdf_response(pdf_bytes: bytes, report_type: str, output_type: str = "pdf", request: Optional[Request] = None):
     report_id = f"{report_type}_{uuid.uuid4().hex[:8]}"
     filename = f"{report_id}.pdf"
     static_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "static", "reports")
     os.makedirs(static_dir, exist_ok=True)
+    _sweep_old_reports(static_dir)
     file_path = os.path.join(static_dir, filename)
 
     with open(file_path, "wb") as f:
         f.write(pdf_bytes)
+
+    if request is not None:
+        proto = (request.headers.get("x-forwarded-proto") or request.url.scheme or "https").split(",")[0].strip()
+        host = (request.headers.get("host") or request.url.netloc or "api.astroallapi.com").split(",")[0].strip()
+        base_url = f"{proto}://{host}"
+    else:
+        base_url = "https://api.astroallapi.com"
+    public_url = f"{base_url}/reports/{filename}"
 
     if str(output_type).lower() == "json":
         b64_str = base64.b64encode(pdf_bytes).decode("utf-8")
@@ -1957,7 +2033,7 @@ def _format_pdf_response(pdf_bytes: bytes, report_type: str, output_type: str = 
             "response": {
                 "report_type": report_type,
                 "file_name": filename,
-                "pdf_url": f"http://127.0.0.1:8000/reports/{filename}",
+                "pdf_url": public_url,
                 "file_size_bytes": len(pdf_bytes),
                 "base64": b64_str
             }
@@ -1968,7 +2044,7 @@ def _format_pdf_response(pdf_bytes: bytes, report_type: str, output_type: str = 
             media_type="application/pdf",
             headers={
                 "Content-Disposition": f"inline; filename={filename}",
-                "X-Report-URL": f"http://127.0.0.1:8000/reports/{filename}"
+                "X-Report-URL": public_url
             }
         )
 
@@ -1976,6 +2052,7 @@ def _format_pdf_response(pdf_bytes: bytes, report_type: str, output_type: str = 
 @router.get("/pdf/kundli", tags=["PDF Reports"], include_in_schema=False)
 @router.get("/pdf/small-horoscope", tags=["PDF Reports"], include_in_schema=False)
 def get_basic_horoscope_pdf_endpoint(
+    request: Request,
     dob: Optional[str] = Query(None, description="Date of birth (DD/MM/YYYY)"),
     date: Optional[str] = Query(None, description="Alternative date param"),
     tob: Optional[str] = Query("12:00", description="Time of birth (HH:MM)"),
@@ -1988,16 +2065,18 @@ def get_basic_horoscope_pdf_endpoint(
     place: str = Query("Location", description="Place name"),
     style: str = Query("north", description="Chart style ('north' or 'south')"),
     lang: str = Query("en", description="Language code ('en', 'hi')"),
-    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)")
+    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
+    branding: dict = Depends(resolve_request_pdf_branding),
 ):
     target_dob = dob or date or "01/01/2000"
     target_tob = time or tob or "12:00"
-    pdf_bytes = generate_basic_horoscope_pdf(target_dob, target_tob, lat, lon, tz, name, gender, place, style, lang)
-    return _format_pdf_response(pdf_bytes, "basic_horoscope", output_type)
+    pdf_bytes = generate_basic_horoscope_pdf(target_dob, target_tob, lat, lon, tz, name, gender, place, style, lang, branding=branding)
+    return _format_pdf_response(pdf_bytes, "basic_horoscope", output_type, request=request)
 
 
 @router.get("/pdf/medium-horoscope", tags=["PDF Reports"])
 def get_medium_horoscope_pdf_endpoint(
+    request: Request,
     dob: Optional[str] = Query(None, description="Date of birth (DD/MM/YYYY)"),
     date: Optional[str] = Query(None, description="Alternative date param"),
     tob: Optional[str] = Query("12:00", description="Time of birth (HH:MM)"),
@@ -2010,17 +2089,19 @@ def get_medium_horoscope_pdf_endpoint(
     place: str = Query("Location", description="Place name"),
     style: str = Query("north", description="Chart style ('north' or 'south')"),
     lang: str = Query("en", description="Language code ('en', 'hi')"),
-    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)")
+    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
+    branding: dict = Depends(resolve_request_pdf_branding),
 ):
     target_dob = dob or date or "01/01/2000"
     target_tob = time or tob or "12:00"
-    pdf_bytes = generate_medium_horoscope_pdf(target_dob, target_tob, lat, lon, tz, name, gender, place, style, lang)
-    return _format_pdf_response(pdf_bytes, "medium_horoscope", output_type)
+    pdf_bytes = generate_medium_horoscope_pdf(target_dob, target_tob, lat, lon, tz, name, gender, place, style, lang, branding=branding)
+    return _format_pdf_response(pdf_bytes, "medium_horoscope", output_type, request=request)
 
 
 @router.get("/pdf/large-horoscope", tags=["PDF Reports"])
 @router.get("/pdf/comprehensive-horoscope", tags=["PDF Reports"], include_in_schema=False)
 def get_large_horoscope_pdf_endpoint(
+    request: Request,
     dob: Optional[str] = Query(None, description="Date of birth (DD/MM/YYYY)"),
     date: Optional[str] = Query(None, description="Alternative date param"),
     tob: Optional[str] = Query("12:00", description="Time of birth (HH:MM)"),
@@ -2033,18 +2114,20 @@ def get_large_horoscope_pdf_endpoint(
     place: str = Query("Location", description="Place name"),
     style: str = Query("north", description="Chart style ('north' or 'south')"),
     lang: str = Query("en", description="Language code ('en', 'hi')"),
-    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)")
+    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
+    branding: dict = Depends(resolve_request_pdf_branding),
 ):
     target_dob = dob or date or "01/01/2000"
     target_tob = time or tob or "12:00"
-    pdf_bytes = generate_large_horoscope_pdf(target_dob, target_tob, lat, lon, tz, name, gender, place, style, lang)
-    return _format_pdf_response(pdf_bytes, "large_horoscope", output_type)
+    pdf_bytes = generate_large_horoscope_pdf(target_dob, target_tob, lat, lon, tz, name, gender, place, style, lang, branding=branding)
+    return _format_pdf_response(pdf_bytes, "large_horoscope", output_type, request=request)
 
 
 @router.get("/pdf/matching", tags=["PDF Reports"])
 @router.get("/pdf/kundli-milan", tags=["PDF Reports"], include_in_schema=False)
 @router.get("/pdf/match-making", tags=["PDF Reports"], include_in_schema=False)
 def get_matching_pdf_endpoint(
+    request: Request,
     boy_dob: Optional[str] = Query(None, description="Boy's Date of Birth (DD/MM/YYYY)"),
     boy_date: Optional[str] = Query(None, description="Alternative boy date"),
     boy_tob: Optional[str] = Query("12:00", description="Boy's Time of Birth (HH:MM)"),
@@ -2063,7 +2146,8 @@ def get_matching_pdf_endpoint(
     girl_name: str = Query("Girl", description="Bride's name"),
     style: str = Query("north", description="Chart style ('north' or 'south')"),
     lang: str = Query("en", description="Language code ('en', 'hi')"),
-    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)")
+    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
+    branding: dict = Depends(resolve_request_pdf_branding),
 ):
     b_dob = boy_dob or boy_date or "01/01/1995"
     b_tob = boy_time or boy_tob or "12:00"
@@ -2073,14 +2157,15 @@ def get_matching_pdf_endpoint(
         b_dob, b_tob, boy_lat, boy_lon,
         g_dob, g_tob, girl_lat, girl_lon,
         boy_tz, boy_name, girl_tz, girl_name,
-        style, lang
+        style, lang, branding=branding
     )
-    return _format_pdf_response(pdf_bytes, "matching_report", output_type)
+    return _format_pdf_response(pdf_bytes, "matching_report", output_type, request=request)
 
 
 @router.get("/pdf/varshapal", tags=["PDF Reports"])
 @router.get("/pdf/annual-horoscope", tags=["PDF Reports"], include_in_schema=False)
 def get_varshapal_pdf_endpoint(
+    request: Request,
     dob: Optional[str] = Query(None, description="Date of birth (DD/MM/YYYY)"),
     date: Optional[str] = Query(None, description="Alternative date param"),
     tob: Optional[str] = Query("12:00", description="Time of birth (HH:MM)"),
@@ -2093,18 +2178,20 @@ def get_varshapal_pdf_endpoint(
     name: str = Query("Native", description="Native's name"),
     style: str = Query("north", description="Chart style ('north' or 'south')"),
     lang: str = Query("en", description="Language code ('en', 'hi')"),
-    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)")
+    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
+    branding: dict = Depends(resolve_request_pdf_branding),
 ):
     target_dob = dob or date or "01/01/2000"
     target_tob = time or tob or "12:00"
     target_year = varsha_year or year or datetime.datetime.now().year
-    pdf_bytes = generate_varshapal_pdf(target_dob, target_tob, lat, lon, tz, target_year, name, style, lang)
-    return _format_pdf_response(pdf_bytes, f"varshapal_{target_year}", output_type)
+    pdf_bytes = generate_varshapal_pdf(target_dob, target_tob, lat, lon, tz, target_year, name, style, lang, branding=branding)
+    return _format_pdf_response(pdf_bytes, f"varshapal_{target_year}", output_type, request=request)
 
 
 @router.get("/pdf/western-horoscope", tags=["PDF Reports"])
 @router.get("/pdf/western-natal", tags=["PDF Reports"], include_in_schema=False)
 def get_western_horoscope_pdf_endpoint(
+    request: Request,
     dob: Optional[str] = Query(None, description="Date of birth (DD/MM/YYYY)"),
     date: Optional[str] = Query(None, description="Alternative date param"),
     tob: Optional[str] = Query("12:00", description="Time of birth (HH:MM)"),
@@ -2114,27 +2201,31 @@ def get_western_horoscope_pdf_endpoint(
     tz: float = Query(5.5, description="Timezone offset"),
     name: str = Query("Native", description="Native's name"),
     place: str = Query("Location", description="Place name"),
-    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)")
+    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
+    branding: dict = Depends(resolve_request_pdf_branding),
 ):
     target_dob = dob or date or "01/01/2000"
     target_tob = time or tob or "12:00"
-    pdf_bytes = generate_western_horoscope_pdf(target_dob, target_tob, lat, lon, tz, name, place)
-    return _format_pdf_response(pdf_bytes, "western_horoscope", output_type)
+    pdf_bytes = generate_western_horoscope_pdf(target_dob, target_tob, lat, lon, tz, name, place, branding=branding)
+    return _format_pdf_response(pdf_bytes, "western_horoscope", output_type, request=request)
 
 
 @router.get("/pdf/tarot-reading", tags=["PDF Reports"])
 def get_tarot_reading_pdf_endpoint(
+    request: Request,
     spread: str = Query("three-card", description="Spread type: 'three-card' or 'daily'"),
     question: str = Query("General Guidance Reading", description="Querent's question"),
     name: str = Query("Querent", description="Querent's name"),
-    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)")
+    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
+    branding: dict = Depends(resolve_request_pdf_branding),
 ):
-    pdf_bytes = generate_tarot_reading_pdf(spread, question, name)
-    return _format_pdf_response(pdf_bytes, f"tarot_{spread}", output_type)
+    pdf_bytes = generate_tarot_reading_pdf(spread, question, name, branding=branding)
+    return _format_pdf_response(pdf_bytes, f"tarot_{spread}", output_type, request=request)
 
 
 @router.get("/pdf/panchang", tags=["PDF Reports"])
 def get_panchang_pdf_endpoint(
+    request: Request,
     date: Optional[str] = Query(None, description="Target date (DD/MM/YYYY)"),
     dob: Optional[str] = Query(None, description="Alternative date param"),
     lat: float = Query(28.6139, description="Latitude"),
@@ -2142,11 +2233,12 @@ def get_panchang_pdf_endpoint(
     tz: float = Query(5.5, description="Timezone offset"),
     place: str = Query("Location", description="Place name"),
     lang: str = Query("en", description="Language code ('en', 'hi')"),
-    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)")
+    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
+    branding: dict = Depends(resolve_request_pdf_branding),
 ):
     target_date = date or dob or datetime.datetime.now().strftime("%d/%m/%Y")
-    pdf_bytes = generate_panchang_pdf(target_date, lat, lon, tz, place, lang)
-    return _format_pdf_response(pdf_bytes, "panchang_calendar", output_type)
+    pdf_bytes = generate_panchang_pdf(target_date, lat, lon, tz, place, lang, branding=branding)
+    return _format_pdf_response(pdf_bytes, "panchang_calendar", output_type, request=request)
 
 
 

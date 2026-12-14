@@ -592,7 +592,10 @@ def init_db():
             ).strip(),
             "seller_email": (os.getenv("INVOICE_SELLER_EMAIL") or "support@astroallapi.com").strip(),
             "seller_gstin": (os.getenv("INVOICE_SELLER_GSTIN") or "").strip(),
-            "seller_address": (os.getenv("INVOICE_SELLER_ADDRESS") or "").strip(),
+            "seller_address": (
+                os.getenv("INVOICE_SELLER_ADDRESS")
+                or "Mall Road, Ashinsa Khand 2, Indirapuram, Ghaziabad, U.P. Pin: 202014."
+            ).strip(),
             "bill_mode_note": "Temporary provisional bill numbers until consolidated with MeraRashifal.com billing.",
         }
         for k, v in default_bsettings.items():
@@ -600,6 +603,31 @@ def init_db():
                 "INSERT OR IGNORE INTO billing_settings (key, value, updated_at) VALUES (?, ?, ?)",
                 (k, v, now_iso),
             )
+
+        # White-label PDF branding profiles per developer user
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS pdf_brand_profiles (
+                user_id TEXT PRIMARY KEY,
+                company_name TEXT DEFAULT '',
+                tagline TEXT DEFAULT '',
+                logo_path TEXT DEFAULT '',
+                logo_url TEXT DEFAULT '',
+                website TEXT DEFAULT '',
+                email TEXT DEFAULT '',
+                phone TEXT DEFAULT '',
+                address TEXT DEFAULT '',
+                footer_text TEXT DEFAULT '',
+                bg_color TEXT DEFAULT '#FFFFFF',
+                card_bg_color TEXT DEFAULT '#F8F9FA',
+                header_color TEXT DEFAULT '#1B365D',
+                header_text_color TEXT DEFAULT '#FFFFFF',
+                accent_color TEXT DEFAULT '#B8860B',
+                text_color TEXT DEFAULT '#2C3E50',
+                header_font TEXT DEFAULT 'Helvetica',
+                text_font TEXT DEFAULT 'Helvetica',
+                updated_at TEXT DEFAULT ''
+            )
+        """)
 
         # Keep API keys active 24/7 for all email-verified accounts (clears legacy logout deactivations)
         conn.execute("UPDATE users SET is_active=1 WHERE is_active=0 AND email_verified=1")
@@ -2417,6 +2445,76 @@ def save_contact_message(name: str, email: str, phone: str, subject: str, messag
         )
         conn.commit()
         return cur.lastrowid
+
+
+def get_user_pdf_branding(user_id: Optional[str]) -> Dict[str, Any]:
+    from core.pdf_branding import sanitize_pdf_branding
+
+    if not user_id:
+        return sanitize_pdf_branding(None)
+    with get_conn() as conn:
+        row = conn.execute("SELECT * FROM pdf_brand_profiles WHERE user_id=?", (str(user_id),)).fetchone()
+    return sanitize_pdf_branding(dict(row) if row else None)
+
+
+def save_user_pdf_branding(user_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    from core.pdf_branding import sanitize_pdf_branding
+
+    current = get_user_pdf_branding(user_id)
+    cleaned = sanitize_pdf_branding(payload, base=current)
+    now = datetime.now().isoformat()
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO pdf_brand_profiles (
+                user_id, company_name, tagline, logo_path, logo_url, website, email, phone, address,
+                footer_text, bg_color, card_bg_color, header_color, header_text_color,
+                accent_color, text_color, header_font, text_font, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT(user_id) DO UPDATE SET
+                company_name=excluded.company_name,
+                tagline=excluded.tagline,
+                logo_path=excluded.logo_path,
+                logo_url=excluded.logo_url,
+                website=excluded.website,
+                email=excluded.email,
+                phone=excluded.phone,
+                address=excluded.address,
+                footer_text=excluded.footer_text,
+                bg_color=excluded.bg_color,
+                card_bg_color=excluded.card_bg_color,
+                header_color=excluded.header_color,
+                header_text_color=excluded.header_text_color,
+                accent_color=excluded.accent_color,
+                text_color=excluded.text_color,
+                header_font=excluded.header_font,
+                text_font=excluded.text_font,
+                updated_at=excluded.updated_at
+            """,
+            (
+                str(user_id),
+                cleaned["company_name"],
+                cleaned["tagline"],
+                cleaned["logo_path"],
+                cleaned["logo_url"],
+                cleaned["website"],
+                cleaned["email"],
+                cleaned["phone"],
+                cleaned["address"],
+                cleaned["footer_text"],
+                cleaned["bg_color"],
+                cleaned["card_bg_color"],
+                cleaned["header_color"],
+                cleaned["header_text_color"],
+                cleaned["accent_color"],
+                cleaned["text_color"],
+                cleaned["header_font"],
+                cleaned["text_font"],
+                now,
+            ),
+        )
+        conn.commit()
+    return get_user_pdf_branding(user_id)
 
 
 def get_all_users() -> list:

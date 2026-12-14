@@ -2,6 +2,7 @@
 auth_router.py — Authentication, Social OAuth (Google/GitHub), Magic Link,
 Session Management, Account Billing/Recharge, Ledger, Invoices, and Contact APIs.
 """
+import base64
 import json
 import os
 import secrets
@@ -12,7 +13,15 @@ from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel
 
+from core.pdf_branding import (
+    FONT_MAP,
+    THEME_PRESETS,
+    delete_uploaded_brand_logo,
+    save_uploaded_brand_logo,
+)
 from core.auth_db import (
+    get_user_pdf_branding,
+    save_user_pdf_branding,
     send_otp,
     verify_otp_and_login,
     register_email_user,
@@ -1304,6 +1313,75 @@ def account_profile_endpoint(body: ProfileUpdateRequest, request: Request):
     if updated:
         updated.pop("password_hash", None)
     return {"status": 200, "response": updated}
+
+
+class PdfBrandingRequest(BaseModel):
+    company_name: str = ""
+    tagline: str = ""
+    logo_url: str = ""
+    website: str = ""
+    email: str = ""
+    phone: str = ""
+    address: str = ""
+    footer_text: str = ""
+    bg_color: str = "#FFFFFF"
+    card_bg_color: str = "#F8F9FA"
+    header_color: str = "#1B365D"
+    header_text_color: str = "#FFFFFF"
+    accent_color: str = "#B8860B"
+    text_color: str = "#2C3E50"
+    header_font: str = "Helvetica"
+    text_font: str = "Helvetica"
+
+
+@router.get("/api/accounts/pdf-branding")
+def account_get_pdf_branding_endpoint(request: Request):
+    user = _require_session_user(request)
+    branding = get_user_pdf_branding(user["id"])
+    return {
+        "status": 200,
+        "response": {
+            "branding": branding,
+            "fonts": [{"id": k, "label": v["label"]} for k, v in FONT_MAP.items()],
+            "presets": THEME_PRESETS,
+        },
+    }
+
+
+@router.post("/api/accounts/pdf-branding")
+def account_save_pdf_branding_endpoint(body: PdfBrandingRequest, request: Request):
+    user = _require_session_user(request)
+    saved = save_user_pdf_branding(user["id"], body.model_dump())
+    return {"status": 200, "response": {"branding": saved}}
+
+
+class PdfLogoUploadRequest(BaseModel):
+    data_url: str
+
+
+@router.post("/api/accounts/pdf-branding/logo")
+def account_upload_pdf_logo_endpoint(body: PdfLogoUploadRequest, request: Request):
+    user = _require_session_user(request)
+    raw = (body.data_url or "").strip()
+    if "," in raw and raw.startswith("data:"):
+        raw = raw.split(",", 1)[1]
+    try:
+        raw_bytes = base64.b64decode(raw, validate=True)
+        rel_path = save_uploaded_brand_logo(user["id"], raw_bytes)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+    except Exception:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": "Invalid base64 image payload."})
+    saved = save_user_pdf_branding(user["id"], {"logo_path": rel_path})
+    return {"status": 200, "response": {"logo_path": rel_path, "branding": saved}}
+
+
+@router.delete("/api/accounts/pdf-branding/logo")
+def account_delete_pdf_logo_endpoint(request: Request):
+    user = _require_session_user(request)
+    delete_uploaded_brand_logo(user["id"])
+    saved = save_user_pdf_branding(user["id"], {"logo_path": ""})
+    return {"status": 200, "response": {"branding": saved}}
 
 
 @router.post("/api/contact")
