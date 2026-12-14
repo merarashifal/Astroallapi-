@@ -7,7 +7,27 @@ customer-facing documentation portal with structured variable tables,
 accepted value constraints, formulated requests, and expected responses.
 """
 
+import json
+import os
 from typing import Dict, List, Any
+
+_SAMPLES_PATH = os.path.join(os.path.dirname(__file__), "portal_samples.json")
+_STATIC_SAMPLES_CACHE: Dict[str, Any] = {}
+
+
+def _load_static_samples() -> Dict[str, Any]:
+    global _STATIC_SAMPLES_CACHE
+    if _STATIC_SAMPLES_CACHE:
+        return _STATIC_SAMPLES_CACHE
+    try:
+        if os.path.isfile(_SAMPLES_PATH):
+            with open(_SAMPLES_PATH, "r", encoding="utf-8") as fh:
+                data = json.load(fh)
+            if isinstance(data, dict):
+                _STATIC_SAMPLES_CACHE = data
+    except Exception:
+        pass
+    return _STATIC_SAMPLES_CACHE
 
 CATEGORY_ORDER = [
     "Predictions",
@@ -136,6 +156,7 @@ def build_full_portal_catalog(app: Any, curated_data: Dict[str, Any]) -> Dict[st
     Combines curated Postman examples from PORTAL_DATA with all live OpenAPI endpoints.
     """
     # Index curated endpoints by path for fast lookup
+    static_samples = _load_static_samples()
     curated_by_path: Dict[str, Dict[str, Any]] = {}
     for cat in curated_data.get("categories", []):
         for ep in cat.get("endpoints", []):
@@ -231,12 +252,25 @@ def build_full_portal_catalog(app: Any, curated_data: Dict[str, Any]) -> Dict[st
             ep_name = curated.get("name") or _humanize_endpoint_name(clean_path, details.get("summary", ""))
             ep_desc = curated.get("description") or (details.get("description") or "").strip() or f"Endpoint for {ep_name}."
 
-            sample_resp = curated.get("sample_response") or {
-                "status": 200,
-                "response": {
-                    "note": "Click 'Send Live Request' to inspect the live JSON/SVG payload returned by the server for your parameters."
+            if clean_path.startswith("/pdf/"):
+                sample_resp = {
+                    "status": 200,
+                    "response": {
+                        "note": "PDF reports are generated live (returns binary application/pdf stream by default, or downloadable pdf_url + base64 when output_type=json). No static sample binary is preloaded for PDF endpoints."
+                    },
                 }
-            }
+            else:
+                sample_key = f"{method_upper} {clean_path}"
+                sample_resp = (
+                    static_samples.get(sample_key)
+                    or curated.get("sample_response")
+                    or {
+                        "status": 200,
+                        "response": {
+                            "note": "Click 'Send Live Request' to inspect the live JSON/SVG payload returned by the server for your parameters."
+                        },
+                    }
+                )
 
             grouped[tag].append({
                 "id": ep_id,

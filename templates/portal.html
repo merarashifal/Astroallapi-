@@ -340,10 +340,11 @@
         <div class="flex items-center space-x-2">
           <button
             @click="responseTab = 'sample'"
-            class="px-2.5 py-1 rounded text-xs font-semibold transition"
+            class="px-2.5 py-1 rounded text-xs font-semibold transition flex items-center space-x-1.5"
             :class="responseTab === 'sample' ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-slate-200'"
           >
-            Expected Result
+            <span>Sample Output</span>
+            <span class="px-1.5 py-0.5 rounded text-[9px] font-mono bg-emerald-500/20 text-emerald-300">0 cr</span>
           </button>
           <button
             @click="responseTab = 'live'"
@@ -385,6 +386,13 @@
                 Executing live API request...
               </div>
             </template>
+            <div
+              x-show="responseTab === 'sample'"
+              class="mb-3 px-3 py-2 rounded-md border text-[11px] flex items-center justify-between gap-2"
+              :class="selectedEndpoint && selectedEndpoint.path.startsWith('/pdf/') ? 'bg-amber-500/10 border-amber-500/30 text-amber-200' : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-200'"
+            >
+              <span x-text="selectedEndpoint && selectedEndpoint.path.startsWith('/pdf/') ? 'PDF endpoint — binary output generated live only (no static PDF preview).' : 'Static sample output (0 credits consumed) — visible logged in or logged out.'"></span>
+            </div>
             <pre
               x-show="responseTab === 'sample' || (responseTab === 'live' && liveRawText && !loadingLive)"
               class="text-xs leading-relaxed font-mono whitespace-pre-wrap break-words"
