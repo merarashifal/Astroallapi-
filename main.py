@@ -157,6 +157,11 @@ async def metering_and_i18n_middleware(request: Request, call_next):
     elif (not is_api_host(host_hdr) and path in EXPLORER_ALIAS_PATHS) or path in CANONICAL_ALIAS_PATHS:
         response.headers.setdefault("X-Robots-Tag", "noindex, follow")
 
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "geolocation=(), microphone=(), camera=()")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+
     # 2. Skip translation for English or non-API frontend/auth/static routes
     if lang in ("", "en", "english"):
         return response
@@ -421,15 +426,13 @@ def reset_password_page(request: Request, token: str = ""):
 
 
 @app.get("/logout", tags=["Authentication & Accounts"])
-def logout_page(request: Request, user_id: Optional[str] = None):
+def logout_page(request: Request):
     token = request.cookies.get(SESSION_COOKIE)
     if token:
         sess_user = get_user_by_session(token)
         if sess_user:
             logout_user(sess_user["id"])
         delete_session(token)
-    if user_id:
-        logout_user(user_id)
     resp = RedirectResponse(url="/login?msg=logged_out", status_code=303)
     _clear_session_cookie(resp, request)
     return resp
@@ -509,13 +512,10 @@ def download_invoice_pdf(invoice_id: str, request: Request):
 
 @app.get("/account/{user_id}", response_class=HTMLResponse, include_in_schema=False)
 def legacy_account_redirect(user_id: str, request: Request):
-    user = get_user_by_id(user_id)
-    if not user or not user.get("is_active"):
-        return RedirectResponse(url="/login?msg=logged_out", status_code=303)
-    resp = RedirectResponse(url="/accounts", status_code=303)
-    if not _current_session_user(request):
-        _set_session_cookie(resp, request, user["id"])
-    return resp
+    curr = _current_session_user(request)
+    if curr and (curr["id"] == user_id or is_admin_user(curr)):
+        return RedirectResponse(url="/accounts", status_code=303)
+    return RedirectResponse(url="/login", status_code=303)
 
 
 # ─── API Catalog Endpoint ────────────────────────────────────────────────────

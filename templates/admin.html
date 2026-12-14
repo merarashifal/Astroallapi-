@@ -853,6 +853,10 @@
   let CHAT_DATA = null;
   let userTimer = null;
 
+  function escHtml(v) {
+    return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
   function toast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg; el.classList.remove('hidden');
@@ -914,8 +918,8 @@
       document.getElementById('ov-orders-body').innerHTML = (ov.recent_orders || []).map(o => `
         <tr class="hover:bg-stone-50/60">
           <td class="py-2.5 px-3 font-mono text-[11px] text-stone-500">${(o.created_at || '').slice(0, 16).replace('T',' ')}</td>
-          <td class="py-2.5 px-3 truncate max-w-[140px] text-stone-800">${o.user_email || o.user_id}</td>
-          <td class="py-2.5 px-3 truncate max-w-[150px] text-stone-700">${o.item_title}</td>
+          <td class="py-2.5 px-3 truncate max-w-[140px] text-stone-800">${escHtml(o.user_email || o.user_id)}</td>
+          <td class="py-2.5 px-3 truncate max-w-[150px] text-stone-700">${escHtml(o.item_title)}</td>
           <td class="py-2.5 px-3 font-mono font-medium text-stone-900">₹${Number(o.total_amount || 0).toFixed(0)}</td>
           <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${o.status === 'PAID' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-800'}">${o.status}</span></td>
         </tr>
@@ -925,8 +929,8 @@
         <tr class="hover:bg-stone-50/60">
           <td class="py-2.5 px-3 font-mono text-[#C2410C] font-medium"><a href="/accounts/invoice/${i.id}" target="_blank" class="hover:underline">${i.invoice_number}</a></td>
           <td class="py-2.5 px-3 font-mono text-[11px]"><button onclick="setExternalBill('${i.id}', '${(i.external_bill_no || '').replace(/'/g, '')}')" class="text-stone-700 hover:text-[#C2410C] underline decoration-dotted">${i.external_bill_no || '+ Map Bill #'}</button></td>
-          <td class="py-2.5 px-3 truncate max-w-[130px] text-stone-700">${i.billed_to_email || i.user_email || i.user_id}</td>
-          <td class="py-2.5 px-3 font-mono text-amber-700">${i.coupon_code || '—'}</td>
+          <td class="py-2.5 px-3 truncate max-w-[130px] text-stone-700">${escHtml(i.billed_to_email || i.user_email || i.user_id)}</td>
+          <td class="py-2.5 px-3 font-mono text-amber-700">${escHtml(i.coupon_code || '—')}</td>
           <td class="py-2.5 px-3 font-bold text-emerald-700">₹${Number(i.total_amount || 0).toFixed(0)}</td>
         </tr>
       `).join('') || '<tr><td colspan="5" class="py-6 text-center text-stone-400">No invoices yet.</td></tr>';
@@ -1011,7 +1015,7 @@
       const rows = await apiCall(`/api/admin/users?q=${q}&status=${st}`);
       document.getElementById('usr-tbody').innerHTML = rows.map(u => `
         <tr class="hover:bg-stone-50/60">
-          <td class="py-2.5 px-4"><div class="font-semibold text-stone-900 flex items-center gap-1.5">${u.name || 'Developer'}${u.is_admin ? '<span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[9px] font-bold">ADMIN</span>' : ''}</div><div class="text-[11px] text-stone-500 font-mono">${u.email || u.id}</div></td>
+          <td class="py-2.5 px-4"><div class="font-semibold text-stone-900 flex items-center gap-1.5">${escHtml(u.name || 'Developer')}${u.is_admin ? '<span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[9px] font-bold">ADMIN</span>' : ''}</div><div class="text-[11px] text-stone-500 font-mono">${escHtml(u.email || u.id)}</div></td>
           <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-stone-100 border border-stone-200 text-stone-800 font-mono text-[10px]">${u.unlimited_hits ? 'admin_unlimited' : (u.plan_id || 'free')}</span><div class="text-[10px] text-stone-500 mt-0.5">${u.unlimited_hits ? '∞ Unlimited Hits' : (u.plan_expires_at || 'No expiry')}</div></td>
           <td class="py-2.5 px-4 font-bold text-emerald-700">${u.unlimited_hits ? '∞ Unlimited' : Number(u.credit_balance || 0).toLocaleString()}</td>
           <td class="py-2.5 px-4 font-mono text-stone-800">${Number(u.request_count || 0).toLocaleString()}</td>
@@ -1047,8 +1051,8 @@
         .map(p => `<option value="${p.id}" ${p.id === (u.plan_id || 'free') ? 'selected' : ''}>${p.name} (${p.id})</option>`).join('');
 
       const histLines = [
-        ...(d.invoices || []).map(i => `INV ${i.invoice_number} | ₹${i.total_amount} | +${i.credits_added} cr | ${i.created_at.slice(0,10)}`),
-        ...(d.ledger || []).slice(0, 10).map(l => `${l.entry_type} ${l.amount} cr | ${l.category} | ${l.description}`),
+        ...(d.invoices || []).map(i => `INV ${escHtml(i.invoice_number)} | ₹${i.total_amount} | +${i.credits_added} cr | ${escHtml((i.created_at||'').slice(0,10))}`),
+        ...(d.ledger || []).slice(0, 10).map(l => `${escHtml(l.entry_type)} ${l.amount} cr | ${escHtml(l.category)} | ${escHtml(l.description)}`),
       ];
       document.getElementById('um-history').innerHTML = histLines.map(x => `<div>${x}</div>`).join('') || '<div>No billing history yet.</div>';
       document.getElementById('user-modal').classList.remove('hidden');

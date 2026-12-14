@@ -16,7 +16,8 @@ DEFAULT_PDF_CREDITS = 10.0
 
 _CACHE_LOCK = threading.Lock()
 _CACHE_AT = 0.0
-_CACHE_TTL_SEC = 15.0
+_CACHE_VERSION_SEEN = -1
+_CACHE_TTL_SEC = 10.0
 _CACHE_DEFAULTS: Dict[str, float] = {
     "default_api_credits": DEFAULT_API_CREDITS,
     "default_pdf_credits": DEFAULT_PDF_CREDITS,
@@ -44,16 +45,28 @@ def is_pdf_or_heavy_path(norm_path: str) -> bool:
 
 
 def invalidate_credit_pricing_cache() -> None:
-    global _CACHE_AT
+    global _CACHE_AT, _CACHE_VERSION_SEEN
     with _CACHE_LOCK:
         _CACHE_AT = 0.0
+        _CACHE_VERSION_SEEN = -1
+    try:
+        from core.rate_limiter import bump_meta_version
+        bump_meta_version("credit_ver")
+    except Exception:
+        pass
 
 
 def _load_pricing_cache() -> None:
-    global _CACHE_AT, _CACHE_DEFAULTS, _CACHE_OVERRIDES
+    global _CACHE_AT, _CACHE_VERSION_SEEN, _CACHE_DEFAULTS, _CACHE_OVERRIDES
     now = time.monotonic()
+    cur_ver = 1
+    try:
+        from core.rate_limiter import get_meta_version
+        cur_ver = get_meta_version("credit_ver")
+    except Exception:
+        pass
     with _CACHE_LOCK:
-        if _CACHE_AT > 0 and (now - _CACHE_AT) < _CACHE_TTL_SEC:
+        if _CACHE_AT > 0 and cur_ver == _CACHE_VERSION_SEEN and (now - _CACHE_AT) < _CACHE_TTL_SEC:
             return
 
     api_def = DEFAULT_API_CREDITS
@@ -87,6 +100,7 @@ def _load_pricing_cache() -> None:
         }
         _CACHE_OVERRIDES = overrides
         _CACHE_AT = now
+        _CACHE_VERSION_SEEN = cur_ver
 
 
 def get_credit_defaults() -> Dict[str, Any]:

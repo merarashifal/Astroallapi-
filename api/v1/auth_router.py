@@ -3,6 +3,7 @@ auth_router.py — Authentication, Social OAuth (Google/GitHub), Magic Link,
 Session Management, Account Billing/Recharge, Ledger, Invoices, and Contact APIs.
 """
 import base64
+import hmac
 import json
 import os
 import secrets
@@ -57,6 +58,7 @@ from core.auth_db import (
     save_contact_message,
 )
 from core.admin_db import is_admin_user
+from core.rate_limiter import check_public_rate_limit
 from core.dpdp import (
     GRIEVANCE_OFFICER,
     erase_user_account_dpdp,
@@ -148,6 +150,21 @@ def _require_session_user(request: Request) -> dict:
     if not user:
         raise HTTPException(status_code=401, detail={"status": 401, "error": "Please sign in to access your account."})
     return user
+
+
+def _client_ip(request: Request) -> str:
+    return (request.headers.get("x-real-ip") or (request.client.host if request.client else "") or "unknown").split(",")[0].strip()[:64]
+
+
+def _enforce_pub_limit(request: Request, bucket: str, limit: int, window_sec: int = 60, extra: str = "") -> None:
+    ident = f"{_client_ip(request)}:{extra}" if extra else _client_ip(request)
+    retry = check_public_rate_limit(bucket, ident, limit, window_sec=window_sec)
+    if retry:
+        raise HTTPException(
+            status_code=429,
+            headers={"Retry-After": str(retry)},
+            detail={"status": 429, "error": f"Too many attempts. Please wait {retry} seconds and try again."},
+        )
 
 
 # ─── Request Models ───────────────────────────────────────────────────────────
@@ -361,6 +378,7 @@ def _dispatch_verification_email(request: Request, user: dict) -> dict:
 
 @router.post("/api/auth/register-email")
 def register_email_endpoint(body: EmailRegisterRequest, request: Request):
+    _enforce_pub_limit(request, "register", 8, 60)
     if body.dpdp_consent is not True or body.tnc_consent is not True:
         raise HTTPException(
             status_code=400,
@@ -419,6 +437,7 @@ def register_email_endpoint(body: EmailRegisterRequest, request: Request):
 
 @router.post("/api/auth/login-email")
 def login_email_endpoint(body: EmailLoginRequest, request: Request):
+    _enforce_pub_limit(request, "login", 15, 60)
     if body.dpdp_consent is not True or body.tnc_consent is not True:
         raise HTTPException(
             status_code=400,
@@ -534,6 +553,7 @@ def resend_verification_endpoint(body: ResendVerificationRequest, request: Reque
 
 @router.post("/api/auth/forgot-password")
 def forgot_password_endpoint(body: ForgotPasswordRequest, request: Request):
+    _enforce_pub_limit(request, "forgot_pw", 4, 60)
     try:
         email_clean, _ = validate_and_standardize_email(body.email)
     except ValueError as exc:
@@ -546,11 +566,6 @@ def forgot_password_endpoint(body: ForgotPasswordRequest, request: Request):
         reset_url = f"{_base_url(request)}/reset-password?token={urllib.parse.quote(token)}"
         mail_res = send_password_reset_email(user["email"], reset_url, user.get("name", ""))
         email_sent = bool(mail_res.get("sent"))
-        if not email_sent and mail_res.get("reason") == "smtp_send_failed":
-            raise HTTPException(
-                status_code=503,
-                detail={"status": 503, "error": f"Could not send reset email via noreply@astroallapi.com: {mail_res.get('error', 'SMTP error')}"},
-            )
 
     return {
         "status": 200,
@@ -587,6 +602,7 @@ def reset_password_endpoint(body: ResetPasswordRequest):
 
 @router.post("/api/auth/magic-link")
 def request_magic_link(body: MagicLinkRequest, request: Request):
+    _enforce_pub_limit(request, "magic_link", 4, 60)
     if body.dpdp_consent is not True or body.tnc_consent is not True:
         raise HTTPException(
             status_code=400,
@@ -657,7 +673,7 @@ def _oauth_unconfigured_page(provider: str, env_vars: str) -> HTMLResponse:
         content=f"""<!DOCTYPE html><html><body style="background:#090d16;color:#f8fafc;font-family:system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;">
         <div style="max-width:480px;background:#111827;border:1px solid #1f2937;border-radius:16px;padding:32px;text-align:center;">
           <h2 style="margin:0 0 12px;">{provider} OAuth Not Configured Yet</h2>
-          <p style="color:#94a3b8;font-size:14px;line-height:1.6;">Add <code>{env_vars}</code> to your server <code>.env</code> file to enable live {provider} sign-in. Meanwhile, you can sign in instantly with Mobile OTP (1234), Email/Password, or Magic Link.</p>
+          <p style="color:#94a3b8;font-size:14px;line-height:1.6;">Add <code>{env_vars}</code> to your server <code>.env</code> file to enable live {provider} sign-in. Meanwhile, you can sign in using Email/Password or Magic Link.</p>
           <a href="/login" style="display:inline-block;margin-top:20px;background:#f97316;color:#fff;padding:10px 22px;border-radius:10px;text-decoration:none;font-weight:600;">← Back to Login</a>
         </div></body></html>""",
         status_code=200,
@@ -742,8 +758,11 @@ async def _oauth_http(
 async def oauth_google_callback(request: Request, code: Optional[str] = None, state: Optional[str] = None):
     cid = os.getenv("GOOGLE_CLIENT_ID", "").strip()
     csec = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
-    if not cid or not csec or not code:
-        return RedirectResponse(url="/login?err=oauth_failed", status_code=303)
+    cookie_state = (request.cookies.get("oauth_state") or "").strip()
+    if not cid or not csec or not code or not state or not cookie_state or not hmac.compare_digest(cookie_state, state.strip()):
+        resp_err = RedirectResponse(url="/login?err=oauth_failed", status_code=303)
+        resp_err.delete_cookie("oauth_state")
+        return resp_err
     redirect_uri = f"{_base_url(request)}/api/auth/oauth/google/callback"
     try:
         st, tok = await _oauth_http(
@@ -786,6 +805,7 @@ async def oauth_google_callback(request: Request, code: Optional[str] = None, st
     )
     resp = RedirectResponse(url="/accounts", status_code=303)
     resp.delete_cookie("oauth_consent")
+    resp.delete_cookie("oauth_state")
     _set_session_cookie(resp, request, user["id"])
     return resp
 
@@ -818,8 +838,11 @@ def oauth_github_start(request: Request, consent: Optional[str] = None, mkt: Opt
 async def oauth_github_callback(request: Request, code: Optional[str] = None, state: Optional[str] = None):
     cid = os.getenv("GITHUB_CLIENT_ID", "").strip()
     csec = os.getenv("GITHUB_CLIENT_SECRET", "").strip()
-    if not cid or not csec or not code:
-        return RedirectResponse(url="/login?err=oauth_failed", status_code=303)
+    cookie_state = (request.cookies.get("oauth_state") or "").strip()
+    if not cid or not csec or not code or not state or not cookie_state or not hmac.compare_digest(cookie_state, state.strip()):
+        resp_err = RedirectResponse(url="/login?err=oauth_failed", status_code=303)
+        resp_err.delete_cookie("oauth_state")
+        return resp_err
     try:
         st, tok = await _oauth_http(
             "POST",
@@ -836,12 +859,16 @@ async def oauth_github_callback(request: Request, code: Optional[str] = None, st
         if pst != 200 or not isinstance(prof, dict):
             return RedirectResponse(url="/login?err=oauth_profile_failed", status_code=303)
 
-        email = prof.get("email") or ""
+        email = ""
+        est, emails = await _oauth_http("GET", "https://api.github.com/user/emails", headers=gh_headers)
+        if est == 200 and isinstance(emails, list) and emails:
+            verified = [e for e in emails if isinstance(e, dict) and e.get("verified") and e.get("email")]
+            primary = next((e.get("email", "") for e in verified if e.get("primary")), "")
+            email = primary or (verified[0].get("email", "") if verified else "")
         if not email:
-            est, emails = await _oauth_http("GET", "https://api.github.com/user/emails", headers=gh_headers)
-            if est == 200 and isinstance(emails, list) and emails:
-                primary = next((e.get("email", "") for e in emails if isinstance(e, dict) and e.get("primary")), "")
-                email = primary or (emails[0].get("email", "") if isinstance(emails[0], dict) else "")
+            email = (prof.get("email") or "").strip()
+        if not email:
+            return RedirectResponse(url="/login?err=oauth_email_unverified", status_code=303)
     except Exception as exc:
         print(f"[OAuth GitHub Error] {type(exc).__name__}: {exc}")
         return RedirectResponse(url="/login?err=oauth_network_timeout", status_code=303)
@@ -860,6 +887,7 @@ async def oauth_github_callback(request: Request, code: Optional[str] = None, st
     )
     resp = RedirectResponse(url="/accounts", status_code=303)
     resp.delete_cookie("oauth_consent")
+    resp.delete_cookie("oauth_state")
     _set_session_cookie(resp, request, user["id"])
     return resp
 
@@ -874,21 +902,6 @@ def logout_endpoint(request: Request, body: Optional[LogoutRequest] = None):
         if sess_user:
             logout_user(sess_user["id"])
         delete_session(token)
-    if body:
-        if body.user_id:
-            logout_user(body.user_id)
-        elif body.api_key:
-            logout_user_by_key(body.api_key)
-    client_ip = (request.headers.get("x-real-ip") or (request.client.host if request.client else ""))[:64]
-    ua = request.headers.get("user-agent") or ""
-    record_login_consents(
-        user["id"],
-        user.get("email", ""),
-        marketing_opt_in=body.marketing_consent,
-        source="login_web",
-        ip_address=client_ip,
-        user_agent=ua,
-    )
 
     resp = JSONResponse(
         content={"status": 200, "response": {"message": "Successfully logged out of the web console. Your API key remains active."}}
@@ -922,7 +935,10 @@ def get_me_endpoint(request: Request):
 
 
 @router.get("/api/auth/user/{user_id}")
-def get_user_endpoint(user_id: str):
+def get_user_endpoint(user_id: str, request: Request):
+    curr = _require_session_user(request)
+    if curr["id"] != user_id and not is_admin_user(curr):
+        raise HTTPException(status_code=403, detail={"status": 403, "error": "Access denied."})
     user = get_user_by_id(user_id)
     if not user:
         raise HTTPException(status_code=404, detail={"status": 404, "error": "User not found."})
@@ -1610,6 +1626,7 @@ def account_delete_pdf_logo_endpoint(request: Request):
 
 @router.post("/api/contact")
 def contact_submit_endpoint(body: ContactFormRequest, request: Request):
+    _enforce_pub_limit(request, "contact", 5, 60)
     if not body.name.strip() or "@" not in body.email or not body.message.strip():
         raise HTTPException(status_code=400, detail={"status": 400, "error": "Please fill in your name, valid email, and message."})
     msg_id = save_contact_message(body.name, body.email, body.phone, body.subject, body.message)
@@ -1703,6 +1720,7 @@ def dpdp_nominee_endpoint(body: DPDPNomineeRequest, request: Request):
 
 @router.post("/api/dpdp/grievance")
 def dpdp_submit_grievance_endpoint(body: DPDPGrievanceRequest, request: Request):
+    _enforce_pub_limit(request, "dpdp_grievance", 5, 60)
     token = request.cookies.get(SESSION_COOKIE)
     sess_user = get_user_by_session(token) if token else None
     r_name = (body.requester_name or (sess_user.get("name") if sess_user else "") or "Data Principal").strip()

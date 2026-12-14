@@ -87,7 +87,6 @@ def render_html_to_pdf_bytes(html_content: str, timeout_sec: int = 60) -> bytes:
                 "--no-first-run",
                 "--no-default-browser-check",
                 f"--user-data-dir={profile_dir}",
-                "--allow-file-access-from-files",
                 "--no-pdf-header-footer",
                 "--print-to-pdf-no-header",
                 f"--print-to-pdf={pdf_path}",

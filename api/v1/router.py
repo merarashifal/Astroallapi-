@@ -2011,7 +2011,9 @@ def _sweep_old_reports(static_dir: str, max_age_seconds: int = 86400) -> None:
 
 
 def _format_pdf_response(pdf_bytes: bytes, report_type: str, output_type: str = "pdf", request: Optional[Request] = None):
-    report_id = f"{report_type}_{uuid.uuid4().hex[:8]}"
+    import secrets as _secrets
+    safe_type = re.sub(r"[^a-zA-Z0-9_-]", "_", str(report_type or "report"))[:48]
+    report_id = f"{safe_type}_{_secrets.token_urlsafe(12)}"
     filename = f"{report_id}.pdf"
     static_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "static", "reports")
     os.makedirs(static_dir, exist_ok=True)

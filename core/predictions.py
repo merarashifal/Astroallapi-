@@ -56,7 +56,9 @@ def _save_cached_daily_prediction(mode: str, zodiac: int, date_str: str, lang: s
 
 def _fetch_from_vedicastroapi(mode: str, zodiac: int, date_str: str, lang: str):
     try:
-        api_key = "8d9d828d-3f9b-531a-a640-88c00469c300"
+        api_key = (os.getenv("VEDICASTROAPI_KEY") or "").strip()
+        if not api_key:
+            return None
         url = f"https://api.vedicastroapi.com/v3-json/prediction/daily-{mode.lower()}?zodiac={zodiac}&date={date_str}&api_key={api_key}&lang={lang}&split=true&type=big"
         req = urllib.request.Request(url, headers={"User-Agent": "MeraRashifal-Sync/1.0"})
         with urllib.request.urlopen(req, timeout=5) as response:

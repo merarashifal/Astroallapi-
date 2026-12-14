@@ -1,15 +1,22 @@
+import hmac
+import os
 from fastapi import Header, Query, HTTPException, Request, status
 from typing import Optional
 from core.auth_db import get_user_by_key, increment_request_count, is_admin_user
 from core.credit_pricing import get_endpoint_credit_cost
 from core.rate_limiter import check_and_consume_rate_limit
 
-# Hardcoded master/system keys for internal services (e.g., MeraRashifal WordPress)
-SYSTEM_KEYS = {
-    "8d9d828d-3f9b-531a-a640-88c00469c300",  # Compatibility with current VedicAstroAPI key in MeraRashifal
-    "06b49eb1-a150-51a2-9374-11bd5aeb4d37",  # Tarot & Western testing key
-    "merarashifal_master_key",               # Internal master key
-}
+
+def _is_env_system_key(candidate: str) -> bool:
+    """Checks internal service keys strictly from server environment variable ASTRO_SYSTEM_KEYS."""
+    raw = os.getenv("ASTRO_SYSTEM_KEYS", "").strip()
+    if not raw or not candidate:
+        return False
+    for allowed in raw.split(","):
+        tok = allowed.strip()
+        if tok and hmac.compare_digest(candidate, tok):
+            return True
+    return False
 
 
 def verify_api_key(
@@ -27,15 +34,17 @@ def verify_api_key(
             },
         )
 
-    # 1. Fast check for internal system keys
-    if key in SYSTEM_KEYS:
+    # 1. Check env-configured internal system keys (no hardcoded keys in source)
+    if _is_env_system_key(key):
         request.state.api_user_id = None
         request.state.api_key = key
+        request.state.required_credits = 0.0
         request.state.rate_limit_headers = {
             "X-RateLimit-Plan": "system",
             "X-RateLimit-Limit": "unlimited",
             "X-RateLimit-Remaining": "unlimited",
             "X-RateLimit-Reset": "0",
+            "X-Credits-Cost": "0",
         }
         return key
 

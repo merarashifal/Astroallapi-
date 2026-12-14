@@ -802,34 +802,11 @@ def _create_user_record(
 # ─── Auth Flows ───────────────────────────────────────────────────────────────
 
 def send_otp(mobile: str) -> Dict:
-    mobile = normalize_mobile(mobile)
-    otp = "1234"
-    with get_conn() as conn:
-        conn.execute(
-            """
-            INSERT OR REPLACE INTO otp_sessions (mobile, otp, created_at, verified)
-            VALUES (?, ?, ?, 0)
-            """,
-            (mobile, otp, datetime.now().isoformat()),
-        )
-        conn.commit()
-    return {"status": "sent", "mobile": mobile, "message": "OTP sent successfully"}
+    raise RuntimeError("Mobile OTP authentication is permanently disabled.")
 
 
 def verify_otp_and_login(mobile: str, otp: str) -> Optional[Dict]:
-    mobile = normalize_mobile(mobile)
-    with get_conn() as conn:
-        row = conn.execute("SELECT * FROM otp_sessions WHERE mobile = ?", (mobile,)).fetchone()
-        if not row or str(row["otp"]).strip() != str(otp).strip():
-            return None
-        conn.execute("UPDATE otp_sessions SET verified=1 WHERE mobile=?", (mobile,))
-        user = conn.execute("SELECT * FROM users WHERE mobile=?", (mobile,)).fetchone()
-        now = datetime.now().isoformat()
-        if not user:
-            return _create_user_record(conn, mobile=mobile, auth_provider="mobile", email_verified=1, is_active=1)
-        conn.execute("UPDATE users SET is_active=1, last_seen=? WHERE id=?", (now, user["id"]))
-        conn.commit()
-        return dict(conn.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone())
+    raise RuntimeError("Mobile OTP authentication is permanently disabled.")
 
 
 def register_email_user(email: str, password: str, name: str = "") -> Dict:
