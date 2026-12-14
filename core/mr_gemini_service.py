@@ -19,16 +19,17 @@ BASE_DIR = os.path.dirname(os.path.dirname(__file__))
 CACHE_DB_PATH = os.path.join(BASE_DIR, "daily_predictions_cache.sqlite")
 
 TEXT_MODELS = [
-    "gemini-2.5-flash-lite",
-    "gemini-3.1-flash-lite-preview",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
     "gemini-flash-lite-latest",
-    "gemini-2.5-flash",
+    "gemini-3.5-flash",
 ]
 
 VISION_MODELS = [
-    "gemini-2.5-flash",
+    "gemini-3.5-flash-lite",
     "gemini-3.5-flash",
-    "gemini-2.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-3.1-flash-lite",
 ]
 
 
@@ -117,16 +118,31 @@ def call_gemini_json(
             if resp.status_code != 200:
                 continue
             data = resp.json()
-            raw_txt = (
+            parts_out = (
                 data.get("candidates", [{}])[0]
                 .get("content", {})
-                .get("parts", [{}])[0]
-                .get("text", "")
+                .get("parts", [])
             )
+            raw_txt = ""
+            for p in parts_out:
+                if isinstance(p, dict) and not p.get("thought") and p.get("text"):
+                    raw_txt = str(p["text"]).strip()
+                    break
+            if not raw_txt and parts_out and isinstance(parts_out[0], dict):
+                raw_txt = str(parts_out[0].get("text", "")).strip()
             if not raw_txt:
                 continue
+            if raw_txt.startswith("```"):
+                raw_txt = raw_txt.strip("`").lstrip("json").strip()
             parsed = json.loads(raw_txt)
             if isinstance(parsed, dict):
+                usage = data.get("usageMetadata") or {}
+                parsed["_ai_meta"] = {
+                    "model": model,
+                    "prompt_tokens": int(usage.get("promptTokenCount", 0) or 0),
+                    "output_tokens": int(usage.get("candidatesTokenCount", 0) or 0),
+                    "thought_tokens": int(usage.get("thoughtsTokenCount", 0) or 0),
+                }
                 return parsed
         except Exception:
             continue
@@ -192,7 +208,8 @@ Return strict JSON matching this schema:
 
     res = call_gemini_json(prompt, models=TEXT_MODELS)
     if res and res.get("destiny_theme"):
-        _cache_set(cache_key, res, TEXT_MODELS[0])
+        used_model = (res.get("_ai_meta") or {}).get("model", TEXT_MODELS[0])
+        _cache_set(cache_key, res, used_model)
         return res
 
     # Dynamic high-depth deterministic narrative calibrated to native's actual chart parameters
@@ -288,7 +305,8 @@ Write in warm, clear, reassuring Indian English. Return strict JSON:
 
     res = call_gemini_json(prompt, models=TEXT_MODELS)
     if res and res.get("annual_theme"):
-        _cache_set(cache_key, res, TEXT_MODELS[0])
+        used_model = (res.get("_ai_meta") or {}).get("model", TEXT_MODELS[0])
+        _cache_set(cache_key, res, used_model)
         return res
 
     return {
@@ -364,7 +382,8 @@ Return strict JSON:
 }}"""
     res = call_gemini_json(prompt, models=TEXT_MODELS)
     if res and res.get("monthly_theme"):
-        _cache_set(cache_key, res, TEXT_MODELS[0])
+        used_model = (res.get("_ai_meta") or {}).get("model", TEXT_MODELS[0])
+        _cache_set(cache_key, res, used_model)
         return res
 
     return {
@@ -440,7 +459,8 @@ Return strict JSON with keys:
             timeout_sec=35.0,
         )
         if res and res.get("summary"):
-            _cache_set(cache_key, res, VISION_MODELS[0])
+            used_model = (res.get("_ai_meta") or {}).get("model", VISION_MODELS[0])
+            _cache_set(cache_key, res, used_model)
             return res
 
     curr_year = int(time.strftime("%Y"))
