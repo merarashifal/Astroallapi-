@@ -4,6 +4,7 @@ SSRF-safe logo fetching/caching, and font resolution for AstroAllAPI PDF Reports
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 import io
 import ipaddress
@@ -57,7 +58,24 @@ FONT_ALIASES: Dict[str, str] = {
     "monospace": "Courier",
 }
 
+FONT_CSS_MAP: Dict[str, str] = {
+    "Helvetica": "'Poppins', 'Inter', 'Liberation Sans', 'Noto Sans', 'Noto Sans Devanagari', Arial, sans-serif",
+    "Times": "'Liberation Serif', 'Times New Roman', Georgia, 'Noto Serif', 'Noto Sans Devanagari', serif",
+    "Courier": "'Liberation Mono', 'Courier New', Courier, 'Noto Sans Devanagari', monospace",
+}
+
 THEME_PRESETS: Dict[str, Dict[str, str]] = {
+    "sovereign_parchment": {
+        "name": "Sovereign Parchment (Default)",
+        "bg_color": "#FAF7F2",
+        "card_bg_color": "#FFFFFF",
+        "header_color": "#C45738",
+        "header_text_color": "#FFFFFF",
+        "accent_color": "#C2964C",
+        "text_color": "#111827",
+        "header_font": "Helvetica",
+        "text_font": "Helvetica",
+    },
     "classic_navy": {
         "name": "Classic Navy & Gold",
         "bg_color": "#FFFFFF",
@@ -114,12 +132,12 @@ DEFAULT_PDF_BRANDING: Dict[str, Any] = {
     "phone": "",
     "address": "",
     "footer_text": "",
-    "bg_color": "#FFFFFF",
-    "card_bg_color": "#F8F9FA",
-    "header_color": "#1B365D",
+    "bg_color": "#FAF7F2",
+    "card_bg_color": "#FFFFFF",
+    "header_color": "#C45738",
     "header_text_color": "#FFFFFF",
-    "accent_color": "#B8860B",
-    "text_color": "#2C3E50",
+    "accent_color": "#C2964C",
+    "text_color": "#111827",
     "header_font": "Helvetica",
     "text_font": "Helvetica",
 }
@@ -185,9 +203,11 @@ def sanitize_pdf_branding(raw: Optional[Dict[str, Any]], base: Optional[Dict[str
         else:
             src[fk] = normalize_font_family(str(src[fk]), "Helvetica")
 
-    # Computed helper keys for ReportLab
+    # Computed helper keys for ReportLab and Chromium CSS
     src["header_font_spec"] = FONT_MAP[src["header_font"]]
     src["text_font_spec"] = FONT_MAP[src["text_font"]]
+    src["css_header_font"] = FONT_CSS_MAP[src["header_font"]]
+    src["css_text_font"] = FONT_CSS_MAP[src["text_font"]]
     src["chart_hex"] = src["header_color"].lstrip("#")
     return src
 
@@ -311,3 +331,17 @@ def resolve_brand_logo_image(brand: Dict[str, Any]) -> Optional[Tuple[str, float
         return (candidate_path, round(w * scale, 2), round(h * scale, 2))
     except Exception:
         return None
+
+
+def resolve_brand_logo_data_uri(brand: Dict[str, Any]) -> str:
+    """Return a base64 data:image/png;base64 URI for embedded HTML/Chromium PDF logos."""
+    resolved = resolve_brand_logo_image(brand)
+    if not resolved:
+        return ""
+    path = resolved[0]
+    try:
+        with open(path, "rb") as fh:
+            b64 = base64.b64encode(fh.read()).decode("ascii")
+        return f"data:image/png;base64,{b64}"
+    except OSError:
+        return ""

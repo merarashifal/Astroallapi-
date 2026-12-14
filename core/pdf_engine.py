@@ -32,6 +32,31 @@ from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from svglib.svglib import svg2rlg
 
 from core.pdf_branding import resolve_brand_logo_image, sanitize_pdf_branding
+from core.mr_pdf_renderer import render_html_to_pdf_bytes
+from core.mr_pdf_kundli import (
+    build_basic_horoscope_html,
+    build_medium_horoscope_html,
+    build_large_horoscope_html,
+)
+from core.mr_pdf_specialized import (
+    build_matching_html,
+    build_varshapal_html,
+    build_western_horoscope_html,
+    build_tarot_reading_html,
+    build_panchang_html,
+)
+
+import logging as _logging
+_pdf_logger = _logging.getLogger("pdf_engine")
+
+
+def _try_render_sovereign(builder_fn, *args, **kwargs) -> Optional[bytes]:
+    try:
+        html_doc = builder_fn(*args, **kwargs)
+        return render_html_to_pdf_bytes(html_doc)
+    except Exception as exc:
+        _pdf_logger.warning("Sovereign Chromium PDF render fallback to ReportLab: %s", exc)
+        return None
 
 # Core astrological calculators
 from core.planets import calculate_planet_details
@@ -490,7 +515,10 @@ def generate_basic_horoscope_pdf(
     name: str = "Native", gender: str = "Unspecified", place: str = "Location",
     style: str = "north", lang: str = "en", branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
-    """Generates 2-page high-quality Basic Kundli PDF with D1/D9 charts, Panchang, and Dashas."""
+    """Generates 5-page Sovereign Basic Kundli PDF matching MeraRashifal design & white-label branding."""
+    rendered = _try_render_sovereign(build_basic_horoscope_html, dob, tob, lat, lon, tz, name, gender, place, style, lang, branding)
+    if rendered:
+        return rendered
     buf = io.BytesIO()
     doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"Vedic Horoscope Report — {name}", branding)
 
@@ -603,7 +631,10 @@ def generate_medium_horoscope_pdf(
     name: str = "Native", gender: str = "Unspecified", place: str = "Location",
     style: str = "north", lang: str = "en", branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
-    """Generates 4-page Medium Kundli PDF adding House Cusps, KP details, Dosha Analysis & Sade Sati."""
+    """Generates 12-page Sovereign Medium Kundli PDF matching MeraRashifal design & white-label branding."""
+    rendered = _try_render_sovereign(build_medium_horoscope_html, dob, tob, lat, lon, tz, name, gender, place, style, lang, branding)
+    if rendered:
+        return rendered
     buf = io.BytesIO()
     doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"In-Depth Vedic Horoscope — {name}", branding)
 
@@ -735,7 +766,10 @@ def generate_large_horoscope_pdf(
     name: str = "Native", gender: str = "Unspecified", place: str = "Location",
     style: str = "north", lang: str = "en", branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
-    """Generates 6-7 page Comprehensive Life Horoscope covering Divisional Charts, Ashtakvarga, Yogas, Gems."""
+    """Generates 20-page Sovereign Comprehensive Kundli PDF matching MeraRashifal Edition design & white-label branding."""
+    rendered = _try_render_sovereign(build_large_horoscope_html, dob, tob, lat, lon, tz, name, gender, place, style, lang, branding)
+    if rendered:
+        return rendered
     buf = io.BytesIO()
     doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"Comprehensive Vedic Horoscope — {name}", branding)
 
@@ -890,7 +924,14 @@ def generate_matching_pdf(
     girl_tz: float = 5.5, girl_name: str = "Girl",
     style: str = "north", lang: str = "en", branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
-    """Generates 3-page Kundli Milan report with 36 Gunas Ashtakoot, Manglik, Rajju/Vedha."""
+    """Generates 10-page Sovereign Kundli Milan PDF matching MeraRashifal design & white-label branding."""
+    rendered = _try_render_sovereign(
+        build_matching_html,
+        boy_dob, boy_tob, boy_lat, boy_lon, girl_dob, girl_tob, girl_lat, girl_lon,
+        boy_tz, boy_name, girl_tz, girl_name, style, lang, branding,
+    )
+    if rendered:
+        return rendered
     buf = io.BytesIO()
     doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"Kundli Matching — {boy_name} & {girl_name}", branding)
 
@@ -1006,7 +1047,10 @@ def generate_varshapal_pdf(
     year: int = 2026, name: str = "Native", style: str = "north", lang: str = "en",
     branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
-    """Generates 2-3 page Solar Return (Varshapal) annual forecast report."""
+    """Generates 6-page Sovereign Varshaphal PDF matching MeraRashifal design & white-label branding."""
+    rendered = _try_render_sovereign(build_varshapal_html, dob, tob, lat, lon, tz, year, name, style, lang, branding)
+    if rendered:
+        return rendered
     buf = io.BytesIO()
     doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"Varshapal {year} Report — {name}", branding)
 
@@ -1061,7 +1105,10 @@ def generate_western_horoscope_pdf(
     dob: str, tob: str, lat: float, lon: float, tz: float = 5.5,
     name: str = "Native", place: str = "Location", branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
-    """Generates 3-page Western Tropical Natal Chart Report with Placidus wheel & aspects."""
+    """Generates 5-page Sovereign Western Natal PDF matching MeraRashifal design & white-label branding."""
+    rendered = _try_render_sovereign(build_western_horoscope_html, dob, tob, lat, lon, tz, name, place, branding)
+    if rendered:
+        return rendered
     buf = io.BytesIO()
     doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"Western Natal Report — {name}", branding)
 
@@ -1145,7 +1192,10 @@ def generate_tarot_reading_pdf(
     querent_name: str = "Querent", cards: Optional[List[int]] = None,
     branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
-    """Generates 2-3 page mystical Tarot Divination Report with drawn card archetypes and deep dive."""
+    """Generates 4-page Sovereign Tarot Reading PDF matching MeraRashifal design & white-label branding."""
+    rendered = _try_render_sovereign(build_tarot_reading_html, spread_type, question, querent_name, cards, branding)
+    if rendered:
+        return rendered
     buf = io.BytesIO()
     doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"Tarot Reading Report — {querent_name}", branding)
 
@@ -1230,7 +1280,10 @@ def generate_panchang_pdf(
     date_str: str, lat: float, lon: float, tz: float = 5.5,
     place: str = "Location", lang: str = "en", branding: Optional[Dict[str, Any]] = None
 ) -> bytes:
-    """Generates 2-page Daily Vedic Panchang & Choghadiya Muhurtas PDF report."""
+    """Generates 4-page Sovereign Panchang Almanac PDF matching MeraRashifal design & white-label branding."""
+    rendered = _try_render_sovereign(build_panchang_html, date_str, lat, lon, tz, place, lang, branding)
+    if rendered:
+        return rendered
     buf = io.BytesIO()
     doc, styles, theme, story, canvas_cls = _new_report_doc(buf, f"Daily Vedic Panchang — {date_str}", branding)
 
