@@ -111,6 +111,7 @@
       <button data-tab="overview" onclick="openAdminTab('overview', this)" class="adm-tab px-4 py-2 rounded-lg bg-[#C2410C] text-white font-semibold shrink-0 transition">Overview &amp; Orders</button>
       <button data-tab="users" onclick="openAdminTab('users', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">API Users &amp; Validity</button>
       <button data-tab="catalog" onclick="openAdminTab('catalog', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">API Plans &amp; Packs</button>
+      <button data-tab="credits" onclick="openAdminTab('credits', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">API &amp; PDF Credits</button>
       <button data-tab="coupons" onclick="openAdminTab('coupons', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Discount Coupons</button>
       <button data-tab="carts" onclick="openAdminTab('carts', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Abandoned Carts</button>
       <button data-tab="chat" onclick="openAdminTab('chat', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Chat SaaS Module</button>
@@ -676,6 +677,68 @@
       </div>
     </section>
 
+    <!-- TAB 9: API & PDF CREDIT MATRIX -->
+    <section id="tab-credits" class="adm-pane hidden space-y-6">
+      <div class="card rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-stone-900">Global Default Credit Consumption Rules</h2>
+            <p class="text-[11px] text-stone-500 mt-0.5">Applied immediately across all standard API and PDF endpoints unless an individual endpoint has a Custom Override below. Admin calls remain 0 credits.</p>
+          </div>
+          <span id="cr-summary-badge" class="px-2.5 py-1 rounded bg-orange-50 border border-orange-200 text-[11px] font-mono text-[#C2410C]">Loading...</span>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4 items-end text-xs">
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Default Standard API Credits / Call</label>
+            <input id="cr-def-api" type="number" min="0" step="1" value="3" class="adm-input tabular-nums font-bold text-stone-900">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Default PDF Report &amp; AI Forecast Credits</label>
+            <input id="cr-def-pdf" type="number" min="0" step="1" value="10" class="adm-input tabular-nums font-bold text-[#C2410C]">
+          </div>
+          <div>
+            <button onclick="saveGlobalCreditDefaults()" class="w-full py-2.5 px-4 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold transition">Save Global Defaults Live</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-stone-900">Per-Endpoint Credit Overrides (130+ APIs &amp; 13 PDF Reports)</h2>
+            <p class="text-[11px] text-stone-500 mt-0.5">Edit any endpoint's credit cost individually or reset it back to the category default. Rejected `402` / `429` calls consume 0 credits.</p>
+          </div>
+          <button onclick="saveAllModifiedCredits()" class="px-4 py-2 rounded-lg bg-[#111827] hover:bg-stone-800 text-white text-xs font-semibold transition">Save All Modified Rows</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+          <input id="cr-search" type="text" placeholder="Search path or name (e.g. /pdf/large-horoscope, dasha, kundli)..." oninput="renderCreditPricingTable()" class="adm-input flex-1 min-w-[220px]">
+          <select id="cr-cat-filter" onchange="renderCreditPricingTable()" class="adm-input w-48">
+            <option value="">All Categories</option>
+          </select>
+          <label class="inline-flex items-center gap-2 text-stone-700 cursor-pointer shrink-0">
+            <input id="cr-only-custom" type="checkbox" onchange="renderCreditPricingTable()" class="accent-[#C2410C]"> Custom Overrides Only
+          </label>
+        </div>
+
+        <div class="overflow-x-auto max-h-[540px] border border-stone-200 rounded-lg">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px] font-semibold tracking-wider sticky top-0">
+              <tr>
+                <th class="py-2.5 px-3">Category</th>
+                <th class="py-2.5 px-3">Endpoint Path</th>
+                <th class="py-2.5 px-3">Name</th>
+                <th class="py-2.5 px-3">Mode</th>
+                <th class="py-2.5 px-3">Credits / Call</th>
+                <th class="py-2.5 px-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="cr-tbody" class="divide-y divide-stone-100 text-stone-700 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   {% set footer_mt = 'mt-12' %}
@@ -816,6 +879,7 @@
     if (btn) btn.className = 'adm-tab px-4 py-2 rounded-lg bg-[#C2410C] text-white font-semibold shrink-0 transition';
     if (name === 'users') loadUsers();
     if (name === 'catalog') loadCatalog();
+    if (name === 'credits') loadCreditPricingAdmin();
     if (name === 'coupons') loadCoupons();
     if (name === 'carts') loadCarts();
     if (name === 'chat') loadChatAdmin();
@@ -1591,6 +1655,105 @@
       await apiCall('/api/admin/blog/' + id, { method: 'DELETE' });
       toast('Blog article deleted');
       loadBlogAdmin();
+    } catch (e) { errToast(e.message); }
+  }
+
+  let CREDIT_PRICING_DATA = { defaults: { default_api_credits: 3, default_pdf_credits: 10 }, categories: [], endpoints: [] };
+
+  async function loadCreditPricingAdmin() {
+    try {
+      CREDIT_PRICING_DATA = await apiCall('/api/admin/credit-pricing');
+      const d = CREDIT_PRICING_DATA.defaults || {};
+      document.getElementById('cr-def-api').value = d.default_api_credits ?? 3;
+      document.getElementById('cr-def-pdf').value = d.default_pdf_credits ?? 10;
+      document.getElementById('cr-summary-badge').textContent = `${CREDIT_PRICING_DATA.total_endpoints || 0} endpoints · ${CREDIT_PRICING_DATA.custom_count || 0} custom overrides`;
+
+      const sel = document.getElementById('cr-cat-filter');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">All Categories</option>' + (CREDIT_PRICING_DATA.categories || []).map(c => `<option value="${c}" ${c === prev ? 'selected' : ''}>${c}</option>`).join('');
+      renderCreditPricingTable();
+    } catch (e) { errToast(e.message); }
+  }
+
+  function renderCreditPricingTable() {
+    const q = (document.getElementById('cr-search').value || '').trim().toLowerCase();
+    const cat = document.getElementById('cr-cat-filter').value;
+    const onlyCustom = document.getElementById('cr-only-custom').checked;
+    const rows = (CREDIT_PRICING_DATA.endpoints || []).filter(e => {
+      if (cat && e.category !== cat) return false;
+      if (onlyCustom && !e.is_custom) return false;
+      if (q && !e.endpoint_path.toLowerCase().includes(q) && !e.label.toLowerCase().includes(q) && !e.category.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    document.getElementById('cr-tbody').innerHTML = rows.map(e => `
+      <tr class="hover:bg-stone-50/70">
+        <td class="py-2 px-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-stone-100 border border-stone-200 text-[10px] font-semibold text-stone-700">${e.category}</span></td>
+        <td class="py-2 px-3 font-mono text-[11px] font-semibold ${e.is_pdf ? 'text-[#C2410C]' : 'text-stone-900'}">${e.endpoint_path}</td>
+        <td class="py-2 px-3 text-stone-600 max-w-[200px] truncate">${e.label}</td>
+        <td class="py-2 px-3">${e.is_custom ? '<span class="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">Custom</span>' : `<span class="text-[10px] text-stone-400">Default (${e.default_credits} cr)</span>`}</td>
+        <td class="py-2 px-3">
+          <input data-cr-path="${e.endpoint_path}" data-cr-orig="${e.credits_cost}" data-cr-cat="${e.category}" data-cr-lbl="${e.label.replace(/"/g, '&quot;')}" type="number" min="0" step="0.5" value="${e.credits_cost}" class="w-20 px-2 py-1 rounded border border-stone-300 text-center font-bold text-stone-900 focus:border-[#C2410C] focus:outline-none">
+        </td>
+        <td class="py-2 px-3 space-x-2 whitespace-nowrap">
+          <button onclick="saveSingleCreditOverride('${e.endpoint_path}', false)" class="text-[#C2410C] font-semibold hover:underline">Save</button>
+          ${e.is_custom ? `<button onclick="saveSingleCreditOverride('${e.endpoint_path}', true)" class="text-stone-500 hover:text-rose-700 font-semibold hover:underline">Reset</button>` : ''}
+        </td>
+      </tr>
+    `).join('') || '<tr><td colspan="6" class="py-8 text-center text-stone-400">No matching endpoints.</td></tr>';
+  }
+
+  async function saveGlobalCreditDefaults() {
+    try {
+      const apiDef = parseFloat(document.getElementById('cr-def-api').value || '3');
+      const pdfDef = parseFloat(document.getElementById('cr-def-pdf').value || '10');
+      CREDIT_PRICING_DATA = await apiCall('/api/admin/credit-pricing', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ default_api_credits: apiDef, default_pdf_credits: pdfDef }),
+      });
+      toast(`Global defaults saved (${apiDef} API cr / ${pdfDef} PDF cr)!`);
+      loadCreditPricingAdmin();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function saveSingleCreditOverride(epPath, resetFlag) {
+    try {
+      const inp = document.querySelector(`[data-cr-path="${CSS.escape(epPath)}"]`);
+      const cost = inp ? parseFloat(inp.value || '0') : 0;
+      const cat = inp ? inp.getAttribute('data-cr-cat') : 'API';
+      const lbl = inp ? inp.getAttribute('data-cr-lbl') : '';
+      CREDIT_PRICING_DATA = await apiCall('/api/admin/credit-pricing', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          overrides: [{ endpoint_path: epPath, category: cat, label: lbl, credits_cost: cost, reset_to_default: !!resetFlag }],
+        }),
+      });
+      toast(resetFlag ? `Reset ${epPath} to default!` : `Saved ${epPath} -> ${cost} credits`);
+      loadCreditPricingAdmin();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function saveAllModifiedCredits() {
+    const inputs = [...document.querySelectorAll('[data-cr-path]')];
+    const changed = inputs.filter(inp => parseFloat(inp.value || '0') !== parseFloat(inp.getAttribute('data-cr-orig') || '0'));
+    if (!changed.length) { toast('No modified rows to save.'); return; }
+    try {
+      CREDIT_PRICING_DATA = await apiCall('/api/admin/credit-pricing', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          overrides: changed.map(inp => ({
+            endpoint_path: inp.getAttribute('data-cr-path'),
+            category: inp.getAttribute('data-cr-cat') || 'API',
+            label: inp.getAttribute('data-cr-lbl') || '',
+            credits_cost: parseFloat(inp.value || '0'),
+            reset_to_default: false,
+          })),
+        }),
+      });
+      toast(`Updated ${changed.length} endpoint credit rates live!`);
+      loadCreditPricingAdmin();
     } catch (e) { errToast(e.message); }
   }
 

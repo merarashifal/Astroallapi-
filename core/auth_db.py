@@ -671,12 +671,25 @@ def init_db():
                 or "Mall Road, Ashinsa Khand 2, Indirapuram, Ghaziabad, U.P. Pin: 202014."
             ).strip(),
             "bill_mode_note": "Temporary provisional bill numbers until consolidated with MeraRashifal.com billing.",
+            "default_api_credits": "3",
+            "default_pdf_credits": "10",
         }
         for k, v in default_bsettings.items():
             conn.execute(
                 "INSERT OR IGNORE INTO billing_settings (key, value, updated_at) VALUES (?, ?, ?)",
                 (k, v, now_iso),
             )
+
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS endpoint_credit_pricing (
+                endpoint_path TEXT PRIMARY KEY,
+                category TEXT NOT NULL DEFAULT 'API',
+                label TEXT DEFAULT '',
+                credits_cost REAL NOT NULL DEFAULT 3.0,
+                updated_at TEXT NOT NULL,
+                updated_by TEXT DEFAULT ''
+            )
+        """)
 
         # White-label PDF branding profiles per developer user
         conn.execute("""

@@ -50,6 +50,7 @@ from core.auth_db import (
     validate_password_reset_token,
     get_ga_measurement_id,
 )
+from core.credit_pricing import get_credit_defaults, get_endpoint_credit_cost
 
 # Initialize database schema on startup
 init_db()
@@ -64,6 +65,7 @@ except ImportError:
 
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
 templates.env.globals["get_ga_measurement_id"] = get_ga_measurement_id
+templates.env.globals["get_credit_defaults"] = get_credit_defaults
 
 app = FastAPI(
     title="AstroAllAPI — Universal Vedic, Western & Tarot Astrology API",
@@ -87,6 +89,7 @@ app.add_middleware(
         "X-RateLimit-Reset",
         "X-RateLimit-PDF-Limit",
         "X-RateLimit-PDF-Remaining",
+        "X-Credits-Cost",
         "Retry-After",
     ],
 )
@@ -129,7 +132,9 @@ async def metering_and_i18n_middleware(request: Request, call_next):
     api_key = getattr(request.state, "api_key", None)
     if api_user_id and api_key:
         api_is_admin = bool(getattr(request.state, "api_is_admin", False))
-        credits_used = 0.0 if (api_is_admin or response.status_code >= 400) else (5.0 if ("/pdf/" in path or "ai-12-month-prediction" in path) else 1.0)
+        st_cost = getattr(request.state, "required_credits", None)
+        eff_cost = float(st_cost) if st_cost is not None else get_endpoint_credit_cost(path)
+        credits_used = 0.0 if (api_is_admin or response.status_code >= 400) else eff_cost
         client_ip = (request.headers.get("x-real-ip") or (request.client.host if request.client else ""))[:64]
         await run_in_threadpool(
             log_api_usage_and_deduct,

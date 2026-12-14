@@ -37,6 +37,7 @@ from core.admin_db import (
 )
 from core.auth_db import get_user_by_session, sync_pending_central_invoices
 from core.blog_db import admin_delete_blog_post, admin_upsert_blog_post, list_blog_posts
+from core.credit_pricing import list_admin_credit_pricing, save_credit_pricing_config
 from core.dpdp import admin_list_dpdp_overview, admin_resolve_dpdp_grievance
 
 router = APIRouter(prefix="/api/admin", tags=["Super Admin"])
@@ -597,5 +598,47 @@ def admin_delete_blog_endpoint(post_id: int, admin: Dict[str, Any] = Depends(req
     if not ok:
         raise HTTPException(status_code=404, detail={"status": 404, "error": "Blog post not found"})
     return {"status": 200, "response": {"deleted": True, "id": post_id}}
+
+
+# ─── API & PDF Credit Consumption Pricing ─────────────────────────────────────
+
+class CreditOverrideItem(BaseModel):
+    endpoint_path: str
+    category: str = "API"
+    label: str = ""
+    credits_cost: float = Field(0.0, ge=0.0)
+    reset_to_default: bool = False
+
+
+class AdminCreditPricingUpdateRequest(BaseModel):
+    default_api_credits: Optional[float] = Field(None, ge=0.0)
+    default_pdf_credits: Optional[float] = Field(None, ge=0.0)
+    overrides: List[CreditOverrideItem] = []
+
+
+@router.get("/credit-pricing")
+def admin_get_credit_pricing_endpoint(
+    request: Request,
+    admin: Dict[str, Any] = Depends(require_admin_user),
+):
+    return {"status": 200, "response": list_admin_credit_pricing(request.app)}
+
+
+@router.post("/credit-pricing")
+def admin_update_credit_pricing_endpoint(
+    body: AdminCreditPricingUpdateRequest,
+    request: Request,
+    admin: Dict[str, Any] = Depends(require_admin_user),
+):
+    try:
+        save_credit_pricing_config(
+            default_api_credits=body.default_api_credits,
+            default_pdf_credits=body.default_pdf_credits,
+            overrides=[o.model_dump() for o in (body.overrides or [])],
+            updated_by=admin.get("email", "admin"),
+        )
+        return {"status": 200, "response": list_admin_credit_pricing(request.app)}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
 
 

@@ -1,6 +1,7 @@
 from fastapi import Header, Query, HTTPException, Request, status
 from typing import Optional
 from core.auth_db import get_user_by_key, increment_request_count, is_admin_user
+from core.credit_pricing import get_endpoint_credit_cost
 from core.rate_limiter import check_and_consume_rate_limit
 
 # Hardcoded master/system keys for internal services (e.g., MeraRashifal WordPress)
@@ -59,14 +60,23 @@ def verify_api_key(
             },
         )
 
-    # 4. Check credit balance (verified admin accounts have unlimited API hits by default)
+    # 4. Check credit balance against this endpoint's configured credit cost (verified admins are exempt)
     is_unlimited_admin = is_admin_user(user)
-    if not is_unlimited_admin and float(user.get("credit_balance") or 0.0) <= 0.0:
+    required_credits = 0.0 if is_unlimited_admin else get_endpoint_credit_cost(request.url.path)
+    user_bal = float(user.get("credit_balance") or 0.0)
+    if not is_unlimited_admin and ((required_credits > 0 and user_bal < required_credits) or (required_credits <= 0 and user_bal < 0)):
+        cost_str = str(int(required_credits) if required_credits.is_integer() else required_credits)
+        bal_str = str(int(user_bal) if user_bal.is_integer() else round(user_bal, 2))
         raise HTTPException(
             status_code=status.HTTP_402_PAYMENT_REQUIRED,
             detail={
                 "status": 402,
-                "error": "Insufficient API credits. Please recharge your wallet or upgrade your plan at https://astroallapi.com/accounts.",
+                "error": (
+                    f"Insufficient API credits. This endpoint requires {cost_str} credits "
+                    f"(current balance: {bal_str}). Recharge your wallet at https://astroallapi.com/accounts."
+                ),
+                "required_credits": required_credits,
+                "credit_balance": user_bal,
             },
         )
 
@@ -77,14 +87,18 @@ def verify_api_key(
             "X-RateLimit-Limit": "unlimited",
             "X-RateLimit-Remaining": "unlimited",
             "X-RateLimit-Reset": "0",
+            "X-Credits-Cost": "0",
         }
     else:
         rl = check_and_consume_rate_limit(key, user, request.url.path)
-        request.state.rate_limit_headers = rl["headers"]
+        hdrs = dict(rl["headers"])
+        hdrs["X-Credits-Cost"] = str(int(required_credits) if required_credits.is_integer() else required_credits)
+        request.state.rate_limit_headers = hdrs
         if not rl["allowed"]:
             request.state.api_user_id = user["id"]
             request.state.api_key = key
             request.state.api_is_admin = False
+            request.state.required_credits = 0.0
             ltype = rl["limit_type"]
             lval = rl["limit_value"]
             retry_s = rl["retry_after"]
@@ -96,7 +110,7 @@ def verify_api_key(
                 scope_msg = f"rate limit ({lval} req/min)"
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                headers=rl["headers"],
+                headers=hdrs,
                 detail={
                     "status": 429,
                     "error": "rate_limit_exceeded",
@@ -120,4 +134,5 @@ def verify_api_key(
     request.state.api_user_id = user["id"]
     request.state.api_key = key
     request.state.api_is_admin = is_unlimited_admin
+    request.state.required_credits = required_credits
     return key
