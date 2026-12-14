@@ -801,14 +801,6 @@ def _create_user_record(
 
 # ─── Auth Flows ───────────────────────────────────────────────────────────────
 
-def send_otp(mobile: str) -> Dict:
-    raise RuntimeError("Mobile OTP authentication is permanently disabled.")
-
-
-def verify_otp_and_login(mobile: str, otp: str) -> Optional[Dict]:
-    raise RuntimeError("Mobile OTP authentication is permanently disabled.")
-
-
 def register_email_user(email: str, password: str, name: str = "") -> Dict:
     email_clean, canonical = validate_and_standardize_email(email)
     with get_conn() as conn:

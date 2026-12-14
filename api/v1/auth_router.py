@@ -23,8 +23,6 @@ from core.pdf_branding import (
 from core.auth_db import (
     get_user_pdf_branding,
     save_user_pdf_branding,
-    send_otp,
-    verify_otp_and_login,
     register_email_user,
     authenticate_email_user,
     get_user_by_email,
@@ -168,15 +166,6 @@ def _enforce_pub_limit(request: Request, bucket: str, limit: int, window_sec: in
 
 
 # ─── Request Models ───────────────────────────────────────────────────────────
-
-class OTPRequest(BaseModel):
-    mobile: str
-
-
-class OTPVerify(BaseModel):
-    mobile: str
-    otp: str
-
 
 class EmailRegisterRequest(BaseModel):
     name: str = ""
@@ -348,24 +337,6 @@ class ContactFormRequest(BaseModel):
     phone: str = ""
     subject: str
     message: str
-
-
-# ─── Mobile OTP Login (Disabled) ──────────────────────────────────────────────
-
-@router.post("/api/auth/send-otp")
-def send_otp_endpoint(body: OTPRequest):
-    raise HTTPException(
-        status_code=410,
-        detail={"status": 410, "error": "Mobile OTP sign-in is disabled. Please sign in with Email, Magic Link, Google, or GitHub."},
-    )
-
-
-@router.post("/api/auth/verify-otp")
-def verify_otp_endpoint(body: OTPVerify, request: Request):
-    raise HTTPException(
-        status_code=410,
-        detail={"status": 410, "error": "Mobile OTP sign-in is disabled. Please sign in with Email, Magic Link, Google, or GitHub."},
-    )
 
 
 # ─── Email + Password Auth, Verification & Password Reset ────────────────────
