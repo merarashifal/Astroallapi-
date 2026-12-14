@@ -45,6 +45,13 @@ from core.mr_pdf_specialized import (
     build_tarot_reading_html,
     build_panchang_html,
 )
+from core.mr_pdf_extra import (
+    build_palmistry_html,
+    build_numerology_html,
+    build_dasha_report_html,
+    build_dosha_report_html,
+    build_monthly_horoscope_html,
+)
 
 import logging as _logging
 _pdf_logger = _logging.getLogger("pdf_engine")
@@ -1045,10 +1052,11 @@ def generate_matching_pdf(
 def generate_varshapal_pdf(
     dob: str, tob: str, lat: float, lon: float, tz: float = 5.5,
     year: int = 2026, name: str = "Native", style: str = "north", lang: str = "en",
-    branding: Optional[Dict[str, Any]] = None
+    branding: Optional[Dict[str, Any]] = None,
+    edition: str = "long",
 ) -> bytes:
-    """Generates 6-page Sovereign Varshaphal PDF matching MeraRashifal design & white-label branding."""
-    rendered = _try_render_sovereign(build_varshapal_html, dob, tob, lat, lon, tz, year, name, style, lang, branding)
+    """Generates Sovereign Varshaphal PDF (8p long / 5p short) matching MeraRashifal design & white-label branding."""
+    rendered = _try_render_sovereign(build_varshapal_html, dob, tob, lat, lon, tz, year, name, style, lang, branding, edition=edition)
     if rendered:
         return rendered
     buf = io.BytesIO()
@@ -1354,3 +1362,174 @@ def generate_panchang_pdf(
 
     doc.build(story, canvasmaker=canvas_cls)
     return buf.getvalue()
+
+
+def _render_sovereign_or_fallback(_title: str, _builder_fn, *args, **kwargs) -> bytes:
+    """Renders via Headless Chromium Sovereign Design System with clean ReportLab safety fallback."""
+    rendered = _try_render_sovereign(_builder_fn, *args, **kwargs)
+    if rendered:
+        return rendered
+    buf = io.BytesIO()
+    doc, styles, theme, story, canvas_cls = _new_report_doc(buf, _title, kwargs.get("branding"))
+    story.append(Paragraph(_title, styles['ReportMainTitle']))
+    story.append(Paragraph("PDF rendering engine unavailable; summary placeholder generated.", styles['ReportSubtitle']))
+    doc.build(story, canvasmaker=canvas_cls)
+    return buf.getvalue()
+
+
+# ============================================================================
+# 9. PALMISTRY (HAST REKHA) PDF GENERATOR (16 A4 PAGES)
+# ============================================================================
+def generate_palmistry_pdf(
+    name: str = "Seeker",
+    age: int = 30,
+    gender: str = "Male",
+    dominant_hand: str = "Right",
+    palm_image_url: Optional[str] = None,
+    palm_image_base64: Optional[str] = None,
+    branding: Optional[Dict[str, Any]] = None,
+) -> bytes:
+    """Generates 16-page Sovereign Palmistry (Hast Rekha) PDF with Bezier palm overlays and 4 macro crops."""
+    return _render_sovereign_or_fallback(
+        f"Hast Rekha & Palmistry — {name}",
+        build_palmistry_html,
+        name=name,
+        age=age,
+        gender=gender,
+        dominant_hand=dominant_hand,
+        palm_image_url=palm_image_url,
+        palm_image_base64=palm_image_base64,
+        branding=branding,
+    )
+
+
+# ============================================================================
+# 10. NUMEROLOGY (ANK JYOTISH & LO-SHU) PDF GENERATOR (12 A4 PAGES)
+# ============================================================================
+def generate_numerology_pdf(
+    dob: str = "15/08/1995",
+    name: str = "Native",
+    tob: str = "10:30",
+    lat: float = 28.6139,
+    lon: float = 77.2090,
+    tz: float = 5.5,
+    gender: str = "male",
+    target_year: int = 2026,
+    branding: Optional[Dict[str, Any]] = None,
+) -> bytes:
+    """Generates 12-page Sovereign Ank Jyotish, Chaldean & Lo-Shu Numerology PDF."""
+    return _render_sovereign_or_fallback(
+        f"Numerology Blueprint — {name}",
+        build_numerology_html,
+        dob=dob,
+        name=name,
+        tob=tob,
+        lat=lat,
+        lon=lon,
+        tz=tz,
+        gender=gender,
+        target_year=target_year,
+        branding=branding,
+    )
+
+
+# ============================================================================
+# 11. VEDIC DASHA LIFE-TIMING PDF GENERATOR (14 A4 PAGES)
+# ============================================================================
+def generate_dasha_report_pdf(
+    dob: str,
+    tob: str = "12:00",
+    lat: float = 28.6139,
+    lon: float = 77.2090,
+    tz: float = 5.5,
+    name: str = "Native",
+    gender: str = "Unspecified",
+    place: str = "Location",
+    style: str = "north",
+    lang: str = "en",
+    branding: Optional[Dict[str, Any]] = None,
+) -> bytes:
+    """Generates 14-page Sovereign Vimshottari, Yogini & Char Dasha Life-Timing PDF."""
+    return _render_sovereign_or_fallback(
+        f"Vedic Dasha Dossier — {name}",
+        build_dasha_report_html,
+        dob=dob,
+        tob=tob,
+        lat=lat,
+        lon=lon,
+        tz=tz,
+        name=name,
+        gender=gender,
+        place=place,
+        style=style,
+        lang=lang,
+        branding=branding,
+    )
+
+
+# ============================================================================
+# 12. COMPREHENSIVE DOSHA & KARMIC MITIGATION PDF GENERATOR (14 A4 PAGES)
+# ============================================================================
+def generate_dosha_report_pdf(
+    dob: str,
+    tob: str = "12:00",
+    lat: float = 28.6139,
+    lon: float = 77.2090,
+    tz: float = 5.5,
+    name: str = "Native",
+    gender: str = "Unspecified",
+    place: str = "Location",
+    style: str = "north",
+    lang: str = "en",
+    branding: Optional[Dict[str, Any]] = None,
+) -> bytes:
+    """Generates 14-page Sovereign Manglik, Kaalsarp, Pitra & Sade Sati Dosha Audit PDF."""
+    return _render_sovereign_or_fallback(
+        f"Comprehensive Dosha Audit — {name}",
+        build_dosha_report_html,
+        dob=dob,
+        tob=tob,
+        lat=lat,
+        lon=lon,
+        tz=tz,
+        name=name,
+        gender=gender,
+        place=place,
+        style=style,
+        lang=lang,
+        branding=branding,
+    )
+
+
+# ============================================================================
+# 13. MONTHLY HOROSCOPE HORIZON PDF GENERATOR (12 A4 PAGES)
+# ============================================================================
+def generate_monthly_horoscope_pdf(
+    dob: str,
+    tob: str = "12:00",
+    lat: float = 28.6139,
+    lon: float = 77.2090,
+    tz: float = 5.5,
+    month_year: Optional[str] = None,
+    name: str = "Native",
+    place: str = "Location",
+    style: str = "north",
+    lang: str = "en",
+    branding: Optional[Dict[str, Any]] = None,
+) -> bytes:
+    """Generates 12-page Sovereign Monthly Transit & Micro-Planner Horizon PDF."""
+    return _render_sovereign_or_fallback(
+        f"Monthly Horizon — {name}",
+        build_monthly_horoscope_html,
+        dob=dob,
+        tob=tob,
+        lat=lat,
+        lon=lon,
+        tz=tz,
+        month_year=month_year,
+        name=name,
+        place=place,
+        style=style,
+        lang=lang,
+        branding=branding,
+    )

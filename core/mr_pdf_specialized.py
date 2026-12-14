@@ -46,6 +46,7 @@ from core.planets import calculate_planet_details
 from core.recommendations import calculate_gem_suggestion
 from core.tarot import _draw_card, _draw_unique_cards
 from core.western import ELEMENTS, MODALITIES, calculate_western_aspects, generate_western_natal_chart
+from core.mr_gemini_service import generate_yearly_editorial
 
 
 def _wrap(ctx: Dict[str, Any], title: str, pages: List[str]) -> str:
@@ -484,15 +485,17 @@ def build_matching_html(
 
 
 # ============================================================================
-# 2. VARSHAPAL (SOLAR RETURN) PDF (6 A4 PAGES)
+# 2. VARSHAPAL (SOLAR RETURN) PDF (8 A4 PAGES LONG / 5 PAGES SHORT)
 # ============================================================================
 def build_varshapal_html(
     dob: str, tob: str, lat: float, lon: float, tz: float = 5.5,
     year: int = 2026, name: str = "Native", style: str = "north",
     lang: str = "en", branding: Optional[Dict[str, Any]] = None,
+    edition: str = "long",
 ) -> str:
     ctx = prepare_design_ctx(branding)
-    total = 6
+    is_short = str(edition or "long").strip().lower() in ("short", "starter", "lite", "mini")
+    total = 5 if is_short else 8
     vp = calculate_varshapal_details(dob, tob, lat, lon, tz, year, lang)
     d1 = get_chart_data(dob, tob, lat, lon, tz, "D1", lang)
     d9 = get_chart_data(dob, tob, lat, lon, tz, "D9", lang)
@@ -503,11 +506,26 @@ def build_varshapal_html(
 
     v_lord = vp.get("varsha_lagna_lord", "Jupiter")
     m_sign = vp.get("muntha_sign", "Leo")
+    natal_lagna = str(pl["0"].get("zodiac", "Aries"))
+    moon_sign = str(pl.get("2", {}).get("zodiac", "Cancer"))
+    dasha_str = f"{cd.get('mahadasha', {}).get('name', '-')} / {cd.get('antardasha', {}).get('name', '-')}"
+    yearly_ai = generate_yearly_editorial(
+        name,
+        {
+            "lagna": natal_lagna,
+            "moon": moon_sign,
+            "muntha": m_sign,
+            "varsha_lord": v_lord,
+            "dasha": dasha_str,
+        },
+        year=year,
+    )
+    quarters = yearly_ai.get("quarters", {})
     p1 = render_cover_page(
         ctx,
         invocation=f"॥ Tajika Solar Return & Annual Varshaphal Blueprint · {year} ॥",
         title=f"ANNUAL VARSHAPAL FORECAST ({year})",
-        motto=f"Aligning {year} choices with Muntha placement and Solar Return momentum.",
+        motto=yearly_ai.get("annual_motto") or f"Aligning {year} choices with Muntha placement and Solar Return momentum.",
         triple_pills=[
             ("Varsha Lagna", str(vp.get("varsha_lagna", "-"))),
             ("Muntha Sign", f"{m_sign} ({vp.get('muntha_lord', '-')})"),
@@ -526,12 +544,12 @@ def build_varshapal_html(
         highlight_pills=[
             ("Varsha Lord", str(v_lord)),
             ("Ayanamsha", f"{float(vp.get('current_ayanamsa', 24.0)):.2f}°"),
-            ("Natal Lagna", str(pl["0"].get("zodiac", "-"))),
+            ("Natal Lagna", natal_lagna),
         ],
-        executive_heading=f"{year} Executive Outlook",
+        executive_heading=yearly_ai.get("annual_theme") or f"{year} Executive Outlook",
         executive_summary=(
-            f"With {vp.get('varsha_lagna', '')} rising at your {year} Solar Return and Muntha transiting {m_sign}, "
-            f"strategic expansion pairs with {cd.get('mahadasha', {}).get('name', '')} Mahadasha priorities."
+            yearly_ai.get("executive_summary")
+            or f"With {vp.get('varsha_lagna', '')} rising at your {year} Solar Return and Muntha transiting {m_sign}, strategic expansion pairs with {cd.get('mahadasha', {}).get('name', '')} Mahadasha priorities."
         ),
         doc_id=doc_id,
         total_pages=total,
@@ -632,8 +650,81 @@ def build_varshapal_html(
     </div>
     """
 
-    # Page 5: Four Pillars
+    def _q_card(qkey: str) -> str:
+        qd = quarters.get(qkey, {})
+        dos = "".join(f"<li>{esc(x)}</li>" for x in (qd.get("dos") or [])[:3])
+        donts = "".join(f"<li>{esc(x)}</li>" for x in (qd.get("donts") or [])[:3])
+        return f"""
+        <div class="mr-card" style="margin-bottom:12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <div>
+                    <strong style="font-size:13px; color:var(--hdr-col);">{esc(qd.get('name', qkey.upper()))}</strong>
+                    <span style="font-size:10.5px; color:var(--text-muted); margin-left:8px;">({esc(qd.get('months', ''))})</span>
+                </div>
+                <span class="mr-pill" style="font-size:10px;">Momentum {int(qd.get('score', 80))}/100</span>
+            </div>
+            <p style="font-size:11px; color:var(--text-main); line-height:1.5; margin-bottom:8px;">{esc(qd.get('overview', ''))}</p>
+            <div class="mr-grid-2col" style="gap:10px;">
+                <div style="background:#ECFDF5; border:1px solid #A7F3D0; border-radius:6px; padding:8px 10px;">
+                    <div style="font-size:10px; font-weight:800; color:#047857; margin-bottom:4px;">CONSTRUCTIVE DO's</div>
+                    <ul style="font-size:10.3px; color:#065F46; margin:0 0 0 15px; line-height:1.4;">{dos}</ul>
+                </div>
+                <div style="background:#FFF1F2; border:1px solid #FECDD3; border-radius:6px; padding:8px 10px;">
+                    <div style="font-size:10px; font-weight:800; color:#BE123C; margin-bottom:4px;">CAUTIONARY DON'Ts</div>
+                    <ul style="font-size:10.3px; color:#9F1239; margin:0 0 0 15px; line-height:1.4;">{donts}</ul>
+                </div>
+            </div>
+        </div>
+        """
+
+    # Page 5: Q1 & Q2 Playbook
     p5 = f"""
+    <div class="mr-page">
+        {render_header(ctx, f"{name} · {year} First Half Playbook")}
+        <div class="mr-page-body">
+            <div class="mr-tag-pill">H1 Strategic Playbook</div>
+            <h1 class="mr-page-h1">Q1 &amp; Q2 Tactical Roadmap ({year})</h1>
+            <div class="mr-page-sub">Quarterly focus protocols balancing Solar Return opportunities against risk windows</div>
+            {_q_card("q1")}
+            {_q_card("q2")}
+        </div>
+        <div class="mr-page-bottom-pin">
+            {render_bottom_synthesis([
+                "H1 prioritizes structured preparation followed by visible outreach.",
+                "Lock key skills, agreements, and reserve targets prior to summer.",
+                f"Varsha Lord {v_lord} supports documented execution over haste.",
+                "Use high-momentum Q2 dates for career milestones and launches.",
+            ], "First Half Summary")}
+            {render_footer(ctx, 5, total, f"{year} Q1-Q2 Playbook")}
+        </div>
+    </div>
+    """
+
+    # Page 6: Q3 & Q4 Playbook
+    p6 = f"""
+    <div class="mr-page">
+        {render_header(ctx, f"{name} · {year} Second Half Playbook")}
+        <div class="mr-page-body">
+            <div class="mr-tag-pill">H2 Strategic Playbook</div>
+            <h1 class="mr-page-h1">Q3 &amp; Q4 Harvest Roadmap ({year})</h1>
+            <div class="mr-page-sub">Consolidation of resources followed by year-end fulfillment and celebratory milestones</div>
+            {_q_card("q3")}
+            {_q_card("q4")}
+        </div>
+        <div class="mr-page-bottom-pin">
+            {render_bottom_synthesis([
+                "Q3 consolidates liquid savings and operational delegation.",
+                "Q4 delivers recognition and family harmony when gains are protected.",
+                f"Muntha in {m_sign} strengthens patient long-term equity choices.",
+                f"Document Q4 lessons ahead of your {year + 1} Solar Return.",
+            ], "Second Half Summary")}
+            {render_footer(ctx, 6, total, f"{year} Q3-Q4 Playbook")}
+        </div>
+    </div>
+    """
+
+    # Page 7: Four Pillars
+    p7 = f"""
     <div class="mr-page">
         {render_header(ctx, f"{name} · {year} Four Life Pillars")}
         <div class="mr-page-body">
@@ -654,14 +745,15 @@ def build_varshapal_html(
                 "Regular wellness routines keep energy sustainable across heavy Q2–Q4 deadlines.",
                 "Intentional communication prevents misunderstandings during busy travel months.",
             ], "Four-Pillar Domain Summary")}
-            {render_footer(ctx, 5, total, f"{year} Four Life Pillars")}
+            {render_footer(ctx, 7, total, f"{year} Four Life Pillars")}
         </div>
     </div>
     """
 
-    # Page 6: Annual Remedies & Conclusion
+    # Final Page: Annual Remedies & Conclusion (page 5 in short, page 8 in long)
     ls = gem.get("life_stone", {})
-    p6 = f"""
+    final_pg_num = 5 if is_short else 8
+    p_remedy = f"""
     <div class="mr-page">
         {render_header(ctx, f"{name} · {year} Remedies & Benediction")}
         <div class="mr-page-body">
@@ -688,11 +780,13 @@ def build_varshapal_html(
                 "Verify auspicious Panchang Muhurat before major agreements.",
                 f"Annual Varshaphal Reference: {doc_id}",
             ], "Concluding Blessing")}
-            {render_footer(ctx, 6, total, f"Varshaphal {year} Conclusion")}
+            {render_footer(ctx, final_pg_num, total, f"Varshaphal {year} Conclusion")}
         </div>
     </div>
     """
-    return _wrap(ctx, f"Varshaphal {year} — {name}", [p1, p2, p3, p4, p5, p6])
+    if is_short:
+        return _wrap(ctx, f"Varshaphal {year} Starter — {name}", [p1, p2, p3, p4, p_remedy])
+    return _wrap(ctx, f"Varshaphal {year} — {name}", [p1, p2, p3, p4, p5, p6, p7, p_remedy])
 
 
 # ============================================================================

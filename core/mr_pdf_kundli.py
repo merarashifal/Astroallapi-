@@ -19,12 +19,14 @@ from core.matching import SIGN_LORDS
 from core.extended_kundli import calculate_divisional_charts, calculate_extended_kundli_details
 from core.horoscope_reports import HOUSE_SIGNIFICATIONS, ZODIAC_PROFILE
 from core.jaimini import calculate_arudha_padas, calculate_jaimini_karakas
+from core.mr_gemini_service import generate_kundali_editorial
 from core.mr_pdf_design import (
     build_base_css,
     esc,
     prepare_design_ctx,
     render_bottom_synthesis,
     render_cover_page,
+    render_dasha_pathway_svg,
     render_diamond_kundali_svg,
     render_footer,
     render_header,
@@ -194,6 +196,20 @@ def collect_kundli_bundle(
         if isinstance(p, dict):
             house_map[int(p.get("house", 1) or 1)].append(p)
 
+    md_obj = curr_dasha.get("mahadasha", {})
+    ad_obj = curr_dasha.get("antardasha", {})
+    top_y_names = ", ".join(y.get("yoga", "") for y in (yogas.get("yogas_list") or [])[:3] if y.get("yoga")) or "Classical Planetary Balance"
+    editorial = generate_kundali_editorial(name, {
+        "lagna": f"{planets['0'].get('zodiac', 'Aries')} ({_p_deg_fmt(planets['0'])})",
+        "moon": f"{planets['2'].get('zodiac', 'Taurus')} ({ext.get('nakshatra', '')})",
+        "sun": f"{planets['1'].get('zodiac', 'Leo')}",
+        "dasha": f"{md_obj.get('name', '-')} Mahadasha / {ad_obj.get('name', '-')} Antardasha",
+        "atmakaraka": jaimini.get("Atma", {}).get("planet", "Sun"),
+        "amatyakaraka": jaimini.get("Amatya", {}).get("planet", "Moon"),
+        "yogas": top_y_names,
+        "manglik": f"{int(round(float(manglik.get('percentage_present', 0) or 0)))}% ({'Present' if manglik.get('is_dosha_present') else 'Mitigated'})",
+    })
+
     return {
         "name": name, "gender": gender, "dob": dob, "tob": tob, "lat": lat, "lon": lon, "tz": tz,
         "place": place, "style": style, "lang": lang,
@@ -204,6 +220,7 @@ def collect_kundli_bundle(
         "gem": gem, "rud": rud, "ashtak": ashtak, "shadbala": shadbala,
         "jaimini": jaimini, "arudha": arudha, "yogas": yogas, "house_map": house_map,
         "tropical_sun": _sun_sign_tropical(dob),
+        "editorial": editorial,
     }
 
 
@@ -247,11 +264,12 @@ def _page_cover(ctx: Dict[str, Any], b: Dict[str, Any], edition_title: str, tota
     mang_pct = b["manglik"].get("percentage_present", 0)
     doc_id = "ASTRO-" + hashlib.md5(f"{b['name']}{b['dob']}{b['tob']}".encode()).hexdigest()[:8].upper()
 
+    ed = b.get("editorial") or {}
     return render_cover_page(
         ctx,
         invocation="॥ Authentic Sidereal Vedic Astronomical Report · Lahiri Ayanamsha ॥",
         title=edition_title,
-        motto=f"Clarity in planetary cycles empowers disciplined action for {b['name']}.",
+        motto=ed.get("destiny_motto") or f"Clarity in planetary cycles empowers disciplined action for {b['name']}.",
         triple_pills=[
             ("Western Sun", b["tropical_sun"]),
             ("Vedic Moon", f"{moon_sign} · {nak} {pada}"),
@@ -273,7 +291,7 @@ def _page_cover(ctx: Dict[str, Any], b: Dict[str, Any], edition_title: str, tota
             ("Manglik Quotient", f"{mang_pct}%"),
         ],
         executive_heading="Executive Natal Synthesis",
-        executive_summary=(
+        executive_summary=ed.get("executive_synthesis") or (
             f"Guided by {lagna_sign} Ascendant ({lagna_lord} lordship) and {moon_sign} Moon in {nak}, "
             f"the native navigates {md_name} Mahadasha and {ad_name} Antardasha with {top_yoga} active."
         ),
@@ -1268,6 +1286,316 @@ def build_medium_horoscope_html(
     return _wrap_doc(ctx, f"Medium Horoscope — {name}", pages)
 
 
+def _page_active_dasha_sandhi(ctx: Dict[str, Any], b: Dict[str, Any], page_num: int, total_pages: int) -> str:
+    cd = b["curr_dasha"]
+    md = cd.get("mahadasha", {})
+    ad = cd.get("antardasha", {})
+    pd = cd.get("pratyantardasha", {})
+    md_name = md.get("name", "Saturn")
+    ad_name = ad.get("name", "Mercury")
+    pd_name = pd.get("name", "Venus")
+    tl = b["dashas"].get("timeline", [])
+    nxt_md = "-"
+    nxt_end = "-"
+    for idx, it in enumerate(tl):
+        if str(it.get("planet_name", it.get("planet", ""))).lower() == str(md_name).lower() and idx + 1 < len(tl):
+            nxt_md = tl[idx + 1].get("planet", "-")
+            nxt_end = tl[idx + 1].get("end", "-")
+            break
+    pathway = render_dasha_pathway_svg(
+        f"{md.get('start', '-')}–{md.get('end', '-')}",
+        f"{md_name} Mahadasha",
+        f"{ad.get('end', '-')}",
+        f"Current: {md_name}/{ad_name}",
+        f"Next: {nxt_md}",
+        f"{nxt_md} Era",
+        ctx["hdr"],
+        ctx["acc"],
+    )
+    return f"""
+    <div class="mr-page">
+        {render_header(ctx, f"{b['name']} · Active Mahadasha & Sandhi Deep Dive")}
+        <div class="mr-page-body">
+            <div class="mr-tag-pill">Operating Planetary Chapter</div>
+            <h1 class="mr-page-h1">Active {esc(md_name)} Mahadasha &amp; Sandhi Transition Strategy</h1>
+            <div class="mr-page-sub">Evaluating current {esc(md_name)} / {esc(ad_name)} / {esc(pd_name)} sub-cycle dynamics and upcoming transition timing</div>
+            {pathway}
+            <div class="mr-grid-3col" style="margin-top:10px;">
+                <div class="mr-card"><div style="font-size:9.5px; color:#8C7B6B; font-weight:700;">MAHADASHA RULER</div><div style="font-weight:800; color:var(--hdr-col); font-size:14px;">{esc(md_name)}</div><div style="font-size:10px;">{esc(md.get('start', '-'))} – {esc(md.get('end', '-'))}</div></div>
+                <div class="mr-card"><div style="font-size:9.5px; color:#8C7B6B; font-weight:700;">ANTARDASHA SUB-LORD</div><div style="font-weight:800; color:#047857; font-size:14px;">{esc(ad_name)}</div><div style="font-size:10px;">{esc(ad.get('start', '-'))} – {esc(ad.get('end', '-'))}</div></div>
+                <div class="mr-card"><div style="font-size:9.5px; color:#8C7B6B; font-weight:700;">PRATYANTARDASHA</div><div style="font-weight:800; color:var(--acc-col); font-size:14px;">{esc(pd_name)}</div><div style="font-size:10px;">{esc(pd.get('start', '-'))} – {esc(pd.get('end', '-'))}</div></div>
+            </div>
+            <div class="mr-grid-2col" style="margin-top:10px;">
+                <div class="mr-card"><strong style="color:var(--hdr-col); font-size:12.2px;">Macro Agenda of {esc(md_name)} Mahadasha</strong><div style="font-size:10.7px; color:var(--text-main); margin-top:4px; line-height:1.45;">{esc(DASHA_LIFE_THEMES.get(md_name, 'Focused evolution and steady strategic discipline.'))} Decisions aligned with {esc(md_name)}'s natal house position yield lasting institutional gains.</div></div>
+                <div class="mr-card"><strong style="color:#047857; font-size:12.2px;">Immediate {esc(ad_name)} Antardasha Protocol</strong><div style="font-size:10.7px; color:var(--text-main); margin-top:4px; line-height:1.45;">Sub-lord {esc(ad_name)} colors daily negotiations, cash flow pacing, and relationship priorities through {esc(ad.get('end', '-'))}. Pair bold initiatives with thorough documentation near Sandhi dates.</div></div>
+            </div>
+        </div>
+        <div class="mr-page-bottom-pin">
+            {render_bottom_synthesis([
+                f"{md_name} Mahadasha steers macro life goals cleanly until {md.get('end', '-')}.",
+                f"During Dasha Sandhi (last 6 months before shifts), consolidate gains rather than making abrupt exits.",
+                f"Sub-period lord {ad_name} sets the tactical rhythm for career and domestic priorities.",
+                f"Prepare early for upcoming {nxt_md} chapter transitions (through {nxt_end}).",
+            ], "Active Dasha Strategy")}
+            {render_footer(ctx, page_num, total_pages, f"Active {md_name} Mahadasha Deep Dive")}
+        </div>
+    </div>
+    """
+
+
+def _page_atmakaraka_arudha(ctx: Dict[str, Any], b: Dict[str, Any], page_num: int, total_pages: int) -> str:
+    ed = b.get("editorial") or {}
+    ak_prof = ed.get("atmakaraka_profile") or {}
+    j = b["jaimini"] or {}
+    ar = b["arudha"] or {}
+    j_rows = "".join(
+        f"<tr><td style='font-weight:700; color:var(--hdr-col);'>{esc(kd.get('name', k))}</td>"
+        f"<td style='font-weight:700;'>{esc(kd.get('planet', '-'))}</td>"
+        f"<td style='text-align:center;'>{esc(kd.get('zodiac', '-'))} (H{esc(kd.get('house', 1))})</td>"
+        f"<td style='text-align:center;'>{float(kd.get('local_degree', 0)):.2f}°</td></tr>"
+        for k, kd in j.items() if isinstance(kd, dict)
+    )
+    ar_rows = "".join(
+        f"<tr><td style='font-weight:700;'>{esc(k)}</td><td style='text-align:center;'>{esc(v.get('zodiac', '-') if isinstance(v, dict) else v)}</td></tr>"
+        for k, v in list(ar.items())[:8]
+    )
+    return f"""
+    <div class="mr-page">
+        {render_header(ctx, f"{b['name']} · Atmakaraka, Jaimini Karakas & Arudha")}
+        <div class="mr-page-body">
+            <div class="mr-tag-pill">Jaimini Soul Compass</div>
+            <h1 class="mr-page-h1">Atmakaraka Profile, Chara Karakas &amp; Arudha Padas</h1>
+            <div class="mr-page-sub">Deep soul purpose (AK), career intellect (AmK), and outward public perception indicators</div>
+            <div class="mr-grid-2col" style="margin-bottom:8px;">
+                <div class="mr-card-accent"><strong style="color:var(--hdr-col); font-size:12px;">{esc(ak_prof.get('ak_title', 'Atmakaraka Soul Alignment'))}</strong><div style="font-size:10.5px; color:var(--text-main); margin-top:4px; line-height:1.42;">{esc(ak_prof.get('ak_soul_lesson', ''))}</div></div>
+                <div class="mr-card"><strong style="color:#047857; font-size:12px;">{esc(ak_prof.get('amk_title', 'Amatyakaraka Career Alignment'))}</strong><div style="font-size:10.5px; color:var(--text-main); margin-top:4px; line-height:1.42;">{esc(ak_prof.get('amk_career_compass', ''))}</div></div>
+            </div>
+            <div class="mr-grid-2col">
+                <table class="mr-kundali-table" style="font-size:10px;">
+                    <thead><tr><th style="text-align:left;">Chara Karaka</th><th style="text-align:left;">Planet</th><th>Sign (H)</th><th>Deg</th></tr></thead>
+                    <tbody>{j_rows}</tbody>
+                </table>
+                <table class="mr-kundali-table" style="font-size:10px;">
+                    <thead><tr><th style="text-align:left;">Arudha Pada</th><th>Zodiac Sign</th></tr></thead>
+                    <tbody>{ar_rows}</tbody>
+                </table>
+            </div>
+        </div>
+        <div class="mr-page-bottom-pin">
+            {render_bottom_synthesis([
+                f"Atmakaraka {j.get('Atma', {}).get('planet', '-')} defines lifelong inner integrity and growth lessons.",
+                f"Amatyakaraka {j.get('Amatya', {}).get('planet', '-')} guides enterprise competency and recognition.",
+                "Arudha Lagna (AL) captures public reputation; Upapada (UL) reflects marital stewardship.",
+                "Strengthening AK & AmK planets harmonizes both personal fulfillment and career altitude.",
+            ], "Jaimini Soul Takeaways")}
+            {render_footer(ctx, page_num, total_pages, "Atmakaraka & Jaimini Karakas")}
+        </div>
+    </div>
+    """
+
+
+def _page_manglik_deep(ctx: Dict[str, Any], b: Dict[str, Any], page_num: int, total_pages: int) -> str:
+    mg = b["manglik"]
+    ed = b.get("editorial") or {}
+    km = ed.get("karmic_matrix") or {}
+    m_pct = int(round(float(mg.get("percentage_present", 0) or 0)))
+    mars_data = b["planets"].get("3", {})
+    mars_sign = mars_data.get("zodiac", "Aries")
+    mars_house = mars_data.get("house", 1)
+    mars_stat = mars_data.get("lord_status", "Neutral")
+    eff_pct = max(5, m_pct // 3) if ("exalt" in str(mars_stat).lower() or "own" in str(mars_stat).lower()) else m_pct
+    return f"""
+    <div class="mr-page">
+        {render_header(ctx, f"{b['name']} · Manglik Dosh & Cancellation Matrix")}
+        <div class="mr-page-body">
+            <div class="mr-tag-pill">Mars Energy &amp; Manglik Verification</div>
+            <h1 class="mr-page-h1">Manglik Dosha Audit &amp; Classical Cancellation Pillars</h1>
+            <div class="mr-page-sub">Distinguishing raw Martian placement from effective strength after sign dignity and Jupiter aspects</div>
+            <div class="mr-grid-2col" style="margin-bottom:8px;">
+                <div class="mr-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                        <strong style="font-size:12.4px;">Mars in {esc(mars_sign)} (House {mars_house})</strong>
+                        <span class="mr-badge {'mr-badge-warn' if m_pct > 25 else 'mr-badge-good'}">Raw {m_pct}% · Net {eff_pct}%</span>
+                    </div>
+                    <div style="width:100%; height:8px; background:#E5E7EB; border-radius:4px; overflow:hidden; margin:6px 0;">
+                        <div style="width:{min(100, eff_pct)}%; height:100%; background:{ctx['hdr'] if eff_pct > 45 else '#047857'};"></div>
+                    </div>
+                    <div style="font-size:10.6px; color:var(--text-muted); line-height:1.42;">{esc(mg.get('bot_response', ''))}</div>
+                </div>
+                <div class="mr-card-accent">
+                    <strong style="color:var(--hdr-col); font-size:12.2px;">Parashari Bhanga &amp; Martian Channeling</strong>
+                    <div style="font-size:10.6px; color:var(--text-main); margin-top:4px; line-height:1.42;">{esc(km.get('manglik_cancellation', ''))}</div>
+                </div>
+            </div>
+            <div class="mr-grid-2col" style="gap:8px 14px;">
+                <div class="mr-card"><strong style="color:var(--hdr-col); font-size:11.6px;">1. Sign Dignity ({esc(mars_stat)})</strong><div style="font-size:10.3px; color:var(--text-muted); margin-top:2px;">Mars in {esc(mars_sign)} converts restless aggression into structured determination when dignified.</div></div>
+                <div class="mr-card"><strong style="color:#047857; font-size:11.6px;">2. Age 28+ Maturation Factor</strong><div style="font-size:10.3px; color:var(--text-muted); margin-top:2px;">Martian reactivity naturally cools into protective loyalty and career courage beyond age 28.</div></div>
+                <div class="mr-card"><strong style="color:var(--acc-col); font-size:11.6px;">3. Mutual Chart Compatibility</strong><div style="font-size:10.3px; color:var(--text-muted); margin-top:2px;">Matching partner Saturn/Mars placement effortlessly neutralizes isolated Martian imbalance.</div></div>
+                <div class="mr-card"><strong style="color:var(--text-main); font-size:11.6px;">4. Constructive Leadership Channel</strong><div style="font-size:10.3px; color:var(--text-muted); margin-top:2px;">Physical exercise, disciplined debate boundaries, and bold enterprise focus keep Mars radiant.</div></div>
+            </div>
+        </div>
+        <div class="mr-page-bottom-pin">
+            {render_bottom_synthesis([
+                f"Mars occupies House {mars_house} in {mars_sign} ({mars_stat} status).",
+                "Evaluate Manglik points alongside D9 Navamsha and partner matching instead of isolated panic.",
+                "Benefic Jupiter or Venus influence markedly softens sharp Martian speech in marriage.",
+                "Channeled Mars powers decisive career leadership, engineering vigor, and household protection.",
+            ], "Manglik Cancellation Takeaways")}
+            {render_footer(ctx, page_num, total_pages, "Manglik Dosha & Cancellation Matrix")}
+        </div>
+    </div>
+    """
+
+
+def _page_kaalsarp_pitra_deep(ctx: Dict[str, Any], b: Dict[str, Any], page_num: int, total_pages: int) -> str:
+    ks, pt, ss = b["kaalsarp"], b["pitra"], b["sadesati"]
+    ed = b.get("editorial") or {}
+    km = ed.get("karmic_matrix") or {}
+    return f"""
+    <div class="mr-page">
+        {render_header(ctx, f"{b['name']} · Kaalsarp, Pitra & Sade Sati Deep Dive")}
+        <div class="mr-page-body">
+            <div class="mr-tag-pill">Nodal, Ancestral &amp; Saturn Audits</div>
+            <h1 class="mr-page-h1">Kaal Sarp, Pitra Dosha &amp; Shani Sade Sati Synthesis</h1>
+            <div class="mr-page-sub">Evolutionary reframe of nodal axes, lineage duties, and Saturn transit pacing</div>
+            <div class="mr-card" style="margin-bottom:8px;">
+                <div style="display:flex; justify-content:space-between;"><strong style="color:var(--hdr-col); font-size:12.4px;">Kaal Sarp Axis Assessment</strong><span class="mr-badge {'mr-badge-warn' if ks.get('is_dosha_present') else 'mr-badge-good'}">{esc(ks.get('dosha_type', 'Clear / Absent') if ks.get('is_dosha_present') else 'No Full Kaal Sarp')}</span></div>
+                <div style="font-size:10.6px; color:var(--text-main); margin-top:4px; line-height:1.42;">{esc(ks.get('bot_response', ''))} {esc(km.get('kaalsarp_evolution', ''))}</div>
+            </div>
+            <div class="mr-card" style="margin-bottom:8px;">
+                <div style="display:flex; justify-content:space-between;"><strong style="color:#047857; font-size:12.4px;">Pitra Dosha &amp; Lineage Grace</strong><span class="mr-badge {'mr-badge-warn' if pt.get('is_dosha_present') else 'mr-badge-good'}">{'Present — Remedial Recommended' if pt.get('is_dosha_present') else 'Peaceful / Balanced'}</span></div>
+                <div style="font-size:10.6px; color:var(--text-main); margin-top:4px; line-height:1.42;">{esc(pt.get('bot_response', ''))} {esc(km.get('pitra_blessing', ''))}</div>
+            </div>
+            <div class="mr-card">
+                <div style="display:flex; justify-content:space-between;"><strong style="color:var(--acc-col); font-size:12.4px;">Shani Sade Sati Transit Audit</strong><span class="mr-badge {'mr-badge-warn' if ss.get('is_in_sade_sati') else 'mr-badge-good'}">{esc(ss.get('sade_sati_phase', 'Inactive'))}</span></div>
+                <div style="font-size:10.6px; color:var(--text-main); margin-top:4px; line-height:1.42;">{esc(ss.get('bot_response', ''))} Saturn transit rewards honest governance, elder respect, and structured work pacing.</div>
+            </div>
+        </div>
+        <div class="mr-page-bottom-pin">
+            {render_bottom_synthesis([
+                f"Nodal screening: {ks.get('bot_response', 'Not present')}",
+                f"Lineage audit: {pt.get('bot_response', 'Clear')}",
+                f"Sade Sati tracker: {ss.get('bot_response', 'Inactive')}",
+                "Ethical conduct and patience transform karmic friction into resilience.",
+            ], "Karmic Alignment Takeaways")}
+            {render_footer(ctx, page_num, total_pages, "Kaalsarp, Pitra & Sade Sati")}
+        </div>
+    </div>
+    """
+
+
+def _page_domain_single(ctx: Dict[str, Any], b: Dict[str, Any], kind: str, page_num: int, total_pages: int) -> str:
+    ed = b.get("editorial") or {}
+    dom = ed.get("life_domains") or {}
+    asc_idx = (int(b["planets"]["0"].get("rasi_no", 1) or 1) - 1) % 12
+    sav = b["ashtak"].get("ashtakvarga_total", [28] * 12)
+    h10, h2, h11, h7, h6 = [SIGNS_EN[(asc_idx + off) % 12] for off in (9, 1, 10, 6, 5)]
+
+    if kind == "career":
+        tag, h1, sub = "Life Domains · Career Altitude", "Career Trajectory, Leadership & Executive Standing", f"10th House in {h10} (Lord {SIGN_LORDS.get(h10)}) · D10 Dashamsha Verification"
+        main_txt = dom.get("career_destiny", "")
+        cards = [
+            ("10th House Strength", f"{sav[(asc_idx + 9) % 12]} SAV bindus support career execution and authority in {h10}."),
+            ("Execution Style", f"Governed by {SIGN_LORDS.get(h10)}, roles combining systems mastery and visibility fit best."),
+            ("Power Synergy", f"Active {b['curr_dasha'].get('mahadasha', {}).get('name', '-')} Mahadasha sets macro pace for elevation."),
+            ("Action Priority", "Document repeatable wins quarterly and build durable institutional alliances."),
+        ]
+    elif kind == "wealth":
+        tag, h1, sub = "Life Domains · Wealth Architecture", "Wealth Compounding, Treasury & Asset Flow", f"2nd House ({h2}) & 11th House ({h11}) · D2 Hora Wealth Symmetry"
+        main_txt = dom.get("wealth_architecture", "")
+        cards = [
+            ("2nd House Reserves", f"{sav[(asc_idx + 1) % 12]} SAV bindus in {h2} protect retained capital and speech credibility."),
+            ("11th House Income", f"{sav[(asc_idx + 10) % 12]} SAV bindus in {h11} support scalable network gains under {SIGN_LORDS.get(h11)}."),
+            ("Asset Discipline", "Favor diversified equity, cash buffers, and tangible real assets over hasty speculation."),
+            ("Leakage Guard", "Audit discretionary outflow during low-bindu transits before signing large loans."),
+        ]
+    else:
+        tag, h1, sub = "Life Domains · Marriage & Vitality", "Marriage, Partnerships & Constitutional Vitality", f"7th House ({h7}) & 6th House ({h6}) · D9 Navamsha Partnership Lens"
+        main_txt = f"{dom.get('marital_harmony', '')} {dom.get('vitality_biorhythms', '')}"
+        cards = [
+            ("7th House Marriage", f"{h7} governed by {SIGN_LORDS.get(h7)} holds {sav[(asc_idx + 6) % 12]} SAV bindus for partnership endurance."),
+            ("Domestic Warmth", "Open communication and shared rituals maintain emotional trust across busy schedules."),
+            ("Vitality Core (6th)", f"{h6} under {SIGN_LORDS.get(h6)} highlights restorative sleep, movement, and gut balance."),
+            ("Daily Longevity", "Unplug screens before bedtime and pair seasonal clean eating with calm breathwork."),
+        ]
+
+    grid_html = "".join(
+        f"<div class='mr-card'><strong style='color:var(--hdr-col); font-size:12px;'>{esc(t)}</strong>"
+        f"<div style='font-size:10.5px; color:var(--text-muted); margin-top:3px; line-height:1.4;'>{esc(d)}</div></div>"
+        for t, d in cards
+    )
+    return f"""
+    <div class="mr-page">
+        {render_header(ctx, f"{b['name']} · {h1}")}
+        <div class="mr-page-body">
+            <div class="mr-tag-pill">{esc(tag)}</div>
+            <h1 class="mr-page-h1">{esc(h1)}</h1>
+            <div class="mr-page-sub">{esc(sub)}</div>
+            <div class="mr-card-accent" style="margin-bottom:12px;">
+                <strong style="color:var(--hdr-col); font-size:12.4px;">Strategic Synthesis for {esc(b['name'])}</strong>
+                <div style="font-size:11.2px; color:var(--text-main); margin-top:4px; line-height:1.48;">{esc(main_txt)}</div>
+            </div>
+            <div class="mr-grid-2col" style="gap:10px 14px;">{grid_html}</div>
+        </div>
+        <div class="mr-page-bottom-pin">
+            {render_bottom_synthesis([
+                cards[0][1], cards[1][1], cards[2][1], cards[3][1],
+            ], f"{kind.title()} Key Takeaways")}
+            {render_footer(ctx, page_num, total_pages, h1)}
+        </div>
+    </div>
+    """
+
+
+def _page_mantras_milestone_tracker(ctx: Dict[str, Any], b: Dict[str, Any], page_num: int, total_pages: int) -> str:
+    ed = b.get("editorial") or {}
+    mt = ed.get("milestone_tracker") or {}
+    q_cards = "".join(
+        f"<div class='mr-card' style='padding:8px 11px;'>"
+        f"<div style='font-size:9.8px; font-weight:800; color:var(--hdr-col); text-transform:uppercase;'>{esc(qd.get('period', qk.upper()))}</div>"
+        f"<div style='font-weight:700; font-size:11.8px; margin:2px 0;'>{esc(qd.get('milestone', 'Milestone'))}</div>"
+        f"<div style='font-size:10.3px; color:var(--text-muted); line-height:1.38;'>{esc(qd.get('guidance', ''))}</div></div>"
+        for qk, qd in mt.items() if isinstance(qd, dict)
+    )
+    days = [
+        ("Sunday", "Sun", "Offer morning Surya Arghya; uphold integrity and paternal gratitude."),
+        ("Monday", "Moon", "Meditate gently or donate white rice/milk for emotional composure."),
+        ("Tuesday", "Mars", "Channel physical energy into fitness; avoid sharp reactive speech."),
+        ("Wednesday", "Mercury", "Audit budgets, read deeply, and assist young learners."),
+        ("Thursday", "Jupiter", "Honor mentors and teachers; study timeless philosophical wisdom."),
+        ("Friday", "Venus", "Foster household harmony, refined arts, and clean living spaces."),
+        ("Saturday", "Saturn", "Serve elders/workers respectfully and review weekly commitments."),
+    ]
+    d_rows = "".join(
+        f"<tr><td style='font-weight:700; color:var(--hdr-col);'>{d}</td><td style='text-align:center; font-weight:700;'>{p}</td><td>{g}</td></tr>"
+        for d, p, g in days
+    )
+    return f"""
+    <div class="mr-page">
+        {render_header(ctx, f"{b['name']} · Weekly Daan & 12-Month Tracker")}
+        <div class="mr-page-body">
+            <div class="mr-tag-pill">Dinacharya &amp; 12-Month Milestone Tracker</div>
+            <h1 class="mr-page-h1">Weekly Planetary Schedule &amp; 12-Month Execution Tracker</h1>
+            <div class="mr-page-sub">Daily weekday planetary alignment paired with quarterly milestone reviews</div>
+            <table class="mr-kundali-table" style="font-size:10px; margin-bottom:10px;">
+                <thead><tr><th style="text-align:left; width:16%;">Weekday</th><th style="width:14%;">Planet</th><th style="text-align:left;">Mindful Practice &amp; Daan</th></tr></thead>
+                <tbody>{d_rows}</tbody>
+            </table>
+            <div class="mr-grid-2col" style="gap:8px 14px;">{q_cards}</div>
+        </div>
+        <div class="mr-page-bottom-pin">
+            {render_bottom_synthesis([
+                "Weekday planetary discipline compounds resilience quietly over 90–180 days.",
+                "Quarterly reviews align natal chart timing with real-world project deliverables.",
+                "Simple selfless Seva balances heavy Saturn or Rahu pressures more effectively than fear-driven rituals.",
+                "Revisit milestones on your Solar Return anniversary each year.",
+            ], "Execution Discipline Takeaways")}
+            {render_footer(ctx, page_num, total_pages, "Weekly Daan & Milestone Tracker")}
+        </div>
+    </div>
+    """
+
+
 def build_large_horoscope_html(
     dob: str, tob: str, lat: float, lon: float, tz: float = 5.5,
     name: str = "Native", gender: str = "Unspecified", place: str = "Location",
@@ -1275,7 +1603,7 @@ def build_large_horoscope_html(
 ) -> str:
     ctx = prepare_design_ctx(branding)
     b = collect_kundli_bundle(dob, tob, lat, lon, tz, name, gender, place, style, lang, full_vargas=True)
-    total = 20
+    total = 24
     chapters = [
         ("01. Sovereign Cover & Metadata", 1),
         ("02. Table of Contents & Reading Guide", 2),
@@ -1290,41 +1618,18 @@ def build_large_horoscope_html(
         ("11. Sixfold Shadbala Planetary Strength", 11),
         ("12. Ashtakvarga Energy Grid", 12),
         ("13. 120-Year Vimshottari Lifeline", 13),
-        ("14. Jaimini Chara Karakas & Raja Yogas", 14),
-        ("15. Manglik, Kaalsarp, Pitra & Sade Sati", 15),
-        ("16. Life Domains: Career, Wealth & Marriage", 16),
-        ("17. Upaya Vigyan: Gemstones & Rudraksha", 17),
-        ("18. Sacred Glossary & Astrological Terms", 18),
-        ("19. Arudha Padas & Transit Preparedness", 19),
-        ("20. Concluding Benediction & Advisory", 20),
+        ("14. Active Mahadasha & Sandhi Deep Dive", 14),
+        ("15. Atmakaraka, Chara Karakas & Arudha", 15),
+        ("16. Classical Raja & Dhana Yogas Audit", 16),
+        ("17. Manglik Cancellation & 4 Pillars", 17),
+        ("18. Kaalsarp, Pitra & Sade Sati Audit", 18),
+        ("19. Life Domains: Career Altitude", 19),
+        ("20. Life Domains: Wealth Architecture", 20),
+        ("21. Life Domains: Marriage & Vitality", 21),
+        ("22. Upaya Vigyan: Gemstones & Rudraksha", 22),
+        ("23. Weekly Schedule & Milestone Tracker", 23),
+        ("24. Astrology Glossary & Benediction", 24),
     ]
-    ar_rows = "".join(
-        f"<tr><td style='font-weight:700; color:var(--hdr-col);'>{esc(k)}</td><td>{esc(v.get('zodiac', '-') if isinstance(v, dict) else v)}</td></tr>"
-        for k, v in (b["arudha"] or {}).items()
-    )
-    page19 = f"""
-    <div class="mr-page">
-        {render_header(ctx, f"{b['name']} · Jaimini Arudha Padas & Manifestation")}
-        <div class="mr-page-body">
-            <div class="mr-tag-pill">Arudha Maya &amp; Public Perception</div>
-            <h1 class="mr-page-h1">12 Jaimini Arudha Padas (AL through UL)</h1>
-            <div class="mr-page-sub">Public image, Upapada marriage manifestation, and social perception indicators</div>
-            <table class="mr-kundali-table" style="font-size:10.5px;">
-                <thead><tr><th style="text-align:left; width:45%;">Arudha Pada</th><th style="text-align:left;">Zodiac Sign</th></tr></thead>
-                <tbody>{ar_rows}</tbody>
-            </table>
-        </div>
-        <div class="mr-page-bottom-pin">
-            {render_bottom_synthesis([
-                "Arudha Lagna (AL) reflects outward public prestige, reputation, and career visibility.",
-                "Upapada Lagna (UL) highlights marital sustenance, shared rituals, and partner support.",
-                "Benefics in Kendra or 11th from AL naturally expand commercial trust and influence.",
-                "Pairing Arudha signs with Vimshottari sub-periods sharpens strategic timing decisions.",
-            ], "Arudha Pada Takeaways")}
-            {render_footer(ctx, 19, total, "Jaimini Arudha Padas")}
-        </div>
-    </div>
-    """
     pages = [
         _page_cover(ctx, b, "MASTER VEDIC KUNDALI & LIFETIME DESTINY DOSSIER", total),
         _page_toc(ctx, b, chapters, 2, total),
@@ -1372,12 +1677,16 @@ def build_large_horoscope_html(
         _page_shadbala(ctx, b, 11, total),
         _page_ashtakvarga(ctx, b, 12, total),
         _page_vimshottari(ctx, b, 13, total),
-        _page_jaimini_yogas(ctx, b, 14, total),
-        _page_dosha_audit(ctx, b, 15, total),
-        _page_domains(ctx, b, 16, total),
-        _page_upayas_remedies(ctx, b, 17, total),
-        _page_glossary(ctx, b, 18, total),
-        page19,
-        _page_concluding(ctx, b, 20, total),
+        _page_active_dasha_sandhi(ctx, b, 14, total),
+        _page_atmakaraka_arudha(ctx, b, 15, total),
+        _page_jaimini_yogas(ctx, b, 16, total),
+        _page_manglik_deep(ctx, b, 17, total),
+        _page_kaalsarp_pitra_deep(ctx, b, 18, total),
+        _page_domain_single(ctx, b, "career", 19, total),
+        _page_domain_single(ctx, b, "wealth", 20, total),
+        _page_domain_single(ctx, b, "marriage", 21, total),
+        _page_upayas_remedies(ctx, b, 22, total),
+        _page_mantras_milestone_tracker(ctx, b, 23, total),
+        _page_concluding(ctx, b, 24, total),
     ]
     return _wrap_doc(ctx, f"Large Horoscope — {name}", pages)

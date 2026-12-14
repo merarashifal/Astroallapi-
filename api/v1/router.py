@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from pydantic import BaseModel
 from typing import Optional, Union
 from api.deps import verify_api_key
 from core.planets import calculate_planet_details
@@ -1940,7 +1941,9 @@ from core.pdf_branding import sanitize_pdf_branding
 from core.pdf_engine import (
     generate_basic_horoscope_pdf, generate_medium_horoscope_pdf, generate_large_horoscope_pdf,
     generate_matching_pdf, generate_varshapal_pdf, generate_western_horoscope_pdf,
-    generate_tarot_reading_pdf, generate_panchang_pdf
+    generate_tarot_reading_pdf, generate_panchang_pdf,
+    generate_palmistry_pdf, generate_numerology_pdf, generate_dasha_report_pdf,
+    generate_dosha_report_pdf, generate_monthly_horoscope_pdf,
 )
 
 
@@ -2178,13 +2181,17 @@ def get_varshapal_pdf_endpoint(
     name: str = Query("Native", description="Native's name"),
     style: str = Query("north", description="Chart style ('north' or 'south')"),
     lang: str = Query("en", description="Language code ('en', 'hi')"),
+    edition: str = Query("long", description="Report edition: 'long' (8-page full dossier) or 'short' (5-page starter)"),
     output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
     branding: dict = Depends(resolve_request_pdf_branding),
 ):
     target_dob = dob or date or "01/01/2000"
     target_tob = time or tob or "12:00"
     target_year = varsha_year or year or datetime.datetime.now().year
-    pdf_bytes = generate_varshapal_pdf(target_dob, target_tob, lat, lon, tz, target_year, name, style, lang, branding=branding)
+    pdf_bytes = generate_varshapal_pdf(
+        target_dob, target_tob, lat, lon, tz, target_year, name, style, lang,
+        branding=branding, edition=edition,
+    )
     return _format_pdf_response(pdf_bytes, f"varshapal_{target_year}", output_type, request=request)
 
 
@@ -2239,6 +2246,190 @@ def get_panchang_pdf_endpoint(
     target_date = date or dob or datetime.datetime.now().strftime("%d/%m/%Y")
     pdf_bytes = generate_panchang_pdf(target_date, lat, lon, tz, place, lang, branding=branding)
     return _format_pdf_response(pdf_bytes, "panchang_calendar", output_type, request=request)
+
+
+class PalmistryPdfPayload(BaseModel):
+    name: str = "Seeker"
+    age: int = 30
+    gender: str = "Male"
+    dominant_hand: str = "Right"
+    palm_image_url: Optional[str] = None
+    palm_image_base64: Optional[str] = None
+    output_type: Optional[str] = None
+    company_name: Optional[str] = None
+    tagline: Optional[str] = None
+    logo_url: Optional[str] = None
+    website: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    address: Optional[str] = None
+    footer_text: Optional[str] = None
+    bg_color: Optional[str] = None
+    card_bg_color: Optional[str] = None
+    header_color: Optional[str] = None
+    header_text_color: Optional[str] = None
+    accent_color: Optional[str] = None
+    text_color: Optional[str] = None
+    header_font: Optional[str] = None
+    text_font: Optional[str] = None
+
+
+@router.get("/pdf/palmistry", tags=["PDF Reports"])
+def get_palmistry_pdf_endpoint(
+    request: Request,
+    name: str = Query("Seeker", description="Subject's full name"),
+    age: int = Query(30, ge=1, le=120, description="Subject age in years"),
+    gender: str = Query("Male", description="Gender (Male | Female | Other)"),
+    dominant_hand: str = Query("Right", description="Active/dominant palm: Right | Left"),
+    palm_image_url: Optional[str] = Query(None, description="Optional HTTPS URL to a clear palm photo"),
+    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
+    branding: dict = Depends(resolve_request_pdf_branding),
+):
+    pdf_bytes = generate_palmistry_pdf(
+        name=name,
+        age=age,
+        gender=gender,
+        dominant_hand=dominant_hand,
+        palm_image_url=palm_image_url,
+        branding=branding,
+    )
+    return _format_pdf_response(pdf_bytes, "palmistry_hast_rekha", output_type, request=request)
+
+
+@router.post("/pdf/palmistry", tags=["PDF Reports"])
+def post_palmistry_pdf_endpoint(
+    request: Request,
+    payload: PalmistryPdfPayload,
+    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
+    branding: dict = Depends(resolve_request_pdf_branding),
+):
+    merged_branding = dict(branding or {})
+    for key in (
+        "company_name", "tagline", "logo_url", "website", "email", "phone",
+        "address", "footer_text", "bg_color", "card_bg_color", "header_color",
+        "header_text_color", "accent_color", "text_color", "header_font", "text_font",
+    ):
+        val = getattr(payload, key, None)
+        if val is not None and str(val).strip() != "":
+            merged_branding[key] = val
+    merged_branding = sanitize_pdf_branding(merged_branding)
+    out_fmt = payload.output_type or output_type
+    pdf_bytes = generate_palmistry_pdf(
+        name=payload.name,
+        age=payload.age,
+        gender=payload.gender,
+        dominant_hand=payload.dominant_hand,
+        palm_image_url=payload.palm_image_url,
+        palm_image_base64=payload.palm_image_base64,
+        branding=merged_branding,
+    )
+    return _format_pdf_response(pdf_bytes, "palmistry_hast_rekha", out_fmt, request=request)
+
+
+@router.get("/pdf/numerology", tags=["PDF Reports"])
+def get_numerology_pdf_endpoint(
+    request: Request,
+    dob: Optional[str] = Query(None, description="Date of birth (DD/MM/YYYY)"),
+    date: Optional[str] = Query(None, description="Alternative date param"),
+    name: str = Query("Native", description="Full birth/usage name for Chaldean & Pythagorean resonance"),
+    tob: str = Query("10:30", description="Time of birth (HH:MM)"),
+    lat: float = Query(28.6139, description="Latitude"),
+    lon: float = Query(77.2090, description="Longitude"),
+    tz: float = Query(5.5, description="Timezone offset"),
+    gender: str = Query("male", description="Gender (male | female) for Lo-Shu Kua calculation"),
+    year: Optional[int] = Query(None, description="Target Personal Year (e.g. 2026)"),
+    target_year: Optional[int] = Query(None, description="Alternative target year param"),
+    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
+    branding: dict = Depends(resolve_request_pdf_branding),
+):
+    use_dob = dob or date or "15/08/1995"
+    use_year = target_year or year or datetime.datetime.now().year
+    pdf_bytes = generate_numerology_pdf(
+        dob=use_dob, name=name, tob=tob, lat=lat, lon=lon, tz=tz,
+        gender=gender, target_year=use_year, branding=branding,
+    )
+    return _format_pdf_response(pdf_bytes, f"numerology_{use_year}", output_type, request=request)
+
+
+@router.get("/pdf/dasha-report", tags=["PDF Reports"])
+def get_dasha_report_pdf_endpoint(
+    request: Request,
+    dob: Optional[str] = Query(None, description="Date of birth (DD/MM/YYYY)"),
+    date: Optional[str] = Query(None, description="Alternative date param"),
+    tob: Optional[str] = Query("12:00", description="Time of birth (HH:MM)"),
+    time: Optional[str] = Query(None, description="Alternative time param"),
+    lat: float = Query(28.6139, description="Latitude"),
+    lon: float = Query(77.2090, description="Longitude"),
+    tz: float = Query(5.5, description="Timezone offset"),
+    name: str = Query("Native", description="Native's name"),
+    gender: str = Query("Unspecified", description="Gender"),
+    place: str = Query("Location", description="Place name"),
+    style: str = Query("north", description="Chart style ('north' or 'south')"),
+    lang: str = Query("en", description="Language code ('en', 'hi')"),
+    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
+    branding: dict = Depends(resolve_request_pdf_branding),
+):
+    use_dob = dob or date or "15/08/1995"
+    use_tob = time or tob or "12:00"
+    pdf_bytes = generate_dasha_report_pdf(
+        dob=use_dob, tob=use_tob, lat=lat, lon=lon, tz=tz,
+        name=name, gender=gender, place=place, style=style, lang=lang, branding=branding,
+    )
+    return _format_pdf_response(pdf_bytes, "dasha_life_timing", output_type, request=request)
+
+
+@router.get("/pdf/dosha-report", tags=["PDF Reports"])
+def get_dosha_report_pdf_endpoint(
+    request: Request,
+    dob: Optional[str] = Query(None, description="Date of birth (DD/MM/YYYY)"),
+    date: Optional[str] = Query(None, description="Alternative date param"),
+    tob: Optional[str] = Query("12:00", description="Time of birth (HH:MM)"),
+    time: Optional[str] = Query(None, description="Alternative time param"),
+    lat: float = Query(28.6139, description="Latitude"),
+    lon: float = Query(77.2090, description="Longitude"),
+    tz: float = Query(5.5, description="Timezone offset"),
+    name: str = Query("Native", description="Native's name"),
+    gender: str = Query("Unspecified", description="Gender"),
+    place: str = Query("Location", description="Place name"),
+    style: str = Query("north", description="Chart style ('north' or 'south')"),
+    lang: str = Query("en", description="Language code ('en', 'hi')"),
+    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
+    branding: dict = Depends(resolve_request_pdf_branding),
+):
+    use_dob = dob or date or "15/08/1995"
+    use_tob = time or tob or "12:00"
+    pdf_bytes = generate_dosha_report_pdf(
+        dob=use_dob, tob=use_tob, lat=lat, lon=lon, tz=tz,
+        name=name, gender=gender, place=place, style=style, lang=lang, branding=branding,
+    )
+    return _format_pdf_response(pdf_bytes, "dosha_karmic_audit", output_type, request=request)
+
+
+@router.get("/pdf/monthly-horoscope", tags=["PDF Reports"])
+def get_monthly_horoscope_pdf_endpoint(
+    request: Request,
+    dob: Optional[str] = Query(None, description="Date of birth (DD/MM/YYYY)"),
+    date: Optional[str] = Query(None, description="Alternative date param"),
+    tob: Optional[str] = Query("12:00", description="Time of birth (HH:MM)"),
+    time: Optional[str] = Query(None, description="Alternative time param"),
+    lat: float = Query(28.6139, description="Latitude"),
+    lon: float = Query(77.2090, description="Longitude"),
+    tz: float = Query(5.5, description="Timezone offset"),
+    month_year: Optional[str] = Query(None, description="Target month & year (e.g. 'December 2026')"),
+    name: str = Query("Native", description="Native's name"),
+    place: str = Query("Location", description="Place name"),
+    style: str = Query("north", description="Chart style ('north' or 'south')"),
+    lang: str = Query("en", description="Language code ('en', 'hi')"),
+    output_type: str = Query("pdf", description="Output type: 'pdf' (stream download) or 'json' (url & base64)"),
+    branding: dict = Depends(resolve_request_pdf_branding),
+):
+    use_dob = dob or date or "15/08/1995"
+    use_tob = time or tob or "12:00"
+    pdf_bytes = generate_monthly_horoscope_pdf(
+        dob=use_dob, tob=use_tob, lat=lat, lon=lon, tz=tz,
+        month_year=month_year, name=name, place=place, style=style, lang=lang, branding=branding,
+    )
+    return _format_pdf_response(pdf_bytes, "monthly_horoscope", output_type, request=request)
 
 
 

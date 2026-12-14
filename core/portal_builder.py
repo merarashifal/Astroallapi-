@@ -33,7 +33,7 @@ CATEGORY_DESCRIPTIONS = {
     "Matching": "North/South Indian Ashtakoot 36-Guna Milan, Nakshatra Match, Aggregate Match, and Dashakoot.",
     "Western": "Tropical Zodiac Natal Charts, Synastry, Transits, and Western Daily/Weekly Horoscopes.",
     "Tarot": "Daily Tarot, Three-Card Spread, Love, Career, Yes/No, and Major/Minor Arcana readings.",
-    "PDF Reports": "Publication-grade downloadable PDF reports for Horoscope, Matching, Varshapal, Panchang, and Tarot.",
+    "PDF Reports": "Publication-grade downloadable PDF reports for Horoscope (Basic/Medium/Large), Matching, Varshapal, Monthly Horizon, Dasha, Dosha, Palmistry, Numerology, Western, Panchang, and Tarot.",
     "Utilities": "Geo-location coordinates lookup, Nakshatra/Zodiac helpers, and engine utilities.",
 }
 
@@ -91,6 +91,14 @@ SMART_PARAM_DEFAULTS = {
     "text_color": ("", "Hex body text color (default #2C3E50)"),
     "header_font": ("", "Helvetica | Times | Courier (default Helvetica)"),
     "text_font": ("", "Helvetica | Times | Courier (default Helvetica)"),
+    "age": ("30", "Subject age in years (1 to 120)"),
+    "gender": ("Male", "Male | Female | Other"),
+    "dominant_hand": ("Right", "Right | Left"),
+    "palm_image_url": ("", "Optional HTTPS URL to a clear palm photograph"),
+    "palm_image_base64": ("", "Optional Base64-encoded palm photograph (PNG/JPEG)"),
+    "month_year": ("December 2026", "Month and year (e.g. 'December 2026')"),
+    "edition": ("long", "long (full dossier) | short (5-page starter)"),
+    "target_year": ("2026", "Target forecast year (e.g. 2026)"),
 }
 
 

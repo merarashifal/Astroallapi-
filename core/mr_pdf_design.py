@@ -7,6 +7,7 @@ applying every white-label customer color, font, logo, and brand token dynamical
 from __future__ import annotations
 
 import html
+import math
 import re
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
@@ -905,3 +906,100 @@ def clean_western_wheel_svg(raw_svg: str, max_px: int = 290) -> str:
         flags=re.I,
     )
     return s
+
+
+def render_dasha_pathway_svg(
+    p1_dates: str, p1_label: str, pivot_date: str, pivot_label: str,
+    p2_dates: str, p2_label: str, header_col: str = "#C45738", accent_col: str = "#C2964C",
+) -> str:
+    w, h = 560, 76
+    return (
+        f"<svg width='100%' height='76' viewBox='0 0 {w} {h}' xmlns='http://www.w3.org/2000/svg' "
+        f"style='background:#FFFFFF; border:1px solid #ECE6DD; border-radius:8px; display:block;'>"
+        f"<line x1='55' y1='37' x2='505' y2='37' stroke='#ECE6DD' stroke-width='5' stroke-linecap='round'/>"
+        f"<line x1='55' y1='37' x2='280' y2='37' stroke='{esc(header_col)}' stroke-width='5' stroke-linecap='round'/>"
+        f"<line x1='280' y1='37' x2='495' y2='37' stroke='#047857' stroke-width='5' stroke-dasharray='5 4' stroke-linecap='round'/>"
+        f"<circle cx='95' cy='37' r='8' fill='{esc(header_col)}' stroke='#FFFFFF' stroke-width='2'/>"
+        f"<text x='95' y='18' fill='#111827' font-size='10.5' font-weight='800' font-family='sans-serif' text-anchor='middle'>{esc(p1_dates)}</text>"
+        f"<text x='95' y='59' fill='#4B5563' font-size='10' font-weight='700' font-family='sans-serif' text-anchor='middle'>{esc(p1_label)}</text>"
+        f"<circle cx='280' cy='37' r='11' fill='{esc(accent_col)}' stroke='#FFFFFF' stroke-width='2.5'/>"
+        f"<text x='280' y='16' fill='{esc(header_col)}' font-size='11' font-weight='800' font-family='sans-serif' text-anchor='middle'>{esc(pivot_date)}</text>"
+        f"<text x='280' y='60' fill='#111827' font-size='10.5' font-weight='800' font-family='sans-serif' text-anchor='middle'>{esc(pivot_label)}</text>"
+        f"<circle cx='465' cy='37' r='8' fill='#047857' stroke='#FFFFFF' stroke-width='2'/>"
+        f"<text x='465' y='18' fill='#111827' font-size='10.5' font-weight='800' font-family='sans-serif' text-anchor='middle'>{esc(p2_dates)}</text>"
+        f"<text x='465' y='59' fill='#4B5563' font-size='10' font-weight='700' font-family='sans-serif' text-anchor='middle'>{esc(p2_label)}</text>"
+        f"</svg>"
+    )
+
+
+def render_panchamahabhuta_radar_svg(values: Dict[str, float], header_col: str = "#C45738") -> str:
+    elements = [
+        ("Agni (Fire)", float(values.get("Agni", 0.80)), -90),
+        ("Prithvi (Earth)", float(values.get("Prithvi", 0.65)), -18),
+        ("Vayu (Air)", float(values.get("Vayu", 0.75)), 54),
+        ("Jala (Water)", float(values.get("Jala", 0.70)), 126),
+        ("Akash (Space)", float(values.get("Akash", 0.72)), 198),
+    ]
+    cx, cy, r = 95, 80, 40
+    parts = [
+        "<svg width='190' height='160' viewBox='0 0 190 160' xmlns='http://www.w3.org/2000/svg' "
+        "style='background:#FFFFFF; border:1px solid #ECE6DD; border-radius:8px; display:block; margin:0 auto;'>"
+    ]
+    for ring in (1, 2, 3):
+        rr = r * (ring / 3.0)
+        pts = " ".join(
+            f"{round(cx + rr * math.cos(math.radians(a)))},{round(cy + rr * math.sin(math.radians(a)))}"
+            for _, _, a in elements
+        )
+        parts.append(f"<polygon points='{pts}' fill='none' stroke='#F0EAE1' stroke-width='1'/>")
+    dpts = []
+    for name, val, a in elements:
+        rad = math.radians(a)
+        x_end, y_end = round(cx + r * math.cos(rad)), round(cy + r * math.sin(rad))
+        parts.append(f"<line x1='{cx}' y1='{cy}' x2='{x_end}' y2='{y_end}' stroke='#ECE6DD' stroke-width='1'/>")
+        dr = r * min(max(val, 0.2), 1.0)
+        dx, dy = round(cx + dr * math.cos(rad)), round(cy + dr * math.sin(rad))
+        dpts.append(f"{dx},{dy}")
+        lx, ly = round(cx + (r + 17) * math.cos(rad)), round(cy + (r + 15) * math.sin(rad)) + 3
+        parts.append(f"<text x='{lx}' y='{ly}' fill='#4B5563' font-size='9.5' font-family='sans-serif' font-weight='700' text-anchor='middle'>{esc(name.split()[0])}</text>")
+    parts.append(f"<polygon points='{' '.join(dpts)}' fill='{esc(header_col)}' fill-opacity='0.24' stroke='{esc(header_col)}' stroke-width='1.8'/>")
+    parts.append("</svg>")
+    return "".join(parts)
+
+
+def render_loshu_grid_svg(counts: Dict[int, int], header_col: str = "#C45738", accent_col: str = "#C2964C") -> str:
+    # Classical 3x3 Lo Shu Matrix layout: Top [4,9,2], Mid [3,5,7], Bottom [8,1,6]
+    grid_nums = [[4, 9, 2], [3, 5, 7], [8, 1, 6]]
+    labels = {4: "Wealth/Mind", 9: "Fame/Will", 2: "Marriage", 3: "Family", 5: "Balance", 7: "Children", 8: "Knowledge", 1: "Career", 6: "Mentors"}
+    out = [
+        f"<svg width='255' height='255' viewBox='0 0 270 270' xmlns='http://www.w3.org/2000/svg' "
+        f"style='background:#FFFFFF; border:2px solid {esc(accent_col)}; border-radius:10px; display:block; margin:0 auto;'>"
+    ]
+    for r_i, row in enumerate(grid_nums):
+        for c_i, num in enumerate(row):
+            x, y = 9 + c_i * 84, 9 + r_i * 84
+            cnt = int(counts.get(num, 0) or 0)
+            fill = _hex_to_rgba(header_col, 0.14) if cnt >= 2 else ("#FAF7F2" if cnt == 1 else "#F9FAFB")
+            num_col = header_col if cnt > 0 else "#CBD5E1"
+            disp = (str(num) * min(cnt, 4)) if cnt > 0 else f"({num})"
+            out.append(f"<rect x='{x}' y='{y}' width='80' height='80' rx='6' fill='{fill}' stroke='{esc(accent_col)}' stroke-width='1.2'/>")
+            out.append(f"<text x='{x + 40}' y='{y + 42}' fill='{num_col}' font-size='22' font-family='sans-serif' font-weight='800' text-anchor='middle'>{esc(disp)}</text>")
+            out.append(f"<text x='{x + 40}' y='{y + 66}' fill='#4B5563' font-size='9' font-family='sans-serif' font-weight='700' text-anchor='middle'>{esc(labels.get(num, ''))}</text>")
+    out.append("</svg>")
+    return "".join(out)
+
+
+def render_palm_topography_svg(hand: str = "Right", header_col: str = "#C45738", accent_col: str = "#C2964C") -> str:
+    """Clean Samudrik Shastra vector palm diagram when client does not upload a photo."""
+    return (
+        f"<svg width='260' height='290' viewBox='0 0 260 290' xmlns='http://www.w3.org/2000/svg' "
+        f"style='background:#FAF7F2; border:2px solid {esc(accent_col)}; border-radius:12px; display:block; margin:0 auto;'>"
+        "<path d='M80,260 L74,175 Q60,150 44,125 Q38,112 52,108 Q64,106 76,128 L78,70 Q80,50 92,50 Q104,50 105,72 L107,42 Q110,22 124,22 Q137,22 138,44 L141,48 Q144,28 157,28 Q169,28 170,50 L172,74 Q175,58 187,58 Q197,58 197,78 L194,165 Q192,215 168,260 Z' "
+        "fill='#FFF7ED' stroke='#D8B48A' stroke-width='2.5'/>"
+        f"<path d='M188,115 Q145,120 92,102' fill='none' stroke='{esc(header_col)}' stroke-width='3.2' stroke-linecap='round'/>"
+        "<path d='M80,128 Q132,140 185,158' fill='none' stroke='#312E81' stroke-width='3.2' stroke-linecap='round'/>"
+        "<path d='M80,128 Q108,168 102,235' fill='none' stroke='#047857' stroke-width='3.4' stroke-linecap='round'/>"
+        f"<path d='M132,248 Q134,185 130,108' fill='none' stroke='{esc(accent_col)}' stroke-width='2.8' stroke-dasharray='5 3' stroke-linecap='round'/>"
+        f"<text x='130' y='278' fill='{esc(header_col)}' font-size='10.5' font-family='sans-serif' font-weight='800' text-anchor='middle'>{esc(hand.upper())} PALM · SAMUDRIK LINES</text>"
+        "</svg>"
+    )
