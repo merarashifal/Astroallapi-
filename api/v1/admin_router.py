@@ -69,6 +69,9 @@ class AdminUserUpdateRequest(BaseModel):
     plan_expires_at: Optional[str] = None
     extend_days: Optional[int] = None
     monthly_quota: Optional[int] = None
+    rate_limit_override_rpm: Optional[int] = Field(None, ge=0)
+    pdf_rpm_override: Optional[int] = Field(None, ge=0)
+    clear_rate_overrides: bool = False
     is_active: Optional[bool] = None
     email_verified: Optional[bool] = None
     note: str = "Admin update"
@@ -85,6 +88,9 @@ class AdminCatalogUpsertRequest(BaseModel):
     monthly_quota: int = Field(0, ge=0)
     validity_days: int = Field(30, ge=0)
     rate_limit: str = ""
+    rate_limit_rpm: Optional[int] = Field(None, ge=0)
+    burst_rps: int = Field(0, ge=0)
+    pdf_rpm: int = Field(0, ge=0)
     badge: str = ""
     features: List[str] = []
     popular: bool = False
@@ -189,6 +195,9 @@ def admin_update_user_endpoint(
             plan_expires_at=body.plan_expires_at,
             extend_days=body.extend_days,
             monthly_quota=body.monthly_quota,
+            rate_limit_override_rpm=body.rate_limit_override_rpm,
+            pdf_rpm_override=body.pdf_rpm_override,
+            clear_rate_overrides=body.clear_rate_overrides,
             is_active=body.is_active,
             email_verified=body.email_verified,
             note=body.note,
@@ -222,6 +231,9 @@ def admin_catalog_upsert_endpoint(
             monthly_quota=body.monthly_quota,
             validity_days=body.validity_days,
             rate_limit=body.rate_limit,
+            rate_limit_rpm=body.rate_limit_rpm,
+            burst_rps=body.burst_rps,
+            pdf_rpm=body.pdf_rpm,
             badge=body.badge,
             features=body.features,
             popular=body.popular,

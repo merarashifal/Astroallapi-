@@ -16,6 +16,12 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from core.auth_db import _format_catalog_row, get_admin_emails, get_conn, is_admin_user
 from core.email_service import send_abandoned_cart_email
+from core.rate_limiter import (
+    format_rate_limit_label,
+    invalidate_rate_limit_cache,
+    parse_rpm_from_label,
+    reset_rate_limit_windows,
+)
 
 
 def get_chat_db_path() -> str:
@@ -97,6 +103,27 @@ def get_admin_overview() -> Dict[str, Any]:
                 """
             ).fetchall()
         ]
+        cutoff_24h = (datetime.now() - timedelta(hours=24)).isoformat()
+        throttle_row = conn.execute(
+            "SELECT COUNT(*) AS c FROM api_usage_logs WHERE status_code = 429 AND created_at >= ?",
+            (cutoff_24h,),
+        ).fetchone()
+        top_throttled = [
+            dict(r)
+            for r in conn.execute(
+                """
+                SELECT l.user_id, u.email, u.name, u.plan_id, COUNT(*) AS hits_429,
+                       MAX(l.created_at) AS last_hit_at
+                FROM api_usage_logs l
+                LEFT JOIN users u ON u.id = l.user_id
+                WHERE l.status_code = 429 AND l.created_at >= ?
+                GROUP BY l.user_id
+                ORDER BY hits_429 DESC
+                LIMIT 10
+                """,
+                (cutoff_24h,),
+            ).fetchall()
+        ]
 
     chat_ov = chat_admin_summary()
     return {
@@ -115,10 +142,12 @@ def get_admin_overview() -> Dict[str, Any]:
             "abandoned_orders_value_inr": round(float(abandoned_po["val"] or 0), 2),
             "open_cart_intents_count": int(abandoned_ce["c"] or 0),
             "active_coupons_count": int(active_coupons["c"] or 0),
+            "rate_limit_throttles_24h": int(throttle_row["c"] or 0) if throttle_row else 0,
         },
         "chat": chat_ov,
         "recent_orders": recent_orders,
         "recent_invoices": recent_invoices,
+        "top_throttled_users": top_throttled,
     }
 
 
@@ -150,7 +179,8 @@ def admin_list_users(q: str = "", status_filter: str = "all", limit: int = 100) 
             f"""
             SELECT id, email, name, company_name, api_key, auth_provider,
                    is_active, email_verified, plan_id, plan_expires_at,
-                   credit_balance, monthly_quota, request_count, created_at, last_seen
+                   credit_balance, monthly_quota, rate_limit_override_rpm, pdf_rpm_override,
+                   request_count, created_at, last_seen
             FROM users
             {where}
             ORDER BY created_at DESC
@@ -210,6 +240,9 @@ def admin_update_user(
     plan_expires_at: Optional[str] = None,
     extend_days: Optional[int] = None,
     monthly_quota: Optional[int] = None,
+    rate_limit_override_rpm: Optional[int] = None,
+    pdf_rpm_override: Optional[int] = None,
+    clear_rate_overrides: bool = False,
     is_active: Optional[bool] = None,
     email_verified: Optional[bool] = None,
     note: str = "Admin balance & validity adjustment",
@@ -252,13 +285,21 @@ def admin_update_user(
                     pass
             new_exp = (base_dt + timedelta(days=int(extend_days))).strftime("%Y-%m-%d")
 
+        new_rpm_ov = None if clear_rate_overrides else (
+            max(0, int(rate_limit_override_rpm)) if rate_limit_override_rpm is not None else row["rate_limit_override_rpm"]
+        )
+        new_pdf_ov = None if clear_rate_overrides else (
+            max(0, int(pdf_rpm_override)) if pdf_rpm_override is not None else row["pdf_rpm_override"]
+        )
+
         conn.execute(
             """
             UPDATE users
-            SET credit_balance=?, plan_id=?, plan_expires_at=?, monthly_quota=?, is_active=?, email_verified=?
+            SET credit_balance=?, plan_id=?, plan_expires_at=?, monthly_quota=?,
+                rate_limit_override_rpm=?, pdf_rpm_override=?, is_active=?, email_verified=?
             WHERE id=?
             """,
-            (new_bal, new_plan_id, new_exp, new_quota, new_active, new_verified, user_id),
+            (new_bal, new_plan_id, new_exp, new_quota, new_rpm_ov, new_pdf_ov, new_active, new_verified, user_id),
         )
 
         if delta_applied != 0.0:
@@ -279,6 +320,9 @@ def admin_update_user(
             )
 
         conn.commit()
+        if clear_rate_overrides or rate_limit_override_rpm is not None or pdf_rpm_override is not None:
+            reset_rate_limit_windows(row["api_key"])
+        invalidate_rate_limit_cache()
         updated = dict(conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone())
         updated.pop("password_hash", None)
         return updated
@@ -311,6 +355,9 @@ def admin_upsert_catalog_item(
     monthly_quota: int = 0,
     validity_days: int = 30,
     rate_limit: str = "",
+    rate_limit_rpm: Optional[int] = None,
+    burst_rps: int = 0,
+    pdf_rpm: int = 0,
     badge: str = "",
     features: Optional[List[str]] = None,
     popular: bool = False,
@@ -331,15 +378,21 @@ def admin_upsert_catalog_item(
     cid = (item_id or "").strip().lower() or f"{clean_kind}_{slug_base}_{secrets.token_hex(2)}"
     now = datetime.now().isoformat()
     feat_json = json.dumps([f.strip() for f in (features or []) if f and f.strip()])
+    clean_rate_label = (rate_limit or "").strip()
+    eff_rpm = max(0, int(rate_limit_rpm)) if rate_limit_rpm is not None else parse_rpm_from_label(clean_rate_label)
+    eff_burst = max(0, int(burst_rps or 0))
+    eff_pdf_rpm = max(0, int(pdf_rpm or 0))
+    if not clean_rate_label and (clean_kind == "plan" or eff_rpm > 0):
+        clean_rate_label = format_rate_limit_label(eff_rpm, eff_burst, eff_pdf_rpm)
 
     with get_conn() as conn:
         conn.execute(
             """
             INSERT INTO billing_catalog (
                 id, kind, product_scope, name, price_inr, credits, chat_credits, monthly_quota, validity_days,
-                rate_limit, badge, features_json, popular, active, sort_order, updated_at
+                rate_limit, rate_limit_rpm, burst_rps, pdf_rpm, badge, features_json, popular, active, sort_order, updated_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 kind=excluded.kind,
                 product_scope=excluded.product_scope,
@@ -350,6 +403,9 @@ def admin_upsert_catalog_item(
                 monthly_quota=excluded.monthly_quota,
                 validity_days=excluded.validity_days,
                 rate_limit=excluded.rate_limit,
+                rate_limit_rpm=excluded.rate_limit_rpm,
+                burst_rps=excluded.burst_rps,
+                pdf_rpm=excluded.pdf_rpm,
                 badge=excluded.badge,
                 features_json=excluded.features_json,
                 popular=excluded.popular,
@@ -367,7 +423,10 @@ def admin_upsert_catalog_item(
                 max(0, int(chat_credits or 0)),
                 max(0, int(monthly_quota)),
                 max(0, int(validity_days)),
-                (rate_limit or "").strip(),
+                clean_rate_label,
+                eff_rpm,
+                eff_burst,
+                eff_pdf_rpm,
                 (badge or "").strip(),
                 feat_json,
                 1 if popular else 0,
@@ -377,6 +436,7 @@ def admin_upsert_catalog_item(
             ),
         )
         conn.commit()
+        invalidate_rate_limit_cache()
         return _format_catalog_row(conn.execute("SELECT * FROM billing_catalog WHERE id=?", (cid,)).fetchone())
 
 
@@ -387,6 +447,7 @@ def admin_delete_catalog_item(item_id: str) -> bool:
     with get_conn() as conn:
         res = conn.execute("DELETE FROM billing_catalog WHERE id=?", (cid,))
         conn.commit()
+        invalidate_rate_limit_cache()
         return res.rowcount > 0
 
 

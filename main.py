@@ -80,6 +80,15 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=[
+        "X-RateLimit-Plan",
+        "X-RateLimit-Limit",
+        "X-RateLimit-Remaining",
+        "X-RateLimit-Reset",
+        "X-RateLimit-PDF-Limit",
+        "X-RateLimit-PDF-Remaining",
+        "Retry-After",
+    ],
 )
 
 
@@ -109,12 +118,18 @@ async def metering_and_i18n_middleware(request: Request, call_next):
     path = request.url.path
     lang = (request.query_params.get("lang") or "en").lower().strip()
 
+    # Attach X-RateLimit-* headers to every authenticated response (200, 402, 429, etc.)
+    rl_headers = getattr(request.state, "rate_limit_headers", None)
+    if isinstance(rl_headers, dict):
+        for hk, hv in rl_headers.items():
+            response.headers[hk] = str(hv)
+
     # 1. Usage metering & credit deduction for authenticated API key calls
     api_user_id = getattr(request.state, "api_user_id", None)
     api_key = getattr(request.state, "api_key", None)
     if api_user_id and api_key:
         api_is_admin = bool(getattr(request.state, "api_is_admin", False))
-        credits_used = 0.0 if api_is_admin else (5.0 if ("/pdf/" in path or "ai-12-month-prediction" in path) else 1.0)
+        credits_used = 0.0 if (api_is_admin or response.status_code >= 400) else (5.0 if ("/pdf/" in path or "ai-12-month-prediction" in path) else 1.0)
         client_ip = (request.headers.get("x-real-ip") or (request.client.host if request.client else ""))[:64]
         await run_in_threadpool(
             log_api_usage_and_deduct,

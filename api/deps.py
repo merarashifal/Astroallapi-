@@ -1,6 +1,7 @@
 from fastapi import Header, Query, HTTPException, Request, status
 from typing import Optional
 from core.auth_db import get_user_by_key, increment_request_count, is_admin_user
+from core.rate_limiter import check_and_consume_rate_limit
 
 # Hardcoded master/system keys for internal services (e.g., MeraRashifal WordPress)
 SYSTEM_KEYS = {
@@ -29,6 +30,12 @@ def verify_api_key(
     if key in SYSTEM_KEYS:
         request.state.api_user_id = None
         request.state.api_key = key
+        request.state.rate_limit_headers = {
+            "X-RateLimit-Plan": "system",
+            "X-RateLimit-Limit": "unlimited",
+            "X-RateLimit-Remaining": "unlimited",
+            "X-RateLimit-Reset": "0",
+        }
         return key
 
     # 2. Check registered user keys in database
@@ -63,7 +70,52 @@ def verify_api_key(
             },
         )
 
-    # 5. Track request count and attach user metadata for usage metering middleware
+    # 5. Per-plan / per-user sliding-window rate limit check (admins are exempt)
+    if is_unlimited_admin:
+        request.state.rate_limit_headers = {
+            "X-RateLimit-Plan": "admin_unlimited",
+            "X-RateLimit-Limit": "unlimited",
+            "X-RateLimit-Remaining": "unlimited",
+            "X-RateLimit-Reset": "0",
+        }
+    else:
+        rl = check_and_consume_rate_limit(key, user, request.url.path)
+        request.state.rate_limit_headers = rl["headers"]
+        if not rl["allowed"]:
+            request.state.api_user_id = user["id"]
+            request.state.api_key = key
+            request.state.api_is_admin = False
+            ltype = rl["limit_type"]
+            lval = rl["limit_value"]
+            retry_s = rl["retry_after"]
+            if ltype == "burst_rps":
+                scope_msg = f"per-second burst limit ({lval} req/sec)"
+            elif ltype == "pdf_rpm":
+                scope_msg = f"PDF rendering limit ({lval} PDF/min)"
+            else:
+                scope_msg = f"rate limit ({lval} req/min)"
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                headers=rl["headers"],
+                detail={
+                    "status": 429,
+                    "error": "rate_limit_exceeded",
+                    "limit_type": ltype,
+                    "plan": rl["plan_id"],
+                    "plan_name": rl["plan_name"],
+                    "limit_rpm": rl["rate_limit_rpm"],
+                    "limit_value": lval,
+                    "remaining": 0,
+                    "retry_after_seconds": retry_s,
+                    "upgrade_url": "https://astroallapi.com/pricing",
+                    "message": (
+                        f"Rate limit exceeded: {rl['plan_name']} allows {scope_msg}. "
+                        f"Zero credits were deducted. Retry in {retry_s}s or upgrade at https://astroallapi.com/pricing."
+                    ),
+                },
+            )
+
+    # 6. Track request count and attach user metadata for usage metering middleware
     increment_request_count(key)
     request.state.api_user_id = user["id"]
     request.state.api_key = key

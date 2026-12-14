@@ -47,6 +47,9 @@ PLANS_CATALOG: Dict[str, Dict[str, Any]] = {
         "credits": 100,
         "monthly_quota": 500,
         "rate_limit": "30 req/min",
+        "rate_limit_rpm": 30,
+        "burst_rps": 2,
+        "pdf_rpm": 3,
         "features": [
             "100 free starter credits on signup",
             "Access to all 130+ Vedic, Western, Tarot & Panchang endpoints",
@@ -61,6 +64,9 @@ PLANS_CATALOG: Dict[str, Dict[str, Any]] = {
         "credits": 25000,
         "monthly_quota": 25000,
         "rate_limit": "120 req/min",
+        "rate_limit_rpm": 120,
+        "burst_rps": 5,
+        "pdf_rpm": 10,
         "features": [
             "25,000 API credits included",
             "Full Vedic, Kundli, Matchmaking & Panchang suite",
@@ -75,6 +81,9 @@ PLANS_CATALOG: Dict[str, Dict[str, Any]] = {
         "credits": 100000,
         "monthly_quota": 100000,
         "rate_limit": "300 req/min",
+        "rate_limit_rpm": 300,
+        "burst_rps": 15,
+        "pdf_rpm": 25,
         "popular": True,
         "features": [
             "100,000 API credits included",
@@ -90,6 +99,9 @@ PLANS_CATALOG: Dict[str, Dict[str, Any]] = {
         "credits": 500000,
         "monthly_quota": 500000,
         "rate_limit": "1,000 req/min",
+        "rate_limit_rpm": 1000,
+        "burst_rps": 40,
+        "pdf_rpm": 60,
         "features": [
             "500,000 API credits included",
             "Dedicated rate limits & SLA uptime guarantee",
@@ -175,6 +187,8 @@ def init_db():
             "billing_state TEXT DEFAULT ''",
             "billing_postal_code TEXT DEFAULT ''",
             "billing_city TEXT DEFAULT ''",
+            "rate_limit_override_rpm INTEGER DEFAULT NULL",
+            "pdf_rpm_override INTEGER DEFAULT NULL",
         ]:
             if _ensure_column(conn, "users", col_def):
                 added_cols.add(col_def.split()[0])
@@ -396,11 +410,38 @@ def init_db():
                 updated_at TEXT NOT NULL
             )
         """)
+        cat_added_cols = set()
         for col_def in [
             "product_scope TEXT NOT NULL DEFAULT 'api'",
             "chat_credits INTEGER NOT NULL DEFAULT 0",
+            "rate_limit_rpm INTEGER NOT NULL DEFAULT 0",
+            "burst_rps INTEGER NOT NULL DEFAULT 0",
+            "pdf_rpm INTEGER NOT NULL DEFAULT 0",
         ]:
-            _ensure_column(conn, "billing_catalog", col_def)
+            if _ensure_column(conn, "billing_catalog", col_def):
+                cat_added_cols.add(col_def.split()[0])
+        if "rate_limit_rpm" in cat_added_cols:
+            from core.rate_limiter import parse_rpm_from_label
+            preset_caps = {
+                "free": (30, 2, 3),
+                "starter": (120, 5, 10),
+                "growth": (300, 15, 25),
+                "enterprise": (1000, 40, 60),
+                "bundle_starter": (120, 5, 10),
+                "bundle_scale": (300, 15, 25),
+            }
+            for crow in conn.execute("SELECT id, kind, rate_limit FROM billing_catalog").fetchall():
+                cid = (crow["id"] or "").strip()
+                if cid in preset_caps:
+                    r_rpm, b_rps, p_rpm = preset_caps[cid]
+                else:
+                    r_rpm = parse_rpm_from_label(crow["rate_limit"] or "")
+                    b_rps = 0
+                    p_rpm = 0
+                conn.execute(
+                    "UPDATE billing_catalog SET rate_limit_rpm=?, burst_rps=?, pdf_rpm=? WHERE id=?",
+                    (r_rpm, b_rps, p_rpm, cid),
+                )
         for col_def in [
             "product_scope TEXT DEFAULT 'api'",
             "chat_credits_to_grant INTEGER DEFAULT 0",
@@ -487,8 +528,8 @@ def init_db():
                     """
                     INSERT OR IGNORE INTO billing_catalog (
                         id, kind, name, price_inr, credits, monthly_quota, validity_days,
-                        rate_limit, badge, features_json, popular, active, sort_order, updated_at
-                    ) VALUES (?, 'plan', ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
+                        rate_limit, rate_limit_rpm, burst_rps, pdf_rpm, badge, features_json, popular, active, sort_order, updated_at
+                    ) VALUES (?, 'plan', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
                     """,
                     (
                         p["id"],
@@ -498,6 +539,9 @@ def init_db():
                         int(p["monthly_quota"]),
                         30 if p["price_inr"] > 0 else 0,
                         p.get("rate_limit", ""),
+                        int(p.get("rate_limit_rpm", 0) or 0),
+                        int(p.get("burst_rps", 0) or 0),
+                        int(p.get("pdf_rpm", 0) or 0),
                         "Most Popular" if p.get("popular") else "",
                         json.dumps(p.get("features") or []),
                         1 if p.get("popular") else 0,
@@ -1430,6 +1474,14 @@ def _format_catalog_row(row: sqlite3.Row) -> Dict[str, Any]:
     keys = row.keys()
     scope = ((row["product_scope"] if "product_scope" in keys else "api") or "api").strip().lower()
     chat_cr = int(row["chat_credits"] or 0) if "chat_credits" in keys else 0
+    rpm_val = int(row["rate_limit_rpm"] or 0) if "rate_limit_rpm" in keys else 0
+    burst_val = int(row["burst_rps"] or 0) if "burst_rps" in keys else 0
+    pdf_rpm_val = int(row["pdf_rpm"] or 0) if "pdf_rpm" in keys else 0
+    rate_label = (row["rate_limit"] or "").strip()
+    if not rate_label and rpm_val > 0:
+        rate_label = f"{rpm_val:,} req/min"
+    elif not rate_label and (row["kind"] or "") == "plan" and "rate_limit_rpm" in keys:
+        rate_label = "Unlimited req/min"
     scope_labels = {
         "api": "API Data Only",
         "chat": "Chat & Voice Only",
@@ -1448,7 +1500,10 @@ def _format_catalog_row(row: sqlite3.Row) -> Dict[str, Any]:
         "chat_credits": chat_cr,
         "monthly_quota": int(row["monthly_quota"] or 0),
         "validity_days": int(row["validity_days"] or 0),
-        "rate_limit": row["rate_limit"] or "",
+        "rate_limit": rate_label,
+        "rate_limit_rpm": rpm_val,
+        "burst_rps": burst_val,
+        "pdf_rpm": pdf_rpm_val,
         "badge": badge,
         "bonus": badge,
         "features": features if isinstance(features, list) else [],
@@ -2372,7 +2427,19 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
         if admin_exempt:
             plan_info["name"] = "Super Admin (Unlimited)"
             plan_info["rate_limit"] = "Unlimited API hits · No credit deduction"
+            plan_info["rate_limit_rpm"] = 0
+            plan_info["burst_rps"] = 0
+            plan_info["pdf_rpm"] = 0
             plan_info["unlimited"] = True
+        else:
+            from core.rate_limiter import resolve_user_rate_limits
+            eff_lim = resolve_user_rate_limits(user)
+            plan_info["effective_plan_id"] = eff_lim["plan_id"]
+            plan_info["plan_expired"] = eff_lim["plan_expired"]
+            plan_info["rate_limit_rpm"] = eff_lim["rate_limit_rpm"]
+            plan_info["burst_rps"] = eff_lim["burst_rps"]
+            plan_info["pdf_rpm"] = eff_lim["pdf_rpm"]
+            plan_info["rate_limit"] = "Unlimited req/min" if eff_lim["rate_limit_rpm"] <= 0 else f"{eff_lim['rate_limit_rpm']:,} req/min"
         mobile_display = "" if str(user.get("mobile", "")).startswith("user:") else user.get("mobile", "")
         phone_parts = split_e164(mobile_display)
         display_identity = user["email"] or mobile_display

@@ -315,8 +315,20 @@
             <input id="cat-badge" placeholder="+40% bonus" class="adm-input">
           </div>
           <div>
-            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Rate Limit Label</label>
-            <input id="cat-rate" placeholder="300 req/min" class="adm-input">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Rate Limit Label (Public)</label>
+            <input id="cat-rate" placeholder="e.g. 300 req/min" class="adm-input">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">API Limit / Min (0 = Unlimited)</label>
+            <input id="cat-rpm" type="number" min="0" value="0" placeholder="e.g. 300" oninput="syncRateLabelFromRpm()" class="adm-input tabular-nums">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Burst Cap / Sec (0 = Unlimited)</label>
+            <input id="cat-burst" type="number" min="0" value="0" placeholder="e.g. 15" class="adm-input tabular-nums">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">PDF Renders / Min (0 = Unlimited)</label>
+            <input id="cat-pdf-rpm" type="number" min="0" value="0" placeholder="e.g. 25" class="adm-input tabular-nums">
           </div>
           <div>
             <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Sort Order</label>
@@ -340,7 +352,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs tabular-nums">
             <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px] font-semibold tracking-wider">
-              <tr><th class="py-3 px-4">ID</th><th class="py-3 px-4">Scope / Type</th><th class="py-3 px-4">Name</th><th class="py-3 px-4">Price</th><th class="py-3 px-4">API + Chat Credits</th><th class="py-3 px-4">Validity</th><th class="py-3 px-4">Status</th><th class="py-3 px-4">Action</th></tr>
+              <tr><th class="py-3 px-4">ID</th><th class="py-3 px-4">Scope / Type</th><th class="py-3 px-4">Name</th><th class="py-3 px-4">Price</th><th class="py-3 px-4">API + Chat Credits</th><th class="py-3 px-4">Rate Limits (RPM / Burst / PDF)</th><th class="py-3 px-4">Validity</th><th class="py-3 px-4">Status</th><th class="py-3 px-4">Action</th></tr>
             </thead>
             <tbody id="cat-tbody" class="divide-y divide-stone-100 text-stone-700"></tbody>
           </table>
@@ -703,6 +715,14 @@
           <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Monthly Quota</label>
           <input id="um-quota" type="number" min="0" class="adm-input tabular-nums">
         </div>
+        <div>
+          <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Custom RPM Override (blank = plan, 0 = ∞)</label>
+          <input id="um-rpm-override" type="number" min="0" placeholder="Plan default" class="adm-input tabular-nums">
+        </div>
+        <div>
+          <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Custom PDF/min Override (blank = plan, 0 = ∞)</label>
+          <input id="um-pdf-override" type="number" min="0" placeholder="Plan default" class="adm-input tabular-nums">
+        </div>
         <div class="flex items-end gap-4 pb-1 text-stone-700">
           <label class="inline-flex items-center gap-2 cursor-pointer"><input id="um-active" type="checkbox" class="accent-emerald-600"> API Key Active</label>
           <label class="inline-flex items-center gap-2 cursor-pointer"><input id="um-verified" type="checkbox" class="accent-[#C2410C]"> Email Verified</label>
@@ -812,6 +832,7 @@
         ['API Credits Held', (a.total_credits_outstanding || 0).toLocaleString(), `${(a.total_api_calls || 0).toLocaleString()} total calls`, 'text-[#C2410C]'],
         ['Abandoned Carts', (a.abandoned_orders_count || 0) + (a.open_cart_intents_count || 0), `₹${(a.abandoned_orders_value_inr || 0).toLocaleString()} unpaid checkouts`, 'text-rose-700'],
         ['Active Coupons', a.active_coupons_count || 0, `₹${(a.total_discount_inr || 0).toLocaleString()} redeemed`, 'text-amber-700'],
+        ['429 Throttles (24h)', a.rate_limit_throttles_24h || 0, `${(ov.top_throttled_users || []).length} affected keys · zero credit charge`, (a.rate_limit_throttles_24h || 0) > 0 ? 'text-rose-700' : 'text-stone-700'],
         ['Chat SaaS', c.connected ? `${c.total_tenants} Tenants` : 'Offline', c.connected ? `${(c.total_chat_credits || 0).toLocaleString()} chat cr` : 'DB not local', 'text-[#3730A3]'],
       ];
       document.getElementById('ov-kpis').innerHTML = cards.map(([t, v, s, col]) => `
@@ -948,6 +969,8 @@
       document.getElementById('um-delta').value = '';
       document.getElementById('um-exp').value = (u.plan_expires_at || '').slice(0, 10);
       document.getElementById('um-quota').value = u.monthly_quota || 500;
+      document.getElementById('um-rpm-override').value = (u.rate_limit_override_rpm !== null && u.rate_limit_override_rpm !== undefined) ? u.rate_limit_override_rpm : '';
+      document.getElementById('um-pdf-override').value = (u.pdf_rpm_override !== null && u.pdf_rpm_override !== undefined) ? u.pdf_rpm_override : '';
       document.getElementById('um-active').checked = !!u.is_active;
       document.getElementById('um-verified').checked = !!u.email_verified;
 
@@ -977,6 +1000,8 @@
     try {
       const uid = document.getElementById('um-id').value;
       const deltaRaw = document.getElementById('um-delta').value.trim();
+      const rpmOvRaw = document.getElementById('um-rpm-override').value.trim();
+      const pdfOvRaw = document.getElementById('um-pdf-override').value.trim();
       await apiCall(`/api/admin/users/${uid}/update`, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
@@ -985,6 +1010,9 @@
           plan_id: document.getElementById('um-plan').value,
           plan_expires_at: document.getElementById('um-exp').value,
           monthly_quota: parseInt(document.getElementById('um-quota').value || '500', 10),
+          rate_limit_override_rpm: rpmOvRaw === '' ? null : parseInt(rpmOvRaw, 10),
+          pdf_rpm_override: pdfOvRaw === '' ? null : parseInt(pdfOvRaw, 10),
+          clear_rate_overrides: (rpmOvRaw === '' && pdfOvRaw === ''),
           is_active: document.getElementById('um-active').checked,
           email_verified: document.getElementById('um-verified').checked,
           note: document.getElementById('um-note').value,
@@ -1007,6 +1035,11 @@
           <td class="py-2.5 px-4 font-semibold text-stone-900">${item.name} ${item.badge ? `<span class="text-[10px] text-emerald-700 font-medium">[${item.badge}]</span>` : ''}</td>
           <td class="py-2.5 px-4 font-mono text-stone-900">₹${item.price_inr}</td>
           <td class="py-2.5 px-4 font-bold text-emerald-700">${Number(item.credits||0).toLocaleString()} API ${item.chat_credits ? `+ ${Number(item.chat_credits).toLocaleString()} Chat` : ''}</td>
+          <td class="py-2.5 px-4 font-mono text-[11px] text-stone-700">
+            ${item.rate_limit_rpm > 0 ? `${Number(item.rate_limit_rpm).toLocaleString()}/m` : (item.kind === 'plan' ? '∞' : '—')}
+            · ${item.burst_rps > 0 ? `${item.burst_rps}/s` : '—'}
+            · ${item.pdf_rpm > 0 ? `${item.pdf_rpm} pdf/m` : '—'}
+          </td>
           <td class="py-2.5 px-4 text-stone-500">${item.validity_days ? item.validity_days + 'd' : 'No expiry'}</td>
           <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded border text-[10px] font-semibold ${item.active ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-stone-100 border-stone-200 text-stone-500'}">${item.active ? 'Active' : 'Hidden'}</span></td>
           <td class="py-2.5 px-4 space-x-2">
@@ -1030,16 +1063,30 @@
     document.getElementById('cat-days').value = it.validity_days ?? 30;
     document.getElementById('cat-badge').value = it.badge || '';
     document.getElementById('cat-rate').value = it.rate_limit || '';
+    document.getElementById('cat-rpm').value = it.rate_limit_rpm ?? 0;
+    document.getElementById('cat-burst').value = it.burst_rps ?? 0;
+    document.getElementById('cat-pdf-rpm').value = it.pdf_rpm ?? 0;
     document.getElementById('cat-sort').value = it.sort_order ?? 50;
     document.getElementById('cat-features').value = (it.features || []).join('\n');
     document.getElementById('cat-active').checked = !!it.active;
     document.getElementById('cat-popular').checked = !!it.popular;
   }
 
+  function syncRateLabelFromRpm() {
+    const rpm = parseInt(document.getElementById('cat-rpm').value || '0', 10);
+    const lbl = document.getElementById('cat-rate');
+    if (!lbl.value.trim() || /^\d[\d,]*\s*req\/min$/i.test(lbl.value.trim()) || /^unlimited/i.test(lbl.value.trim())) {
+      lbl.value = rpm > 0 ? `${rpm.toLocaleString()} req/min` : 'Unlimited req/min';
+    }
+  }
+
   function resetCatalogForm() {
     ['cat-id','cat-name','cat-price','cat-credits','cat-chat-credits','cat-badge','cat-rate','cat-features'].forEach(i => document.getElementById(i).value = '');
     document.getElementById('cat-scope').value = 'api';
     document.getElementById('cat-quota').value = '0';
+    document.getElementById('cat-rpm').value = '0';
+    document.getElementById('cat-burst').value = '0';
+    document.getElementById('cat-pdf-rpm').value = '0';
     document.getElementById('cat-days').value = '30';
     document.getElementById('cat-sort').value = '50';
     document.getElementById('cat-active').checked = true;
@@ -1062,6 +1109,9 @@
           monthly_quota: parseInt(document.getElementById('cat-quota').value || '0', 10),
           validity_days: parseInt(document.getElementById('cat-days').value || '0', 10),
           rate_limit: document.getElementById('cat-rate').value.trim(),
+          rate_limit_rpm: parseInt(document.getElementById('cat-rpm').value || '0', 10),
+          burst_rps: parseInt(document.getElementById('cat-burst').value || '0', 10),
+          pdf_rpm: parseInt(document.getElementById('cat-pdf-rpm').value || '0', 10),
           badge: document.getElementById('cat-badge').value.trim(),
           features: document.getElementById('cat-features').value.split('\n').map(s => s.trim()).filter(Boolean),
           popular: document.getElementById('cat-popular').checked,
