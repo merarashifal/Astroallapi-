@@ -417,6 +417,7 @@ def init_db():
             "rate_limit_rpm INTEGER NOT NULL DEFAULT 0",
             "burst_rps INTEGER NOT NULL DEFAULT 0",
             "pdf_rpm INTEGER NOT NULL DEFAULT 0",
+            "razorpay_plan_id TEXT DEFAULT ''",
         ]:
             if _ensure_column(conn, "billing_catalog", col_def):
                 cat_added_cols.add(col_def.split()[0])
@@ -449,6 +450,35 @@ def init_db():
         ]:
             _ensure_column(conn, "payment_orders", col_def)
         _ensure_column(conn, "invoices", "chat_credits_added INTEGER DEFAULT 0")
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS user_subscriptions (
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                plan_id TEXT NOT NULL,
+                razorpay_plan_id TEXT NOT NULL,
+                razorpay_subscription_id TEXT UNIQUE NOT NULL,
+                razorpay_customer_id TEXT DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'created',
+                billing_cycle_count INTEGER DEFAULT 0,
+                current_start TEXT DEFAULT '',
+                current_end TEXT DEFAULT '',
+                next_charge_at TEXT DEFAULT '',
+                cancel_at_cycle_end INTEGER DEFAULT 0,
+                billed_to_name TEXT DEFAULT '',
+                billed_to_email TEXT DEFAULT '',
+                billed_to_mobile TEXT DEFAULT '',
+                billed_to_company TEXT DEFAULT '',
+                billed_to_gstin TEXT DEFAULT '',
+                billed_to_address TEXT DEFAULT '',
+                billed_to_city TEXT DEFAULT '',
+                billed_to_state TEXT DEFAULT '',
+                billed_to_postal_code TEXT DEFAULT '',
+                billed_to_country TEXT DEFAULT '',
+                return_to TEXT DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+        """)
 
         conn.execute("""
             CREATE TABLE IF NOT EXISTS discount_coupons (
@@ -1477,6 +1507,7 @@ def _format_catalog_row(row: sqlite3.Row) -> Dict[str, Any]:
     rpm_val = int(row["rate_limit_rpm"] or 0) if "rate_limit_rpm" in keys else 0
     burst_val = int(row["burst_rps"] or 0) if "burst_rps" in keys else 0
     pdf_rpm_val = int(row["pdf_rpm"] or 0) if "pdf_rpm" in keys else 0
+    rzp_plan_id = (row["razorpay_plan_id"] or "").strip() if "razorpay_plan_id" in keys else ""
     rate_label = (row["rate_limit"] or "").strip()
     if not rate_label and rpm_val > 0:
         rate_label = f"{rpm_val:,} req/min"
@@ -1504,6 +1535,8 @@ def _format_catalog_row(row: sqlite3.Row) -> Dict[str, Any]:
         "rate_limit_rpm": rpm_val,
         "burst_rps": burst_val,
         "pdf_rpm": pdf_rpm_val,
+        "razorpay_plan_id": rzp_plan_id,
+        "supports_autopay": bool(rzp_plan_id and (row["kind"] or "") == "plan"),
         "badge": badge,
         "bonus": badge,
         "features": features if isinstance(features, list) else [],
@@ -2240,6 +2273,283 @@ def finalize_paid_order(
     }
 
 
+def save_user_subscription(
+    user_id: str,
+    *,
+    plan_id: str,
+    razorpay_plan_id: str,
+    razorpay_subscription_id: str,
+    status: str = "created",
+    return_to: str = "",
+    billing_snapshot: Optional[Dict[str, str]] = None,
+) -> Dict[str, Any]:
+    sid = str(uuid.uuid4())
+    now = datetime.now().isoformat()
+    snap = billing_snapshot or {}
+    with get_conn() as conn:
+        conn.execute(
+            """
+            INSERT INTO user_subscriptions (
+                id, user_id, plan_id, razorpay_plan_id, razorpay_subscription_id, status,
+                billed_to_name, billed_to_email, billed_to_mobile, billed_to_company, billed_to_gstin,
+                billed_to_address, billed_to_city, billed_to_state, billed_to_postal_code, billed_to_country,
+                return_to, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                sid,
+                user_id,
+                plan_id,
+                razorpay_plan_id,
+                razorpay_subscription_id,
+                (status or "created").lower(),
+                (snap.get("name") or "").strip(),
+                (snap.get("email") or "").strip(),
+                (snap.get("mobile") or "").strip(),
+                (snap.get("company_name") or "").strip(),
+                (snap.get("gstin") or "").strip(),
+                (snap.get("billing_address") or "").strip(),
+                (snap.get("city") or "").strip(),
+                (snap.get("state") or "").strip(),
+                (snap.get("postal_code") or "").strip(),
+                (snap.get("country") or "").strip(),
+                return_to,
+                now,
+                now,
+            ),
+        )
+        conn.commit()
+        return dict(conn.execute("SELECT * FROM user_subscriptions WHERE id=?", (sid,)).fetchone())
+
+
+def get_user_subscription_by_rzp_id(razorpay_subscription_id: str) -> Optional[Dict[str, Any]]:
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM user_subscriptions WHERE razorpay_subscription_id=?",
+            ((razorpay_subscription_id or "").strip(),),
+        ).fetchone()
+        return dict(row) if row else None
+
+
+def get_latest_user_subscription(user_id: str) -> Optional[Dict[str, Any]]:
+    with get_conn() as conn:
+        row = conn.execute(
+            """
+            SELECT s.*, c.name AS plan_name, c.price_inr AS plan_price_inr
+            FROM user_subscriptions s
+            LEFT JOIN billing_catalog c ON c.id = s.plan_id
+            WHERE s.user_id=?
+            ORDER BY CASE WHEN s.status IN ('active', 'authenticated', 'pending') THEN 0 ELSE 1 END ASC,
+                     s.created_at DESC
+            LIMIT 1
+            """,
+            (user_id,),
+        ).fetchone()
+        return dict(row) if row else None
+
+
+def update_user_subscription_status(
+    razorpay_subscription_id: str,
+    *,
+    status: str,
+    cancel_at_cycle_end: Optional[bool] = None,
+    current_start: Optional[str] = None,
+    current_end: Optional[str] = None,
+    next_charge_at: Optional[str] = None,
+) -> Optional[Dict[str, Any]]:
+    now = datetime.now().isoformat()
+    with get_conn() as conn:
+        row = conn.execute(
+            "SELECT * FROM user_subscriptions WHERE razorpay_subscription_id=?",
+            (razorpay_subscription_id,),
+        ).fetchone()
+        if not row:
+            return None
+        new_cancel = (1 if cancel_at_cycle_end else 0) if cancel_at_cycle_end is not None else int(row["cancel_at_cycle_end"] or 0)
+        new_start = current_start if current_start is not None else (row["current_start"] or "")
+        new_end = current_end if current_end is not None else (row["current_end"] or "")
+        new_next = next_charge_at if next_charge_at is not None else (row["next_charge_at"] or "")
+        conn.execute(
+            """
+            UPDATE user_subscriptions
+            SET status=?, cancel_at_cycle_end=?, current_start=?, current_end=?, next_charge_at=?, updated_at=?
+            WHERE id=?
+            """,
+            ((status or row["status"]).lower(), new_cancel, new_start, new_end, new_next, now, row["id"]),
+        )
+        conn.commit()
+        return dict(conn.execute("SELECT * FROM user_subscriptions WHERE id=?", (row["id"],)).fetchone())
+
+
+def finalize_subscription_charge(
+    *,
+    razorpay_subscription_id: str,
+    gateway_payment_id: str,
+    payment_method: str = "Razorpay AutoPay",
+    expected_user_id: Optional[str] = None,
+    cycle_start: Optional[str] = None,
+    cycle_end: Optional[str] = None,
+    next_charge_at: Optional[str] = None,
+) -> Dict[str, Any]:
+    """
+    Atomically & idempotently records a subscription mandate / monthly renewal charge,
+    provisions plan credits + validity extension, generates invoice, and updates subscription state.
+    """
+    now_dt = datetime.now()
+    now = now_dt.isoformat()
+    conn = get_conn()
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        sub = conn.execute(
+            "SELECT * FROM user_subscriptions WHERE razorpay_subscription_id=?",
+            ((razorpay_subscription_id or "").strip(),),
+        ).fetchone()
+        if not sub:
+            raise ValueError("Subscription record not found.")
+        if expected_user_id and sub["user_id"] != expected_user_id:
+            raise ValueError("Subscription does not belong to the signed-in user.")
+
+        user = conn.execute("SELECT * FROM users WHERE id=?", (sub["user_id"],)).fetchone()
+        if not user:
+            raise ValueError("Account no longer exists.")
+
+        bset = get_billing_settings(conn)
+
+        # Idempotent check by gateway_payment_id (safe against both checkout callback + webhook firing)
+        existing_inv = conn.execute(
+            "SELECT * FROM invoices WHERE gateway_payment_id=? LIMIT 1",
+            (gateway_payment_id,),
+        ).fetchone()
+        if existing_inv:
+            inv_d = dict(existing_inv)
+            inv_d.update({k: bset[k] for k in ("seller_name", "seller_subtitle", "seller_email", "seller_gstin", "seller_address") if k in bset})
+            conn.commit()
+            return {
+                "already_processed": True,
+                "invoice": inv_d,
+                "user": dict(user),
+                "subscription": dict(sub),
+                "credit_balance": round(float(user["credit_balance"] or 0.0), 2),
+                "plan_id": user["plan_id"],
+                "plan_expires_at": user["plan_expires_at"],
+                "return_to": sub["return_to"] or "",
+            }
+
+        cat_row = conn.execute("SELECT * FROM billing_catalog WHERE id=? AND kind='plan'", (sub["plan_id"],)).fetchone()
+        plan = _format_catalog_row(cat_row) if cat_row else PLANS_CATALOG.get(sub["plan_id"])
+        if not plan:
+            raise ValueError("Linked catalog plan not found.")
+
+        val_days = int(plan.get("validity_days") or 30)
+        subtotal = float(plan["price_inr"])
+        tax_rate = get_invoice_tax_rate()
+        tax_amount = round(subtotal * (tax_rate / 100.0), 2)
+        total_amount = round(subtotal + tax_amount, 2)
+        api_cr = float(plan.get("credits") or 0)
+        chat_cr = int(plan.get("chat_credits") or 0)
+        cycle_num = int(sub["billing_cycle_count"] or 0) + 1
+
+        if cycle_end:
+            new_exp = cycle_end[:10]
+        else:
+            base_dt = now_dt
+            cur_exp = (user["plan_expires_at"] or "").strip()
+            if cur_exp and (user["plan_id"] or "") == sub["plan_id"]:
+                try:
+                    parsed = datetime.strptime(cur_exp[:10], "%Y-%m-%d")
+                    if parsed > base_dt:
+                        base_dt = parsed
+                except ValueError:
+                    pass
+            new_exp = (base_dt + timedelta(days=val_days)).strftime("%Y-%m-%d")
+
+        scope = (plan.get("product_scope") or "api").lower()
+        new_plan_id = sub["plan_id"] if scope in ("api", "combined") else (user["plan_id"] or "free")
+        new_quota = int(plan.get("monthly_quota") or api_cr or user["monthly_quota"] or 500)
+        cycle_tag = "Auto-Pay Subscription" if cycle_num == 1 else f"Auto-Pay Renewal #{cycle_num}"
+        quote = {
+            "item_title": f"{plan['name']} — {cycle_tag} ({val_days}d)",
+            "category": "PLAN_PURCHASE" if cycle_num == 1 else "SUBSCRIPTION_RENEWAL",
+            "product_scope": scope,
+            "original_subtotal": subtotal,
+            "coupon_code": "",
+            "discount_amount": 0.0,
+            "subtotal": subtotal,
+            "tax_rate": tax_rate,
+            "tax_amount": tax_amount,
+            "total_amount": total_amount,
+            "credits_to_grant": api_cr,
+            "chat_credits_to_grant": chat_cr,
+            "validity_days": val_days,
+            "new_plan_id": new_plan_id,
+            "new_plan_expires_at": new_exp,
+            "new_monthly_quota": new_quota,
+        }
+        snap = {
+            "name": sub["billed_to_name"] or user["name"] or "",
+            "email": sub["billed_to_email"] or user["email"] or "",
+            "mobile": sub["billed_to_mobile"] or "",
+            "company_name": sub["billed_to_company"] or user["company_name"] or "",
+            "gstin": sub["billed_to_gstin"] or user["gstin"] or "",
+            "billing_address": sub["billed_to_address"] or user["billing_address"] or "",
+            "city": sub["billed_to_city"] or user["billing_city"] or "",
+            "state": sub["billed_to_state"] or user["billing_state"] or "",
+            "postal_code": sub["billed_to_postal_code"] or user["billing_postal_code"] or "",
+            "country": sub["billed_to_country"] or "",
+        }
+        applied = _apply_credit_and_invoice(
+            conn,
+            user,
+            quote=quote,
+            payment_method=payment_method,
+            gateway="razorpay_subscription",
+            gateway_order_id=razorpay_subscription_id,
+            gateway_payment_id=gateway_payment_id,
+            order_id=sub["id"],
+            billing_snapshot=snap,
+        )
+        conn.execute(
+            """
+            UPDATE user_subscriptions
+            SET status='active', billing_cycle_count=?, current_start=?, current_end=?, next_charge_at=?, updated_at=?
+            WHERE id=?
+            """,
+            (
+                cycle_num,
+                cycle_start or now[:10],
+                cycle_end or new_exp,
+                next_charge_at or new_exp,
+                now,
+                sub["id"],
+            ),
+        )
+        conn.commit()
+        inv_row = dict(conn.execute("SELECT * FROM invoices WHERE id=?", (applied["invoice_id"],)).fetchone())
+        updated_user = dict(conn.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone())
+        updated_user.pop("password_hash", None)
+        updated_sub = dict(conn.execute("SELECT * FROM user_subscriptions WHERE id=?", (sub["id"],)).fetchone())
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+    inv_row = sync_invoice_with_central_billing(inv_row) or inv_row
+    inv_row.update({k: bset[k] for k in ("seller_name", "seller_subtitle", "seller_email", "seller_gstin", "seller_address") if k in bset})
+    return {
+        "already_processed": False,
+        "invoice": inv_row,
+        "user": updated_user,
+        "subscription": updated_sub,
+        "credit_balance": applied["new_bal"],
+        "chat_credits_added": applied.get("chat_credits_added", 0),
+        "chat_credit_balance": applied.get("chat_bal", 0),
+        "plan_id": quote["new_plan_id"],
+        "plan_expires_at": quote["new_plan_expires_at"],
+        "return_to": sub["return_to"] or "",
+    }
+
+
 def sync_invoice_with_central_billing(inv_row: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """
     Request an official MT/{FY}/{MM}/{SEQ} bill number from central MeraRashifal.com
@@ -2475,6 +2785,7 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
             "invoices": invoices,
             "plans_catalog": plans_list,
             "recharge_packs": packs_list,
+            "active_subscription": get_latest_user_subscription(user_id),
             "billing_config": {
                 "tax_rate": get_invoice_tax_rate(),
                 "razorpay_enabled": bool((os.getenv("RAZORPAY_KEY_ID") or "").strip() and (os.getenv("RAZORPAY_KEY_SECRET") or "").strip()),

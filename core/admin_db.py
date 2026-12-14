@@ -358,6 +358,7 @@ def admin_upsert_catalog_item(
     rate_limit_rpm: Optional[int] = None,
     burst_rps: int = 0,
     pdf_rpm: int = 0,
+    razorpay_plan_id: str = "",
     badge: str = "",
     features: Optional[List[str]] = None,
     popular: bool = False,
@@ -382,6 +383,7 @@ def admin_upsert_catalog_item(
     eff_rpm = max(0, int(rate_limit_rpm)) if rate_limit_rpm is not None else parse_rpm_from_label(clean_rate_label)
     eff_burst = max(0, int(burst_rps or 0))
     eff_pdf_rpm = max(0, int(pdf_rpm or 0))
+    clean_rzp_plan = (razorpay_plan_id or "").strip()
     if not clean_rate_label and (clean_kind == "plan" or eff_rpm > 0):
         clean_rate_label = format_rate_limit_label(eff_rpm, eff_burst, eff_pdf_rpm)
 
@@ -390,9 +392,9 @@ def admin_upsert_catalog_item(
             """
             INSERT INTO billing_catalog (
                 id, kind, product_scope, name, price_inr, credits, chat_credits, monthly_quota, validity_days,
-                rate_limit, rate_limit_rpm, burst_rps, pdf_rpm, badge, features_json, popular, active, sort_order, updated_at
+                rate_limit, rate_limit_rpm, burst_rps, pdf_rpm, razorpay_plan_id, badge, features_json, popular, active, sort_order, updated_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 kind=excluded.kind,
                 product_scope=excluded.product_scope,
@@ -406,6 +408,7 @@ def admin_upsert_catalog_item(
                 rate_limit_rpm=excluded.rate_limit_rpm,
                 burst_rps=excluded.burst_rps,
                 pdf_rpm=excluded.pdf_rpm,
+                razorpay_plan_id=excluded.razorpay_plan_id,
                 badge=excluded.badge,
                 features_json=excluded.features_json,
                 popular=excluded.popular,
@@ -427,6 +430,7 @@ def admin_upsert_catalog_item(
                 eff_rpm,
                 eff_burst,
                 eff_pdf_rpm,
+                clean_rzp_plan,
                 (badge or "").strip(),
                 feat_json,
                 1 if popular else 0,

@@ -135,6 +135,91 @@ def verify_razorpay_webhook_signature(raw_body: bytes, signature: str) -> bool:
     return hmac.compare_digest(expected, signature.strip())
 
 
+def create_razorpay_subscription(
+    *,
+    plan_id: str,
+    total_count: int = 120,
+    customer_notify: int = 1,
+    notes: Optional[Dict[str, str]] = None,
+) -> Dict[str, Any]:
+    """Creates a monthly/recurring subscription via Razorpay Subscriptions API (v1/subscriptions)."""
+    cfg = get_razorpay_config()
+    if not cfg["key_id"] or not cfg["key_secret"]:
+        raise RuntimeError("Razorpay keys are not configured on the server.")
+    clean_plan = (plan_id or "").strip()
+    if not clean_plan:
+        raise ValueError("Razorpay Plan ID (plan_...) is missing for this subscription tier.")
+
+    payload: Dict[str, Any] = {
+        "plan_id": clean_plan,
+        "total_count": max(1, min(int(total_count or 120), 360)),
+        "customer_notify": 1 if customer_notify else 0,
+    }
+    if notes:
+        payload["notes"] = {str(k): str(v)[:200] for k, v in notes.items()}
+
+    with httpx.Client(timeout=15.0) as client:
+        resp = client.post(
+            "https://api.razorpay.com/v1/subscriptions",
+            json=payload,
+            auth=(cfg["key_id"], cfg["key_secret"]),
+        )
+    if resp.status_code >= 400:
+        try:
+            err_msg = resp.json().get("error", {}).get("description") or resp.text
+        except Exception:
+            err_msg = resp.text
+        raise RuntimeError(f"Razorpay subscription creation failed ({resp.status_code}): {err_msg}")
+    return resp.json()
+
+
+def fetch_razorpay_subscription(subscription_id: str) -> Optional[Dict[str, Any]]:
+    cfg = get_razorpay_config()
+    if not cfg["key_id"] or not cfg["key_secret"] or not subscription_id:
+        return None
+    try:
+        with httpx.Client(timeout=10.0) as client:
+            resp = client.get(
+                f"https://api.razorpay.com/v1/subscriptions/{subscription_id}",
+                auth=(cfg["key_id"], cfg["key_secret"]),
+            )
+        if resp.status_code == 200:
+            return resp.json()
+    except Exception:
+        pass
+    return None
+
+
+def cancel_razorpay_subscription(subscription_id: str, cancel_at_cycle_end: bool = True) -> Dict[str, Any]:
+    """Cancels an active Razorpay subscription (default: at end of current billing cycle)."""
+    cfg = get_razorpay_config()
+    if not cfg["key_id"] or not cfg["key_secret"]:
+        raise RuntimeError("Razorpay keys are not configured on the server.")
+    with httpx.Client(timeout=15.0) as client:
+        resp = client.post(
+            f"https://api.razorpay.com/v1/subscriptions/{subscription_id}/cancel",
+            json={"cancel_at_cycle_end": 1 if cancel_at_cycle_end else 0},
+            auth=(cfg["key_id"], cfg["key_secret"]),
+        )
+    if resp.status_code >= 400:
+        try:
+            err_msg = resp.json().get("error", {}).get("description") or resp.text
+        except Exception:
+            err_msg = resp.text
+        raise RuntimeError(f"Razorpay subscription cancellation failed ({resp.status_code}): {err_msg}")
+    return resp.json()
+
+
+def verify_razorpay_subscription_signature(subscription_id: str, payment_id: str, signature: str) -> bool:
+    """Verifies Razorpay Checkout Subscription callback HMAC (razorpay_payment_id|razorpay_subscription_id)."""
+    cfg = get_razorpay_config()
+    if not cfg["key_secret"] or not subscription_id or not payment_id or not signature:
+        return False
+    msg = f"{payment_id}|{subscription_id}".encode("utf-8")
+    expected = hmac.new(cfg["key_secret"].encode("utf-8"), msg, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, signature.strip())
+
+
 # ─── Central MeraRashifal.com Billing Bridge ──────────────────────────────────
 
 def get_central_billing_config() -> Dict[str, str]:

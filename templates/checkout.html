@@ -80,6 +80,20 @@
               <input id="co-custom-amt" type="number" min="100" value="500" oninput="refreshQuote(true)" class="w-full px-3.5 py-2.5 rounded-lg bg-white border border-stone-300 text-stone-900 focus:border-[#C2410C] focus:outline-none">
             </div>
           </div>
+
+          <div id="co-billing-mode-wrap" class="hidden pt-2 border-t border-stone-200 space-y-2">
+            <label class="block text-[10px] text-stone-500 uppercase font-semibold">Payment Schedule</label>
+            <div class="grid sm:grid-cols-2 gap-2.5 text-xs">
+              <button type="button" id="bm-btn-prepaid" onclick="setBillingMode('prepaid')" class="p-3 rounded-lg border-2 border-[#C2410C] bg-orange-50/50 text-left transition">
+                <div class="font-bold text-stone-900">Prepaid One-Time</div>
+                <div class="text-[11px] text-stone-600 mt-0.5">Pay once for plan duration · Coupon codes supported · No auto-debit</div>
+              </button>
+              <button type="button" id="bm-btn-autopay" onclick="setBillingMode('autopay')" class="p-3 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-left transition">
+                <div class="font-bold text-stone-900 flex items-center gap-1.5">Monthly Auto-Pay <span class="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9px] uppercase">Auto-Renew</span></div>
+                <div class="text-[11px] text-stone-600 mt-0.5">UPI AutoPay / Card mandate · Automatic monthly renewal &amp; invoice</div>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div class="card rounded-xl p-6 space-y-4">
@@ -156,9 +170,9 @@
           <h2 class="text-base font-bold text-stone-900">Order &amp; Coupon Summary</h2>
 
           <!-- Promo Code Box -->
-          <div class="p-4 rounded-lg bg-[#FAF9F6] border border-stone-200 space-y-2.5">
+          <div id="co-coupon-box" class="p-4 rounded-lg bg-[#FAF9F6] border border-stone-200 space-y-2.5">
             <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-600">Discount / Promo Coupon</label>
-            <div class="flex gap-2">
+            <div id="co-coupon-controls" class="flex gap-2">
               <input id="co-coupon" type="text" placeholder="Enter coupon code" class="flex-1 px-3 py-2 rounded-lg bg-white border border-stone-300 text-xs text-stone-900 uppercase font-mono focus:border-[#C2410C] focus:outline-none">
               <button type="button" onclick="applyCoupon()" class="px-4 py-2 rounded-lg bg-[#111827] hover:bg-stone-800 text-white text-xs font-semibold transition">Apply</button>
               <button type="button" id="btn-clear-cpn" onclick="clearCoupon()" class="hidden px-2.5 py-2 rounded-lg bg-stone-200 text-stone-700 hover:text-stone-900 text-xs">✕</button>
@@ -245,6 +259,54 @@
   let PHONE_MAP = {};
   let ADDR_COUNTRIES = [];
   let CURR_ADDR_RULES = null;
+  let BILLING_MODE = 'prepaid';
+
+  function selectedPlanObj() {
+    const val = document.getElementById('co-item-select')?.value || '';
+    if (!val.startsWith('plan:') || !SUMMARY) return null;
+    const pid = val.slice(5);
+    return (SUMMARY.plans_catalog || []).find(p => p.id === pid) || null;
+  }
+
+  function setBillingMode(mode, shouldRefresh = true) {
+    const pl = selectedPlanObj();
+    const supportsAutopay = !!(pl && pl.razorpay_plan_id);
+    BILLING_MODE = (mode === 'autopay' && supportsAutopay) ? 'autopay' : 'prepaid';
+    const wrap = document.getElementById('co-billing-mode-wrap');
+    if (wrap) wrap.classList.toggle('hidden', !supportsAutopay);
+
+    const bPre = document.getElementById('bm-btn-prepaid');
+    const bAuto = document.getElementById('bm-btn-autopay');
+    if (bPre && bAuto) {
+      bPre.className = BILLING_MODE === 'prepaid'
+        ? 'p-3 rounded-lg border-2 border-[#C2410C] bg-orange-50/50 text-left transition'
+        : 'p-3 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-left transition';
+      bAuto.className = BILLING_MODE === 'autopay'
+        ? 'p-3 rounded-lg border-2 border-[#C2410C] bg-orange-50/50 text-left transition'
+        : 'p-3 rounded-lg border border-stone-300 bg-white hover:bg-stone-50 text-left transition';
+    }
+
+    const cpnControls = document.getElementById('co-coupon-controls');
+    const cpnMsg = document.getElementById('co-coupon-msg');
+    const payBtn = document.getElementById('btn-pay-now');
+    if (BILLING_MODE === 'autopay') {
+      ACTIVE_COUPON = '';
+      if (cpnControls) cpnControls.classList.add('hidden');
+      if (cpnMsg) {
+        cpnMsg.className = 'text-[11px] text-amber-800';
+        cpnMsg.textContent = 'Monthly Auto-Pay charges the standard Razorpay Plan rate each cycle. Switch to Prepaid One-Time above to use discount coupons.';
+      }
+      if (payBtn && !payBtn.disabled) payBtn.textContent = 'Authorize Monthly Auto-Pay →';
+    } else {
+      if (cpnControls) cpnControls.classList.remove('hidden');
+      if (cpnMsg && !ACTIVE_COUPON) {
+        cpnMsg.className = 'text-[11px] text-stone-500';
+        cpnMsg.textContent = 'Apply a valid coupon code before completing payment.';
+      }
+      if (payBtn && !payBtn.disabled) payBtn.textContent = 'Proceed to Pay →';
+    }
+    if (shouldRefresh) refreshQuote(false);
+  }
 
   function showErr(msg) {
     const el = document.getElementById('co-err');
@@ -436,13 +498,14 @@
     if (val.startsWith('plan:')) p.plan_id = val.slice(5);
     else if (val.startsWith('pack:')) p.pack_id = val.slice(5);
     else p.custom_amount_inr = parseFloat(document.getElementById('co-custom-amt').value || '500');
-    if (includeCoupon && ACTIVE_COUPON) p.coupon_code = ACTIVE_COUPON;
+    if (includeCoupon && ACTIVE_COUPON && BILLING_MODE !== 'autopay') p.coupon_code = ACTIVE_COUPON;
     return p;
   }
 
   function onItemSelectChange() {
     const val = document.getElementById('co-item-select').value;
     document.getElementById('co-custom-wrap').classList.toggle('hidden', val !== 'custom');
+    setBillingMode(BILLING_MODE, false);
     refreshQuote(true);
   }
 
@@ -613,12 +676,77 @@
     }
 
     const btn = document.getElementById('btn-pay-now');
+    const idleBtnTxt = BILLING_MODE === 'autopay' ? 'Authorize Monthly Auto-Pay →' : 'Proceed to Pay →';
     btn.disabled = true;
-    btn.textContent = 'Preparing Order...';
+    btn.textContent = BILLING_MODE === 'autopay' ? 'Preparing Subscription...' : 'Preparing Order...';
 
     try {
       const payload = { ...currentPayload(true), billing_details };
       const billingCfg = SUMMARY?.billing_config || {};
+
+      if (BILLING_MODE === 'autopay' && payload.plan_id) {
+        if (typeof window.Razorpay === 'undefined') {
+          showErr('Razorpay checkout script failed to load. Please disable script blockers and refresh.');
+          return;
+        }
+        const subRes = await fetch('/api/payments/create-subscription', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ plan_id: payload.plan_id, billing_details, return_to: RETURN_TO }),
+        });
+        const subJson = await subRes.json();
+        if (!subRes.ok) {
+          showErr(subJson.detail?.error || 'Could not initiate Razorpay monthly subscription.');
+          return;
+        }
+        const sub = subJson.response;
+        const rzpSub = new window.Razorpay({
+          key: sub.key_id,
+          subscription_id: sub.subscription_id,
+          name: sub.name || 'MeraRashifal Technologies (AstroAllAPI)',
+          description: sub.description,
+          image: window.location.origin + '/static/img/logo.png',
+          prefill: sub.prefill || {},
+          theme: { color: '#f97316' },
+          handler: async function (response) {
+            btn.disabled = true;
+            btn.textContent = 'Activating Auto-Pay...';
+            const verRes = await fetch('/api/payments/verify-subscription', {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({
+                razorpay_subscription_id: response.razorpay_subscription_id || sub.subscription_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+              }),
+            });
+            const verJson = await verRes.json();
+            if (verRes.ok) {
+              showSuccessCard(verJson.response);
+              if (verJson.response.return_to) {
+                setTimeout(() => { window.location.href = verJson.response.return_to; }, 1800);
+              }
+            } else {
+              showErr(verJson.detail?.error || 'Subscription verification failed. Contact support@astroallapi.com.');
+              btn.disabled = false;
+              btn.textContent = idleBtnTxt;
+            }
+          },
+          modal: {
+            ondismiss: function () {
+              btn.disabled = false;
+              btn.textContent = idleBtnTxt;
+            }
+          }
+        });
+        rzpSub.on('payment.failed', function (resp) {
+          showErr('Auto-Pay authorization failed: ' + (resp.error?.description || 'Please try again.'));
+          btn.disabled = false;
+          btn.textContent = idleBtnTxt;
+        });
+        rzpSub.open();
+        return;
+      }
 
       if (!billingCfg.razorpay_enabled && billingCfg.payment_mode === 'sandbox') {
         const res = await fetch('/api/accounts/recharge', {
@@ -774,6 +902,7 @@
     const qPack = qs.get('pack_id');
     const qPlan = qs.get('plan_id');
     const qAmt = qs.get('amount');
+    const qMode = (qs.get('billing_mode') || '').toLowerCase();
     if (qPlan && [...sel.options].some(o => o.value === 'plan:' + qPlan)) {
       sel.value = 'plan:' + qPlan;
     } else if (qPack && [...sel.options].some(o => o.value === 'pack:' + qPack)) {
@@ -784,8 +913,9 @@
       document.getElementById('co-custom-amt').value = Math.max(100, parseFloat(qAmt) || 500);
     }
 
+    setBillingMode(qMode === 'autopay' ? 'autopay' : 'prepaid', false);
     const qCpn = (qs.get('coupon') || '').trim().toUpperCase();
-    if (qCpn) {
+    if (qCpn && BILLING_MODE !== 'autopay') {
       document.getElementById('co-coupon').value = qCpn;
       await applyCoupon();
     } else {

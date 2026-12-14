@@ -47,6 +47,11 @@ from core.auth_db import (
     prepare_payment_quote,
     save_payment_order,
     finalize_paid_order,
+    save_user_subscription,
+    get_user_subscription_by_rzp_id,
+    update_user_subscription_status,
+    finalize_subscription_charge,
+    list_billing_catalog,
     get_account_summary,
     record_cart_intent,
     save_contact_message,
@@ -80,13 +85,17 @@ from core.email_service import (
     send_dpdp_grievance_emails,
 )
 from core.payments import (
+    cancel_razorpay_subscription,
     create_razorpay_order,
+    create_razorpay_subscription,
     fetch_razorpay_payment,
+    fetch_razorpay_subscription,
     generate_invoice_pdf_bytes,
     get_razorpay_config,
     is_razorpay_configured,
     is_sandbox_recharge_allowed,
     verify_razorpay_checkout_signature,
+    verify_razorpay_subscription_signature,
     verify_razorpay_webhook_signature,
 )
 
@@ -260,6 +269,23 @@ class VerifyPaymentRequest(BaseModel):
     razorpay_order_id: str
     razorpay_payment_id: str
     razorpay_signature: str
+
+
+class CreateSubscriptionRequest(BaseModel):
+    plan_id: str
+    return_to: str = ""
+    billing_details: Optional[BillingDetailsInput] = None
+
+
+class VerifySubscriptionRequest(BaseModel):
+    razorpay_subscription_id: str
+    razorpay_payment_id: str
+    razorpay_signature: str
+
+
+class CancelSubscriptionRequest(BaseModel):
+    razorpay_subscription_id: str
+    cancel_at_cycle_end: bool = True
 
 
 class ProfileUpdateRequest(BaseModel):
@@ -1248,6 +1274,172 @@ def verify_payment_endpoint(body: VerifyPaymentRequest, request: Request):
     }
 
 
+def _unix_to_date_str(ts_val) -> Optional[str]:
+    try:
+        iv = int(ts_val or 0)
+        if iv > 0:
+            import datetime as _dt
+            return _dt.datetime.utcfromtimestamp(iv).strftime("%Y-%m-%d")
+    except Exception:
+        pass
+    return None
+
+
+@router.post("/api/payments/create-subscription")
+def create_subscription_endpoint(body: CreateSubscriptionRequest, request: Request):
+    user = _require_session_user(request)
+    if not is_razorpay_configured():
+        raise HTTPException(
+            status_code=503,
+            detail={"status": 503, "error": "Razorpay keys are not configured on the server yet."},
+        )
+    plans = [p for p in list_billing_catalog(kind="plan", active_only=True) if p.get("id") == body.plan_id]
+    if not plans:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": "Invalid or inactive subscription plan selected."})
+    plan = plans[0]
+    rzp_plan_id = (plan.get("razorpay_plan_id") or "").strip()
+    if not rzp_plan_id:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "status": 400,
+                "error": f"Monthly Auto-Pay is not configured yet for {plan['name']}. Switch to Prepaid mode or map its Razorpay Plan ID in /admin.",
+            },
+        )
+    try:
+        snap = _sync_billing_snapshot(user, body.billing_details)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+
+    safe_ret = _safe_return_to(body.return_to)
+    try:
+        rzp_sub = create_razorpay_subscription(
+            plan_id=rzp_plan_id,
+            total_count=120,
+            customer_notify=1,
+            notes={
+                "user_id": user["id"],
+                "email": snap.get("email") or user.get("email") or "",
+                "contact": snap.get("mobile") or "",
+                "plan_id": plan["id"],
+                "plan_name": plan["name"],
+                "billing_mode": "autopay",
+            },
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail={"status": 502, "error": str(exc)})
+
+    save_user_subscription(
+        user["id"],
+        plan_id=plan["id"],
+        razorpay_plan_id=rzp_plan_id,
+        razorpay_subscription_id=rzp_sub["id"],
+        status=rzp_sub.get("status") or "created",
+        return_to=safe_ret,
+        billing_snapshot=snap,
+    )
+    cfg = get_razorpay_config()
+    return {
+        "status": 200,
+        "response": {
+            "key_id": cfg["key_id"],
+            "subscription_id": rzp_sub["id"],
+            "razorpay_plan_id": rzp_plan_id,
+            "plan_id": plan["id"],
+            "name": "MeraRashifal Technologies (AstroAllAPI)",
+            "description": f"{plan['name']} — Monthly Auto-Pay Subscription",
+            "amount_inr": float(plan["price_inr"]),
+            "prefill": {
+                "name": snap.get("company_name") or snap.get("name") or "",
+                "email": snap.get("email") or user.get("email") or "",
+                "contact": snap.get("mobile") or "",
+            },
+        },
+    }
+
+
+@router.post("/api/payments/verify-subscription")
+def verify_subscription_endpoint(body: VerifySubscriptionRequest, request: Request):
+    user = _require_session_user(request)
+    if not verify_razorpay_subscription_signature(
+        body.razorpay_subscription_id,
+        body.razorpay_payment_id,
+        body.razorpay_signature,
+    ):
+        raise HTTPException(
+            status_code=400,
+            detail={"status": 400, "error": "Subscription signature verification failed. No credits were added."},
+        )
+
+    pay_details = fetch_razorpay_payment(body.razorpay_payment_id)
+    pay_method = "Razorpay AutoPay"
+    if pay_details and pay_details.get("method"):
+        pay_method = f"Razorpay AutoPay ({str(pay_details['method']).upper()})"
+
+    rzp_sub = fetch_razorpay_subscription(body.razorpay_subscription_id) or {}
+    c_start = _unix_to_date_str(rzp_sub.get("current_start"))
+    c_end = _unix_to_date_str(rzp_sub.get("current_end"))
+    nxt = _unix_to_date_str(rzp_sub.get("charge_at"))
+
+    try:
+        result = finalize_subscription_charge(
+            razorpay_subscription_id=body.razorpay_subscription_id,
+            gateway_payment_id=body.razorpay_payment_id,
+            payment_method=pay_method,
+            expected_user_id=user["id"],
+            cycle_start=c_start,
+            cycle_end=c_end,
+            next_charge_at=nxt,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+
+    receipt_emailed = False
+    if not result.get("already_processed") and result.get("invoice"):
+        receipt_emailed = _send_receipt_email_safe(result["invoice"], result["user"], _base_url(request))
+
+    return {
+        "status": 200,
+        "response": {
+            "invoice": result["invoice"],
+            "credit_balance": result["credit_balance"],
+            "chat_credit_balance": result.get("chat_credit_balance", 0),
+            "chat_credits_added": result.get("chat_credits_added", 0),
+            "plan_id": result["plan_id"],
+            "plan_expires_at": result["plan_expires_at"],
+            "subscription": result.get("subscription"),
+            "return_to": result.get("return_to") or "",
+            "receipt_emailed": receipt_emailed,
+        },
+    }
+
+
+@router.post("/api/payments/cancel-subscription")
+def cancel_subscription_endpoint(body: CancelSubscriptionRequest, request: Request):
+    user = _require_session_user(request)
+    sub = get_user_subscription_by_rzp_id(body.razorpay_subscription_id)
+    if not sub or sub["user_id"] != user["id"]:
+        raise HTTPException(status_code=404, detail={"status": 404, "error": "Subscription not found."})
+
+    new_status = "active" if body.cancel_at_cycle_end else "cancelled"
+    if is_razorpay_configured() and not body.razorpay_subscription_id.startswith("sub_mock_"):
+        try:
+            rzp_res = cancel_razorpay_subscription(
+                body.razorpay_subscription_id,
+                cancel_at_cycle_end=body.cancel_at_cycle_end,
+            )
+            new_status = rzp_res.get("status") or new_status
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail={"status": 502, "error": str(exc)})
+
+    updated = update_user_subscription_status(
+        body.razorpay_subscription_id,
+        status=new_status,
+        cancel_at_cycle_end=body.cancel_at_cycle_end,
+    )
+    return {"status": 200, "response": {"subscription": updated}}
+
+
 @router.post("/api/payments/webhook")
 async def razorpay_webhook_endpoint(request: Request):
     raw_body = await request.body()
@@ -1261,9 +1453,10 @@ async def razorpay_webhook_endpoint(request: Request):
         raise HTTPException(status_code=400, detail={"status": 400, "error": "Invalid webhook payload."})
 
     event = payload.get("event", "")
+    pl = payload.get("payload") or {}
     if event in ("payment.captured", "order.paid"):
-        pay_ent = (payload.get("payload") or {}).get("payment", {}).get("entity", {}) or {}
-        ord_ent = (payload.get("payload") or {}).get("order", {}).get("entity", {}) or {}
+        pay_ent = pl.get("payment", {}).get("entity", {}) or {}
+        ord_ent = pl.get("order", {}).get("entity", {}) or {}
         order_id = pay_ent.get("order_id") or ord_ent.get("id") or ""
         payment_id = pay_ent.get("id") or ""
         method = pay_ent.get("method") or "online"
@@ -1278,6 +1471,37 @@ async def razorpay_webhook_endpoint(request: Request):
                     _send_receipt_email_safe(res["invoice"], res["user"], _base_url(request))
             except ValueError:
                 pass
+    elif event == "subscription.charged":
+        sub_ent = pl.get("subscription", {}).get("entity", {}) or {}
+        pay_ent = pl.get("payment", {}).get("entity", {}) or {}
+        sub_id = sub_ent.get("id") or ""
+        payment_id = pay_ent.get("id") or ""
+        method = pay_ent.get("method") or "autopay"
+        if sub_id and payment_id:
+            try:
+                res = finalize_subscription_charge(
+                    razorpay_subscription_id=sub_id,
+                    gateway_payment_id=payment_id,
+                    payment_method=f"Razorpay AutoPay ({str(method).upper()})",
+                    cycle_start=_unix_to_date_str(sub_ent.get("current_start")),
+                    cycle_end=_unix_to_date_str(sub_ent.get("current_end")),
+                    next_charge_at=_unix_to_date_str(sub_ent.get("charge_at")),
+                )
+                if not res.get("already_processed") and res.get("invoice"):
+                    _send_receipt_email_safe(res["invoice"], res["user"], _base_url(request))
+            except ValueError:
+                pass
+    elif event in ("subscription.authenticated", "subscription.activated", "subscription.pending", "subscription.halted", "subscription.cancelled", "subscription.completed", "subscription.expired"):
+        sub_ent = pl.get("subscription", {}).get("entity", {}) or {}
+        sub_id = sub_ent.get("id") or ""
+        if sub_id:
+            update_user_subscription_status(
+                sub_id,
+                status=sub_ent.get("status") or event.split(".", 1)[-1],
+                current_start=_unix_to_date_str(sub_ent.get("current_start")),
+                current_end=_unix_to_date_str(sub_ent.get("current_end")),
+                next_charge_at=_unix_to_date_str(sub_ent.get("charge_at")),
+            )
     return {"status": "ok"}
 
 

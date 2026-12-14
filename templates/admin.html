@@ -331,6 +331,10 @@
             <input id="cat-pdf-rpm" type="number" min="0" value="0" placeholder="e.g. 25" class="adm-input tabular-nums">
           </div>
           <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Razorpay Plan ID (Auto-Pay)</label>
+            <input id="cat-rzp-plan-id" placeholder="plan_... (optional monthly Auto-Pay)" class="adm-input font-mono">
+          </div>
+          <div>
             <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Sort Order</label>
             <input id="cat-sort" type="number" value="50" class="adm-input tabular-nums">
           </div>
@@ -1032,7 +1036,11 @@
         <tr class="hover:bg-stone-50/60">
           <td class="py-2.5 px-4 font-mono text-[#C2410C] font-medium">${item.id}</td>
           <td class="py-2.5 px-4 uppercase text-[10px] font-bold text-stone-600"><span class="px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-[#3730A3]">${item.product_scope || 'api'}</span> · ${item.kind}</td>
-          <td class="py-2.5 px-4 font-semibold text-stone-900">${item.name} ${item.badge ? `<span class="text-[10px] text-emerald-700 font-medium">[${item.badge}]</span>` : ''}</td>
+          <td class="py-2.5 px-4 font-semibold text-stone-900">
+            ${item.name}
+            ${item.badge ? `<span class="text-[10px] text-emerald-700 font-medium">[${item.badge}]</span>` : ''}
+            ${item.razorpay_plan_id ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-orange-50 border border-orange-200 text-[10px] font-mono text-[#C2410C]">Auto-Pay: ${item.razorpay_plan_id}</span>` : ''}
+          </td>
           <td class="py-2.5 px-4 font-mono text-stone-900">₹${item.price_inr}</td>
           <td class="py-2.5 px-4 font-bold text-emerald-700">${Number(item.credits||0).toLocaleString()} API ${item.chat_credits ? `+ ${Number(item.chat_credits).toLocaleString()} Chat` : ''}</td>
           <td class="py-2.5 px-4 font-mono text-[11px] text-stone-700">
@@ -1066,6 +1074,7 @@
     document.getElementById('cat-rpm').value = it.rate_limit_rpm ?? 0;
     document.getElementById('cat-burst').value = it.burst_rps ?? 0;
     document.getElementById('cat-pdf-rpm').value = it.pdf_rpm ?? 0;
+    document.getElementById('cat-rzp-plan-id').value = it.razorpay_plan_id || '';
     document.getElementById('cat-sort').value = it.sort_order ?? 50;
     document.getElementById('cat-features').value = (it.features || []).join('\n');
     document.getElementById('cat-active').checked = !!it.active;
@@ -1081,7 +1090,7 @@
   }
 
   function resetCatalogForm() {
-    ['cat-id','cat-name','cat-price','cat-credits','cat-chat-credits','cat-badge','cat-rate','cat-features'].forEach(i => document.getElementById(i).value = '');
+    ['cat-id','cat-name','cat-price','cat-credits','cat-chat-credits','cat-badge','cat-rate','cat-rzp-plan-id','cat-features'].forEach(i => document.getElementById(i).value = '');
     document.getElementById('cat-scope').value = 'api';
     document.getElementById('cat-quota').value = '0';
     document.getElementById('cat-rpm').value = '0';
@@ -1112,6 +1121,7 @@
           rate_limit_rpm: parseInt(document.getElementById('cat-rpm').value || '0', 10),
           burst_rps: parseInt(document.getElementById('cat-burst').value || '0', 10),
           pdf_rpm: parseInt(document.getElementById('cat-pdf-rpm').value || '0', 10),
+          razorpay_plan_id: document.getElementById('cat-rzp-plan-id').value.trim(),
           badge: document.getElementById('cat-badge').value.trim(),
           features: document.getElementById('cat-features').value.split('\n').map(s => s.trim()).filter(Boolean),
           popular: document.getElementById('cat-popular').checked,
