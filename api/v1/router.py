@@ -1932,6 +1932,7 @@ def get_western_detailed_planet_report(
 # PDF REPORT ENDPOINTS (Vedic, Matchmaking, Varshapal, Western, Tarot, Panchang)
 # ============================================================================
 import base64
+import re
 import time
 import uuid
 import os
