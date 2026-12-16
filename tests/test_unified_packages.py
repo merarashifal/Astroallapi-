@@ -35,6 +35,8 @@ def _load_chat_db_module():
 
 class UnifiedPackagesTest(unittest.TestCase):
     def test_combined_chat_and_api_packages_credit_both_wallets(self):
+        import core.pricing_engine as pe
+
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
             tp = Path(td)
             users_db = tp / "users.db"
@@ -58,44 +60,59 @@ class UnifiedPackagesTest(unittest.TestCase):
                     )
 
                 uid = user["id"]
-                self.assertEqual(user["credit_balance"], 100.0)
+                # Developer Sandbox signup grant from Sheet 1 (2,000 unified credits)
+                self.assertEqual(user["credit_balance"], 2000.0)
 
                 catalog = admin_db.admin_list_catalog()
+                by_id = {c["id"]: c for c in catalog}
                 scopes = {c["product_scope"] for c in catalog}
-                self.assertTrue({"api", "chat", "combined"}.issubset(scopes))
+                self.assertTrue({"combined", "api_only", "pdf_only", "chat_only"}.issubset(scopes))
+                # Verify exact Sheet 2 & Sheet 3 SKUs
+                self.assertEqual(by_id["starter_monthly"]["credits"], 33300)
+                self.assertEqual(by_id["growth_monthly"]["credits"], 51690)
+                self.assertEqual(by_id["pro_monthly"]["credits"], 89250)
+                self.assertEqual(by_id["scale_monthly"]["credits"], 111074)
+                self.assertEqual(by_id["starter_yearly"]["credits"], 399600)
+                self.assertEqual(by_id["topup_aio_499"]["credits"], 16633)
+                self.assertEqual(by_id["topup_api_299"]["credits"], 14950)
+                self.assertEqual(by_id["topup_chat_499"]["credits"], 4990)
+                self.assertEqual(by_id["topup_pdf_499"]["credits"], 24950)
 
-                custom = admin_db.admin_upsert_catalog_item(
-                    item_id="bundle_pro_test",
-                    kind="pack",
-                    product_scope="combined",
-                    name="Pro API + Chat Bundle",
-                    price_inr=2999.0,
-                    credits=40000,
-                    chat_credits=1200,
-                    validity_days=180,
-                    badge="API + Chat",
-                )
-                self.assertEqual(custom["product_scope"], "combined")
-                self.assertEqual(custom["chat_credits"], 1200)
+                # All catalog items must have Auto-Pay disabled while subscriptions_enabled=0
+                formatted_plans = auth_db.list_billing_catalog("plan")
+                self.assertTrue(all(not p["supports_autopay"] for p in formatted_plans))
 
-                res = auth_db.recharge_account(uid, pack_id="bundle_pro_test", payment_method="Test")
-                self.assertEqual(res["credit_balance"], 40100.0)
-                self.assertEqual(res["chat_credits_added"], 1200)
-                self.assertEqual(res["chat_credit_balance"], 1200)
-                self.assertEqual(res["invoice"]["chat_credits_added"], 1200)
+                # Purchasing Only Chat Top-Up (₹499 -> 4,990 cr) credits wallet_chat_only (100% uncapped TTS)
+                res_chat = auth_db.recharge_account(uid, pack_id="topup_chat_499", payment_method="Test")
+                self.assertEqual(res_chat["credit_balance"], 6990.0)
+                self.assertEqual(res_chat["wallet"]["wallet_chat_only"], 4990.0)
 
-                c = sqlite3.connect(str(chat_db))
-                c.row_factory = sqlite3.Row
-                t = c.execute("SELECT * FROM tenants WHERE sso_user_id=?", (uid,)).fetchone()
-                c.close()
-                self.assertIsNotNone(t)
-                self.assertEqual(t["unified_api_key"], user["api_key"])
-                self.assertEqual(t["cumulative_credits"], 1200)
+                # 100% uncapped Voice TTS deductions succeed: 12% of 2,000 AIO (240 cr) + 4,660 cr from wallet_chat_only = 4,900 cr
+                res_ded1 = pe.deduct_user_service_credits(uid, "chat_full_tts", 4900.0)
+                self.assertTrue(res_ded1["allowed"], res_ded1)
+                with auth_db.get_conn() as conn:
+                    snap_c = pe.wallet_snapshot(conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone())
+                self.assertEqual(snap_c["wallet_aio"], 1760.0)
+                self.assertEqual(snap_c["wallet_chat_only"], 330.0)
+                # Remaining 330 cr in wallet_chat_only can still be spent 100% uncapped on Voice TTS even though AIO TTS cap is 240/240!
+                res_ded2 = pe.deduct_user_service_credits(uid, "chat_full_tts", 330.0)
+                self.assertTrue(res_ded2["allowed"], res_ded2)
+                with auth_db.get_conn() as conn:
+                    snap_c2 = pe.wallet_snapshot(conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone())
+                self.assertEqual(snap_c2["wallet_chat_only"], 0.0)
 
-                res_chat = auth_db.recharge_account(uid, pack_id="chat_starter", payment_method="Test")
-                self.assertEqual(res_chat["credit_balance"], 40100.0)
-                self.assertEqual(res_chat["chat_credits_added"], 500)
-                self.assertEqual(res_chat["chat_credit_balance"], 1700)
+                # Purchasing Starter Monthly (₹999 -> 33,300 cr) sets 30d cycle with 12% TTS cap
+                res_plan = auth_db.recharge_account(uid, plan_id="starter_monthly", payment_method="Test")
+                self.assertEqual(res_plan["wallet"]["wallet_cycle"], 33300.0)
+
+                # Exceeding the 12% combined TTS cap on Plan+AIO is blocked with SERVICE_CAP_REACHED
+                res_big = pe.deduct_user_service_credits(uid, "chat_full_tts", 4400.0)
+                self.assertFalse(res_big["allowed"])
+                self.assertEqual(res_big.get("reason"), "SERVICE_CAP_REACHED")
+
+                # Only Other API top-up stays locked away from PDF calls
+                res_api = auth_db.recharge_account(uid, pack_id="topup_api_299", payment_method="Test")
+                self.assertEqual(res_api["wallet"]["wallet_api_only"], 14950.0)
 
                 new_key = auth_db.regenerate_api_key(uid)
                 self.assertTrue(new_key.startswith("ask_") and new_key != user["api_key"])
@@ -107,6 +124,97 @@ class UnifiedPackagesTest(unittest.TestCase):
                 c.close()
                 self.assertEqual(t2["unified_api_key"], new_key)
                 self.assertEqual(t2["kundli_api_key"], new_key)
+
+    def test_pause_safe_rollover_vault_and_scheduler(self):
+        import core.pricing_engine as pe
+
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
+            tp = Path(td)
+            users_db = tp / "users.db"
+            chat_db = tp / "chat_saas.db"
+            with mock.patch.object(auth_db, "DB_PATH", str(users_db)), mock.patch.dict(
+                "os.environ", {"CHAT_DB_PATH": str(chat_db)}
+            ):
+                chat_db_mod = _load_chat_db_module()
+                chat_db_mod.init_db(str(chat_db))
+                auth_db.init_db()
+
+                with auth_db.get_conn() as conn:
+                    user = auth_db._create_user_record(
+                        conn,
+                        email="vault@example.com",
+                        email_verified=1,
+                        is_active=1,
+                        name="Vault Tester",
+                        auth_provider="email",
+                    )
+                    uid = user["id"]
+                    # Simulate expired 30-day cycle ending with 200 unused wallet_cycle credits
+                    conn.execute(
+                        """
+                        UPDATE users
+                        SET wallet_cycle = 200, wallet_aio = 0, wallet_rollover = 0, rollover_vault = 0,
+                            cap_budget_base = 200, plan_expires_at = '2020-01-01', credit_balance = 200
+                        WHERE id = ?
+                        """,
+                        (uid,),
+                    )
+                    conn.commit()
+                    # Settle expired cycle -> 50% (100) enters Pause-Safe Vault; settle again (pause) -> still 100!
+                    urow = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+                    urow = pe.settle_expired_cycle_in_conn(conn, urow)
+                    urow = pe.settle_expired_cycle_in_conn(conn, urow)
+                    snap = pe.wallet_snapshot(urow)
+                    self.assertEqual(snap["wallet_cycle"], 0.0)
+                    self.assertEqual(snap["rollover_vault"], 100.0)
+
+                    # Recharge 100 new credits -> unlocks MIN(100, 25% of 100) = 25 credits into wallet_rollover!
+                    pe.grant_purchase_to_wallet_in_conn(
+                        conn,
+                        urow,
+                        product_scope="combined",
+                        credits_to_add=100.0,
+                        new_plan_id="test_100",
+                        new_plan_expires_at="2099-01-01",
+                        new_monthly_quota=100,
+                        validity_days=30,
+                        is_plan=True,
+                        item_title="Test 100cr Pack",
+                        ref_id="ORD-VAULT-1",
+                    )
+                    conn.commit()
+                    urow2 = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+                    snap2 = pe.wallet_snapshot(urow2)
+                    self.assertEqual(snap2["wallet_rollover"], 25.0)
+                    self.assertEqual(snap2["rollover_vault"], 0.0)
+                    self.assertEqual(snap2["wallet_cycle"], 100.0)
+
+                # Rollover credits MUST be consumed first before wallet_cycle
+                res_roll = pe.deduct_user_service_credits(uid, "other_api", 10.0)
+                self.assertTrue(res_roll["allowed"], res_roll)
+                with auth_db.get_conn() as conn:
+                    snap_r = pe.wallet_snapshot(conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone())
+                self.assertEqual(snap_r["wallet_rollover"], 15.0)
+                self.assertEqual(snap_r["wallet_cycle"], 100.0)
+
+                # Future Scheduler: schedule credit_cost_other_api = 4 for future, confirm live stays 2, then make due
+                sched = pe.schedule_pricing_change(
+                    title="Future API Rate Test",
+                    target_type="variables",
+                    payload={"credit_cost_other_api": 4},
+                    effective_at="2099-01-01T00:00:00+05:30",
+                )
+                self.assertEqual(pe.get_pricing_variables()["credit_cost_other_api"], 2.0)
+
+                with auth_db.get_conn() as conn:
+                    conn.execute(
+                        "UPDATE scheduled_pricing_changes SET effective_at = '2020-01-01T00:00:00+05:30' WHERE id = ?",
+                        (sched["id"],),
+                    )
+                    conn.commit()
+
+                pe.invalidate_pricing_cache()
+                self.assertEqual(pe.get_pricing_variables()["credit_cost_other_api"], 4.0)
 
 
 if __name__ == "__main__":

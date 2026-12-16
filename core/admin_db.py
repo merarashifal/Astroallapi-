@@ -259,12 +259,41 @@ def admin_update_user(
         new_bal = curr_bal
         delta_applied = 0.0
 
+        w_roll = max(0.0, float(row["wallet_rollover"] or 0.0))
+        w_cyc = max(0.0, float(row["wallet_cycle"] or 0.0))
+        w_aio = max(0.0, float(row["wallet_aio"] or 0.0))
+        w_api = max(0.0, float(row["wallet_api_only"] or 0.0))
+        w_pdf = max(0.0, float(row["wallet_pdf_only"] or 0.0))
+        w_chat = max(0.0, float(row["wallet_chat_only"] or 0.0))
+        cap_base = max(0.0, float(row["cap_budget_base"] or 0.0))
+
         if set_credit_balance is not None:
             new_bal = max(0.0, round(float(set_credit_balance), 2))
             delta_applied = round(new_bal - curr_bal, 2)
+            w_roll = 0.0
+            w_cyc = 0.0
+            w_api = 0.0
+            w_pdf = 0.0
+            w_chat = 0.0
+            w_aio = new_bal
+            cap_base = new_bal
         elif credit_delta is not None and float(credit_delta) != 0.0:
             delta_applied = round(float(credit_delta), 2)
-            new_bal = max(0.0, round(curr_bal + delta_applied, 2))
+            if delta_applied > 0:
+                w_aio = round(w_aio + delta_applied, 2)
+                cap_base = round(cap_base + delta_applied, 2)
+            else:
+                rem = abs(delta_applied)
+                for attr_name, val in (("w_aio", w_aio), ("w_cyc", w_cyc), ("w_roll", w_roll), ("w_api", w_api), ("w_pdf", w_pdf), ("w_chat", w_chat)):
+                    take = min(rem, val)
+                    rem = round(rem - take, 2)
+                    if attr_name == "w_aio": w_aio = round(w_aio - take, 2)
+                    elif attr_name == "w_cyc": w_cyc = round(w_cyc - take, 2)
+                    elif attr_name == "w_roll": w_roll = round(w_roll - take, 2)
+                    elif attr_name == "w_api": w_api = round(w_api - take, 2)
+                    elif attr_name == "w_pdf": w_pdf = round(w_pdf - take, 2)
+                    elif attr_name == "w_chat": w_chat = round(w_chat - take, 2)
+            new_bal = max(0.0, round(w_roll + w_cyc + w_aio + w_api + w_pdf + w_chat, 2))
 
         new_plan_id = (plan_id.strip() if plan_id is not None else (row["plan_id"] or "free")) or "free"
         new_quota = int(monthly_quota) if monthly_quota is not None else int(row["monthly_quota"] or 500)
@@ -295,11 +324,16 @@ def admin_update_user(
         conn.execute(
             """
             UPDATE users
-            SET credit_balance=?, plan_id=?, plan_expires_at=?, monthly_quota=?,
+            SET credit_balance=?, wallet_rollover=?, wallet_cycle=?, wallet_aio=?,
+                wallet_api_only=?, wallet_pdf_only=?, wallet_chat_only=?, cap_budget_base=?, wallet_migrated=1,
+                plan_id=?, plan_expires_at=?, monthly_quota=?,
                 rate_limit_override_rpm=?, pdf_rpm_override=?, is_active=?, email_verified=?
             WHERE id=?
             """,
-            (new_bal, new_plan_id, new_exp, new_quota, new_rpm_ov, new_pdf_ov, new_active, new_verified, user_id),
+            (
+                new_bal, w_roll, w_cyc, w_aio, w_api, w_pdf, w_chat, cap_base,
+                new_plan_id, new_exp, new_quota, new_rpm_ov, new_pdf_ov, new_active, new_verified, user_id,
+            ),
         )
 
         if delta_applied != 0.0:
@@ -368,9 +402,9 @@ def admin_upsert_catalog_item(
     clean_kind = (kind or "pack").strip().lower()
     if clean_kind not in ("plan", "pack"):
         raise ValueError("Item kind must be 'plan' or 'pack'.")
-    clean_scope = (product_scope or "api").strip().lower()
-    if clean_scope not in ("api", "chat", "combined"):
-        raise ValueError("product_scope must be 'api', 'chat', or 'combined'.")
+    clean_scope = (product_scope or "combined").strip().lower()
+    if clean_scope not in ("api", "api_only", "pdf_only", "chat", "chat_only", "combined", "all_in_one"):
+        raise ValueError("product_scope must be 'combined', 'api_only', 'pdf_only', 'chat_only', 'api', or 'chat'.")
     clean_name = (name or "").strip()
     if not clean_name:
         raise ValueError("Item name is required.")

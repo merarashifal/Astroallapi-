@@ -1,3 +1,5 @@
+import asyncio
+from contextlib import asynccontextmanager
 import json
 import os
 import time
@@ -51,10 +53,12 @@ from core.auth_db import (
     get_ga_measurement_id,
 )
 from core.credit_pricing import get_credit_defaults, get_endpoint_credit_cost
+from core.pricing_engine import compute_model_economics, get_pricing_variables, maybe_apply_due_schedules
 
 # Initialize database schema on startup
 init_db()
 init_blog_db()
+maybe_apply_due_schedules(force=True)
 
 BASE_DIR = os.path.dirname(__file__)
 try:
@@ -66,6 +70,30 @@ except ImportError:
 templates = Jinja2Templates(directory=os.path.join(BASE_DIR, "templates"))
 templates.env.globals["get_ga_measurement_id"] = get_ga_measurement_id
 templates.env.globals["get_credit_defaults"] = get_credit_defaults
+templates.env.globals["get_pricing_variables"] = get_pricing_variables
+
+
+async def _pricing_scheduler_worker():
+    while True:
+        try:
+            await run_in_threadpool(maybe_apply_due_schedules, True)
+        except Exception:
+            pass
+        await asyncio.sleep(30)
+
+
+@asynccontextmanager
+async def _app_lifespan(app: FastAPI):
+    task = asyncio.create_task(_pricing_scheduler_worker())
+    try:
+        yield
+    finally:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+
 
 app = FastAPI(
     title="AstroAllAPI — Universal Vedic, Western & Tarot Astrology API",
@@ -73,6 +101,7 @@ app = FastAPI(
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=_app_lifespan,
 )
 
 # Enable CORS across astroallapi.com, api.astroallapi.com, and external client apps
@@ -321,10 +350,19 @@ def products_page(request: Request):
 
 @app.get("/pricing", response_class=HTMLResponse, tags=["Website"])
 def pricing_page(request: Request):
+    pvars = get_pricing_variables()
     return templates.TemplateResponse(
         request,
         "site_pricing.html",
-        _page_ctx(request, "pricing", plans=get_active_plans_list(), packs=get_active_packs_list()),
+        _page_ctx(
+            request,
+            "pricing",
+            plans=get_active_plans_list(),
+            packs=get_active_packs_list(),
+            pricing_variables=pvars,
+            pricing_economics=compute_model_economics(pvars),
+            subscriptions_enabled=bool(int(pvars.get("subscriptions_enabled", 0))),
+        ),
     )
 
 

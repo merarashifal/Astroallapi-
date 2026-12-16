@@ -44,77 +44,97 @@ PLANS_CATALOG: Dict[str, Dict[str, Any]] = {
         "id": "free",
         "name": "Developer Sandbox",
         "price_inr": 0,
-        "credits": 100,
-        "monthly_quota": 500,
+        "credits": 2000,
+        "monthly_quota": 2000,
+        "validity_days": 0,
         "rate_limit": "30 req/min",
         "rate_limit_rpm": 30,
         "burst_rps": 2,
         "pdf_rpm": 3,
         "features": [
-            "100 free starter credits on signup",
-            "Access to all 130+ Vedic, Western, Tarot & Panchang endpoints",
-            "16 multi-language translations",
-            "Interactive sandbox & live API tester",
+            "2,000 free unified credits on signup",
+            "Works across Data APIs, Branded PDFs, AI Chat & Voice TTS",
+            "Usage caps: 100% API, 20% PDF, 50% Text/Detail, 12% TTS",
+            "30 req/min interactive test suite",
         ],
     },
-    "starter": {
-        "id": "starter",
-        "name": "Starter Plan",
+    "starter_monthly": {
+        "id": "starter_monthly",
+        "name": "Starter Monthly",
         "price_inr": 999,
-        "credits": 25000,
-        "monthly_quota": 25000,
+        "credits": 33300,
+        "monthly_quota": 33300,
+        "validity_days": 30,
         "rate_limit": "120 req/min",
         "rate_limit_rpm": 120,
         "burst_rps": 5,
         "pdf_rpm": 10,
         "features": [
-            "25,000 API credits included",
-            "Full Vedic, Kundli, Matchmaking & Panchang suite",
-            "SVG charts & 16-language translations",
-            "Email & priority WhatsApp developer support",
+            "33,300 unified prepaid credits (₹0.030/credit)",
+            "Valid 30 days · 50% Pause-Safe Rollover Vault (max 25% of next pack)",
+            "Up to 16,650 Data API calls · 66 PDFs · 3,330 Chat · 79 Voice TTS",
         ],
     },
-    "growth": {
-        "id": "growth",
-        "name": "Growth Plan",
-        "price_inr": 2999,
-        "credits": 100000,
-        "monthly_quota": 100000,
-        "rate_limit": "300 req/min",
-        "rate_limit_rpm": 300,
-        "burst_rps": 15,
-        "pdf_rpm": 25,
+    "growth_monthly": {
+        "id": "growth_monthly",
+        "name": "Growth Monthly",
+        "price_inr": 1499,
+        "credits": 51690,
+        "monthly_quota": 51690,
+        "validity_days": 30,
+        "rate_limit": "250 req/min",
+        "rate_limit_rpm": 250,
+        "burst_rps": 12,
+        "pdf_rpm": 20,
         "popular": True,
         "features": [
-            "100,000 API credits included",
-            "Includes PDF Kundli, Matchmaking & Varshapal reports",
-            "AI 12-Month Horoscope & Tarot 1909 Deck",
-            "Multi-domain CORS & commercial rights",
+            "51,690 unified prepaid credits (₹0.029/credit)",
+            "Valid 30 days · 50% Pause-Safe Rollover Vault (max 25% of next pack)",
+            "Up to 25,845 Data API calls · 103 PDFs · 5,169 Chat · 124 Voice TTS",
         ],
     },
-    "enterprise": {
-        "id": "enterprise",
-        "name": "Enterprise Scale",
-        "price_inr": 9999,
-        "credits": 500000,
-        "monthly_quota": 500000,
+    "pro_monthly": {
+        "id": "pro_monthly",
+        "name": "Pro Monthly",
+        "price_inr": 2499,
+        "credits": 89250,
+        "monthly_quota": 89250,
+        "validity_days": 30,
+        "rate_limit": "500 req/min",
+        "rate_limit_rpm": 500,
+        "burst_rps": 20,
+        "pdf_rpm": 35,
+        "features": [
+            "89,250 unified prepaid credits (₹0.028/credit)",
+            "Valid 30 days · 50% Pause-Safe Rollover Vault (max 25% of next pack)",
+            "Up to 44,625 Data API calls · 178 PDFs · 8,925 Chat · 214 Voice TTS",
+        ],
+    },
+    "scale_monthly": {
+        "id": "scale_monthly",
+        "name": "Scale Monthly",
+        "price_inr": 2999,
+        "credits": 111074,
+        "monthly_quota": 111074,
+        "validity_days": 30,
         "rate_limit": "1,000 req/min",
         "rate_limit_rpm": 1000,
         "burst_rps": 40,
         "pdf_rpm": 60,
         "features": [
-            "500,000 API credits included",
-            "Dedicated rate limits & SLA uptime guarantee",
-            "Custom white-label PDF branding",
-            "Priority engineering onboarding",
+            "111,074 unified prepaid credits (₹0.027/credit)",
+            "Valid 30 days · 50% Pause-Safe Rollover Vault (max 25% of next pack)",
+            "Up to 55,537 Data API calls · 222 PDFs · 11,107 Chat · 266 Voice TTS",
         ],
     },
 }
 
 RECHARGE_PACKS: List[Dict[str, Any]] = [
-    {"id": "pack_499", "label": "Quick Top-Up", "amount_inr": 499, "credits": 10000, "bonus": "20 credits / ₹1"},
-    {"id": "pack_1499", "label": "Builder Pack", "amount_inr": 1499, "credits": 40000, "bonus": "+33% bonus credits"},
-    {"id": "pack_4999", "label": "Studio Pack", "amount_inr": 4999, "credits": 175000, "bonus": "+75% bonus credits"},
+    {"id": "topup_aio_499", "label": "All In One Top Up — ₹499", "amount_inr": 499, "credits": 16633, "bonus": "₹0.030/cr · No Validity"},
+    {"id": "topup_aio_999", "label": "All In One Top Up — ₹999", "amount_inr": 999, "credits": 34448, "bonus": "₹0.029/cr · No Validity"},
+    {"id": "topup_api_299", "label": "Only Other API Top Up — ₹299", "amount_inr": 299, "credits": 14950, "bonus": "₹0.020/cr · Data APIs Only"},
+    {"id": "topup_chat_499", "label": "Only Chat API Top Up — ₹499", "amount_inr": 499, "credits": 4990, "bonus": "100% Uncapped TTS"},
+    {"id": "topup_pdf_499", "label": "Only PDF API Top Up — ₹499", "amount_inr": 499, "credits": 24950, "bonus": "₹2.00/PDF · PDF Only"},
 ]
 
 
@@ -549,110 +569,17 @@ def init_db():
             )
         """)
 
-        # Seed default API plans & packs once when billing_catalog is empty
         now_iso = datetime.now().isoformat()
-        cat_count = conn.execute("SELECT COUNT(*) AS c FROM billing_catalog").fetchone()["c"]
-        if cat_count == 0:
-            for idx, p in enumerate(PLANS_CATALOG.values(), start=1):
-                conn.execute(
-                    """
-                    INSERT OR IGNORE INTO billing_catalog (
-                        id, kind, name, price_inr, credits, monthly_quota, validity_days,
-                        rate_limit, rate_limit_rpm, burst_rps, pdf_rpm, badge, features_json, popular, active, sort_order, updated_at
-                    ) VALUES (?, 'plan', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
-                    """,
-                    (
-                        p["id"],
-                        p["name"],
-                        float(p["price_inr"]),
-                        int(p["credits"]),
-                        int(p["monthly_quota"]),
-                        30 if p["price_inr"] > 0 else 0,
-                        p.get("rate_limit", ""),
-                        int(p.get("rate_limit_rpm", 0) or 0),
-                        int(p.get("burst_rps", 0) or 0),
-                        int(p.get("pdf_rpm", 0) or 0),
-                        "Most Popular" if p.get("popular") else "",
-                        json.dumps(p.get("features") or []),
-                        1 if p.get("popular") else 0,
-                        idx * 10,
-                        now_iso,
-                    ),
-                )
-            for idx, pk in enumerate(RECHARGE_PACKS, start=1):
-                conn.execute(
-                    """
-                    INSERT OR IGNORE INTO billing_catalog (
-                        id, kind, product_scope, name, price_inr, credits, chat_credits, monthly_quota, validity_days,
-                        rate_limit, badge, features_json, popular, active, sort_order, updated_at
-                    ) VALUES (?, 'pack', 'api', ?, ?, ?, 0, 0, 0, '', ?, '[]', 0, 1, ?, ?)
-                    """,
-                    (
-                        pk["id"],
-                        pk["label"],
-                        float(pk["amount_inr"]),
-                        int(pk["credits"]),
-                        pk.get("bonus", ""),
-                        100 + idx * 10,
-                        now_iso,
-                    ),
-                )
+        # Seed exact Sheet 1/2/3 pricing variables, 25 SKUs, and Pause-Safe wallet migration
+        from core.pricing_engine import (
+            ensure_scheduler_table,
+            init_user_wallet_columns_and_migrate,
+            seed_sheet_pricing_if_needed,
+        )
 
-        # Seed starter Chat-Only and Combined (API + Chat) packs if missing
-        scoped_count = conn.execute(
-            "SELECT COUNT(*) AS c FROM billing_catalog WHERE product_scope IN ('chat', 'combined')"
-        ).fetchone()["c"]
-        if scoped_count == 0:
-            merged_seeds = [
-                (
-                    "bundle_starter", "plan", "combined", "Astro + Chat Starter Bundle",
-                    1799.0, 25000, 500, 25000, 90, "120 req/min", "API + Chat Combined",
-                    json.dumps([
-                        "25,000 Astrology API Credits (130+ endpoints)",
-                        "500 Cumulative Chat & Voice Credits (Text + HD Voice)",
-                        "Single Unified API Key (ask_...) across both products",
-                    ]),
-                    1, 25,
-                ),
-                (
-                    "bundle_scale", "pack", "combined", "Astro + Chat Mega Bundle",
-                    5999.0, 150000, 3000, 0, 365, "300 req/min", "Best Combined Value",
-                    json.dumps([
-                        "150,000 Astrology API Credits",
-                        "3,000 Cumulative Chat & Voice Credits",
-                        "One Key & Unified GST Billing across Web, WP & Mobile",
-                    ]),
-                    0, 140,
-                ),
-                (
-                    "chat_starter", "pack", "chat", "Chat & Voice Starter Pack",
-                    999.0, 0, 500, 0, 180, "", "Chat + Voice Only",
-                    json.dumps([
-                        "500 Cumulative Text & Voice Consultation Credits",
-                        "Multi-Astrologer Studio, HD Voice & JS/WP SDK",
-                    ]),
-                    0, 150,
-                ),
-                (
-                    "chat_growth", "pack", "chat", "Chat & Voice Growth Pack",
-                    3999.0, 0, 2500, 0, 365, "", "Most Popular Chat",
-                    json.dumps([
-                        "2,500 Cumulative Text & Voice Consultation Credits",
-                        "Covers Text Replies, Spoken Audio, Deep-Dives & On-Demand Listen",
-                    ]),
-                    0, 160,
-                ),
-            ]
-            for (mid, mkind, mscope, mname, mprice, mapicr, mchatcr, mquota, mdays, mrate, mbadge, mfeat, mpop, msort) in merged_seeds:
-                conn.execute(
-                    """
-                    INSERT OR IGNORE INTO billing_catalog (
-                        id, kind, product_scope, name, price_inr, credits, chat_credits, monthly_quota, validity_days,
-                        rate_limit, badge, features_json, popular, active, sort_order, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)
-                    """,
-                    (mid, mkind, mscope, mname, mprice, mapicr, mchatcr, mquota, mdays, mrate, mbadge, mfeat, mpop, msort, now_iso),
-                )
+        ensure_scheduler_table(conn)
+        seed_sheet_pricing_if_needed(conn)
+        init_user_wallet_columns_and_migrate(conn)
 
         # Seed provisional MeraRashifal Technologies billing settings if missing
         inv_existing = conn.execute("SELECT COUNT(*) AS c FROM invoices").fetchone()["c"]
@@ -671,8 +598,8 @@ def init_db():
                 or "Mall Road, Ashinsa Khand 2, Indirapuram, Ghaziabad, U.P. Pin: 202014."
             ).strip(),
             "bill_mode_note": "Temporary provisional bill numbers until consolidated with MeraRashifal.com billing.",
-            "default_api_credits": "3",
-            "default_pdf_credits": "10",
+            "default_api_credits": "2",
+            "default_pdf_credits": "100",
         }
         for k, v in default_bsettings.items():
             conn.execute(
@@ -745,13 +672,15 @@ def _verify_password(password: str, stored_hash: str) -> bool:
     return hmac.compare_digest(_hash_password(password, salt), stored_hash)
 
 
-def _grant_signup_bonus(conn: sqlite3.Connection, user_id: str, now: str) -> None:
+def _grant_signup_bonus(conn: sqlite3.Connection, user_id: str, now: str, signup_credits: float = 2000.0) -> None:
+    if signup_credits <= 0:
+        return
     conn.execute(
         """
         INSERT INTO ledger_entries (user_id, entry_type, category, amount, balance_after, description, reference_id, created_at)
-        VALUES (?, 'CREDIT', 'SIGNUP_BONUS', 100.0, 100.0, 'Welcome Developer Sandbox starter credits', ?, ?)
+        VALUES (?, 'CREDIT', 'SIGNUP_BONUS', ?, ?, 'Welcome Developer Sandbox credits (Unified Wallet)', ?, ?)
         """,
-        (user_id, f"BONUS-{user_id[:8].upper()}", now),
+        (user_id, signup_credits, signup_credits, f"BONUS-{user_id[:8].upper()}", now),
     )
 
 
@@ -772,6 +701,12 @@ def _create_user_record(
     auth_provider: str = "mobile",
     provider_id: str = "",
 ) -> Dict:
+    from core.pricing_engine import get_pricing_variables, init_user_wallet_columns_and_migrate
+
+    init_user_wallet_columns_and_migrate(conn)
+    pvars = get_pricing_variables(conn, apply_due=False)
+    signup_cr = float(max(0, int(pvars.get("free_signup_credits", 2000))))
+
     user_id = str(uuid.uuid4())
     api_key = "ask_" + uuid.uuid4().hex
     now = datetime.now().isoformat()
@@ -784,16 +719,18 @@ def _create_user_record(
         INSERT INTO users (
             id, mobile, name, email, canonical_email, email_verified,
             password_hash, auth_provider, provider_id,
-            api_key, created_at, last_seen, is_active, plan_id, credit_balance, monthly_quota
+            api_key, created_at, last_seen, is_active, plan_id,
+            credit_balance, monthly_quota, wallet_aio, cap_budget_base, wallet_migrated
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'free', 100.0, 500)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'free', ?, ?, ?, ?, 1)
         """,
         (
             user_id, db_mobile, name, email_clean, canon, int(email_verified),
             password_hash, auth_provider, provider_id, api_key, now, now, int(is_active),
+            signup_cr, int(signup_cr), signup_cr, signup_cr,
         ),
     )
-    _grant_signup_bonus(conn, user_id, now)
+    _grant_signup_bonus(conn, user_id, now, signup_cr)
     conn.commit()
     row = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
     return dict(row)
@@ -1262,6 +1199,101 @@ def _grant_chat_credits_to_saas(
         return 0
 
 
+def _sync_chat_tenant_mirror(
+    user: sqlite3.Row,
+    *,
+    target_chat_credits: int,
+    validity_days: int = 3650,
+    item_title: str = "",
+    invoice_number: str = "",
+) -> int:
+    """Provision/sync the tenant row in chat_saas.db to match the unified users.db wallet."""
+    chat_db = os.getenv("CHAT_DB_PATH", "/opt/chat-astro-api/chat_saas.db").strip()
+    if not chat_db or not os.path.isfile(chat_db):
+        fallback_win = "D:/chat-astro-api/chat_saas.db"
+        chat_db = fallback_win if os.path.isfile(fallback_win) else ""
+    if not chat_db:
+        return int(target_chat_credits)
+
+    now_dt = datetime.now()
+    now_iso = now_dt.isoformat()
+    v_days = max(30, int(validity_days or 3650))
+    new_exp = (now_dt + timedelta(days=v_days)).isoformat()
+    u_dict = dict(user)
+    try:
+        c = sqlite3.connect(chat_db, timeout=10.0, check_same_thread=False)
+        c.row_factory = sqlite3.Row
+        try:
+            row = c.execute("SELECT * FROM tenants WHERE sso_user_id=?", (u_dict["id"],)).fetchone()
+            if not row and u_dict.get("email"):
+                row = c.execute("SELECT * FROM tenants WHERE lower(email)=?", (u_dict["email"].lower().strip(),)).fetchone()
+            if not row:
+                tid = f"ten_{secrets.token_hex(8)}"
+                pk = f"pk_live_{secrets.token_hex(16)}"
+                sk = f"sk_live_{secrets.token_hex(24)}"
+                c.execute(
+                    """
+                    INSERT INTO tenants (
+                        id, sso_user_id, email, name, company_name, unified_api_key, public_key, secret_key,
+                        allowed_domains, kundli_provider, kundli_api_key, cumulative_credits,
+                        credits_expires_at, created_at, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '*', 'astroallapi', ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        tid,
+                        u_dict["id"],
+                        (u_dict.get("email") or "").lower().strip(),
+                        u_dict.get("name") or "Astro Partner",
+                        u_dict.get("company_name") or "",
+                        u_dict["api_key"],
+                        pk,
+                        sk,
+                        u_dict["api_key"],
+                        max(0, int(target_chat_credits)),
+                        new_exp,
+                        now_iso,
+                        now_iso,
+                    ),
+                )
+            else:
+                tid = row["id"]
+                c.execute(
+                    """
+                    UPDATE tenants
+                    SET sso_user_id=COALESCE(NULLIF(sso_user_id,''), ?),
+                        unified_api_key=?,
+                        kundli_api_key=CASE WHEN kundli_provider='astroallapi' THEN ? ELSE kundli_api_key END,
+                        cumulative_credits=?,
+                        credits_expires_at=?,
+                        updated_at=?
+                    WHERE id=?
+                    """,
+                    (u_dict["id"], u_dict["api_key"], u_dict["api_key"], max(0, int(target_chat_credits)), new_exp, now_iso, tid),
+                )
+            c.execute(
+                """
+                INSERT INTO platform_ledger (
+                    id, tenant_id, entry_type, action_key, credits_delta, balance_after,
+                    unit_rate_used, note, created_at
+                ) VALUES (?, ?, 'credit', 'unified_pack_purchase', ?, ?, 0, ?, ?)
+                """,
+                (
+                    f"ldg_{secrets.token_hex(8)}",
+                    tid,
+                    max(0, int(target_chat_credits)),
+                    max(0, int(target_chat_credits)),
+                    f"{item_title or 'Unified Wallet Sync'} (Unified Balance {int(target_chat_credits):,} · {invoice_number})",
+                    now_iso,
+                ),
+            )
+            c.commit()
+            return max(0, int(target_chat_credits))
+        finally:
+            c.close()
+    except Exception:
+        return int(target_chat_credits)
+
+
 def _read_chat_balance_for_user(user_id: str) -> Dict[str, Any]:
     chat_db = os.getenv("CHAT_DB_PATH", "/opt/chat-astro-api/chat_saas.db").strip()
     if not chat_db or not os.path.isfile(chat_db):
@@ -1445,10 +1477,14 @@ def log_api_usage_and_deduct(
 ) -> None:
     now = datetime.now().isoformat()
     try:
-        with get_conn() as conn:
+        from core.pricing_engine import classify_api_path_service, deduct_user_service_credits
+
+        conn = get_conn()
+        try:
+            conn.execute("BEGIN IMMEDIATE")
             u_row = conn.execute("SELECT email, email_verified FROM users WHERE id = ?", (user_id,)).fetchone()
             admin_exempt = bool(is_admin) or (u_row is not None and is_admin_user(dict(u_row)))
-            effective_credits = 0.0 if admin_exempt else credits_used
+            effective_credits = 0.0 if (admin_exempt or status_code >= 400) else float(credits_used or 0.0)
             conn.execute(
                 """
                 INSERT INTO api_usage_logs (user_id, api_key, endpoint, method, status_code, latency_ms, credits_used, lang, ip_address, created_at)
@@ -1456,14 +1492,17 @@ def log_api_usage_and_deduct(
                 """,
                 (user_id, api_key, endpoint, method, status_code, latency_ms, effective_credits, lang, ip_address, now),
             )
-            if admin_exempt:
+            if admin_exempt or effective_credits <= 0:
                 conn.execute("UPDATE users SET last_seen = ? WHERE id = ?", (now, user_id))
-            elif status_code < 400 and credits_used > 0:
-                conn.execute(
-                    "UPDATE users SET credit_balance = MAX(0.0, COALESCE(credit_balance, 0.0) - ?), last_seen = ? WHERE id = ?",
-                    (credits_used, now, user_id),
-                )
+            else:
+                svc_key = classify_api_path_service(endpoint)
+                deduct_user_service_credits(user_id, svc_key, effective_credits, conn=conn)
             conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
     except Exception:
         pass
 
@@ -1475,7 +1514,7 @@ def get_invoice_tax_rate() -> float:
         return 0.0
 
 
-def _format_catalog_row(row: sqlite3.Row) -> Dict[str, Any]:
+def _format_catalog_row(row: sqlite3.Row, *, subs_enabled: Optional[bool] = None) -> Dict[str, Any]:
     try:
         features = json.loads(row["features_json"] or "[]")
     except Exception:
@@ -1484,7 +1523,7 @@ def _format_catalog_row(row: sqlite3.Row) -> Dict[str, Any]:
     price_val = float(row["price_inr"] or 0.0)
     price_clean = int(price_val) if price_val.is_integer() else round(price_val, 2)
     keys = row.keys()
-    scope = ((row["product_scope"] if "product_scope" in keys else "api") or "api").strip().lower()
+    scope = ((row["product_scope"] if "product_scope" in keys else "combined") or "combined").strip().lower()
     chat_cr = int(row["chat_credits"] or 0) if "chat_credits" in keys else 0
     rpm_val = int(row["rate_limit_rpm"] or 0) if "rate_limit_rpm" in keys else 0
     burst_val = int(row["burst_rps"] or 0) if "burst_rps" in keys else 0
@@ -1495,22 +1534,35 @@ def _format_catalog_row(row: sqlite3.Row) -> Dict[str, Any]:
         rate_label = f"{rpm_val:,} req/min"
     elif not rate_label and (row["kind"] or "") == "plan" and "rate_limit_rpm" in keys:
         rate_label = "Unlimited req/min"
+    if subs_enabled is None:
+        try:
+            from core.pricing_engine import get_pricing_variables
+            subs_enabled = bool(int(get_pricing_variables(apply_due=False).get("subscriptions_enabled", 0)))
+        except Exception:
+            subs_enabled = False
     scope_labels = {
         "api": "API Data Only",
-        "chat": "Chat & Voice Only",
-        "combined": "Combined (API + Chat)",
+        "api_only": "Data API Only",
+        "pdf_only": "PDF Reports Only",
+        "chat": "Chat & Voice Only (100% Uncapped)",
+        "chat_only": "Chat & Voice Only (100% Uncapped)",
+        "combined": "All-In-One (API + PDF + Chat + TTS)",
+        "all_in_one": "All-In-One (API + PDF + Chat + TTS)",
     }
+    credits_val = int(row["credits"] or 0) or chat_cr
+    eff_per_cr = round(float(price_val) / credits_val, 3) if credits_val > 0 and price_val > 0 else 0.0
     return {
         "id": row["id"],
         "kind": row["kind"],
         "product_scope": scope,
-        "scope_label": scope_labels.get(scope, "API Data Only"),
+        "scope_label": scope_labels.get(scope, "All-In-One (Unified)"),
         "name": row["name"],
         "label": row["name"],
         "price_inr": price_clean,
         "amount_inr": price_clean,
-        "credits": int(row["credits"] or 0),
+        "credits": credits_val,
         "chat_credits": chat_cr,
+        "effective_per_credit_inr": eff_per_cr,
         "monthly_quota": int(row["monthly_quota"] or 0),
         "validity_days": int(row["validity_days"] or 0),
         "rate_limit": rate_label,
@@ -1518,7 +1570,7 @@ def _format_catalog_row(row: sqlite3.Row) -> Dict[str, Any]:
         "burst_rps": burst_val,
         "pdf_rpm": pdf_rpm_val,
         "razorpay_plan_id": rzp_plan_id,
-        "supports_autopay": bool(rzp_plan_id and (row["kind"] or "") == "plan"),
+        "supports_autopay": bool(subs_enabled and rzp_plan_id and (row["kind"] or "") == "plan"),
         "badge": badge,
         "bonus": badge,
         "features": features if isinstance(features, list) else [],
@@ -1530,6 +1582,12 @@ def _format_catalog_row(row: sqlite3.Row) -> Dict[str, Any]:
 
 
 def list_billing_catalog(kind: Optional[str] = None, active_only: bool = True) -> List[Dict[str, Any]]:
+    try:
+        from core.pricing_engine import get_pricing_variables, maybe_apply_due_schedules
+        maybe_apply_due_schedules()
+        subs_on = bool(int(get_pricing_variables(apply_due=False).get("subscriptions_enabled", 0)))
+    except Exception:
+        subs_on = False
     clauses: List[str] = []
     params: List[Any] = []
     if kind:
@@ -1543,7 +1601,7 @@ def list_billing_catalog(kind: Optional[str] = None, active_only: bool = True) -
             f"SELECT * FROM billing_catalog {where} ORDER BY sort_order ASC, price_inr ASC, id ASC",
             tuple(params),
         ).fetchall()
-    return [_format_catalog_row(r) for r in rows]
+    return [_format_catalog_row(r, subs_enabled=subs_on) for r in rows]
 
 
 def get_active_plans_list() -> List[Dict[str, Any]]:
@@ -1575,7 +1633,13 @@ def validate_and_apply_coupon(
 
     c_scope = (row["scope"] or "all").lower()
     req_scope = scope.lower()
-    if c_scope not in ("all", req_scope) and not (req_scope == "combined" and c_scope in ("api", "chat", "combined")):
+    if c_scope == "all":
+        pass
+    elif c_scope == "api" and req_scope in ("api", "api_only", "pdf_only", "combined"):
+        pass
+    elif c_scope == "chat" and req_scope in ("chat", "chat_only", "combined"):
+        pass
+    elif c_scope != req_scope:
         raise ValueError(f"Coupon '{clean_code}' is not valid for {req_scope.upper()} purchases.")
 
     exp = (row["expires_at"] or "").strip()
@@ -1686,71 +1750,84 @@ def _compute_purchase_quote(
     custom_amount_inr: Optional[float] = None,
     coupon_code: Optional[str] = None,
 ) -> Dict[str, Any]:
+    from core.pricing_engine import get_pricing_variables
+
+    pvars = get_pricing_variables(conn, apply_due=False)
     now_dt = datetime.now()
     credits_to_add = 0.0
     chat_credits_to_add = 0
     original_subtotal = 0.0
     item_title = ""
     item_id = ""
-    product_scope = "api"
+    product_scope = "combined"
     validity_days = 0
+    is_plan = False
     new_plan_id = user_row["plan_id"] or "free"
     new_plan_exp = user_row["plan_expires_at"] or ""
-    new_quota = int(user_row["monthly_quota"] or 500)
+    new_quota = int(user_row["monthly_quota"] or 2000)
     category = "RECHARGE"
 
-    def _credit_summary(api_cr: float, c_cr: int, v_days: int) -> str:
-        parts = []
-        if int(api_cr) > 0:
-            parts.append(f"{int(api_cr):,} API")
-        if int(c_cr) > 0:
-            parts.append(f"{int(c_cr):,} Chat & Voice")
-        core_txt = " + ".join(parts) if parts else "0"
-        return f"{core_txt} Credits / {v_days} Days" if v_days > 0 else f"{core_txt} Credits"
+    def _credit_summary(cr_amt: float, sc: str, v_days: int) -> str:
+        tag = "Chat & Voice" if sc in ("chat_only", "chat") else ("PDF" if sc == "pdf_only" else ("API" if sc in ("api_only", "api") else "Unified"))
+        base = f"{int(cr_amt):,} {tag} Credits"
+        return f"{base} / {v_days} Days" if v_days > 0 else f"{base} (No Validity)"
 
     if plan_id and plan_id != "free":
         row = conn.execute(
             "SELECT * FROM billing_catalog WHERE id=? AND kind='plan' AND active=1",
             (plan_id,),
         ).fetchone()
-        plan = _format_catalog_row(row) if row else PLANS_CATALOG.get(plan_id)
+        subs_on = bool(int(pvars.get("subscriptions_enabled", 0)))
+        plan = _format_catalog_row(row, subs_enabled=subs_on) if row else PLANS_CATALOG.get(plan_id)
         if not plan or float(plan["price_inr"]) <= 0:
-            raise ValueError("Invalid or inactive subscription plan selected")
+            raise ValueError("Invalid or inactive prepaid plan selected")
+        is_plan = True
         val_days = int(plan.get("validity_days") or 30)
         validity_days = val_days
-        product_scope = (plan.get("product_scope") or "api").lower()
+        product_scope = (plan.get("product_scope") or "combined").lower()
         original_subtotal = float(plan["price_inr"])
-        credits_to_add = float(plan.get("credits") or 0)
-        chat_credits_to_add = int(plan.get("chat_credits") or 0)
+        credits_to_add = float(plan.get("credits") or plan.get("chat_credits") or 0)
+        chat_credits_to_add = int(credits_to_add) if product_scope in ("combined", "chat_only", "chat") else 0
         item_id = plan["id"]
-        item_title = f"{plan['name']} ({_credit_summary(credits_to_add, chat_credits_to_add, val_days)})"
-        if product_scope in ("api", "combined"):
-            new_plan_id = plan["id"]
-            new_plan_exp = (now_dt + timedelta(days=val_days)).strftime("%Y-%m-%d")
-            new_quota = int(plan.get("monthly_quota") or credits_to_add or new_quota)
+        item_title = f"{plan['name']} ({_credit_summary(credits_to_add, product_scope, val_days)})"
+        new_plan_id = plan["id"]
+        base_exp_dt = now_dt
+        if new_plan_exp:
+            try:
+                parsed_exp = datetime.strptime(new_plan_exp[:10], "%Y-%m-%d")
+                if parsed_exp > base_exp_dt:
+                    base_exp_dt = parsed_exp
+            except ValueError:
+                pass
+        new_plan_exp = (base_exp_dt + timedelta(days=val_days)).strftime("%Y-%m-%d")
+        new_quota = int(plan.get("monthly_quota") or credits_to_add or new_quota)
         category = "PLAN_PURCHASE"
     elif pack_id:
         row = conn.execute(
             "SELECT * FROM billing_catalog WHERE id=? AND kind='pack' AND active=1",
             (pack_id,),
         ).fetchone()
-        pack = _format_catalog_row(row) if row else next((p for p in RECHARGE_PACKS if p["id"] == pack_id), None)
+        subs_on = bool(int(pvars.get("subscriptions_enabled", 0)))
+        pack = _format_catalog_row(row, subs_enabled=subs_on) if row else next((p for p in RECHARGE_PACKS if p["id"] == pack_id), None)
         if not pack:
-            raise ValueError("Invalid or inactive recharge pack selected")
-        product_scope = (pack.get("product_scope") or "api").lower()
-        validity_days = int(pack.get("validity_days") or (365 if product_scope in ("chat", "combined") else 0))
+            raise ValueError("Invalid or inactive top-up pack selected")
+        product_scope = (pack.get("product_scope") or "combined").lower()
+        validity_days = int(pack.get("validity_days") or 0)
         original_subtotal = float(pack["amount_inr"])
-        credits_to_add = float(pack.get("credits") or 0)
-        chat_credits_to_add = int(pack.get("chat_credits") or 0)
+        credits_to_add = float(pack.get("credits") or pack.get("chat_credits") or 0)
+        chat_credits_to_add = int(credits_to_add) if product_scope in ("combined", "chat_only", "chat") else 0
         item_id = pack["id"]
-        item_title = f"{pack['label']} ({_credit_summary(credits_to_add, chat_credits_to_add, validity_days)})"
+        item_title = f"{pack['label']} ({_credit_summary(credits_to_add, product_scope, validity_days)})"
     elif custom_amount_inr and custom_amount_inr >= 100:
+        rate_per_inr = max(1.0, float(pvars.get("custom_recharge_rate_per_inr", 33.3)))
         original_subtotal = round(float(custom_amount_inr), 2)
-        credits_to_add = round(original_subtotal * 20.0, 0)
+        credits_to_add = round(original_subtotal * rate_per_inr, 0)
+        chat_credits_to_add = int(credits_to_add)
+        product_scope = "combined"
         item_id = "custom_recharge"
-        item_title = f"Custom Prepaid Wallet Recharge ({int(credits_to_add):,} API Credits)"
+        item_title = f"Custom All-In-One Recharge ({int(credits_to_add):,} Unified Credits)"
     else:
-        raise ValueError("Please choose a valid plan, pack, or amount >= ₹100")
+        raise ValueError("Please choose a valid prepaid pass, top-up pack, or amount >= ₹100")
 
     coupon_res = validate_and_apply_coupon(
         conn,
@@ -1771,6 +1848,7 @@ def _compute_purchase_quote(
     return {
         "pack_id": pack_id or "",
         "plan_id": plan_id or "",
+        "is_plan": is_plan,
         "product_scope": product_scope,
         "item_id": item_id,
         "item_title": item_title,
@@ -1886,13 +1964,15 @@ def _apply_credit_and_invoice(
     order_id: str = "",
     billing_snapshot: Optional[Dict[str, str]] = None,
 ) -> Dict[str, Any]:
+    from core.pricing_engine import grant_purchase_to_wallet_in_conn, wallet_snapshot
+
     now_dt = datetime.now()
     now = now_dt.isoformat()
-    curr_bal = float(user["credit_balance"] or 0.0)
     credits_to_add = float(quote.get("credits_to_grant") or 0.0)
     chat_credits_to_add = int(quote.get("chat_credits_to_grant") or 0)
-    validity_days = int(quote.get("validity_days") or 365)
-    new_bal = round(curr_bal + credits_to_add, 2)
+    validity_days = int(quote.get("validity_days") or 0)
+    product_scope = (quote.get("product_scope") or "combined").lower()
+    is_plan = bool(quote.get("is_plan") or (quote.get("plan_id") and quote.get("plan_id") != "free"))
 
     inv_id = str(uuid.uuid4())
     invoice_number = _next_invoice_number(conn, now_dt)
@@ -1919,14 +1999,21 @@ def _apply_credit_and_invoice(
     else:
         b_country = ""
 
-    conn.execute(
-        """
-        UPDATE users
-        SET credit_balance=?, plan_id=?, plan_expires_at=?, monthly_quota=?
-        WHERE id=?
-        """,
-        (new_bal, quote["new_plan_id"], quote["new_plan_expires_at"], quote["new_monthly_quota"], user["id"]),
+    wallet_res = grant_purchase_to_wallet_in_conn(
+        conn,
+        user,
+        product_scope=product_scope,
+        credits_to_add=credits_to_add,
+        new_plan_id=quote["new_plan_id"],
+        new_plan_expires_at=quote["new_plan_expires_at"],
+        new_monthly_quota=quote["new_monthly_quota"],
+        validity_days=validity_days,
+        is_plan=is_plan,
+        item_title=quote["item_title"],
+        ref_id=invoice_number,
     )
+    new_bal = wallet_res["new_bal"]
+
     conn.execute(
         """
         INSERT INTO invoices (
@@ -2007,12 +2094,14 @@ def _apply_credit_and_invoice(
         (now, user["id"]),
     )
 
-    chat_bal = 0
-    if chat_credits_to_add > 0:
-        chat_bal = _grant_chat_credits_to_saas(
-            user,
-            chat_credits_to_add,
-            validity_days=validity_days,
+    updated_u = conn.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone()
+    w_snap = wallet_snapshot(updated_u)
+    chat_bal = int(round(w_snap["chat_spendable_est"]))
+    if product_scope in ("combined", "all_in_one", "chat_only", "chat") or chat_credits_to_add > 0:
+        _sync_chat_tenant_mirror(
+            updated_u,
+            target_chat_credits=chat_bal,
+            validity_days=validity_days or 3650,
             item_title=quote["item_title"],
             invoice_number=invoice_number,
         )
@@ -2020,6 +2109,7 @@ def _apply_credit_and_invoice(
     return {
         "invoice_id": inv_id,
         "new_bal": new_bal,
+        "unlocked_rollover": wallet_res.get("unlocked_rollover", 0.0),
         "chat_credits_added": chat_credits_to_add,
         "chat_bal": chat_bal,
     }
@@ -2240,6 +2330,7 @@ def finalize_paid_order(
         conn.close()
 
     # Allocate official MT/{FY}/{MM}/{SEQ} bill number from central MeraRashifal.com billing
+    from core.pricing_engine import wallet_snapshot
     inv_row = sync_invoice_with_central_billing(inv_row) or inv_row
     inv_row.update({k: bset[k] for k in ("seller_name", "seller_subtitle", "seller_email", "seller_gstin", "seller_address") if k in bset})
     return {
@@ -2247,6 +2338,7 @@ def finalize_paid_order(
         "invoice": inv_row,
         "user": updated_user,
         "credit_balance": applied["new_bal"],
+        "wallet": wallet_snapshot(updated_user),
         "chat_credits_added": applied.get("chat_credits_added", 0),
         "chat_credit_balance": applied.get("chat_bal", 0),
         "plan_id": quote["new_plan_id"],
@@ -2630,11 +2722,14 @@ def recharge_account(
             billing_snapshot=billing_snapshot,
         )
         conn.commit()
+        from core.pricing_engine import wallet_snapshot
         inv_row = dict(conn.execute("SELECT * FROM invoices WHERE id=?", (applied["invoice_id"],)).fetchone())
+        updated_user = dict(conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone())
         inv_row.update({k: bset[k] for k in ("seller_name", "seller_subtitle", "seller_email", "seller_gstin", "seller_address") if k in bset})
         return {
             "invoice": inv_row,
             "credit_balance": applied["new_bal"],
+            "wallet": wallet_snapshot(updated_user),
             "chat_credits_added": applied.get("chat_credits_added", 0),
             "chat_credit_balance": applied.get("chat_bal", 0),
             "plan_id": quote["new_plan_id"],
@@ -2643,12 +2738,27 @@ def recharge_account(
 
 
 def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
+    from core.pricing_engine import (
+        compute_model_economics,
+        get_pricing_variables,
+        maybe_apply_due_schedules,
+        settle_expired_cycle_in_conn,
+        wallet_snapshot,
+    )
+
+    maybe_apply_due_schedules()
+    pvars = get_pricing_variables(apply_due=False)
+    subs_on = bool(int(pvars.get("subscriptions_enabled", 0)))
+
     with get_conn() as conn:
         user_row = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
         if not user_row:
             return None
+        user_row = settle_expired_cycle_in_conn(conn, user_row, pvars)
+        conn.commit()
         user = dict(user_row)
         user.pop("password_hash", None)
+        w_snap = wallet_snapshot(user)
 
         today_prefix = datetime.now().strftime("%Y-%m-%d")
         today_calls = conn.execute(
@@ -2703,8 +2813,8 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
         pack_rows = conn.execute(
             "SELECT * FROM billing_catalog WHERE kind='pack' AND active=1 ORDER BY sort_order ASC, price_inr ASC"
         ).fetchall()
-        plans_list = [_format_catalog_row(r) for r in plan_rows] or list(PLANS_CATALOG.values())
-        packs_list = [_format_catalog_row(r) for r in pack_rows] or list(RECHARGE_PACKS)
+        plans_list = [_format_catalog_row(r, subs_enabled=subs_on) for r in plan_rows] or list(PLANS_CATALOG.values())
+        packs_list = [_format_catalog_row(r, subs_enabled=subs_on) for r in pack_rows] or list(RECHARGE_PACKS)
 
         admin_exempt = is_admin_user(user)
         user_plan_row = conn.execute(
@@ -2712,7 +2822,7 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
             (user.get("plan_id") or "free",),
         ).fetchone()
         plan_info = dict(
-            _format_catalog_row(user_plan_row)
+            _format_catalog_row(user_plan_row, subs_enabled=subs_on)
             if user_plan_row
             else PLANS_CATALOG.get(user.get("plan_id") or "free", PLANS_CATALOG["free"])
         )
@@ -2749,16 +2859,18 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
                 "unlimited_hits": admin_exempt,
             },
             "plan": plan_info,
+            "wallet": w_snap,
             "stats": {
                 "today_calls": today_calls,
                 "total_calls": user.get("request_count", 0),
-                "credit_balance": round(float(user.get("credit_balance") or 0.0), 2),
-                "chat_credit_balance": int(chat_wallet.get("chat_credits") or 0),
+                "credit_balance": w_snap["spendable_total"],
+                "rollover_vault": w_snap["rollover_vault"],
+                "chat_credit_balance": int(round(w_snap["chat_spendable_est"])),
                 "chat_expires_at": chat_wallet.get("chat_expires_at") or "",
                 "chat_connected": bool(chat_wallet.get("connected")),
                 "total_credits_spent": round(float(total_credits_spent or 0.0), 2),
-                "monthly_quota": user.get("monthly_quota", 500),
-                "monthly_quota_display": "Unlimited" if admin_exempt else str(user.get("monthly_quota", 500)),
+                "monthly_quota": user.get("monthly_quota", 2000),
+                "monthly_quota_display": "Unlimited" if admin_exempt else str(user.get("monthly_quota", 2000)),
                 "unlimited_hits": admin_exempt,
             },
             "usage_logs": usage_logs,
@@ -2767,9 +2879,13 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
             "invoices": invoices,
             "plans_catalog": plans_list,
             "recharge_packs": packs_list,
-            "active_subscription": get_latest_user_subscription(user_id),
+            "pricing_variables": pvars,
+            "pricing_economics": compute_model_economics(pvars),
+            "active_subscription": get_latest_user_subscription(user_id) if subs_on else None,
             "billing_config": {
                 "tax_rate": get_invoice_tax_rate(),
+                "subscriptions_enabled": subs_on,
+                "custom_recharge_rate_per_inr": float(pvars.get("custom_recharge_rate_per_inr", 33.3)),
                 "razorpay_enabled": bool((os.getenv("RAZORPAY_KEY_ID") or "").strip() and (os.getenv("RAZORPAY_KEY_SECRET") or "").strip()),
                 "payment_mode": (os.getenv("PAYMENT_MODE") or "").strip().lower() or ("live" if ((os.getenv("RAZORPAY_KEY_ID") or "").strip() and (os.getenv("RAZORPAY_KEY_SECRET") or "").strip()) else "sandbox"),
             },

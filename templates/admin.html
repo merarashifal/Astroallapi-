@@ -111,6 +111,7 @@
       <button data-tab="overview" onclick="openAdminTab('overview', this)" class="adm-tab px-4 py-2 rounded-lg bg-[#C2410C] text-white font-semibold shrink-0 transition">Overview &amp; Orders</button>
       <button data-tab="users" onclick="openAdminTab('users', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">API Users &amp; Validity</button>
       <button data-tab="catalog" onclick="openAdminTab('catalog', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">API Plans &amp; Packs</button>
+      <button data-tab="pricingcfg" onclick="openAdminTab('pricingcfg', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Variables &amp; Scheduler</button>
       <button data-tab="credits" onclick="openAdminTab('credits', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">API &amp; PDF Credits</button>
       <button data-tab="coupons" onclick="openAdminTab('coupons', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Discount Coupons</button>
       <button data-tab="carts" onclick="openAdminTab('carts', this)" class="adm-tab px-4 py-2 rounded-lg text-stone-600 hover:text-stone-900 hover:bg-stone-100 shrink-0 transition">Abandoned Carts</button>
@@ -282,9 +283,12 @@
           <div>
             <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Product Scope</label>
             <select id="cat-scope" class="adm-input">
-              <option value="api">API Data Only</option>
-              <option value="chat">Chat &amp; Voice Only</option>
-              <option value="combined">Combined (API + Chat Bundle)</option>
+              <option value="combined">All-In-One (Unified Wallet + Caps)</option>
+              <option value="api_only">Only Other API (Data JSON Only)</option>
+              <option value="chat_only">Only Chat &amp; Voice (100% Uncapped TTS)</option>
+              <option value="pdf_only">Only PDF Reports Only</option>
+              <option value="api">Legacy API Only</option>
+              <option value="chat">Legacy Chat Only</option>
             </select>
           </div>
           <div>
@@ -343,13 +347,24 @@
             <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Features (one per line, for plans)</label>
             <textarea id="cat-features" rows="2" class="adm-input"></textarea>
           </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Schedule Future Date/Time (IST, optional)</label>
+            <input id="cat-effective-at" type="datetime-local" class="adm-input font-mono">
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Schedule Note (if scheduled)</label>
+            <input id="cat-sched-title" placeholder="e.g. Q1 Revised Pack Rates" class="adm-input">
+          </div>
         </div>
         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div class="flex items-center gap-5 text-xs text-stone-700">
             <label class="inline-flex items-center gap-2 cursor-pointer"><input id="cat-active" type="checkbox" checked class="accent-[#C2410C]"> Active on Pricing &amp; Checkout</label>
             <label class="inline-flex items-center gap-2 cursor-pointer"><input id="cat-popular" type="checkbox" class="accent-[#C2410C]"> Highlight as Popular</label>
           </div>
-          <button onclick="saveCatalogItem()" class="px-5 py-2.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold text-xs transition">Save Plan / Pack Live</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="saveCatalogItem(false)" class="px-5 py-2.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold text-xs transition">Save Plan / Pack Live</button>
+            <button onclick="saveCatalogItem(true)" class="px-4 py-2.5 rounded-lg bg-[#111827] hover:bg-stone-800 text-white font-semibold text-xs transition">Schedule Future</button>
+          </div>
         </div>
       </div>
 
@@ -677,6 +692,126 @@
       </div>
     </section>
 
+    <!-- TAB: VARIABLES & FUTURE SCHEDULER -->
+    <section id="tab-pricingcfg" class="adm-pane hidden space-y-6">
+      <div class="card rounded-xl p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-stone-900">Master Pricing Variables, Usage Caps &amp; Rollover Rules</h2>
+            <p class="text-[11px] text-stone-500 mt-0.5">Edit any formula assumption, credit rate, cap percentage, or toggle Pause-Safe Rollover &amp; Subscriptions live—or schedule changes in IST for a future launch.</p>
+          </div>
+          <button onclick="loadPricingConfigAdmin()" class="inline-flex items-center gap-1 text-xs font-semibold text-[#C2410C] hover:underline">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Reload Live State
+          </button>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-5 text-xs">
+          <!-- Group A: Credit Costs -->
+          <div class="p-4 rounded-xl bg-[#FAF9F6] border border-stone-200 space-y-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-stone-800">1. Credit Consumption / Hit</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">All Other API</label><input id="pv-credit_cost_other_api" type="number" step="0.5" min="0" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">PDF Reports</label><input id="pv-credit_cost_pdf" type="number" step="1" min="0" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Chat Text</label><input id="pv-credit_cost_chat_text" type="number" step="1" min="0" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Chat Detail</label><input id="pv-credit_cost_chat_detail" type="number" step="1" min="0" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Chat Read TTS</label><input id="pv-credit_cost_chat_read_tts" type="number" step="1" min="0" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Chat Full TTS</label><input id="pv-credit_cost_chat_full_tts" type="number" step="1" min="0" class="adm-input tabular-nums"></div>
+            </div>
+          </div>
+
+          <!-- Group B: Usage Caps & Rollover -->
+          <div class="p-4 rounded-xl bg-[#FAF9F6] border border-stone-200 space-y-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-stone-800">2. Plans / AIO Caps (%) &amp; Rollover</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Other API Cap %</label><input id="pv-cap_pct_other_api" type="number" step="1" min="0" max="100" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">PDF Cap %</label><input id="pv-cap_pct_pdf" type="number" step="1" min="0" max="100" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Chat Text Cap %</label><input id="pv-cap_pct_chat_text" type="number" step="1" min="0" max="100" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Chat Detail Cap %</label><input id="pv-cap_pct_chat_detail" type="number" step="1" min="0" max="100" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Combined TTS Cap %</label><input id="pv-cap_pct_chat_tts_combined" type="number" step="1" min="0" max="100" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Free Signup Credits</label><input id="pv-free_signup_credits" type="number" step="100" min="0" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Rollover Share %</label><input id="pv-rollover_balance_pct" type="number" step="1" min="0" max="100" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Rollover Cap vs New %</label><input id="pv-rollover_cap_new_pct" type="number" step="1" min="0" max="100" class="adm-input tabular-nums"></div>
+            </div>
+            <div class="pt-1 space-y-1.5 text-stone-700">
+              <label class="flex items-center gap-2 cursor-pointer"><input id="pv-pause_keeps_rollover_safe" type="checkbox" class="accent-emerald-700"> Pause-Safe Rollover Vault ON (0 loss on paused months)</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input id="pv-subscriptions_enabled" type="checkbox" class="accent-[#C2410C]"> Enable Razorpay Auto-Pay Subscriptions</label>
+            </div>
+          </div>
+
+          <!-- Group C: FX, Fees & Unit Costs -->
+          <div class="p-4 rounded-xl bg-[#FAF9F6] border border-stone-200 space-y-3">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-stone-800">3. FX, Gateway &amp; Direct Cost (INR / $)</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">USD → INR Rate</label><input id="pv-usd_to_inr" type="number" step="0.5" min="1" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Razorpay Fee %</label><input id="pv-razorpay_fee_pct" type="number" step="0.1" min="0" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Chirp3-HD ($/1M chr)</label><input id="pv-chirp3_hd_usd_per_1m" type="number" step="0.5" min="0" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Custom Cr / ₹1</label><input id="pv-custom_recharge_rate_per_inr" type="number" step="0.1" min="1" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Read TTS Avg Chars</label><input id="pv-avg_chars_read_tts" type="number" step="10" min="1" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Full TTS Avg Chars</label><input id="pv-avg_chars_full_tts" type="number" step="10" min="1" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Audio Overhead (₹)</label><input id="pv-gemini_audio_overhead_inr" type="number" step="0.01" min="0" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Other API Cost ($)</label><input id="pv-usd_cost_other_api" type="number" step="0.00001" min="0" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">PDF Cost ($/PDF)</label><input id="pv-usd_cost_pdf" type="number" step="0.0001" min="0" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Chat Text Cost ($)</label><input id="pv-usd_cost_chat_text" type="number" step="0.00001" min="0" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Chat Detail Cost ($)</label><input id="pv-usd_cost_chat_detail" type="number" step="0.00001" min="0" class="adm-input tabular-nums"></div>
+              <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Gemini In/Out ($)</label><div class="grid grid-cols-2 gap-1"><input id="pv-gemini_in_usd_per_1m" type="number" step="0.01" class="adm-input tabular-nums" title="Input $/1M"><input id="pv-gemini_out_usd_per_1m" type="number" step="0.01" class="adm-input tabular-nums" title="Output $/1M"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 flex flex-wrap items-end justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-end gap-3 flex-1">
+            <div>
+              <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Schedule Future Date/Time (IST)</label>
+              <input id="pv-effective-at" type="datetime-local" class="adm-input font-mono w-56">
+            </div>
+            <div class="flex-1 min-w-[200px]">
+              <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Schedule Change Title</label>
+              <input id="pv-sched-title" placeholder="e.g. Diwali Offer or Revised TTS Matrix" class="adm-input">
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="savePricingVariables(false)" class="px-5 py-2.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold transition">Save Variables Live Now</button>
+            <button onclick="savePricingVariables(true)" class="px-5 py-2.5 rounded-lg bg-[#111827] hover:bg-stone-800 text-white font-semibold transition">Schedule Future Update</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Unit Economics Preview -->
+      <div class="card rounded-xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-stone-200 bg-[#FAF9F6]/60 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-bold text-stone-900">Live Direct Cost &amp; Break-Even Floor (INR)</h3>
+          <span id="pv-econ-summary" class="text-[11px] font-mono text-stone-600">—</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px] font-semibold tracking-wider">
+              <tr><th class="py-2.5 px-4">Service</th><th class="py-2.5 px-4">Credits / Hit</th><th class="py-2.5 px-4">Direct Cost / Hit</th><th class="py-2.5 px-4">Direct Cost / Credit</th><th class="py-2.5 px-4">Mixed Cap</th><th class="py-2.5 px-4">Chat-Only Cap</th></tr>
+            </thead>
+            <tbody id="pv-econ-tbody" class="divide-y divide-stone-100 text-stone-700"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Scheduled Future Changes Queue -->
+      <div class="card rounded-xl overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-stone-200 bg-[#FAF9F6]/60 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-stone-900">Scheduled Future Pricing Queue (IST)</h3>
+            <p class="text-[11px] text-stone-500">Executed automatically by background worker &amp; lazy hooks when effective time arrives.</p>
+          </div>
+          <span id="pv-sched-count" class="text-[11px] font-mono text-stone-500">0 items</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px] font-semibold tracking-wider">
+              <tr><th class="py-2.5 px-4">Effective At (IST)</th><th class="py-2.5 px-4">Target</th><th class="py-2.5 px-4">Title</th><th class="py-2.5 px-4">Status</th><th class="py-2.5 px-4">Action</th></tr>
+            </thead>
+            <tbody id="pv-sched-tbody" class="divide-y divide-stone-100 text-stone-700"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 9: API & PDF CREDIT MATRIX -->
     <section id="tab-credits" class="adm-pane hidden space-y-6">
       <div class="card rounded-xl p-5 space-y-4">
@@ -687,17 +822,22 @@
           </div>
           <span id="cr-summary-badge" class="px-2.5 py-1 rounded bg-orange-50 border border-orange-200 text-[11px] font-mono text-[#C2410C]">Loading...</span>
         </div>
-        <div class="grid sm:grid-cols-3 gap-4 items-end text-xs">
+        <div class="grid sm:grid-cols-4 gap-3 items-end text-xs">
           <div>
             <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Default Standard API Credits / Call</label>
-            <input id="cr-def-api" type="number" min="0" step="1" value="3" class="adm-input tabular-nums font-bold text-stone-900">
+            <input id="cr-def-api" type="number" min="0" step="1" value="2" class="adm-input tabular-nums font-bold text-stone-900">
           </div>
           <div>
             <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Default PDF Report &amp; AI Forecast Credits</label>
-            <input id="cr-def-pdf" type="number" min="0" step="1" value="10" class="adm-input tabular-nums font-bold text-[#C2410C]">
+            <input id="cr-def-pdf" type="number" min="0" step="1" value="100" class="adm-input tabular-nums font-bold text-[#C2410C]">
           </div>
           <div>
-            <button onclick="saveGlobalCreditDefaults()" class="w-full py-2.5 px-4 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold transition">Save Global Defaults Live</button>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Schedule Future (IST, optional)</label>
+            <input id="cr-effective-at" type="datetime-local" class="adm-input font-mono">
+          </div>
+          <div class="flex gap-2">
+            <button onclick="saveGlobalCreditDefaults(false)" class="flex-1 py-2.5 px-3 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-white font-semibold transition">Save Live</button>
+            <button onclick="saveGlobalCreditDefaults(true)" class="py-2.5 px-3 rounded-lg bg-[#111827] hover:bg-stone-800 text-white font-semibold transition">Schedule</button>
           </div>
         </div>
       </div>
@@ -883,6 +1023,7 @@
     if (btn) btn.className = 'adm-tab px-4 py-2 rounded-lg bg-[#C2410C] text-white font-semibold shrink-0 transition';
     if (name === 'users') loadUsers();
     if (name === 'catalog') loadCatalog();
+    if (name === 'pricingcfg') loadPricingConfigAdmin();
     if (name === 'credits') loadCreditPricingAdmin();
     if (name === 'coupons') loadCoupons();
     if (name === 'carts') loadCarts();
@@ -1158,8 +1299,8 @@
   }
 
   function resetCatalogForm() {
-    ['cat-id','cat-name','cat-price','cat-credits','cat-chat-credits','cat-badge','cat-rate','cat-rzp-plan-id','cat-features'].forEach(i => document.getElementById(i).value = '');
-    document.getElementById('cat-scope').value = 'api';
+    ['cat-id','cat-name','cat-price','cat-credits','cat-chat-credits','cat-badge','cat-rate','cat-rzp-plan-id','cat-features','cat-effective-at','cat-sched-title'].forEach(i => { const el = document.getElementById(i); if (el) el.value = ''; });
+    document.getElementById('cat-scope').value = 'combined';
     document.getElementById('cat-quota').value = '0';
     document.getElementById('cat-rpm').value = '0';
     document.getElementById('cat-burst').value = '0';
@@ -1170,9 +1311,12 @@
     document.getElementById('cat-popular').checked = false;
   }
 
-  async function saveCatalogItem() {
+  async function saveCatalogItem(isScheduled = false) {
+    const eff = isScheduled ? (document.getElementById('cat-effective-at')?.value || '').trim() : '';
+    const stitle = (document.getElementById('cat-sched-title')?.value || '').trim();
+    if (isScheduled && !eff) { errToast('Select a future Effective Date & Time (IST) first.'); return; }
     try {
-      await apiCall('/api/admin/catalog', {
+      const resp = await apiCall('/api/admin/catalog', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({
@@ -1195,9 +1339,11 @@
           popular: document.getElementById('cat-popular').checked,
           active: document.getElementById('cat-active').checked,
           sort_order: parseInt(document.getElementById('cat-sort').value || '50', 10),
+          effective_at: eff,
+          schedule_title: stitle,
         }),
       });
-      toast('Catalog updated live!');
+      toast(resp?.scheduled ? `Scheduled catalog change for ${eff}` : 'Catalog updated live!');
       resetCatalogForm();
       loadCatalog();
     } catch (e) { errToast(e.message); }
@@ -1706,17 +1852,141 @@
     `).join('') || '<tr><td colspan="6" class="py-8 text-center text-stone-400">No matching endpoints.</td></tr>';
   }
 
-  async function saveGlobalCreditDefaults() {
+  async function saveGlobalCreditDefaults(isScheduled = false) {
     try {
-      const apiDef = parseFloat(document.getElementById('cr-def-api').value || '3');
-      const pdfDef = parseFloat(document.getElementById('cr-def-pdf').value || '10');
-      CREDIT_PRICING_DATA = await apiCall('/api/admin/credit-pricing', {
+      const apiDef = parseFloat(document.getElementById('cr-def-api').value || '2');
+      const pdfDef = parseFloat(document.getElementById('cr-def-pdf').value || '100');
+      const eff = isScheduled ? (document.getElementById('cr-effective-at')?.value || '').trim() : '';
+      if (isScheduled && !eff) { errToast('Select a future Effective Date & Time (IST) first.'); return; }
+      const resp = await apiCall('/api/admin/credit-pricing', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({ default_api_credits: apiDef, default_pdf_credits: pdfDef }),
+        body: JSON.stringify({
+          default_api_credits: apiDef,
+          default_pdf_credits: pdfDef,
+          effective_at: eff,
+          schedule_title: eff ? `Scheduled Default Rates (${apiDef} API / ${pdfDef} PDF)` : '',
+        }),
       });
-      toast(`Global defaults saved (${apiDef} API cr / ${pdfDef} PDF cr)!`);
-      loadCreditPricingAdmin();
+      if (resp?.scheduled) {
+        toast(`Scheduled global credit update for ${eff}`);
+      } else {
+        CREDIT_PRICING_DATA = resp;
+        toast(`Global defaults saved (${apiDef} API cr / ${pdfDef} PDF cr)!`);
+        loadCreditPricingAdmin();
+      }
+    } catch (e) { errToast(e.message); }
+  }
+
+  const PV_KEYS = [
+    'credit_cost_other_api','credit_cost_pdf','credit_cost_chat_text','credit_cost_chat_detail',
+    'credit_cost_chat_read_tts','credit_cost_chat_full_tts',
+    'cap_pct_other_api','cap_pct_pdf','cap_pct_chat_text','cap_pct_chat_detail','cap_pct_chat_tts_combined',
+    'rollover_balance_pct','rollover_cap_new_pct','pause_keeps_rollover_safe','subscriptions_enabled',
+    'free_signup_credits','custom_recharge_rate_per_inr','usd_to_inr','razorpay_fee_pct',
+    'chirp3_hd_usd_per_1m','gemini_in_usd_per_1m','gemini_out_usd_per_1m',
+    'avg_chars_read_tts','avg_chars_full_tts','gemini_audio_overhead_inr',
+    'usd_cost_other_api','usd_cost_pdf','usd_cost_chat_text','usd_cost_chat_detail'
+  ];
+
+  async function loadPricingConfigAdmin() {
+    try {
+      const cfg = await apiCall('/api/admin/pricing-config');
+      const v = cfg.variables || {};
+      PV_KEYS.forEach(k => {
+        const el = document.getElementById('pv-' + k);
+        if (!el) return;
+        if (el.type === 'checkbox') el.checked = !!Number(v[k] || 0);
+        else el.value = v[k] ?? '';
+      });
+      renderEconomicsAndSchedules(cfg.economics, cfg.scheduled_changes);
+    } catch (e) { errToast(e.message); }
+  }
+
+  function renderEconomicsAndSchedules(econ, scheds) {
+    if (econ) {
+      document.getElementById('pv-econ-summary').textContent =
+        `Worst Blended Plan: ₹${Number(econ.worst_mixed_cost_per_credit||0).toFixed(4)}/cr · Worst Uncapped Voice: ₹${Number(econ.worst_chat_uncapped_cost_per_credit||0).toFixed(4)}/cr · Razorpay Fee: ${econ.razorpay_fee_pct}%`;
+      document.getElementById('pv-econ-tbody').innerHTML = (econ.services || []).map(s => `
+        <tr class="hover:bg-stone-50/60">
+          <td class="py-2.5 px-4 font-semibold text-stone-900">${escHtml(s.name)}</td>
+          <td class="py-2.5 px-4 font-bold text-[#C2410C]">${s.credits_per_hit}</td>
+          <td class="py-2.5 px-4 font-mono">₹${Number(s.inr_per_hit||0).toFixed(4)}</td>
+          <td class="py-2.5 px-4 font-mono text-emerald-700 font-semibold">₹${Number(s.inr_per_credit||0).toFixed(5)}</td>
+          <td class="py-2.5 px-4 font-mono">${s.mixed_cap_pct}%</td>
+          <td class="py-2.5 px-4 font-mono">${s.chat_only_cap_pct}%</td>
+        </tr>
+      `).join('');
+    }
+    const list = scheds || [];
+    document.getElementById('pv-sched-count').textContent = `${list.length} entries`;
+    document.getElementById('pv-sched-tbody').innerHTML = list.length ? list.map(s => {
+      const stUp = String(s.status || '').toUpperCase();
+      const badgeCls = stUp === 'PENDING'
+        ? 'bg-amber-50 border-amber-200 text-amber-800'
+        : (stUp === 'APPLIED' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-stone-100 border-stone-200 text-stone-500');
+      return `
+        <tr class="hover:bg-stone-50/60">
+          <td class="py-2.5 px-4 font-mono text-stone-900">${escHtml(s.effective_at)}</td>
+          <td class="py-2.5 px-4 font-mono text-[11px] uppercase">${escHtml(s.target_type)}</td>
+          <td class="py-2.5 px-4 font-semibold text-stone-900">${escHtml(s.title)}</td>
+          <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded border text-[10px] font-bold uppercase ${badgeCls}">${escHtml(s.status)}</span></td>
+          <td class="py-2.5 px-4 space-x-2">
+            ${stUp === 'PENDING'
+              ? `<button onclick="applyScheduledNow('${s.id}')" class="text-emerald-700 font-semibold hover:underline">Apply Now</button><button onclick="cancelScheduledChange('${s.id}')" class="text-rose-600 font-semibold hover:underline">Cancel</button>`
+              : `<span class="text-[11px] text-stone-400 font-mono">${escHtml((s.applied_at || s.cancelled_at || '').slice(0,16))}</span>`
+            }
+          </td>
+        </tr>
+      `;
+    }).join('') : '<tr><td colspan="5" class="py-6 text-center text-stone-400">No scheduled future pricing changes.</td></tr>';
+  }
+
+  async function savePricingVariables(isScheduled = false) {
+    const variables = {};
+    PV_KEYS.forEach(k => {
+      const el = document.getElementById('pv-' + k);
+      if (!el) return;
+      if (el.type === 'checkbox') variables[k] = el.checked ? 1 : 0;
+      else if (el.value !== '') variables[k] = Number(el.value);
+    });
+    const eff = isScheduled ? (document.getElementById('pv-effective-at').value || '').trim() : '';
+    const title = (document.getElementById('pv-sched-title').value || '').trim();
+    if (isScheduled && !eff) { errToast('Select a future Effective Date & Time (IST) before scheduling.'); return; }
+    try {
+      const res = await apiCall('/api/admin/pricing-variables', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ variables, effective_at: eff, schedule_title: title }),
+      });
+      if (res.scheduled) {
+        toast(`Scheduled update for ${res.schedule?.effective_at || eff}`);
+        document.getElementById('pv-effective-at').value = '';
+        document.getElementById('pv-sched-title').value = '';
+        renderEconomicsAndSchedules(null, res.scheduled_changes);
+      } else {
+        toast('Pricing variables updated live & Chat matrix synchronized!');
+        renderEconomicsAndSchedules(res.economics, res.scheduled_changes);
+      }
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function applyScheduledNow(id) {
+    if (!confirm('Apply this scheduled pricing update immediately?')) return;
+    try {
+      await apiCall(`/api/admin/scheduled-changes/${encodeURIComponent(id)}/apply-now`, { method: 'POST' });
+      toast('Scheduled update applied live!');
+      loadPricingConfigAdmin();
+      loadCatalog();
+    } catch (e) { errToast(e.message); }
+  }
+
+  async function cancelScheduledChange(id) {
+    if (!confirm('Cancel pending scheduled change?')) return;
+    try {
+      await apiCall(`/api/admin/scheduled-changes/${encodeURIComponent(id)}/cancel`, { method: 'POST' });
+      toast('Scheduled update cancelled.');
+      loadPricingConfigAdmin();
     } catch (e) { errToast(e.message); }
   }
 

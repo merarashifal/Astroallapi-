@@ -99,6 +99,9 @@
       </div>
     </div>
 
+    <!-- UNIFIED WALLET BREAKDOWN & PAUSE-SAFE ROLLOVER VAULT -->
+    <div id="wallet-breakdown-bar" class="hidden card rounded-xl px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-3 text-xs bg-white"></div>
+
     <!-- WORKSPACE SHELL: LEFT NAV + CONTENT -->
     <div class="grid lg:grid-cols-12 gap-6 items-start">
 
@@ -220,9 +223,20 @@
           </div>
 
           <div>
-            <h2 class="text-base font-bold text-stone-900 mb-1">Instant Prepaid Credit Top-Up</h2>
-            <p class="text-xs text-stone-500 mb-4">Pay securely via Razorpay. Issued by MeraRashifal Technologies with instant PDF invoice.</p>
-            <div id="packs-grid" class="grid sm:grid-cols-3 gap-4"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div>
+                <h2 class="text-base font-bold text-stone-900">No-Expiry Top-Up Recharges</h2>
+                <p class="text-xs text-stone-500">Pay securely via Razorpay. Issued by MeraRashifal Technologies with Pause-Safe Rollover protection.</p>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                <button type="button" onclick="setAccPackFilter('all', this)" class="acc-pf px-2.5 py-1 rounded-md bg-[#111827] text-white">All</button>
+                <button type="button" onclick="setAccPackFilter('combined', this)" class="acc-pf px-2.5 py-1 rounded-md bg-stone-100 text-stone-700">All-In-One</button>
+                <button type="button" onclick="setAccPackFilter('api_only', this)" class="acc-pf px-2.5 py-1 rounded-md bg-stone-100 text-stone-700">API-Only</button>
+                <button type="button" onclick="setAccPackFilter('chat_only', this)" class="acc-pf px-2.5 py-1 rounded-md bg-stone-100 text-stone-700">Chat-Only (Uncapped)</button>
+                <button type="button" onclick="setAccPackFilter('pdf_only', this)" class="acc-pf px-2.5 py-1 rounded-md bg-stone-100 text-stone-700">PDF-Only</button>
+              </div>
+            </div>
+            <div id="packs-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mt-3"></div>
 
             <div class="mt-4 card rounded-xl p-5 flex flex-wrap items-end gap-4">
               <div class="flex-1 min-w-[200px]">
@@ -236,8 +250,8 @@
           </div>
 
           <div>
-            <h2 class="text-base font-bold text-stone-900 mb-1">Switch or Upgrade Monthly Plan</h2>
-            <p class="text-xs text-stone-500 mb-4">Includes 30-day quota boost + bundled credits usable across all AstroAllAPI apps.</p>
+            <h2 class="text-base font-bold text-stone-900 mb-1">Switch or Activate Prepaid Plan (30d Monthly / 365d 11+1 Yearly)</h2>
+            <p class="text-xs text-stone-500 mb-4">Unified credits across APIs, PDFs &amp; Chat/Voice · 50% unused moves into your Pause-Safe Rollover Vault on cycle end.</p>
             <div id="plans-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
           </div>
         </section>
@@ -814,6 +828,26 @@
       document.getElementById('kpi-quota').textContent = `Monthly quota: ${SUMMARY.stats.monthly_quota.toLocaleString()}`;
     }
 
+    const wBar = document.getElementById('wallet-breakdown-bar');
+    const w = SUMMARY.wallet;
+    if (wBar && w) {
+      wBar.classList.remove('hidden');
+      const pills = [
+        `<span class="px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">Rollover Active (Used First): ${Number(w.wallet_rollover||0).toLocaleString()} cr</span>`,
+        `<span class="px-2.5 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 font-semibold">Safe Vault (Paused Balance): ${Number(w.rollover_vault||0).toLocaleString()} cr</span>`,
+        `<span class="px-2.5 py-1 rounded-md bg-stone-100 border border-stone-200 text-stone-800 font-semibold">Cycle Pool: ${Number(w.wallet_cycle||0).toLocaleString()} cr</span>`,
+        `<span class="px-2.5 py-1 rounded-md bg-orange-50 border border-orange-200 text-[#C2410C] font-semibold">All-In-One: ${Number(w.wallet_aio||0).toLocaleString()} cr</span>`,
+      ];
+      if (Number(w.wallet_api_only||0) > 0) pills.push(`<span class="px-2.5 py-1 rounded-md bg-sky-50 border border-sky-200 text-sky-800 font-semibold">API-Only: ${Number(w.wallet_api_only).toLocaleString()} cr</span>`);
+      if (Number(w.wallet_pdf_only||0) > 0) pills.push(`<span class="px-2.5 py-1 rounded-md bg-purple-50 border border-purple-200 text-purple-800 font-semibold">PDF-Only: ${Number(w.wallet_pdf_only).toLocaleString()} cr</span>`);
+      if (Number(w.wallet_chat_only||0) > 0) pills.push(`<span class="px-2.5 py-1 rounded-md bg-teal-50 border border-teal-200 text-teal-800 font-semibold">Chat-Only (100% Uncapped): ${Number(w.wallet_chat_only).toLocaleString()} cr</span>`);
+      const ttsCap = w.caps?.chat_tts;
+      const ttsHtml = ttsCap
+        ? `<div class="text-[11px] text-stone-500 font-mono">Plan/AIO Voice TTS Cap: ${Number(ttsCap.used||0).toLocaleString()} / ${Number(ttsCap.limit||0).toLocaleString()} cr (${ttsCap.pct||12}%)</div>`
+        : '';
+      wBar.innerHTML = `<div class="flex flex-wrap items-center gap-2 tabular">${pills.join('')}</div>${ttsHtml}`;
+    }
+
     if (keyShown) document.getElementById('key-text').textContent = USER_KEY;
     document.getElementById('quick-curl').textContent =
       `curl -s "https://api.astroallapi.com/v3-json/panchang/panchang?dob=25/12/1995&tob=12:00&lat=28.6139&lon=77.2090&tz=5.5&lang=en&api_key=${USER_KEY}"`;
@@ -866,49 +900,75 @@
     `).join('') : '<tr><td colspan="6" class="py-8 text-center text-stone-500">No requests recorded yet.</td></tr>';
   }
 
+  let ACC_PACK_FILTER = 'all';
+  function setAccPackFilter(scope, btn) {
+    ACC_PACK_FILTER = scope || 'all';
+    document.querySelectorAll('.acc-pf').forEach(b => {
+      b.className = 'acc-pf px-2.5 py-1 rounded-md bg-stone-100 text-stone-700';
+    });
+    if (btn) btn.className = 'acc-pf px-2.5 py-1 rounded-md bg-[#111827] text-white';
+    renderRecharge();
+  }
+
   function renderRecharge() {
     const _packCreditsHtml = (p) => {
-      if (p.product_scope === 'combined') {
-        return `+${Number(p.credits||0).toLocaleString()} API + ${Number(p.chat_credits||0).toLocaleString()} Chat Credits`;
-      }
-      if (p.product_scope === 'chat') {
-        return `+${Number(p.chat_credits||0).toLocaleString()} Chat & Voice Credits`;
-      }
-      return `+${Number(p.credits||0).toLocaleString()} API Credits`;
+      const sc = p.product_scope || 'combined';
+      const totalCr = Number(p.credits || 0) + (sc === 'chat' ? Number(p.chat_credits || 0) : 0);
+      if (sc === 'chat_only') return `+${totalCr.toLocaleString()} Chat/Voice Credits (100% Uncapped)`;
+      if (sc === 'api_only') return `+${totalCr.toLocaleString()} API Credits`;
+      if (sc === 'pdf_only') return `+${totalCr.toLocaleString()} PDF Credits`;
+      return `+${totalCr.toLocaleString()} Unified Credits`;
     };
-    document.getElementById('packs-grid').innerHTML = SUMMARY.recharge_packs.map(p => `
-      <div class="card rounded-xl p-5 flex flex-col justify-between">
+    const _scopeBadge = (sc) => {
+      if (sc === 'chat_only') return { txt: 'Chat Uncapped', cls: 'bg-emerald-50 border-emerald-200 text-emerald-700' };
+      if (sc === 'api_only') return { txt: 'Only Other API', cls: 'bg-sky-50 border-sky-200 text-sky-700' };
+      if (sc === 'pdf_only') return { txt: 'Only PDF', cls: 'bg-purple-50 border-purple-200 text-purple-700' };
+      return { txt: 'All-In-One', cls: 'bg-orange-50 border-orange-200 text-[#C2410C]' };
+    };
+    const filteredPacks = (SUMMARY.recharge_packs || []).filter(p => ACC_PACK_FILTER === 'all' || (p.product_scope || 'combined') === ACC_PACK_FILTER);
+    document.getElementById('packs-grid').innerHTML = filteredPacks.map(p => {
+      const sb = _scopeBadge(p.product_scope || 'combined');
+      const perCr = p.effective_per_credit_inr || (p.credits ? (p.amount_inr / p.credits) : 0);
+      return `
+      <div class="card rounded-xl p-4 flex flex-col justify-between">
         <div>
           <div class="flex justify-between items-center gap-2">
-            <span class="font-bold text-stone-900 text-sm">${p.label}</span>
-            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold">${p.scope_label || p.bonus}</span>
+            <span class="font-bold text-stone-900 text-xs">${p.label}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded border font-semibold shrink-0 ${sb.cls}">${sb.txt}</span>
           </div>
-          <div class="mt-3 text-2xl font-extrabold text-stone-900 tabular">₹${p.amount_inr.toLocaleString()}</div>
+          <div class="mt-2.5 flex items-baseline justify-between tabular">
+            <span class="text-xl font-extrabold text-stone-900">₹${Number(p.amount_inr).toLocaleString()}</span>
+            <span class="text-[10px] font-mono text-stone-500">₹${Number(perCr).toFixed(3)}/cr</span>
+          </div>
           <div class="text-xs text-[#C2410C] font-semibold mt-1">${_packCreditsHtml(p)}</div>
+          <div class="text-[10px] text-stone-500 mt-1">${p.bonus || 'No Validity · 50% Rollover'}</div>
         </div>
         <button onclick="doRecharge({pack_id:'${p.id}'})" class="mt-4 w-full py-2 rounded-lg bg-[#111827] hover:bg-[#C2410C] text-xs font-semibold text-white transition">
-          Buy ₹${p.amount_inr} →
+          Buy ₹${Number(p.amount_inr).toLocaleString()} →
         </button>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
 
-    document.getElementById('plans-grid').innerHTML = SUMMARY.plans_catalog.map(pl => {
+    const subsEnabled = !!(SUMMARY.billing_config?.subscriptions_enabled);
+    document.getElementById('plans-grid').innerHTML = (SUMMARY.plans_catalog || []).map(pl => {
       const isCurrent = SUMMARY.user.plan_id === pl.id;
+      const durLabel = pl.price_inr === 0 ? '' : ((pl.validity_days || 30) > 60 ? '/yr (365d)' : `/${pl.validity_days || 30}d`);
+      const canAutopay = subsEnabled && pl.supports_autopay && pl.razorpay_plan_id;
       return `
         <div class="card rounded-xl p-5 flex flex-col justify-between ${isCurrent ? 'border-2 border-[#C2410C]' : ''}">
           <div>
             <div class="flex items-center justify-between gap-2">
               <h4 class="font-bold text-stone-900 text-sm">${pl.name}</h4>
-              <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-[#3730A3] font-medium">${pl.scope_label || 'API'}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-indigo-50 border border-indigo-200 text-[#3730A3] font-medium shrink-0">${pl.badge || pl.scope_label || 'Unified'}</span>
             </div>
-            <div class="mt-2 text-2xl font-extrabold text-stone-900 tabular">₹${pl.price_inr.toLocaleString()}<span class="text-xs text-stone-500 font-normal">/mo</span></div>
+            <div class="mt-2 text-2xl font-extrabold text-stone-900 tabular">₹${Number(pl.price_inr).toLocaleString()}<span class="text-xs text-stone-500 font-normal">${durLabel}</span></div>
             <div class="text-xs text-emerald-700 font-semibold mt-1">${_packCreditsHtml(pl)}</div>
           </div>
           ${pl.price_inr === 0
             ? `<div class="mt-4 text-center py-2 rounded-lg bg-stone-100 border border-stone-200 text-[11px] text-stone-600">${isCurrent ? 'Current Free Tier' : 'Base Tier'}</div>`
-            : (pl.supports_autopay
+            : (canAutopay
                 ? `<div class="mt-4 space-y-1.5"><button onclick="doRecharge({plan_id:'${pl.id}', billing_mode:'autopay'})" class="w-full py-2 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-xs font-semibold text-white transition">Auto-Pay Monthly →</button><button onclick="doRecharge({plan_id:'${pl.id}', billing_mode:'prepaid'})" class="w-full py-1.5 rounded-lg bg-stone-100 hover:bg-stone-200 border border-stone-200 text-[11px] font-semibold text-stone-800 transition">${isCurrent ? 'Prepaid Renew (+Credits)' : 'Prepaid One-Time'}</button></div>`
-                : `<button onclick="doRecharge({plan_id:'${pl.id}'})" class="mt-4 w-full py-2 rounded-lg ${isCurrent ? 'bg-emerald-700' : 'bg-[#C2410C] hover:bg-[#9A3412]'} text-xs font-semibold text-white transition">${isCurrent ? 'Renew Plan (+Credits)' : 'Activate Plan →'}</button>`
+                : `<button onclick="doRecharge({plan_id:'${pl.id}', billing_mode:'prepaid'})" class="mt-4 w-full py-2 rounded-lg ${isCurrent ? 'bg-emerald-700' : 'bg-[#C2410C] hover:bg-[#9A3412]'} text-xs font-semibold text-white transition">${isCurrent ? 'Renew Prepaid (+Credits)' : 'Buy Prepaid →'}</button>`
               )
           }
         </div>

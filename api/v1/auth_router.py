@@ -1275,6 +1275,15 @@ def _unix_to_date_str(ts_val) -> Optional[str]:
 @router.post("/api/payments/create-subscription")
 def create_subscription_endpoint(body: CreateSubscriptionRequest, request: Request):
     user = _require_session_user(request)
+    from core.pricing_engine import get_pricing_variables
+    if not int(get_pricing_variables().get("subscriptions_enabled", 0)):
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "status": 400,
+                "error": "Recurring subscriptions are currently paused. Please use Prepaid One-Time Checkout.",
+            },
+        )
     if not is_razorpay_configured():
         raise HTTPException(
             status_code=503,

@@ -270,7 +270,8 @@
 
   function setBillingMode(mode, shouldRefresh = true) {
     const pl = selectedPlanObj();
-    const supportsAutopay = !!(pl && pl.razorpay_plan_id);
+    const subsEnabled = !!(SUMMARY?.billing_config?.subscriptions_enabled);
+    const supportsAutopay = subsEnabled && !!(pl && pl.supports_autopay && pl.razorpay_plan_id);
     BILLING_MODE = (mode === 'autopay' && supportsAutopay) ? 'autopay' : 'prepaid';
     const wrap = document.getElementById('co-billing-mode-wrap');
     if (wrap) wrap.classList.toggle('hidden', !supportsAutopay);
@@ -540,8 +541,16 @@
     CURRENT_QUOTE = q;
     document.getElementById('sum-title').textContent = (q.item_title || '').split('[')[0].trim();
     const crParts = [];
-    if (Number(q.credits_to_grant || 0) > 0) crParts.push('+' + Number(q.credits_to_grant).toLocaleString() + ' API cr');
-    if (Number(q.chat_credits_to_grant || 0) > 0) crParts.push('+' + Number(q.chat_credits_to_grant).toLocaleString() + ' Chat & Voice cr');
+    const scopeMap = {
+      'combined': 'Unified Pool',
+      'api_only': 'API-Only Pool',
+      'pdf_only': 'PDF-Only Pool',
+      'chat_only': '100% Uncapped Chat/Voice',
+    };
+    const scopeHint = scopeMap[q.product_scope] || q.scope_label || '';
+    if (Number(q.credits_to_grant || 0) > 0) crParts.push('+' + Number(q.credits_to_grant).toLocaleString() + ' cr' + (scopeHint ? ' (' + scopeHint + ')' : ''));
+    if (Number(q.chat_credits_to_grant || 0) > 0) crParts.push('+' + Number(q.chat_credits_to_grant).toLocaleString() + ' Chat cr');
+    if (Number(q.rollover_unlock_preview || 0) > 0) crParts.push('+' + Number(q.rollover_unlock_preview).toLocaleString() + ' Rollover Unlocked');
     document.getElementById('sum-credits').textContent = crParts.length ? crParts.join(' · ') : '+0 cr';
     document.getElementById('sum-orig').textContent = '₹' + Number(q.original_subtotal || 0).toFixed(2);
     document.getElementById('sum-sub').textContent = '₹' + Number(q.subtotal || 0).toFixed(2);
@@ -642,8 +651,8 @@
     const inv = resp.invoice || {};
     document.getElementById('ok-inv-num').textContent = inv.invoice_number || '—';
     document.getElementById('ok-total').textContent = '₹' + Number(inv.total_amount || 0).toFixed(2);
-    const balTxt = Number(resp.credit_balance || 0).toLocaleString() + ' API cr'
-      + (resp.chat_credit_balance ? (' · ' + Number(resp.chat_credit_balance).toLocaleString() + ' Chat cr') : '');
+    const balTxt = Number(resp.credit_balance || 0).toLocaleString() + ' Unified Credits'
+      + (resp.wallet?.wallet_rollover ? (' (incl. ' + Number(resp.wallet.wallet_rollover).toLocaleString() + ' Rollover)') : '');
     document.getElementById('ok-bal').textContent = balTxt;
     document.getElementById('ok-email').textContent = resp.receipt_emailed ? ('Sent to ' + (inv.billed_to_email || document.getElementById('bill-email').value)) : 'Available below';
     document.getElementById('ok-view-link').href = `/accounts/invoice/${inv.id}`;
@@ -865,33 +874,57 @@
     }
     document.getElementById('bill-addr').value = u.billing_address || '';
 
-    // Populate item selector
+    // Populate item selector grouped cleanly by Plan Cycle & Top-Up Category
     const sel = document.getElementById('co-item-select');
     const packs = SUMMARY.recharge_packs || [];
     const plans = (SUMMARY.plans_catalog || []).filter(p => p.price_inr > 0);
     sel.innerHTML = '';
-    if (packs.length) {
+
+    const monthlyPlans = plans.filter(p => Number(p.validity_days || 30) <= 60);
+    const yearlyPlans = plans.filter(p => Number(p.validity_days || 30) > 60);
+    if (monthlyPlans.length) {
       const og = document.createElement('optgroup');
-      og.label = 'Prepaid Credit Packs';
-      packs.forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = 'pack:' + p.id;
-        opt.textContent = `${p.label} — ₹${p.amount_inr.toLocaleString()} (+${p.credits.toLocaleString()} cr)`;
-        og.appendChild(opt);
-      });
-      sel.appendChild(og);
-    }
-    if (plans.length) {
-      const og = document.createElement('optgroup');
-      og.label = 'Monthly Plans';
-      plans.forEach(p => {
+      og.label = 'Monthly Prepaid Passes (30 Days)';
+      monthlyPlans.forEach(p => {
         const opt = document.createElement('option');
         opt.value = 'plan:' + p.id;
-        opt.textContent = `${p.name} — ₹${p.price_inr.toLocaleString()} (+${p.credits.toLocaleString()} cr / ${p.validity_days || 30}d)`;
+        opt.textContent = `${p.name} — ₹${Number(p.price_inr).toLocaleString()} (+${Number(p.credits).toLocaleString()} cr · 30d)`;
         og.appendChild(opt);
       });
       sel.appendChild(og);
     }
+    if (yearlyPlans.length) {
+      const og = document.createElement('optgroup');
+      og.label = 'Yearly Prepaid Passes (11+1 · 365 Days)';
+      yearlyPlans.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = 'plan:' + p.id;
+        opt.textContent = `${p.name} — ₹${Number(p.price_inr).toLocaleString()} (+${Number(p.credits).toLocaleString()} cr · 365d)`;
+        og.appendChild(opt);
+      });
+      sel.appendChild(og);
+    }
+
+    const packGroups = [
+      { scope: 'combined', label: 'All In One Top Up (No Expiry)' },
+      { scope: 'api_only', label: 'Only Other API Top Up (No Expiry)' },
+      { scope: 'chat_only', label: 'Only Chat API Top Up (100% Uncapped TTS)' },
+      { scope: 'pdf_only', label: 'Only PDF API Top Up (No Expiry)' },
+    ];
+    packGroups.forEach(grp => {
+      const items = packs.filter(p => (p.product_scope || 'combined') === grp.scope);
+      if (!items.length) return;
+      const og = document.createElement('optgroup');
+      og.label = grp.label;
+      items.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = 'pack:' + p.id;
+        opt.textContent = `${p.label} — ₹${Number(p.amount_inr).toLocaleString()} (+${Number(p.credits).toLocaleString()} cr)`;
+        og.appendChild(opt);
+      });
+      sel.appendChild(og);
+    });
+
     const customOpt = document.createElement('option');
     customOpt.value = 'custom';
     customOpt.textContent = 'Custom Prepaid Amount (Min ₹100)';

@@ -39,6 +39,15 @@ from core.auth_db import get_user_by_session, sync_pending_central_invoices
 from core.blog_db import admin_delete_blog_post, admin_upsert_blog_post, list_blog_posts
 from core.credit_pricing import list_admin_credit_pricing, save_credit_pricing_config
 from core.dpdp import admin_list_dpdp_overview, admin_resolve_dpdp_grievance
+from core.pricing_engine import (
+    apply_scheduled_change_now,
+    cancel_scheduled_change,
+    compute_model_economics,
+    get_pricing_variables,
+    list_scheduled_changes,
+    save_pricing_variables,
+    schedule_pricing_change,
+)
 
 router = APIRouter(prefix="/api/admin", tags=["Super Admin"])
 
@@ -98,6 +107,8 @@ class AdminCatalogUpsertRequest(BaseModel):
     popular: bool = False
     active: bool = True
     sort_order: int = 50
+    effective_at: str = ""
+    schedule_title: str = ""
 
 
 class AdminCouponUpsertRequest(BaseModel):
@@ -222,6 +233,19 @@ def admin_catalog_upsert_endpoint(
     admin: Dict[str, Any] = Depends(require_admin_user),
 ):
     try:
+        if (body.effective_at or "").strip():
+            payload = body.model_dump()
+            eff = payload.pop("effective_at", "")
+            stitle = payload.pop("schedule_title", "") or f"Catalog update: {body.name}"
+            sched = schedule_pricing_change(
+                title=stitle,
+                target_type="catalog_item",
+                payload=payload,
+                effective_at=eff,
+                created_by=admin.get("email") or "admin",
+            )
+            return {"status": 200, "response": {"scheduled": True, "schedule": sched}}
+
         item = admin_upsert_catalog_item(
             item_id=body.id,
             kind=body.kind,
@@ -614,6 +638,80 @@ class AdminCreditPricingUpdateRequest(BaseModel):
     default_api_credits: Optional[float] = Field(None, ge=0.0)
     default_pdf_credits: Optional[float] = Field(None, ge=0.0)
     overrides: List[CreditOverrideItem] = []
+    effective_at: str = ""
+    schedule_title: str = ""
+
+
+class PricingVariablesUpdateRequest(BaseModel):
+    variables: Dict[str, Any]
+    effective_at: str = ""
+    schedule_title: str = ""
+
+
+@router.get("/pricing-config")
+def admin_get_pricing_config_endpoint(admin: Dict[str, Any] = Depends(require_admin_user)):
+    v = get_pricing_variables()
+    return {
+        "status": 200,
+        "response": {
+            "variables": v,
+            "economics": compute_model_economics(v),
+            "scheduled_changes": list_scheduled_changes(),
+        },
+    }
+
+
+@router.post("/pricing-variables")
+def admin_update_pricing_variables_endpoint(
+    body: PricingVariablesUpdateRequest,
+    admin: Dict[str, Any] = Depends(require_admin_user),
+):
+    try:
+        if (body.effective_at or "").strip():
+            sched = schedule_pricing_change(
+                title=body.schedule_title or "Scheduled pricing variables update",
+                target_type="variables",
+                payload=body.variables,
+                effective_at=body.effective_at,
+                created_by=admin.get("email") or "admin",
+            )
+            return {"status": 200, "response": {"scheduled": True, "schedule": sched, "scheduled_changes": list_scheduled_changes()}}
+
+        v = save_pricing_variables(body.variables, updated_by=admin.get("email") or "admin")
+        return {
+            "status": 200,
+            "response": {
+                "scheduled": False,
+                "variables": v,
+                "economics": compute_model_economics(v),
+                "scheduled_changes": list_scheduled_changes(),
+            },
+        }
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+
+
+@router.get("/scheduled-changes")
+def admin_list_scheduled_changes_endpoint(admin: Dict[str, Any] = Depends(require_admin_user)):
+    return {"status": 200, "response": list_scheduled_changes()}
+
+
+@router.post("/scheduled-changes/{sched_id}/apply-now")
+def admin_apply_scheduled_now_endpoint(sched_id: str, admin: Dict[str, Any] = Depends(require_admin_user)):
+    try:
+        applied = apply_scheduled_change_now(sched_id)
+        v = get_pricing_variables()
+        return {"status": 200, "response": {"applied": applied, "variables": v, "economics": compute_model_economics(v)}}
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail={"status": 400, "error": str(exc)})
+
+
+@router.post("/scheduled-changes/{sched_id}/cancel")
+def admin_cancel_scheduled_endpoint(sched_id: str, admin: Dict[str, Any] = Depends(require_admin_user)):
+    ok = cancel_scheduled_change(sched_id)
+    if not ok:
+        raise HTTPException(status_code=404, detail={"status": 404, "error": "Pending scheduled change not found."})
+    return {"status": 200, "response": {"cancelled": sched_id}}
 
 
 @router.get("/credit-pricing")
@@ -631,6 +729,20 @@ def admin_update_credit_pricing_endpoint(
     admin: Dict[str, Any] = Depends(require_admin_user),
 ):
     try:
+        if (body.effective_at or "").strip():
+            sched = schedule_pricing_change(
+                title=body.schedule_title or "Scheduled endpoint credit rate update",
+                target_type="endpoint_overrides",
+                payload={
+                    "default_api_credits": body.default_api_credits,
+                    "default_pdf_credits": body.default_pdf_credits,
+                    "overrides": [o.model_dump() for o in (body.overrides or [])],
+                },
+                effective_at=body.effective_at,
+                created_by=admin.get("email") or "admin",
+            )
+            return {"status": 200, "response": {"scheduled": True, "schedule": sched}}
+
         save_credit_pricing_config(
             default_api_credits=body.default_api_credits,
             default_pdf_credits=body.default_pdf_credits,

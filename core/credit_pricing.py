@@ -11,8 +11,8 @@ import time
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-DEFAULT_API_CREDITS = 3.0
-DEFAULT_PDF_CREDITS = 10.0
+DEFAULT_API_CREDITS = 2.0
+DEFAULT_PDF_CREDITS = 100.0
 
 _CACHE_LOCK = threading.Lock()
 _CACHE_AT = 0.0
@@ -58,6 +58,11 @@ def invalidate_credit_pricing_cache() -> None:
 
 def _load_pricing_cache() -> None:
     global _CACHE_AT, _CACHE_VERSION_SEEN, _CACHE_DEFAULTS, _CACHE_OVERRIDES
+    try:
+        from core.pricing_engine import maybe_apply_due_schedules
+        maybe_apply_due_schedules()
+    except Exception:
+        pass
     now = time.monotonic()
     cur_ver = 1
     try:
@@ -138,24 +143,28 @@ def save_credit_pricing_config(
     with get_conn() as conn:
         if default_api_credits is not None:
             val_a = max(0.0, round(float(default_api_credits), 2))
-            conn.execute(
-                """
-                INSERT INTO billing_settings (key, value, updated_at)
-                VALUES ('default_api_credits', ?, ?)
-                ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at
-                """,
-                (str(int(val_a) if val_a.is_integer() else val_a), now),
-            )
+            sval_a = str(int(val_a) if val_a.is_integer() else val_a)
+            for k_api in ("default_api_credits", "credit_cost_other_api"):
+                conn.execute(
+                    """
+                    INSERT INTO billing_settings (key, value, updated_at)
+                    VALUES (?, ?, ?)
+                    ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at
+                    """,
+                    (k_api, sval_a, now),
+                )
         if default_pdf_credits is not None:
             val_p = max(0.0, round(float(default_pdf_credits), 2))
-            conn.execute(
-                """
-                INSERT INTO billing_settings (key, value, updated_at)
-                VALUES ('default_pdf_credits', ?, ?)
-                ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at
-                """,
-                (str(int(val_p) if val_p.is_integer() else val_p), now),
-            )
+            sval_p = str(int(val_p) if val_p.is_integer() else val_p)
+            for k_pdf in ("default_pdf_credits", "credit_cost_pdf"):
+                conn.execute(
+                    """
+                    INSERT INTO billing_settings (key, value, updated_at)
+                    VALUES (?, ?, ?)
+                    ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at
+                    """,
+                    (k_pdf, sval_p, now),
+                )
         if overrides:
             for item in overrides:
                 ep = normalize_credit_path(str(item.get("endpoint_path") or ""))

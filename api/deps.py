@@ -4,6 +4,7 @@ from fastapi import Header, Query, HTTPException, Request, status
 from typing import Optional
 from core.auth_db import get_user_by_key, increment_request_count, is_admin_user
 from core.credit_pricing import get_endpoint_credit_cost
+from core.pricing_engine import check_user_service_balance, classify_api_path_service
 from core.rate_limiter import check_and_consume_rate_limit
 
 
@@ -69,25 +70,27 @@ def verify_api_key(
             },
         )
 
-    # 4. Check credit balance against this endpoint's configured credit cost (verified admins are exempt)
+    # 4. Check credit balance & service cap/scope against this endpoint's configured credit cost (admins exempt)
     is_unlimited_admin = is_admin_user(user)
     required_credits = 0.0 if is_unlimited_admin else get_endpoint_credit_cost(request.url.path)
     user_bal = float(user.get("credit_balance") or 0.0)
-    if not is_unlimited_admin and ((required_credits > 0 and user_bal < required_credits) or (required_credits <= 0 and user_bal < 0)):
-        cost_str = str(int(required_credits) if required_credits.is_integer() else required_credits)
-        bal_str = str(int(user_bal) if user_bal.is_integer() else round(user_bal, 2))
-        raise HTTPException(
-            status_code=status.HTTP_402_PAYMENT_REQUIRED,
-            detail={
-                "status": 402,
-                "error": (
-                    f"Insufficient API credits. This endpoint requires {cost_str} credits "
-                    f"(current balance: {bal_str}). Recharge your wallet at https://astroallapi.com/accounts."
-                ),
-                "required_credits": required_credits,
-                "credit_balance": user_bal,
-            },
-        )
+    if not is_unlimited_admin:
+        svc_key = classify_api_path_service(request.url.path)
+        elig = check_user_service_balance(user["id"], svc_key, required_credits)
+        if not elig.get("allowed"):
+            raise HTTPException(
+                status_code=status.HTTP_402_PAYMENT_REQUIRED,
+                detail={
+                    "status": 402,
+                    "code": elig.get("reason") or "INSUFFICIENT_CREDITS",
+                    "error": elig.get("error") or (
+                        f"Insufficient API credits for this endpoint. Recharge your wallet at https://astroallapi.com/pricing."
+                    ),
+                    "required_credits": required_credits,
+                    "credit_balance": elig.get("balance", user_bal),
+                    "usable_credits": elig.get("usable_credits", 0),
+                },
+            )
 
     # 5. Per-plan / per-user sliding-window rate limit check (admins are exempt)
     if is_unlimited_admin:
