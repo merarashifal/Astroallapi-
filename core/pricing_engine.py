@@ -780,10 +780,37 @@ def save_pricing_variables(updates: Dict[str, Any], *, updated_by: str = "admin"
     return merged
 
 
+def _prune_hidden_catalog_plans_if_needed(conn: sqlite3.Connection) -> None:
+    """One-time cleanup to permanently delete hidden/legacy billing_catalog rows (`active=0`)."""
+    pruned = conn.execute("SELECT value FROM billing_settings WHERE key='sheet_pricing_v2_hidden_deleted'").fetchone()
+    if pruned and str(pruned["value"]) == "1":
+        return
+
+    now_iso = datetime.now().isoformat()
+    legacy_map = {
+        "starter": "starter_monthly",
+        "bundle_starter": "starter_monthly",
+        "growth": "growth_monthly",
+        "enterprise": "scale_monthly",
+    }
+    for old_id, new_id in legacy_map.items():
+        exists_new = conn.execute("SELECT 1 FROM billing_catalog WHERE id=? AND active=1", (new_id,)).fetchone()
+        target_id = new_id if exists_new else "free"
+        conn.execute("UPDATE users SET plan_id=? WHERE plan_id=?", (target_id, old_id))
+
+    # Permanently remove all hidden plans/packs (`active=0`)
+    conn.execute("DELETE FROM billing_catalog WHERE active=0")
+    conn.execute(
+        "INSERT INTO billing_settings (key, value, updated_at) VALUES ('sheet_pricing_v2_hidden_deleted', '1', ?) ON CONFLICT(key) DO UPDATE SET value='1', updated_at=excluded.updated_at",
+        (now_iso,),
+    )
+
+
 def seed_sheet_pricing_if_needed(conn: sqlite3.Connection) -> None:
-    """One-time non-destructive migration to seed exact Sheet 1/2/3 pricing & disable autopay."""
+    """One-time non-destructive migration to seed exact Sheet 1/2/3 pricing & remove legacy hidden plans."""
     done = conn.execute("SELECT value FROM billing_settings WHERE key='sheet_pricing_v2_seeded'").fetchone()
     if done and str(done["value"]) == "1":
+        _prune_hidden_catalog_plans_if_needed(conn)
         return
 
     now_iso = datetime.now().isoformat()
@@ -805,13 +832,13 @@ def seed_sheet_pricing_if_needed(conn: sqlite3.Connection) -> None:
             (legacy_k, legacy_v, now_iso),
         )
 
-    # 2. Deactivate legacy non-sheet plans/packs (preserve rows for historical invoice joins)
+    # 2. Remap any user on legacy plan IDs, then delete legacy non-sheet rows completely
     sheet_ids = {item["id"] for item in SHEET_CATALOG_ITEMS}
     placeholders = ",".join(["?"] * len(sheet_ids))
-    conn.execute(
-        f"UPDATE billing_catalog SET active=0, popular=0, updated_at=? WHERE id NOT IN ({placeholders})",
-        (now_iso, *sheet_ids),
-    )
+    conn.execute("UPDATE users SET plan_id='starter_monthly' WHERE plan_id IN ('starter','bundle_starter')")
+    conn.execute("UPDATE users SET plan_id='growth_monthly' WHERE plan_id='growth'")
+    conn.execute("UPDATE users SET plan_id='scale_monthly' WHERE plan_id='enterprise'")
+    conn.execute(f"DELETE FROM billing_catalog WHERE id NOT IN ({placeholders})", (*sheet_ids,))
 
     # 3. Upsert all 25 exact Sheet SKUs
     for item in SHEET_CATALOG_ITEMS:
@@ -870,6 +897,10 @@ def seed_sheet_pricing_if_needed(conn: sqlite3.Connection) -> None:
 
     conn.execute(
         "INSERT INTO billing_settings (key, value, updated_at) VALUES ('sheet_pricing_v2_seeded', '1', ?) ON CONFLICT(key) DO UPDATE SET value='1', updated_at=excluded.updated_at",
+        (now_iso,),
+    )
+    conn.execute(
+        "INSERT INTO billing_settings (key, value, updated_at) VALUES ('sheet_pricing_v2_hidden_deleted', '1', ?) ON CONFLICT(key) DO UPDATE SET value='1', updated_at=excluded.updated_at",
         (now_iso,),
     )
 

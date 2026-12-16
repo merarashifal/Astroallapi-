@@ -64,6 +64,8 @@ class UnifiedPackagesTest(unittest.TestCase):
                 self.assertEqual(user["credit_balance"], 2000.0)
 
                 catalog = admin_db.admin_list_catalog()
+                self.assertEqual(len(catalog), 25)
+                self.assertTrue(all(int(c["active"]) == 1 for c in catalog))
                 by_id = {c["id"]: c for c in catalog}
                 scopes = {c["product_scope"] for c in catalog}
                 self.assertTrue({"combined", "api_only", "pdf_only", "chat_only"}.issubset(scopes))
