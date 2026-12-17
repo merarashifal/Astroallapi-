@@ -1201,15 +1201,18 @@ def init_user_wallet_columns_and_migrate(conn: sqlite3.Connection) -> None:
         has_exp = bool((r["plan_expires_at"] or "").strip())
         if has_exp and (r["plan_id"] or "free") != "free":
             conn.execute(
-                "UPDATE users SET wallet_cycle=?, cap_budget_base=?, wallet_migrated=1 WHERE id=?",
+                "UPDATE users SET wallet_cycle=?, cap_budget_base=?, free_plan_claimed=1, wallet_migrated=1 WHERE id=?",
                 (bal, bal, r["id"]),
             )
         else:
             conn.execute(
-                "UPDATE users SET wallet_aio=?, cap_budget_base=?, wallet_migrated=1 WHERE id=?",
+                "UPDATE users SET wallet_aio=?, cap_budget_base=?, free_plan_claimed=1, wallet_migrated=1 WHERE id=?",
                 (bal, bal, r["id"]),
             )
-    if added or rows:
+    cur_fc = conn.execute(
+        "UPDATE users SET free_plan_claimed=1 WHERE COALESCE(free_plan_claimed, 0) = 0"
+    )
+    if added or rows or cur_fc.rowcount > 0:
         conn.commit()
 
 
