@@ -297,6 +297,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 0,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "120 req/min",
+        "rate_limit_rpm": 120,
+        "burst_rps": 5,
+        "pdf_rpm": 10,
         "badge": "₹0.030/cr · No Validity",
         "popular": 0,
         "sort_order": 110,
@@ -312,6 +316,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 0,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "250 req/min",
+        "rate_limit_rpm": 250,
+        "burst_rps": 12,
+        "pdf_rpm": 20,
         "badge": "₹0.029/cr · No Validity",
         "popular": 1,
         "sort_order": 120,
@@ -327,6 +335,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 0,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "350 req/min",
+        "rate_limit_rpm": 350,
+        "burst_rps": 15,
+        "pdf_rpm": 25,
         "badge": "₹0.028/cr · No Validity",
         "popular": 0,
         "sort_order": 130,
@@ -342,6 +354,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 0,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "500 req/min",
+        "rate_limit_rpm": 500,
+        "burst_rps": 20,
+        "pdf_rpm": 35,
         "badge": "₹0.027/cr · No Validity",
         "popular": 0,
         "sort_order": 140,
@@ -358,6 +374,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 0,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "90 req/min",
+        "rate_limit_rpm": 90,
+        "burst_rps": 4,
+        "pdf_rpm": 0,
         "badge": "₹0.020/cr · 7,475 Calls",
         "popular": 0,
         "sort_order": 210,
@@ -373,6 +393,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 0,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "150 req/min",
+        "rate_limit_rpm": 150,
+        "burst_rps": 6,
+        "pdf_rpm": 0,
         "badge": "₹0.019/cr · 13,131 Calls",
         "popular": 0,
         "sort_order": 220,
@@ -388,6 +412,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 0,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "300 req/min",
+        "rate_limit_rpm": 300,
+        "burst_rps": 15,
+        "pdf_rpm": 0,
         "badge": "₹0.018/cr · 27,750 Calls",
         "popular": 1,
         "sort_order": 230,
@@ -403,6 +431,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 0,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "500 req/min",
+        "rate_limit_rpm": 500,
+        "burst_rps": 20,
+        "pdf_rpm": 0,
         "badge": "₹0.017/cr · 44,088 Calls",
         "popular": 0,
         "sort_order": 240,
@@ -419,6 +451,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 4990,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "120 req/min",
+        "rate_limit_rpm": 120,
+        "burst_rps": 5,
+        "pdf_rpm": 0,
         "badge": "100% Uncapped TTS · ₹0.100/cr",
         "popular": 0,
         "sort_order": 310,
@@ -434,6 +470,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 10091,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "250 req/min",
+        "rate_limit_rpm": 250,
+        "burst_rps": 12,
+        "pdf_rpm": 0,
         "badge": "100% Uncapped TTS · ₹0.099/cr",
         "popular": 1,
         "sort_order": 320,
@@ -449,6 +489,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 16843,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "350 req/min",
+        "rate_limit_rpm": 350,
+        "burst_rps": 15,
+        "pdf_rpm": 0,
         "badge": "100% Uncapped TTS · ₹0.089/cr",
         "popular": 0,
         "sort_order": 330,
@@ -464,6 +508,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 25304,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "500 req/min",
+        "rate_limit_rpm": 500,
+        "burst_rps": 20,
+        "pdf_rpm": 0,
         "badge": "100% Uncapped TTS · ₹0.079/cr",
         "popular": 0,
         "sort_order": 340,
@@ -480,6 +528,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 0,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "60 req/min",
+        "rate_limit_rpm": 60,
+        "burst_rps": 4,
+        "pdf_rpm": 15,
         "badge": "₹0.020/cr · ₹2.00/PDF",
         "popular": 0,
         "sort_order": 410,
@@ -495,6 +547,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 0,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "120 req/min",
+        "rate_limit_rpm": 120,
+        "burst_rps": 6,
+        "pdf_rpm": 25,
         "badge": "₹0.019/cr · ₹1.90/PDF",
         "popular": 1,
         "sort_order": 420,
@@ -510,6 +566,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 0,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "200 req/min",
+        "rate_limit_rpm": 200,
+        "burst_rps": 10,
+        "pdf_rpm": 40,
         "badge": "₹0.018/cr · ₹1.80/PDF",
         "popular": 0,
         "sort_order": 430,
@@ -525,6 +585,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 0,
         "monthly_quota": 0,
         "validity_days": 0,
+        "rate_limit": "300 req/min",
+        "rate_limit_rpm": 300,
+        "burst_rps": 15,
+        "pdf_rpm": 60,
         "badge": "₹0.017/cr · ₹1.70/PDF",
         "popular": 0,
         "sort_order": 440,
@@ -780,6 +844,130 @@ def save_pricing_variables(updates: Dict[str, Any], *, updated_by: str = "admin"
     return merged
 
 
+def compute_default_product_quotas(
+    total_credits: int,
+    product_scope: str = "combined",
+    vars_map: Optional[Dict[str, Any]] = None,
+) -> Dict[str, int]:
+    """Computes separate per-product credit budgets (API, PDF, Chat Text, Chat Voice TTS) from matrix caps."""
+    c = max(0, int(round(float(total_credits or 0))))
+    sc = (product_scope or "combined").strip().lower()
+    v = vars_map or DEFAULT_PRICING_VARIABLES
+    if sc in ("api_only", "api"):
+        return {"quota_api_credits": c, "quota_pdf_credits": 0, "quota_chat_text_credits": 0, "quota_chat_voice_credits": 0}
+    if sc == "pdf_only":
+        return {"quota_api_credits": 0, "quota_pdf_credits": c, "quota_chat_text_credits": 0, "quota_chat_voice_credits": 0}
+    if sc in ("chat_only", "chat"):
+        return {"quota_api_credits": 0, "quota_pdf_credits": 0, "quota_chat_text_credits": c, "quota_chat_voice_credits": c}
+    p_api = max(0.0, min(100.0, float(v.get("cap_pct_other_api", 100.0))))
+    p_pdf = max(0.0, min(100.0, float(v.get("cap_pct_pdf", 20.0))))
+    p_txt = max(0.0, min(100.0, float(v.get("cap_pct_chat_text", 50.0))))
+    p_tts = max(0.0, min(100.0, float(v.get("cap_pct_chat_tts_combined", 12.0))))
+    return {
+        "quota_api_credits": int(round(c * (p_api / 100.0))),
+        "quota_pdf_credits": int(round(c * (p_pdf / 100.0))),
+        "quota_chat_text_credits": int(round(c * (p_txt / 100.0))),
+        "quota_chat_voice_credits": int(round(c * (p_tts / 100.0))),
+    }
+
+
+def compute_item_call_estimates(quotas: Dict[str, int], vars_map: Optional[Dict[str, Any]] = None) -> Dict[str, int]:
+    """Calculates max calls/turns per product quota given the live consumption matrix."""
+    v = vars_map or DEFAULT_PRICING_VARIABLES
+    c_api = max(0.1, float(v.get("credit_cost_other_api", 2.0)))
+    c_pdf = max(0.1, float(v.get("credit_cost_pdf", 100.0)))
+    c_txt = max(0.1, float(v.get("credit_cost_chat_text", 5.0)))
+    c_det = max(0.1, float(v.get("credit_cost_chat_detail", 20.0)))
+    c_rtts = max(0.1, float(v.get("credit_cost_chat_read_tts", 50.0)))
+    c_ftts = max(0.1, float(v.get("credit_cost_chat_full_tts", 70.0)))
+    q_api = max(0, int(quotas.get("quota_api_credits") or 0))
+    q_pdf = max(0, int(quotas.get("quota_pdf_credits") or 0))
+    q_txt = max(0, int(quotas.get("quota_chat_text_credits") or 0))
+    q_tts = max(0, int(quotas.get("quota_chat_voice_credits") or 0))
+    return {
+        "api_hits": int(q_api // c_api) if q_api else 0,
+        "pdf_reports": int(q_pdf // c_pdf) if q_pdf else 0,
+        "chat_text": int(q_txt // c_txt) if q_txt else 0,
+        "chat_detail": int(q_txt // c_det) if q_txt else 0,
+        "chat_read_tts": int(q_tts // c_rtts) if q_tts else 0,
+        "chat_full_voice": int(q_tts // c_ftts) if q_tts else 0,
+    }
+
+
+def _ensure_catalog_quota_columns(conn: sqlite3.Connection) -> None:
+    from core.auth_db import _ensure_column
+    for col_def in [
+        "quota_api_credits INTEGER NOT NULL DEFAULT 0",
+        "quota_pdf_credits INTEGER NOT NULL DEFAULT 0",
+        "quota_chat_text_credits INTEGER NOT NULL DEFAULT 0",
+        "quota_chat_voice_credits INTEGER NOT NULL DEFAULT 0",
+    ]:
+        _ensure_column(conn, "billing_catalog", col_def)
+
+
+def _seed_limits_and_product_quotas_if_needed(conn: sqlite3.Connection) -> None:
+    """Seeds rate limits (RPM/Burst/PDF) on all packs/plans and populates explicit per-product quotas."""
+    _ensure_catalog_quota_columns(conn)
+    done = conn.execute("SELECT value FROM billing_settings WHERE key='sheet_limits_quotas_v1_seeded'").fetchone()
+    if done and str(done["value"]) == "1":
+        return
+
+    now_iso = datetime.now().isoformat()
+    v = get_pricing_variables(conn, apply_due=False)
+    sheet_map = {item["id"]: item for item in SHEET_CATALOG_ITEMS}
+
+    for crow in conn.execute("SELECT * FROM billing_catalog").fetchall():
+        cid = crow["id"]
+        c_total = int(crow["credits"] or 0) or int(crow["chat_credits"] or 0)
+        scope = (crow["product_scope"] or "combined").strip().lower()
+        qmap = compute_default_product_quotas(c_total, scope, v)
+        ref = sheet_map.get(cid)
+        cur_rpm = int(crow["rate_limit_rpm"] or 0) if "rate_limit_rpm" in crow.keys() else 0
+        cur_burst = int(crow["burst_rps"] or 0) if "burst_rps" in crow.keys() else 0
+        cur_pdf = int(crow["pdf_rpm"] or 0) if "pdf_rpm" in crow.keys() else 0
+        cur_lbl = (crow["rate_limit"] or "").strip()
+        if ref:
+            new_rpm = cur_rpm if cur_rpm > 0 else int(ref.get("rate_limit_rpm") or 0)
+            new_burst = cur_burst if cur_burst > 0 else int(ref.get("burst_rps") or 0)
+            new_pdf = cur_pdf if cur_pdf > 0 else int(ref.get("pdf_rpm") or 0)
+            new_lbl = cur_lbl or (ref.get("rate_limit") or (f"{new_rpm:,} req/min" if new_rpm > 0 else ""))
+        else:
+            new_rpm, new_burst, new_pdf, new_lbl = cur_rpm, cur_burst, cur_pdf, cur_lbl
+
+        conn.execute(
+            """
+            UPDATE billing_catalog
+            SET rate_limit=?,
+                rate_limit_rpm=?,
+                burst_rps=?,
+                pdf_rpm=?,
+                quota_api_credits=?,
+                quota_pdf_credits=?,
+                quota_chat_text_credits=?,
+                quota_chat_voice_credits=?,
+                updated_at=?
+            WHERE id=?
+            """,
+            (
+                new_lbl,
+                new_rpm,
+                new_burst,
+                new_pdf,
+                qmap["quota_api_credits"],
+                qmap["quota_pdf_credits"],
+                qmap["quota_chat_text_credits"],
+                qmap["quota_chat_voice_credits"],
+                now_iso,
+                cid,
+            ),
+        )
+
+    conn.execute(
+        "INSERT INTO billing_settings (key, value, updated_at) VALUES ('sheet_limits_quotas_v1_seeded', '1', ?) ON CONFLICT(key) DO UPDATE SET value='1', updated_at=excluded.updated_at",
+        (now_iso,),
+    )
+
+
 def _prune_hidden_catalog_plans_if_needed(conn: sqlite3.Connection) -> None:
     """One-time cleanup to permanently delete hidden/legacy billing_catalog rows (`active=0`)."""
     pruned = conn.execute("SELECT value FROM billing_settings WHERE key='sheet_pricing_v2_hidden_deleted'").fetchone()
@@ -808,9 +996,11 @@ def _prune_hidden_catalog_plans_if_needed(conn: sqlite3.Connection) -> None:
 
 def seed_sheet_pricing_if_needed(conn: sqlite3.Connection) -> None:
     """One-time non-destructive migration to seed exact Sheet 1/2/3 pricing & remove legacy hidden plans."""
+    _ensure_catalog_quota_columns(conn)
     done = conn.execute("SELECT value FROM billing_settings WHERE key='sheet_pricing_v2_seeded'").fetchone()
     if done and str(done["value"]) == "1":
         _prune_hidden_catalog_plans_if_needed(conn)
+        _seed_limits_and_product_quotas_if_needed(conn)
         return
 
     now_iso = datetime.now().isoformat()
@@ -842,14 +1032,16 @@ def seed_sheet_pricing_if_needed(conn: sqlite3.Connection) -> None:
 
     # 3. Upsert all 25 exact Sheet SKUs
     for item in SHEET_CATALOG_ITEMS:
+        qmap = compute_default_product_quotas(int(item["credits"]), item["product_scope"], DEFAULT_PRICING_VARIABLES)
         conn.execute(
             """
             INSERT INTO billing_catalog (
                 id, kind, product_scope, name, price_inr, credits, chat_credits,
                 monthly_quota, validity_days, rate_limit, rate_limit_rpm, burst_rps, pdf_rpm,
+                quota_api_credits, quota_pdf_credits, quota_chat_text_credits, quota_chat_voice_credits,
                 razorpay_plan_id, badge, features_json, popular, active, sort_order, updated_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, 1, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, 1, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 kind=excluded.kind,
                 product_scope=excluded.product_scope,
@@ -863,6 +1055,10 @@ def seed_sheet_pricing_if_needed(conn: sqlite3.Connection) -> None:
                 rate_limit_rpm=excluded.rate_limit_rpm,
                 burst_rps=excluded.burst_rps,
                 pdf_rpm=excluded.pdf_rpm,
+                quota_api_credits=excluded.quota_api_credits,
+                quota_pdf_credits=excluded.quota_pdf_credits,
+                quota_chat_text_credits=excluded.quota_chat_text_credits,
+                quota_chat_voice_credits=excluded.quota_chat_voice_credits,
                 badge=excluded.badge,
                 features_json=excluded.features_json,
                 popular=excluded.popular,
@@ -884,6 +1080,10 @@ def seed_sheet_pricing_if_needed(conn: sqlite3.Connection) -> None:
                 int(item.get("rate_limit_rpm") or 0),
                 int(item.get("burst_rps") or 0),
                 int(item.get("pdf_rpm") or 0),
+                qmap["quota_api_credits"],
+                qmap["quota_pdf_credits"],
+                qmap["quota_chat_text_credits"],
+                qmap["quota_chat_voice_credits"],
                 item.get("badge", ""),
                 json.dumps(item.get("features") or []),
                 int(item.get("popular") or 0),
@@ -901,6 +1101,10 @@ def seed_sheet_pricing_if_needed(conn: sqlite3.Connection) -> None:
     )
     conn.execute(
         "INSERT INTO billing_settings (key, value, updated_at) VALUES ('sheet_pricing_v2_hidden_deleted', '1', ?) ON CONFLICT(key) DO UPDATE SET value='1', updated_at=excluded.updated_at",
+        (now_iso,),
+    )
+    conn.execute(
+        "INSERT INTO billing_settings (key, value, updated_at) VALUES ('sheet_limits_quotas_v1_seeded', '1', ?) ON CONFLICT(key) DO UPDATE SET value='1', updated_at=excluded.updated_at",
         (now_iso,),
     )
 
@@ -946,6 +1150,7 @@ def init_user_wallet_columns_and_migrate(conn: sqlite3.Connection) -> None:
         "cap_used_chat_detail REAL DEFAULT 0.0",
         "cap_used_chat_tts REAL DEFAULT 0.0",
         "cycle_settled_exp TEXT DEFAULT ''",
+        "active_topup_pack_id TEXT DEFAULT ''",
         "wallet_migrated INTEGER DEFAULT 0",
     ]:
         if _ensure_column(conn, "users", col_def):
@@ -971,7 +1176,48 @@ def init_user_wallet_columns_and_migrate(conn: sqlite3.Connection) -> None:
         conn.commit()
 
 
-def wallet_snapshot(user_row: Any) -> Dict[str, Any]:
+SERVICE_TO_QUOTA_COL = {
+    "other_api": "quota_api_credits",
+    "pdf": "quota_pdf_credits",
+    "chat_text": "quota_chat_text_credits",
+    "chat_detail": "quota_chat_text_credits",
+    "chat_read_tts": "quota_chat_voice_credits",
+    "chat_full_tts": "quota_chat_voice_credits",
+}
+
+
+def _resolve_plan_cap_pct(plan_id: str, service_key: str, vars_map: Dict[str, Any], conn: Optional[sqlite3.Connection] = None) -> float:
+    _, cap_pct_key, _ = SERVICE_TO_CAP_COL[service_key]
+    default_pct = float(vars_map.get(cap_pct_key, 100.0))
+    pid = (plan_id or "free").strip() or "free"
+    q_col = SERVICE_TO_QUOTA_COL.get(service_key)
+    if not q_col or pid == "free":
+        return default_pct
+    own = conn is None
+    c = conn
+    if c is None:
+        try:
+            from core.auth_db import get_conn
+            c = get_conn()
+        except Exception:
+            return default_pct
+    try:
+        row = c.execute(f"SELECT credits, product_scope, {q_col} AS qv FROM billing_catalog WHERE id=? AND kind='plan'", (pid,)).fetchone()
+        if row and int(row["credits"] or 0) > 0:
+            sc = (row["product_scope"] or "combined").strip().lower()
+            if sc in ("combined", "all_in_one"):
+                qv = int(row["qv"] or 0)
+                if qv > 0:
+                    return round(min(100.0, (float(qv) / float(row["credits"])) * 100.0), 4)
+    except Exception:
+        pass
+    finally:
+        if own and c is not None:
+            c.close()
+    return default_pct
+
+
+def wallet_snapshot(user_row: Any, conn: Optional[sqlite3.Connection] = None) -> Dict[str, Any]:
     """Returns structured multi-bucket balances + service cap headroom for UI/API."""
     d = dict(user_row)
     w_roll = max(0.0, round(float(d.get("wallet_rollover") or 0.0), 2))
@@ -987,15 +1233,16 @@ def wallet_snapshot(user_row: Any) -> Dict[str, Any]:
     if spendable_total == 0.0 and not int(d.get("wallet_migrated") or 0):
         spendable_total = round(float(d.get("credit_balance") or 0.0), 2)
 
-    v = get_pricing_variables()
+    v = get_pricing_variables(conn, apply_due=False) if conn is not None else get_pricing_variables()
     cap_base = max(float(d.get("cap_budget_base") or 0.0), w_roll + w_cyc + w_aio)
+    pid = (d.get("plan_id") or "free").strip() or "free"
 
-    def _cap_info(used_key: str, pct_key: str) -> Dict[str, Any]:
+    def _cap_info(used_key: str, service_key: str) -> Dict[str, Any]:
         used = round(float(d.get(used_key) or 0.0), 2)
-        pct = float(v.get(pct_key, 100.0))
+        pct = _resolve_plan_cap_pct(pid, service_key, v, conn=conn)
         limit = round(cap_base * (pct / 100.0), 2)
         rem = max(0.0, round(limit - used, 2))
-        return {"pct": pct, "used": used, "limit": limit, "remaining": rem}
+        return {"pct": round(pct, 2), "used": used, "limit": limit, "remaining": rem}
 
     return {
         "spendable_total": spendable_total,
@@ -1009,14 +1256,14 @@ def wallet_snapshot(user_row: Any) -> Dict[str, Any]:
         "rollover_vault": vault,
         "cap_budget_base": round(cap_base, 2),
         "caps": {
-            "other_api": _cap_info("cap_used_api", "cap_pct_other_api"),
-            "pdf": _cap_info("cap_used_pdf", "cap_pct_pdf"),
-            "chat_text": _cap_info("cap_used_chat_text", "cap_pct_chat_text"),
-            "chat_detail": _cap_info("cap_used_chat_detail", "cap_pct_chat_detail"),
-            "chat_tts": _cap_info("cap_used_chat_tts", "cap_pct_chat_tts_combined"),
+            "other_api": _cap_info("cap_used_api", "other_api"),
+            "pdf": _cap_info("cap_used_pdf", "pdf"),
+            "chat_text": _cap_info("cap_used_chat_text", "chat_text"),
+            "chat_detail": _cap_info("cap_used_chat_detail", "chat_detail"),
+            "chat_tts": _cap_info("cap_used_chat_tts", "chat_full_tts"),
         },
         "chat_spendable_est": round(
-            min(w_roll + w_cyc + w_aio, _cap_info("cap_used_chat_text", "cap_pct_chat_text")["remaining"] + _cap_info("cap_used_chat_tts", "cap_pct_chat_tts_combined")["remaining"] + _cap_info("cap_used_chat_detail", "cap_pct_chat_detail")["remaining"]) + w_chat,
+            min(w_roll + w_cyc + w_aio, _cap_info("cap_used_chat_text", "chat_text")["remaining"] + _cap_info("cap_used_chat_tts", "chat_full_tts")["remaining"] + _cap_info("cap_used_chat_detail", "chat_detail")["remaining"]) + w_chat,
             2,
         ),
     }
@@ -1110,6 +1357,7 @@ def grant_purchase_to_wallet_in_conn(
     is_plan: bool,
     item_title: str,
     ref_id: str,
+    purchased_pack_id: str = "",
 ) -> Dict[str, Any]:
     """
     Credits newly purchased plan/top-up into the exact scope bucket and unlocks
@@ -1163,6 +1411,7 @@ def grant_purchase_to_wallet_in_conn(
     prior_general = max(0.0, float(user_row["wallet_rollover"] or 0.0)) + max(0.0, float(user_row["wallet_cycle"] or 0.0)) + max(0.0, float(user_row["wallet_aio"] or 0.0))
     reset_caps = (prior_general <= 0.01)
 
+    new_topup_id = (purchased_pack_id or "").strip() if not is_plan else (user_row["active_topup_pack_id"] or "" if "active_topup_pack_id" in user_row.keys() else "")
     new_total = round(w_roll + w_cyc + w_aio + w_api + w_pdf + w_chat, 2)
     if reset_caps and scope not in ("api_only", "api", "pdf_only", "chat_only", "chat"):
         cap_base = round(w_roll + w_cyc + w_aio, 2)
@@ -1173,12 +1422,12 @@ def grant_purchase_to_wallet_in_conn(
                 wallet_api_only=?, wallet_pdf_only=?, wallet_chat_only=?, rollover_vault=?,
                 cap_budget_base=?, cap_used_api=0.0, cap_used_pdf=0.0,
                 cap_used_chat_text=0.0, cap_used_chat_detail=0.0, cap_used_chat_tts=0.0,
-                plan_id=?, plan_expires_at=?, monthly_quota=?, cycle_settled_exp=''
+                plan_id=?, plan_expires_at=?, monthly_quota=?, active_topup_pack_id=?, cycle_settled_exp=''
             WHERE id=?
             """,
             (
                 new_total, w_roll, w_cyc, w_aio, w_api, w_pdf, w_chat, vault, cap_base,
-                new_plan_id, new_plan_expires_at, new_monthly_quota, user_row["id"],
+                new_plan_id, new_plan_expires_at, new_monthly_quota, new_topup_id, user_row["id"],
             ),
         )
     else:
@@ -1187,12 +1436,12 @@ def grant_purchase_to_wallet_in_conn(
             UPDATE users
             SET credit_balance=?, wallet_rollover=?, wallet_cycle=?, wallet_aio=?,
                 wallet_api_only=?, wallet_pdf_only=?, wallet_chat_only=?, rollover_vault=?,
-                cap_budget_base=?, plan_id=?, plan_expires_at=?, monthly_quota=?, cycle_settled_exp=''
+                cap_budget_base=?, plan_id=?, plan_expires_at=?, monthly_quota=?, active_topup_pack_id=?, cycle_settled_exp=''
             WHERE id=?
             """,
             (
                 new_total, w_roll, w_cyc, w_aio, w_api, w_pdf, w_chat, vault, cap_base,
-                new_plan_id, new_plan_expires_at, new_monthly_quota, user_row["id"],
+                new_plan_id, new_plan_expires_at, new_monthly_quota, new_topup_id, user_row["id"],
             ),
         )
 
@@ -1218,7 +1467,13 @@ def grant_purchase_to_wallet_in_conn(
     }
 
 
-def _evaluate_deduction_plan(user_row: Any, service_key: str, cost: float, vars_map: Dict[str, Any]) -> Dict[str, Any]:
+def _evaluate_deduction_plan(
+    user_row: Any,
+    service_key: str,
+    cost: float,
+    vars_map: Dict[str, Any],
+    conn: Optional[sqlite3.Connection] = None,
+) -> Dict[str, Any]:
     """Determines exact bucket deductions respecting strict priority (Rollover -> Cycle -> AIO -> Scoped) & caps."""
     d = dict(user_row)
     w_roll = max(0.0, float(d.get("wallet_rollover") or 0.0))
@@ -1233,7 +1488,7 @@ def _evaluate_deduction_plan(user_row: Any, service_key: str, cost: float, vars_
 
     general_avail = w_roll + w_cyc + w_aio
     cap_col, cap_pct_key, cap_label = SERVICE_TO_CAP_COL[service_key]
-    cap_pct = float(vars_map.get(cap_pct_key, 100.0))
+    cap_pct = _resolve_plan_cap_pct(d.get("plan_id") or "free", service_key, vars_map, conn=conn)
     cap_base = max(float(d.get("cap_budget_base") or 0.0), general_avail)
     cap_used = max(0.0, float(d.get(cap_col) or 0.0))
     cap_limit = cap_base * (cap_pct / 100.0)
@@ -1321,7 +1576,7 @@ def check_user_service_balance(user_id: str, service_key: str, cost: float) -> D
         v = get_pricing_variables(conn, apply_due=False)
         row = settle_expired_cycle_in_conn(conn, row, v)
         conn.commit()
-        res = _evaluate_deduction_plan(row, service_key, cost, v)
+        res = _evaluate_deduction_plan(row, service_key, cost, v, conn=conn)
         res["balance"] = round(float(row["credit_balance"] or 0.0), 2)
         return res
     except Exception:
@@ -1361,7 +1616,7 @@ def deduct_user_service_credits(
 
         v = get_pricing_variables(c, apply_due=False)
         row = settle_expired_cycle_in_conn(c, row, v)
-        plan = _evaluate_deduction_plan(row, service_key, cost, v)
+        plan = _evaluate_deduction_plan(row, service_key, cost, v, conn=c)
         if not plan["allowed"]:
             if own:
                 c.commit()
@@ -1526,6 +1781,10 @@ def _execute_schedule_payload(row: Dict[str, Any]) -> str:
             rate_limit_rpm=payload.get("rate_limit_rpm"),
             burst_rps=int(payload.get("burst_rps", 0) or 0),
             pdf_rpm=int(payload.get("pdf_rpm", 0) or 0),
+            quota_api_credits=payload.get("quota_api_credits"),
+            quota_pdf_credits=payload.get("quota_pdf_credits"),
+            quota_chat_text_credits=payload.get("quota_chat_text_credits"),
+            quota_chat_voice_credits=payload.get("quota_chat_voice_credits"),
             razorpay_plan_id=payload.get("razorpay_plan_id", ""),
             badge=payload.get("badge", ""),
             features=payload.get("features") or [],

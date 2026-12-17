@@ -437,6 +437,10 @@ def init_db():
             "rate_limit_rpm INTEGER NOT NULL DEFAULT 0",
             "burst_rps INTEGER NOT NULL DEFAULT 0",
             "pdf_rpm INTEGER NOT NULL DEFAULT 0",
+            "quota_api_credits INTEGER NOT NULL DEFAULT 0",
+            "quota_pdf_credits INTEGER NOT NULL DEFAULT 0",
+            "quota_chat_text_credits INTEGER NOT NULL DEFAULT 0",
+            "quota_chat_voice_credits INTEGER NOT NULL DEFAULT 0",
             "razorpay_plan_id TEXT DEFAULT ''",
         ]:
             if _ensure_column(conn, "billing_catalog", col_def):
@@ -1551,6 +1555,36 @@ def _format_catalog_row(row: sqlite3.Row, *, subs_enabled: Optional[bool] = None
     }
     credits_val = int(row["credits"] or 0) or chat_cr
     eff_per_cr = round(float(price_val) / credits_val, 3) if credits_val > 0 and price_val > 0 else 0.0
+    try:
+        from core.pricing_engine import (
+            compute_default_product_quotas,
+            compute_item_call_estimates,
+            get_pricing_variables,
+        )
+        pvars = get_pricing_variables(apply_due=False)
+    except Exception:
+        pvars = None
+        compute_default_product_quotas = None
+        compute_item_call_estimates = None
+
+    raw_q_api = int(row["quota_api_credits"] or 0) if "quota_api_credits" in keys else 0
+    raw_q_pdf = int(row["quota_pdf_credits"] or 0) if "quota_pdf_credits" in keys else 0
+    raw_q_ctxt = int(row["quota_chat_text_credits"] or 0) if "quota_chat_text_credits" in keys else 0
+    raw_q_cvoice = int(row["quota_chat_voice_credits"] or 0) if "quota_chat_voice_credits" in keys else 0
+    if credits_val > 0 and (raw_q_api + raw_q_pdf + raw_q_ctxt + raw_q_cvoice) == 0 and compute_default_product_quotas:
+        dq = compute_default_product_quotas(credits_val, scope, pvars)
+        raw_q_api = dq["quota_api_credits"]
+        raw_q_pdf = dq["quota_pdf_credits"]
+        raw_q_ctxt = dq["quota_chat_text_credits"]
+        raw_q_cvoice = dq["quota_chat_voice_credits"]
+
+    q_dict = {
+        "quota_api_credits": raw_q_api,
+        "quota_pdf_credits": raw_q_pdf,
+        "quota_chat_text_credits": raw_q_ctxt,
+        "quota_chat_voice_credits": raw_q_cvoice,
+    }
+    max_calls = compute_item_call_estimates(q_dict, pvars) if compute_item_call_estimates else {}
     return {
         "id": row["id"],
         "kind": row["kind"],
@@ -1562,6 +1596,8 @@ def _format_catalog_row(row: sqlite3.Row, *, subs_enabled: Optional[bool] = None
         "amount_inr": price_clean,
         "credits": credits_val,
         "chat_credits": chat_cr,
+        **q_dict,
+        "max_calls": max_calls,
         "effective_per_credit_inr": eff_per_cr,
         "monthly_quota": int(row["monthly_quota"] or 0),
         "validity_days": int(row["validity_days"] or 0),
@@ -2011,6 +2047,7 @@ def _apply_credit_and_invoice(
         is_plan=is_plan,
         item_title=quote["item_title"],
         ref_id=invoice_number,
+        purchased_pack_id=quote.get("pack_id") or "",
     )
     new_bal = wallet_res["new_bal"]
 
@@ -2758,7 +2795,7 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
         conn.commit()
         user = dict(user_row)
         user.pop("password_hash", None)
-        w_snap = wallet_snapshot(user)
+        w_snap = wallet_snapshot(user, conn)
 
         today_prefix = datetime.now().strftime("%Y-%m-%d")
         today_calls = conn.execute(

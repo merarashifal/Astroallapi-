@@ -282,7 +282,7 @@
           </div>
           <div>
             <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Product Scope</label>
-            <select id="cat-scope" class="adm-input">
+            <select id="cat-scope" onchange="autoFillCatalogQuotas()" class="adm-input">
               <option value="combined">All-In-One (Unified Wallet + Caps)</option>
               <option value="api_only">Only Other API (Data JSON Only)</option>
               <option value="chat_only">Only Chat &amp; Voice (100% Uncapped TTS)</option>
@@ -300,16 +300,38 @@
             <input id="cat-price" type="number" min="0" step="1" class="adm-input tabular-nums">
           </div>
           <div>
-            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">API Credits Granted</label>
-            <input id="cat-credits" type="number" min="0" value="0" class="adm-input tabular-nums">
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Total Allocated Credits</label>
+            <input id="cat-credits" type="number" min="0" value="0" oninput="refreshQuotaHints()" class="adm-input tabular-nums font-bold text-stone-900">
+            <input id="cat-chat-credits" type="hidden" value="0">
           </div>
           <div>
-            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Chat &amp; Voice Credits</label>
-            <input id="cat-chat-credits" type="number" min="0" value="0" class="adm-input tabular-nums">
-          </div>
-          <div>
-            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Monthly Quota (Plans)</label>
+            <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Monthly Quota (Plans, 0 = Top-Up)</label>
             <input id="cat-quota" type="number" min="0" value="0" class="adm-input tabular-nums">
+          </div>
+          <div class="sm:col-span-2 lg:col-span-4 p-3.5 rounded-xl bg-[#FAF9F6] border border-stone-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-stone-700">Per-Product Credit Quotas (Separate Chat Text &amp; Voice Chat TTS Credits)</div>
+              <button type="button" onclick="autoFillCatalogQuotas()" class="px-2.5 py-1 rounded bg-stone-900 hover:bg-[#C2410C] text-white text-[10px] font-semibold transition">Auto-Fill from Matrix Caps</button>
+            </div>
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-semibold text-sky-800 uppercase tracking-wider mb-1">Other API Credits (100%)</label>
+                <input id="cat-q-api" type="number" min="0" value="0" oninput="refreshQuotaHints()" class="adm-input tabular-nums">
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-purple-800 uppercase tracking-wider mb-1">PDF Reports Credits (20% Plan)</label>
+                <input id="cat-q-pdf" type="number" min="0" value="0" oninput="refreshQuotaHints()" class="adm-input tabular-nums">
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-amber-800 uppercase tracking-wider mb-1">Chat Text / Detail Credits (50%)</label>
+                <input id="cat-q-chat-text" type="number" min="0" value="0" oninput="refreshQuotaHints()" class="adm-input tabular-nums">
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-emerald-800 uppercase tracking-wider mb-1">Chat Voice / TTS Credits (12% / 100%)</label>
+                <input id="cat-q-chat-voice" type="number" min="0" value="0" oninput="refreshQuotaHints()" class="adm-input tabular-nums">
+              </div>
+            </div>
+            <div id="cat-q-hints" class="text-[11px] font-mono text-stone-500">Enter Total Credits or click Auto-Fill to preview allowed calls per service.</div>
           </div>
           <div>
             <label class="block text-[10px] font-semibold text-stone-500 uppercase tracking-wider mb-1">Validity Days (Plans)</label>
@@ -372,7 +394,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs tabular-nums">
             <thead class="bg-[#FAF9F6] text-stone-500 border-b border-stone-200 uppercase text-[10px] font-semibold tracking-wider">
-              <tr><th class="py-3 px-4">ID</th><th class="py-3 px-4">Scope / Type</th><th class="py-3 px-4">Name</th><th class="py-3 px-4">Price</th><th class="py-3 px-4">API + Chat Credits</th><th class="py-3 px-4">Rate Limits (RPM / Burst / PDF)</th><th class="py-3 px-4">Validity</th><th class="py-3 px-4">Status</th><th class="py-3 px-4">Action</th></tr>
+              <tr><th class="py-3 px-4">ID</th><th class="py-3 px-4">Scope / Type</th><th class="py-3 px-4">Name</th><th class="py-3 px-4">Price</th><th class="py-3 px-4">Total &amp; Per-Product Quotas (API / PDF / Text / Voice)</th><th class="py-3 px-4">Rate Limits (RPM / Burst / PDF)</th><th class="py-3 px-4">Validity</th><th class="py-3 px-4">Status</th><th class="py-3 px-4">Action</th></tr>
             </thead>
             <tbody id="cat-tbody" class="divide-y divide-stone-100 text-stone-700"></tbody>
           </table>
@@ -1251,7 +1273,15 @@
             ${item.razorpay_plan_id ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-orange-50 border border-orange-200 text-[10px] font-mono text-[#C2410C]">Auto-Pay: ${item.razorpay_plan_id}</span>` : ''}
           </td>
           <td class="py-2.5 px-4 font-mono text-stone-900">₹${item.price_inr}</td>
-          <td class="py-2.5 px-4 font-bold text-emerald-700">${Number(item.credits||0).toLocaleString()} API ${item.chat_credits ? `+ ${Number(item.chat_credits).toLocaleString()} Chat` : ''}</td>
+          <td class="py-2.5 px-4">
+            <div class="font-bold text-stone-900">${Number(item.credits||0).toLocaleString()} Total Cr ${item.monthly_quota ? `<span class="text-[10px] font-normal text-stone-500">(${Number(item.monthly_quota).toLocaleString()}/mo)</span>` : ''}</div>
+            <div class="mt-1 flex flex-wrap gap-1 text-[10px] font-mono">
+              ${Number(item.quota_api_credits||0) > 0 ? `<span class="px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800">API: ${Number(item.quota_api_credits).toLocaleString()}</span>` : ''}
+              ${Number(item.quota_pdf_credits||0) > 0 ? `<span class="px-1.5 py-0.5 rounded bg-purple-50 border border-purple-200 text-purple-800">PDF: ${Number(item.quota_pdf_credits).toLocaleString()}</span>` : ''}
+              ${Number(item.quota_chat_text_credits||0) > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-800">Text: ${Number(item.quota_chat_text_credits).toLocaleString()}</span>` : ''}
+              ${Number(item.quota_chat_voice_credits||0) > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-800">Voice TTS: ${Number(item.quota_chat_voice_credits).toLocaleString()}</span>` : ''}
+            </div>
+          </td>
           <td class="py-2.5 px-4 font-mono text-[11px] text-stone-700">
             ${item.rate_limit_rpm > 0 ? `${Number(item.rate_limit_rpm).toLocaleString()}/m` : (item.kind === 'plan' ? '∞' : '—')}
             · ${item.burst_rps > 0 ? `${item.burst_rps}/s` : '—'}
@@ -1271,12 +1301,16 @@
   function editCatalogItem(it) {
     document.getElementById('cat-id').value = it.id || '';
     document.getElementById('cat-kind').value = it.kind || 'pack';
-    document.getElementById('cat-scope').value = it.product_scope || 'api';
+    document.getElementById('cat-scope').value = it.product_scope || 'combined';
     document.getElementById('cat-name').value = it.name || '';
     document.getElementById('cat-price').value = it.price_inr ?? 0;
     document.getElementById('cat-credits').value = it.credits ?? 0;
     document.getElementById('cat-chat-credits').value = it.chat_credits ?? 0;
     document.getElementById('cat-quota').value = it.monthly_quota ?? 0;
+    document.getElementById('cat-q-api').value = it.quota_api_credits ?? 0;
+    document.getElementById('cat-q-pdf').value = it.quota_pdf_credits ?? 0;
+    document.getElementById('cat-q-chat-text').value = it.quota_chat_text_credits ?? 0;
+    document.getElementById('cat-q-chat-voice').value = it.quota_chat_voice_credits ?? 0;
     document.getElementById('cat-days').value = it.validity_days ?? 30;
     document.getElementById('cat-badge').value = it.badge || '';
     document.getElementById('cat-rate').value = it.rate_limit || '';
@@ -1288,6 +1322,44 @@
     document.getElementById('cat-features').value = (it.features || []).join('\n');
     document.getElementById('cat-active').checked = !!it.active;
     document.getElementById('cat-popular').checked = !!it.popular;
+    refreshQuotaHints();
+  }
+
+  function autoFillCatalogQuotas() {
+    const cr = Math.max(0, parseInt(document.getElementById('cat-credits').value || '0', 10));
+    const sc = (document.getElementById('cat-scope').value || 'combined').toLowerCase();
+    if (sc === 'api_only' || sc === 'api') {
+      document.getElementById('cat-q-api').value = cr;
+      document.getElementById('cat-q-pdf').value = 0;
+      document.getElementById('cat-q-chat-text').value = 0;
+      document.getElementById('cat-q-chat-voice').value = 0;
+    } else if (sc === 'pdf_only') {
+      document.getElementById('cat-q-api').value = 0;
+      document.getElementById('cat-q-pdf').value = cr;
+      document.getElementById('cat-q-chat-text').value = 0;
+      document.getElementById('cat-q-chat-voice').value = 0;
+    } else if (sc === 'chat_only' || sc === 'chat') {
+      document.getElementById('cat-q-api').value = 0;
+      document.getElementById('cat-q-pdf').value = 0;
+      document.getElementById('cat-q-chat-text').value = cr;
+      document.getElementById('cat-q-chat-voice').value = cr;
+    } else {
+      document.getElementById('cat-q-api').value = cr;
+      document.getElementById('cat-q-pdf').value = Math.round(cr * 0.20);
+      document.getElementById('cat-q-chat-text').value = Math.round(cr * 0.50);
+      document.getElementById('cat-q-chat-voice').value = Math.round(cr * 0.12);
+    }
+    refreshQuotaHints();
+  }
+
+  function refreshQuotaHints() {
+    const qa = parseInt(document.getElementById('cat-q-api')?.value || '0', 10);
+    const qp = parseInt(document.getElementById('cat-q-pdf')?.value || '0', 10);
+    const qt = parseInt(document.getElementById('cat-q-chat-text')?.value || '0', 10);
+    const qv = parseInt(document.getElementById('cat-q-chat-voice')?.value || '0', 10);
+    const el = document.getElementById('cat-q-hints');
+    if (!el) return;
+    el.textContent = `Max Calls -> API (2cr): ${Math.floor(qa/2).toLocaleString()} · PDF (100cr): ${Math.floor(qp/100).toLocaleString()} · Chat Text (5cr): ${Math.floor(qt/5).toLocaleString()} / Detail (20cr): ${Math.floor(qt/20).toLocaleString()} · Read TTS (50cr): ${Math.floor(qv/50).toLocaleString()} / Full Voice (70cr): ${Math.floor(qv/70).toLocaleString()}`;
   }
 
   function syncRateLabelFromRpm() {
@@ -1302,6 +1374,10 @@
     ['cat-id','cat-name','cat-price','cat-credits','cat-chat-credits','cat-badge','cat-rate','cat-rzp-plan-id','cat-features','cat-effective-at','cat-sched-title'].forEach(i => { const el = document.getElementById(i); if (el) el.value = ''; });
     document.getElementById('cat-scope').value = 'combined';
     document.getElementById('cat-quota').value = '0';
+    document.getElementById('cat-q-api').value = '0';
+    document.getElementById('cat-q-pdf').value = '0';
+    document.getElementById('cat-q-chat-text').value = '0';
+    document.getElementById('cat-q-chat-voice').value = '0';
     document.getElementById('cat-rpm').value = '0';
     document.getElementById('cat-burst').value = '0';
     document.getElementById('cat-pdf-rpm').value = '0';
@@ -1309,6 +1385,7 @@
     document.getElementById('cat-sort').value = '50';
     document.getElementById('cat-active').checked = true;
     document.getElementById('cat-popular').checked = false;
+    refreshQuotaHints();
   }
 
   async function saveCatalogItem(isScheduled = false) {
@@ -1328,6 +1405,10 @@
           credits: parseInt(document.getElementById('cat-credits').value || '0', 10),
           chat_credits: parseInt(document.getElementById('cat-chat-credits').value || '0', 10),
           monthly_quota: parseInt(document.getElementById('cat-quota').value || '0', 10),
+          quota_api_credits: parseInt(document.getElementById('cat-q-api').value || '0', 10),
+          quota_pdf_credits: parseInt(document.getElementById('cat-q-pdf').value || '0', 10),
+          quota_chat_text_credits: parseInt(document.getElementById('cat-q-chat-text').value || '0', 10),
+          quota_chat_voice_credits: parseInt(document.getElementById('cat-q-chat-voice').value || '0', 10),
           validity_days: parseInt(document.getElementById('cat-days').value || '0', 10),
           rate_limit: document.getElementById('cat-rate').value.trim(),
           rate_limit_rpm: parseInt(document.getElementById('cat-rpm').value || '0', 10),

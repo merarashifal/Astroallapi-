@@ -192,6 +192,14 @@ def resolve_user_rate_limits(user: Dict[str, Any]) -> Dict[str, Any]:
     burst_rps = int(plan_cfg.get("burst_rps", 0) or 0)
     pdf_rpm = int(plan_cfg.get("pdf_rpm", 0) or 0)
 
+    # Also honor active Top-Up Pack rate limits (if user has no paid plan or pack grants higher limits)
+    topup_id = (user.get("active_topup_pack_id") or "").strip()
+    if topup_id and topup_id in catalog:
+        tcfg = catalog[topup_id]
+        rpm = max(rpm, int(tcfg.get("rate_limit_rpm", 0) or 0))
+        burst_rps = max(burst_rps, int(tcfg.get("burst_rps", 0) or 0))
+        pdf_rpm = max(pdf_rpm, int(tcfg.get("pdf_rpm", 0) or 0))
+
     user_rpm_ov = user.get("rate_limit_override_rpm")
     if user_rpm_ov is not None and str(user_rpm_ov).strip() != "":
         rpm = max(0, int(user_rpm_ov))

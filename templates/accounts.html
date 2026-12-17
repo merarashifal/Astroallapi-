@@ -825,7 +825,8 @@
         apWrap.innerHTML = '';
       }
       document.getElementById('kpi-calls').textContent = `${SUMMARY.stats.today_calls} / ${SUMMARY.stats.total_calls}`;
-      document.getElementById('kpi-quota').textContent = `Monthly quota: ${SUMMARY.stats.monthly_quota.toLocaleString()}`;
+      const rTxt = `${SUMMARY.plan.rate_limit || 'Unlimited'}` + (SUMMARY.plan.burst_rps ? ` · ${SUMMARY.plan.burst_rps}/s burst` : '') + (SUMMARY.plan.pdf_rpm ? ` · ${SUMMARY.plan.pdf_rpm} PDF/m` : '');
+      document.getElementById('kpi-quota').textContent = `${rTxt} · Monthly Quota: ${SUMMARY.stats.monthly_quota.toLocaleString()}`;
     }
 
     const wBar = document.getElementById('wallet-breakdown-bar');
@@ -841,11 +842,16 @@
       if (Number(w.wallet_api_only||0) > 0) pills.push(`<span class="px-2.5 py-1 rounded-md bg-sky-50 border border-sky-200 text-sky-800 font-semibold">API-Only: ${Number(w.wallet_api_only).toLocaleString()} cr</span>`);
       if (Number(w.wallet_pdf_only||0) > 0) pills.push(`<span class="px-2.5 py-1 rounded-md bg-purple-50 border border-purple-200 text-purple-800 font-semibold">PDF-Only: ${Number(w.wallet_pdf_only).toLocaleString()} cr</span>`);
       if (Number(w.wallet_chat_only||0) > 0) pills.push(`<span class="px-2.5 py-1 rounded-md bg-teal-50 border border-teal-200 text-teal-800 font-semibold">Chat-Only (100% Uncapped): ${Number(w.wallet_chat_only).toLocaleString()} cr</span>`);
-      const ttsCap = w.caps?.chat_tts;
-      const ttsHtml = ttsCap
-        ? `<div class="text-[11px] text-stone-500 font-mono">Plan/AIO Voice TTS Cap: ${Number(ttsCap.used||0).toLocaleString()} / ${Number(ttsCap.limit||0).toLocaleString()} cr (${ttsCap.pct||12}%)</div>`
+      const caps = w.caps || {};
+      const capItems = [];
+      if (caps.other_api) capItems.push(`API (${caps.other_api.pct}%): ${Number(caps.other_api.used||0).toLocaleString()}/${Number(caps.other_api.limit||0).toLocaleString()}`);
+      if (caps.pdf) capItems.push(`PDF (${caps.pdf.pct}%): ${Number(caps.pdf.used||0).toLocaleString()}/${Number(caps.pdf.limit||0).toLocaleString()}`);
+      if (caps.chat_text) capItems.push(`Chat Text (${caps.chat_text.pct}%): ${Number(caps.chat_text.used||0).toLocaleString()}/${Number(caps.chat_text.limit||0).toLocaleString()}`);
+      if (caps.chat_tts) capItems.push(`Voice TTS (${caps.chat_tts.pct}%): ${Number(caps.chat_tts.used||0).toLocaleString()}/${Number(caps.chat_tts.limit||0).toLocaleString()}`);
+      const capHtml = capItems.length
+        ? `<div class="text-[11px] text-stone-600 font-mono flex flex-wrap gap-3 pt-1 border-t border-stone-100 w-full"><span><strong>Per-Product Quotas (Plan/AIO):</strong></span>${capItems.map(x => `<span>${x}</span>`).join('')}</div>`
         : '';
-      wBar.innerHTML = `<div class="flex flex-wrap items-center gap-2 tabular">${pills.join('')}</div>${ttsHtml}`;
+      wBar.innerHTML = `<div class="flex flex-wrap items-center gap-2 tabular">${pills.join('')}</div>${capHtml}`;
     }
 
     if (keyShown) document.getElementById('key-text').textContent = USER_KEY;
@@ -925,6 +931,19 @@
       if (sc === 'pdf_only') return { txt: 'Only PDF', cls: 'bg-purple-50 border-purple-200 text-purple-700' };
       return { txt: 'All-In-One', cls: 'bg-orange-50 border-orange-200 text-[#C2410C]' };
     };
+    const _distHtml = (it) => {
+      const qa = Number(it.quota_api_credits || 0);
+      const qp = Number(it.quota_pdf_credits || 0);
+      const qt = Number(it.quota_chat_text_credits || 0);
+      const qv = Number(it.quota_chat_voice_credits || 0);
+      const bits = [];
+      if (qa > 0) bits.push(`API: ${qa.toLocaleString()}`);
+      if (qp > 0) bits.push(`PDF: ${qp.toLocaleString()}`);
+      if (qt > 0) bits.push(`Chat Text: ${qt.toLocaleString()}`);
+      if (qv > 0) bits.push(`Voice TTS: ${qv.toLocaleString()}`);
+      const rTxt = it.rate_limit_rpm > 0 ? `${Number(it.rate_limit_rpm).toLocaleString()} rpm · ${it.burst_rps || 0}/s` + (it.pdf_rpm ? ` · ${it.pdf_rpm} pdf/m` : '') : (it.rate_limit || '');
+      return `${rTxt ? `<div class="text-[10px] font-mono text-stone-500 mt-1">${rTxt}</div>` : ''}${bits.length ? `<div class="text-[10px] font-mono text-stone-600 mt-1.5 leading-relaxed">${bits.join(' · ')}</div>` : ''}`;
+    };
     const filteredPacks = (SUMMARY.recharge_packs || []).filter(p => ACC_PACK_FILTER === 'all' || (p.product_scope || 'combined') === ACC_PACK_FILTER);
     document.getElementById('packs-grid').innerHTML = filteredPacks.map(p => {
       const sb = _scopeBadge(p.product_scope || 'combined');
@@ -941,6 +960,7 @@
             <span class="text-[10px] font-mono text-stone-500">₹${Number(perCr).toFixed(3)}/cr</span>
           </div>
           <div class="text-xs text-[#C2410C] font-semibold mt-1">${_packCreditsHtml(p)}</div>
+          ${_distHtml(p)}
           <div class="text-[10px] text-stone-500 mt-1">${p.bonus || 'No Validity · 50% Rollover'}</div>
         </div>
         <button onclick="doRecharge({pack_id:'${p.id}'})" class="mt-4 w-full py-2 rounded-lg bg-[#111827] hover:bg-[#C2410C] text-xs font-semibold text-white transition">
@@ -963,6 +983,7 @@
             </div>
             <div class="mt-2 text-2xl font-extrabold text-stone-900 tabular">₹${Number(pl.price_inr).toLocaleString()}<span class="text-xs text-stone-500 font-normal">${durLabel}</span></div>
             <div class="text-xs text-emerald-700 font-semibold mt-1">${_packCreditsHtml(pl)}</div>
+            ${_distHtml(pl)}
           </div>
           ${pl.price_inr === 0
             ? `<div class="mt-4 text-center py-2 rounded-lg bg-stone-100 border border-stone-200 text-[11px] text-stone-600">${isCurrent ? 'Current Free Tier' : 'Base Tier'}</div>`

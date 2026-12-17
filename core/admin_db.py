@@ -392,6 +392,10 @@ def admin_upsert_catalog_item(
     rate_limit_rpm: Optional[int] = None,
     burst_rps: int = 0,
     pdf_rpm: int = 0,
+    quota_api_credits: Optional[int] = None,
+    quota_pdf_credits: Optional[int] = None,
+    quota_chat_text_credits: Optional[int] = None,
+    quota_chat_voice_credits: Optional[int] = None,
     razorpay_plan_id: str = "",
     badge: str = "",
     features: Optional[List[str]] = None,
@@ -399,6 +403,8 @@ def admin_upsert_catalog_item(
     active: bool = True,
     sort_order: int = 50,
 ) -> Dict[str, Any]:
+    from core.pricing_engine import compute_default_product_quotas, get_pricing_variables
+
     clean_kind = (kind or "pack").strip().lower()
     if clean_kind not in ("plan", "pack"):
         raise ValueError("Item kind must be 'plan' or 'pack'.")
@@ -421,14 +427,25 @@ def admin_upsert_catalog_item(
     if not clean_rate_label and (clean_kind == "plan" or eff_rpm > 0):
         clean_rate_label = format_rate_limit_label(eff_rpm, eff_burst, eff_pdf_rpm)
 
+    eff_credits = max(0, int(credits))
+    eff_chat_credits = max(0, int(chat_credits or 0))
+    pvars = get_pricing_variables(apply_due=False)
+    defaults = compute_default_product_quotas(eff_credits or eff_chat_credits, clean_scope, pvars)
+    q_api = max(0, int(quota_api_credits)) if quota_api_credits is not None else defaults["quota_api_credits"]
+    q_pdf = max(0, int(quota_pdf_credits)) if quota_pdf_credits is not None else defaults["quota_pdf_credits"]
+    q_ctxt = max(0, int(quota_chat_text_credits)) if quota_chat_text_credits is not None else defaults["quota_chat_text_credits"]
+    q_cvoice = max(0, int(quota_chat_voice_credits)) if quota_chat_voice_credits is not None else defaults["quota_chat_voice_credits"]
+
     with get_conn() as conn:
         conn.execute(
             """
             INSERT INTO billing_catalog (
                 id, kind, product_scope, name, price_inr, credits, chat_credits, monthly_quota, validity_days,
-                rate_limit, rate_limit_rpm, burst_rps, pdf_rpm, razorpay_plan_id, badge, features_json, popular, active, sort_order, updated_at
+                rate_limit, rate_limit_rpm, burst_rps, pdf_rpm,
+                quota_api_credits, quota_pdf_credits, quota_chat_text_credits, quota_chat_voice_credits,
+                razorpay_plan_id, badge, features_json, popular, active, sort_order, updated_at
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 kind=excluded.kind,
                 product_scope=excluded.product_scope,
@@ -442,6 +459,10 @@ def admin_upsert_catalog_item(
                 rate_limit_rpm=excluded.rate_limit_rpm,
                 burst_rps=excluded.burst_rps,
                 pdf_rpm=excluded.pdf_rpm,
+                quota_api_credits=excluded.quota_api_credits,
+                quota_pdf_credits=excluded.quota_pdf_credits,
+                quota_chat_text_credits=excluded.quota_chat_text_credits,
+                quota_chat_voice_credits=excluded.quota_chat_voice_credits,
                 razorpay_plan_id=excluded.razorpay_plan_id,
                 badge=excluded.badge,
                 features_json=excluded.features_json,
@@ -456,14 +477,18 @@ def admin_upsert_catalog_item(
                 clean_scope,
                 clean_name,
                 max(0.0, float(price_inr)),
-                max(0, int(credits)),
-                max(0, int(chat_credits or 0)),
+                eff_credits,
+                eff_chat_credits,
                 max(0, int(monthly_quota)),
                 max(0, int(validity_days)),
                 clean_rate_label,
                 eff_rpm,
                 eff_burst,
                 eff_pdf_rpm,
+                q_api,
+                q_pdf,
+                q_ctxt,
+                q_cvoice,
                 clean_rzp_plan,
                 (badge or "").strip(),
                 feat_json,

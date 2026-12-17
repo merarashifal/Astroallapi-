@@ -101,6 +101,10 @@ class AdminCatalogUpsertRequest(BaseModel):
     rate_limit_rpm: Optional[int] = Field(None, ge=0)
     burst_rps: int = Field(0, ge=0)
     pdf_rpm: int = Field(0, ge=0)
+    quota_api_credits: Optional[int] = Field(None, ge=0)
+    quota_pdf_credits: Optional[int] = Field(None, ge=0)
+    quota_chat_text_credits: Optional[int] = Field(None, ge=0)
+    quota_chat_voice_credits: Optional[int] = Field(None, ge=0)
     razorpay_plan_id: str = ""
     badge: str = ""
     features: List[str] = []
@@ -260,6 +264,10 @@ def admin_catalog_upsert_endpoint(
             rate_limit_rpm=body.rate_limit_rpm,
             burst_rps=body.burst_rps,
             pdf_rpm=body.pdf_rpm,
+            quota_api_credits=body.quota_api_credits,
+            quota_pdf_credits=body.quota_pdf_credits,
+            quota_chat_text_credits=body.quota_chat_text_credits,
+            quota_chat_voice_credits=body.quota_chat_voice_credits,
             razorpay_plan_id=body.razorpay_plan_id,
             badge=body.badge,
             features=body.features,

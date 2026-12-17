@@ -66,7 +66,21 @@ class UnifiedPackagesTest(unittest.TestCase):
                 catalog = admin_db.admin_list_catalog()
                 self.assertEqual(len(catalog), 25)
                 self.assertTrue(all(int(c["active"]) == 1 for c in catalog))
+                # Every SKU (plans + packs) must have explicit rate_limit_rpm & burst_rps > 0
+                self.assertTrue(all(int(c["rate_limit_rpm"]) > 0 and int(c["burst_rps"]) > 0 for c in catalog))
                 by_id = {c["id"]: c for c in catalog}
+                # Verify per-product separate Chat Text vs Chat Voice quotas
+                self.assertEqual(by_id["starter_monthly"]["quota_api_credits"], 33300)
+                self.assertEqual(by_id["starter_monthly"]["quota_pdf_credits"], 6660)
+                self.assertEqual(by_id["starter_monthly"]["quota_chat_text_credits"], 16650)
+                self.assertEqual(by_id["starter_monthly"]["quota_chat_voice_credits"], 3996)
+                self.assertEqual(by_id["topup_aio_499"]["rate_limit_rpm"], 120)
+                self.assertEqual(by_id["topup_aio_499"]["burst_rps"], 5)
+                self.assertEqual(by_id["topup_aio_499"]["pdf_rpm"], 10)
+                self.assertEqual(by_id["topup_aio_499"]["quota_chat_text_credits"], 8316)
+                self.assertEqual(by_id["topup_aio_499"]["quota_chat_voice_credits"], 1996)
+                self.assertEqual(by_id["topup_chat_499"]["quota_chat_text_credits"], 4990)
+                self.assertEqual(by_id["topup_chat_499"]["quota_chat_voice_credits"], 4990)
                 scopes = {c["product_scope"] for c in catalog}
                 self.assertTrue({"combined", "api_only", "pdf_only", "chat_only"}.issubset(scopes))
                 # Verify exact Sheet 2 & Sheet 3 SKUs
