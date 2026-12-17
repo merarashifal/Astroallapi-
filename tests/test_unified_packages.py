@@ -103,13 +103,19 @@ class UnifiedPackagesTest(unittest.TestCase):
                 self.assertEqual(res_chat["credit_balance"], 6990.0)
                 self.assertEqual(res_chat["wallet"]["wallet_chat_only"], 4990.0)
 
-                # 100% uncapped Voice TTS deductions succeed: 12% of 2,000 AIO (240 cr) + 4,660 cr from wallet_chat_only = 4,900 cr
+                # 100% uncapped Voice TTS deductions succeed: 12% of 2,000 free pool (240 cr) + 4,660 cr from wallet_chat_only = 4,900 cr
                 res_ded1 = pe.deduct_user_service_credits(uid, "chat_full_tts", 4900.0)
                 self.assertTrue(res_ded1["allowed"], res_ded1)
                 with auth_db.get_conn() as conn:
                     snap_c = pe.wallet_snapshot(conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone())
-                self.assertEqual(snap_c["wallet_aio"], 1760.0)
+                self.assertEqual(snap_c["wallet_free"], 1760.0)
+                self.assertTrue(snap_c["free_plan_claimed"])
                 self.assertEqual(snap_c["wallet_chat_only"], 330.0)
+                # Same user CANNOT opt for Free plan again
+                with self.assertRaises(ValueError):
+                    auth_db.prepare_payment_quote(uid, plan_id="free")
+                with self.assertRaises(ValueError):
+                    auth_db.recharge_account(uid, plan_id="free")
                 # Remaining 330 cr in wallet_chat_only can still be spent 100% uncapped on Voice TTS even though AIO TTS cap is 240/240!
                 res_ded2 = pe.deduct_user_service_credits(uid, "chat_full_tts", 330.0)
                 self.assertTrue(res_ded2["allowed"], res_ded2)
@@ -165,12 +171,25 @@ class UnifiedPackagesTest(unittest.TestCase):
                         auth_provider="email",
                     )
                     uid = user["id"]
-                    # Simulate expired 30-day cycle ending with 200 unused wallet_cycle credits
+                    # First verify Free plan expires strictly at 30 days with ZERO rollover
+                    conn.execute(
+                        "UPDATE users SET free_plan_expires_at='2020-01-01', plan_expires_at='2020-01-01' WHERE id=?",
+                        (uid,),
+                    )
+                    conn.commit()
+                    urow_f = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+                    urow_f = pe.settle_expired_cycle_in_conn(conn, urow_f)
+                    snap_free_exp = pe.wallet_snapshot(urow_f)
+                    self.assertEqual(snap_free_exp["wallet_free"], 0.0)
+                    self.assertEqual(snap_free_exp["rollover_vault"], 0.0)
+
+                    # Now simulate expired PAID 30-day cycle ending with 200 unused wallet_cycle credits
                     conn.execute(
                         """
                         UPDATE users
-                        SET wallet_cycle = 200, wallet_aio = 0, wallet_rollover = 0, rollover_vault = 0,
-                            cap_budget_base = 200, plan_expires_at = '2020-01-01', credit_balance = 200
+                        SET plan_id='starter_monthly', wallet_cycle = 200, wallet_aio = 0, wallet_free = 0,
+                            wallet_rollover = 0, rollover_vault = 0, cap_budget_base = 200,
+                            plan_expires_at = '2020-02-01', cycle_settled_exp = '', credit_balance = 200
                         WHERE id = ?
                         """,
                         (uid,),

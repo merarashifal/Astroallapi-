@@ -47,10 +47,11 @@
         <div>
           <div class="flex items-center gap-2">
             <span class="text-sm font-bold text-stone-900">{{ fp.name }}</span>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">₹0 · Free Signup</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">₹0 · 1x Per User ID</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">Strict 30d · No Rollover</span>
           </div>
           <p class="mt-1 text-xs text-stone-600">
-            Includes <strong class="text-stone-900 tabular">{{ "{:,}".format(fp.credits|int) }} Unified Credits</strong> across Data APIs, PDFs &amp; Chat/Voice ({{ fp.rate_limit }}) — evaluate before paying.
+            Includes <strong class="text-stone-900 tabular">{{ "{:,}".format(fp.credits|int) }} Unified Credits</strong> across Data APIs, PDFs, Chat Text ({{ "{:,}".format((fp.quota_chat_text_credits or 0)|int) }}) &amp; Voice TTS ({{ "{:,}".format((fp.quota_chat_voice_credits or 0)|int) }}) for <strong>30 days</strong> ({{ fp.rate_limit }}) — one-time per User ID, zero rollover on expiry.
           </p>
         </div>
         <a href="/login" class="shrink-0 px-5 py-2.5 rounded-lg bg-[#111827] hover:bg-stone-800 text-white text-xs font-semibold transition text-center">Start Free Sandbox →</a>

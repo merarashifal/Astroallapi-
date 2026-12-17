@@ -46,14 +46,14 @@ PLANS_CATALOG: Dict[str, Dict[str, Any]] = {
         "price_inr": 0,
         "credits": 2000,
         "monthly_quota": 2000,
-        "validity_days": 0,
+        "validity_days": 30,
         "rate_limit": "30 req/min",
         "rate_limit_rpm": 30,
         "burst_rps": 2,
         "pdf_rpm": 3,
         "features": [
-            "2,000 free unified credits on signup",
-            "Works across Data APIs, Branded PDFs, AI Chat & Voice TTS",
+            "2,000 free unified credits once per User ID",
+            "Strict 30-day validity · Zero rollover on expiry",
             "Usage caps: 100% API, 20% PDF, 50% Text/Detail, 12% TTS",
             "30 req/min interactive test suite",
         ],
@@ -682,7 +682,7 @@ def _grant_signup_bonus(conn: sqlite3.Connection, user_id: str, now: str, signup
     conn.execute(
         """
         INSERT INTO ledger_entries (user_id, entry_type, category, amount, balance_after, description, reference_id, created_at)
-        VALUES (?, 'CREDIT', 'SIGNUP_BONUS', ?, ?, 'Welcome Developer Sandbox credits (Unified Wallet)', ?, ?)
+        VALUES (?, 'CREDIT', 'SIGNUP_BONUS', ?, ?, 'Welcome Developer Sandbox credits (30-Day Strict Expiry · No Rollover)', ?, ?)
         """,
         (user_id, signup_credits, signup_credits, f"BONUS-{user_id[:8].upper()}", now),
     )
@@ -718,20 +718,22 @@ def _create_user_record(
     canon = canonical_email or (canonicalize_email(email_clean) if "@" in email_clean else "")
     # Ensure mobile keeps unique constraint happy if multiple email/oauth users have empty mobile
     db_mobile = mobile if mobile else f"user:{user_id[:12]}"
+    free_exp = (datetime.now() + timedelta(days=30)).strftime("%Y-%m-%d")
     conn.execute(
         """
         INSERT INTO users (
             id, mobile, name, email, canonical_email, email_verified,
             password_hash, auth_provider, provider_id,
-            api_key, created_at, last_seen, is_active, plan_id,
-            credit_balance, monthly_quota, wallet_aio, cap_budget_base, wallet_migrated
+            api_key, created_at, last_seen, is_active, plan_id, plan_expires_at,
+            credit_balance, monthly_quota, wallet_aio, wallet_free, free_plan_expires_at,
+            free_plan_claimed, cap_budget_base, wallet_migrated
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'free', ?, ?, ?, ?, 1)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'free', ?, ?, ?, 0.0, ?, ?, 1, ?, 1)
         """,
         (
             user_id, db_mobile, name, email_clean, canon, int(email_verified),
             password_hash, auth_provider, provider_id, api_key, now, now, int(is_active),
-            signup_cr, int(signup_cr), signup_cr, signup_cr,
+            free_exp, signup_cr, int(signup_cr), signup_cr, free_exp, signup_cr,
         ),
     )
     _grant_signup_bonus(conn, user_id, now, signup_cr)
@@ -1808,6 +1810,10 @@ def _compute_purchase_quote(
         base = f"{int(cr_amt):,} {tag} Credits"
         return f"{base} / {v_days} Days" if v_days > 0 else f"{base} (No Validity)"
 
+    if plan_id == "free":
+        raise ValueError(
+            "The Developer Sandbox (Free Plan) is strictly one-time per User ID (30 days expiry, no rollover) and cannot be opted into again."
+        )
     if plan_id and plan_id != "free":
         row = conn.execute(
             "SELECT * FROM billing_catalog WHERE id=? AND kind='plan' AND active=1",
