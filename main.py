@@ -330,6 +330,7 @@ def root_router(request: Request):
     host = (request.headers.get("host") or "").split(":")[0].lower()
     if host.startswith("api."):
         return templates.TemplateResponse(request, "portal.html", {"request": request})
+    pvars = get_pricing_variables()
     return templates.TemplateResponse(
         request,
         "site_home.html",
@@ -337,6 +338,10 @@ def root_router(request: Request):
             request,
             "home",
             plans=get_active_plans_list(),
+            packs=get_active_packs_list(),
+            pricing_variables=pvars,
+            pricing_economics=compute_model_economics(pvars),
+            subscriptions_enabled=bool(int(pvars.get("subscriptions_enabled", 0))),
             blog_posts=list_blog_posts(published_only=True)[:3],
         ),
     )

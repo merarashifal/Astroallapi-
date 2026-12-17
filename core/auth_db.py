@@ -1587,6 +1587,21 @@ def _format_catalog_row(row: sqlite3.Row, *, subs_enabled: Optional[bool] = None
         "quota_chat_voice_credits": raw_q_cvoice,
     }
     max_calls = compute_item_call_estimates(q_dict, pvars) if compute_item_call_estimates else {}
+    v_days = int(row["validity_days"] or 0)
+    m_quota = int(row["monthly_quota"] or 0)
+    is_yearly = bool((row["kind"] or "") == "plan" and v_days > 60)
+    monthly_credits = (m_quota if (0 < m_quota < credits_val) else int(round(credits_val / 12.0))) if is_yearly else (credits_val if (row["kind"] or "") == "plan" else 0)
+    if is_yearly and credits_val > 0 and monthly_credits > 0:
+        ratio = float(monthly_credits) / float(credits_val)
+        monthly_quotas = {
+            "quota_api_credits": int(round(raw_q_api * ratio)),
+            "quota_pdf_credits": int(round(raw_q_pdf * ratio)),
+            "quota_chat_text_credits": int(round(raw_q_ctxt * ratio)),
+            "quota_chat_voice_credits": int(round(raw_q_cvoice * ratio)),
+        }
+    else:
+        monthly_quotas = dict(q_dict)
+    monthly_calls = compute_item_call_estimates(monthly_quotas, pvars) if compute_item_call_estimates else max_calls
     return {
         "id": row["id"],
         "kind": row["kind"],
@@ -1598,11 +1613,15 @@ def _format_catalog_row(row: sqlite3.Row, *, subs_enabled: Optional[bool] = None
         "amount_inr": price_clean,
         "credits": credits_val,
         "chat_credits": chat_cr,
+        "is_yearly": is_yearly,
+        "monthly_credits": monthly_credits,
+        "monthly_quotas": monthly_quotas,
+        "monthly_calls": monthly_calls,
         **q_dict,
         "max_calls": max_calls,
         "effective_per_credit_inr": eff_per_cr,
-        "monthly_quota": int(row["monthly_quota"] or 0),
-        "validity_days": int(row["validity_days"] or 0),
+        "monthly_quota": m_quota,
+        "validity_days": v_days,
         "rate_limit": rate_label,
         "rate_limit_rpm": rpm_val,
         "burst_rps": burst_val,
@@ -1805,11 +1824,14 @@ def _compute_purchase_quote(
     new_quota = int(user_row["monthly_quota"] or 2000)
     category = "RECHARGE"
 
-    def _credit_summary(cr_amt: float, sc: str, v_days: int) -> str:
+    def _credit_summary(cr_amt: float, sc: str, v_days: int, m_cr: int = 0) -> str:
         tag = "Chat & Voice" if sc in ("chat_only", "chat") else ("PDF" if sc == "pdf_only" else ("API" if sc in ("api_only", "api") else "Unified"))
+        if v_days > 60 and m_cr > 0:
+            return f"{int(m_cr):,} {tag} cr/mo × 12 ({int(cr_amt):,}/yr · Released Monthly)"
         base = f"{int(cr_amt):,} {tag} Credits"
         return f"{base} / {v_days} Days" if v_days > 0 else f"{base} (No Validity)"
 
+    monthly_credits_to_grant = 0
     if plan_id == "free":
         raise ValueError(
             "The Developer Sandbox (Free Plan) is strictly one-time per User ID (30 days expiry, no rollover) and cannot be opted into again."
@@ -1829,9 +1851,10 @@ def _compute_purchase_quote(
         product_scope = (plan.get("product_scope") or "combined").lower()
         original_subtotal = float(plan["price_inr"])
         credits_to_add = float(plan.get("credits") or plan.get("chat_credits") or 0)
+        monthly_credits_to_grant = int(plan.get("monthly_credits") or (round(credits_to_add / 12.0) if val_days > 60 else credits_to_add))
         chat_credits_to_add = int(credits_to_add) if product_scope in ("combined", "chat_only", "chat") else 0
         item_id = plan["id"]
-        item_title = f"{plan['name']} ({_credit_summary(credits_to_add, product_scope, val_days)})"
+        item_title = f"{plan['name']} ({_credit_summary(credits_to_add, product_scope, val_days, monthly_credits_to_grant)})"
         new_plan_id = plan["id"]
         base_exp_dt = now_dt
         if new_plan_exp:
@@ -1842,7 +1865,7 @@ def _compute_purchase_quote(
             except ValueError:
                 pass
         new_plan_exp = (base_exp_dt + timedelta(days=val_days)).strftime("%Y-%m-%d")
-        new_quota = int(plan.get("monthly_quota") or credits_to_add or new_quota)
+        new_quota = int(plan.get("monthly_quota") or monthly_credits_to_grant or credits_to_add or new_quota)
         category = "PLAN_PURCHASE"
     elif pack_id:
         row = conn.execute(
@@ -1904,6 +1927,8 @@ def _compute_purchase_quote(
         "tax_amount": tax_amount,
         "total_amount": total_amount,
         "credits_to_grant": credits_to_add,
+        "monthly_credits_to_grant": monthly_credits_to_grant or int(credits_to_add),
+        "is_yearly": bool(is_plan and validity_days > 60),
         "chat_credits_to_grant": chat_credits_to_add,
         "validity_days": validity_days,
         "new_plan_id": new_plan_id,
@@ -2100,6 +2125,12 @@ def _apply_credit_and_invoice(
         ),
     )
     tax_note = f"incl. {int(quote['tax_rate'])}% GST" if quote["tax_rate"] > 0 else "No GST"
+    credited_now = float(wallet_res.get("credited_now") or credits_to_add)
+    ldg_desc = (
+        f"{quote['item_title']} — Month 1/12 Release (+{int(credited_now):,} cr; ₹{quote['total_amount']:,.2f} · {tax_note})"
+        if wallet_res.get("is_yearly")
+        else f"{quote['item_title']} (₹{quote['total_amount']:,.2f} · {tax_note})"
+    )
     conn.execute(
         """
         INSERT INTO ledger_entries (user_id, entry_type, category, amount, balance_after, description, reference_id, created_at)
@@ -2108,9 +2139,9 @@ def _apply_credit_and_invoice(
         (
             user["id"],
             quote["category"],
-            credits_to_add,
+            credited_now,
             new_bal,
-            f"{quote['item_title']} (₹{quote['total_amount']:,.2f} · {tax_note})",
+            ldg_desc,
             invoice_number,
             now,
         ),
@@ -2889,7 +2920,9 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
         phone_parts = split_e164(mobile_display)
         display_identity = user["email"] or mobile_display
 
+        from core.pricing_engine import get_active_yearly_tranche
         chat_wallet = _read_chat_balance_for_user(user_id)
+        yearly_tr = get_active_yearly_tranche(conn, user_id)
         return {
             "user": {
                 **user,
@@ -2903,6 +2936,7 @@ def get_account_summary(user_id: str) -> Optional[Dict[str, Any]]:
             },
             "plan": plan_info,
             "wallet": w_snap,
+            "yearly_tranche": yearly_tr,
             "stats": {
                 "today_calls": today_calls,
                 "total_calls": user.get("request_count", 0),

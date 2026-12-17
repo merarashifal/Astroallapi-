@@ -1,0 +1,358 @@
+{% set pv = pricing_variables or get_pricing_variables() %}
+{% set free_plans = plans | selectattr("price_inr", "equalto", 0) | list %}
+{% set monthly_plans = plans | selectattr("price_inr", "gt", 0) | selectattr("validity_days", "le", 60) | list %}
+{% set yearly_plans = plans | selectattr("price_inr", "gt", 0) | selectattr("validity_days", "gt", 60) | list %}
+
+{% set aio_packs = (packs or []) | selectattr("product_scope", "equalto", "combined") | list %}
+{% set api_packs = (packs or []) | selectattr("product_scope", "equalto", "api_only") | list %}
+{% set chat_packs = (packs or []) | selectattr("product_scope", "equalto", "chat_only") | list %}
+{% set pdf_packs = (packs or []) | selectattr("product_scope", "equalto", "pdf_only") | list %}
+
+<div class="space-y-16">
+  <!-- FREE SANDBOX + MONTHLY / YEARLY PREPAID PASSES -->
+  <div>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-900">Developer Passes (Monthly &amp; 11+1 Yearly)</h2>
+        <p class="text-xs text-stone-600 mt-1">All-in-One prepaid passes · Yearly passes release 1/12th of credits monthly (not in one lump sum) with 50% Pause-Safe rollover month-to-month.</p>
+      </div>
+      <div class="inline-flex items-center p-1 rounded-xl bg-stone-100 border border-stone-200 self-start">
+        <button type="button" id="btn-cycle-monthly" onclick="switchPlanCycle('monthly')" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#111827] text-white transition">Monthly (30d)</button>
+        <button type="button" id="btn-cycle-yearly" onclick="switchPlanCycle('yearly')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 transition">Yearly 11+1 <span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">1 Month Free</span></button>
+      </div>
+    </div>
+
+    {% if free_plans %}
+      {% set fp = free_plans[0] %}
+      <div class="mb-6 paper-card rounded-xl p-5 bg-stone-50/80 border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-sm font-bold text-stone-900">{{ fp.name }}</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">₹0 · 1x Per User ID</span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">Strict 30d · No Rollover</span>
+          </div>
+          <p class="mt-1 text-xs text-stone-600">
+            Includes <strong class="text-stone-900 tabular">{{ "{:,}".format(fp.credits|int) }} Unified Credits</strong> across Data APIs, PDFs, Chat Text ({{ "{:,}".format((fp.quota_chat_text_credits or 0)|int) }}) &amp; Voice TTS ({{ "{:,}".format((fp.quota_chat_voice_credits or 0)|int) }}) for <strong>30 days</strong> ({{ fp.rate_limit }}) — one-time per User ID, zero rollover on expiry.
+          </p>
+        </div>
+        <a href="/login" class="shrink-0 px-5 py-2.5 rounded-lg bg-[#111827] hover:bg-stone-800 text-white text-xs font-semibold transition text-center">Start Free Sandbox →</a>
+      </div>
+    {% endif %}
+
+    <!-- Monthly Grid -->
+    <div id="grid-plans-monthly" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {% for plan in monthly_plans %}
+        {% set per_cr = plan.effective_per_credit_inr or (plan.price_inr / plan.credits if plan.credits else 0) %}
+        <div class="paper-card rounded-xl p-6 flex flex-col {% if plan.popular %}border-2 border-[#C2410C] shadow-md{% endif %}">
+          <div class="flex items-center justify-between gap-2 mb-3 min-h-[22px]">
+            {% if plan.popular %}
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-orange-50 text-[#C2410C] border border-orange-200">Best Value</span>
+            {% else %}
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-stone-100 text-stone-600">{{ plan.validity_days or 30 }} Days Prepaid</span>
+            {% endif %}
+            <span class="text-[11px] font-mono text-stone-500">₹{{ "%.3f"|format(per_cr) }}/cr</span>
+          </div>
+          <h3 class="font-bold text-base text-stone-900">{{ plan.name }}</h3>
+          <div class="mt-3 flex items-baseline gap-1 tabular">
+            <span class="text-3xl font-extrabold text-stone-900">₹{{ "{:,}".format(plan.price_inr|int) }}</span>
+            <span class="text-xs text-stone-500">/ {{ plan.validity_days or 30 }}d</span>
+          </div>
+          <div class="mt-2 text-xs font-bold text-emerald-700 tabular">
+            {{ "{:,}".format(plan.credits|int) }} Unified Credits · {{ plan.rate_limit }}{% if plan.burst_rps %} · {{ plan.burst_rps }}/s · {{ plan.pdf_rpm }} PDF/m{% endif %}
+          </div>
+          <div class="mt-3 p-2.5 rounded-lg bg-stone-50 border border-stone-200 grid grid-cols-2 gap-1.5 text-[10px] tabular">
+            <div><span class="text-stone-500">API Quota:</span> <strong class="text-sky-800">{{ "{:,}".format((plan.quota_api_credits or 0)|int) }} cr</strong></div>
+            <div><span class="text-stone-500">PDF Quota:</span> <strong class="text-purple-800">{{ "{:,}".format((plan.quota_pdf_credits or 0)|int) }} cr</strong></div>
+            <div><span class="text-stone-500">Chat Text:</span> <strong class="text-amber-800">{{ "{:,}".format((plan.quota_chat_text_credits or 0)|int) }} cr</strong></div>
+            <div><span class="text-stone-500">Voice TTS:</span> <strong class="text-emerald-800">{{ "{:,}".format((plan.quota_chat_voice_credits or 0)|int) }} cr</strong></div>
+          </div>
+          <ul class="mt-5 space-y-2.5 text-xs text-stone-600 flex-1">
+            {% for feat in plan.features %}
+              <li class="flex items-start gap-2">
+                <i data-lucide="check" class="w-3.5 h-3.5 text-[#C2410C] shrink-0 mt-0.5"></i>
+                <span>{{ feat }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+          <a href="/checkout?plan_id={{ plan.id }}&amp;billing_mode=prepaid" class="mt-6 w-full text-center py-2.5 rounded-lg {% if plan.popular %}bg-[#C2410C] hover:bg-[#9A3412] text-white{% else %}bg-[#111827] hover:bg-stone-800 text-white{% endif %} text-xs font-semibold transition">
+            Buy Prepaid ({{ plan.validity_days or 30 }}d) →
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Yearly 11+1 Grid (Released Monthly, NOT all in one go) -->
+    <div id="grid-plans-yearly" class="hidden space-y-4">
+      <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950 flex flex-wrap items-center gap-2">
+        <span class="px-2 py-0.5 rounded bg-amber-100 border border-amber-300 font-bold uppercase text-[10px]">Monthly Tranche Release</span>
+        <span>Yearly plans credit <strong>1/12th of annual credits every 30 days across 12 months</strong> (you do not get all 12 months' credits in one go). Unused monthly balance rolls over 50% (max 25% of next month).</span>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {% for plan in yearly_plans %}
+          {% set per_cr = plan.effective_per_credit_inr or (plan.price_inr / plan.credits if plan.credits else 0) %}
+          {% set m_cr = (plan.monthly_credits or (plan.credits // 12))|int %}
+          {% set mq = plan.monthly_quotas or {} %}
+          <div class="paper-card rounded-xl p-6 flex flex-col {% if plan.popular %}border-2 border-[#C2410C] shadow-md{% endif %}">
+            <div class="flex items-center justify-between gap-2 mb-3 min-h-[22px]">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">11+1 Free · 12 Monthly Drops</span>
+              <span class="text-[11px] font-mono text-stone-500">₹{{ "%.3f"|format(per_cr) }}/cr</span>
+            </div>
+            <h3 class="font-bold text-base text-stone-900">{{ plan.name }}</h3>
+            <div class="mt-3 flex items-baseline gap-1 tabular">
+              <span class="text-3xl font-extrabold text-stone-900">₹{{ "{:,}".format(plan.price_inr|int) }}</span>
+              <span class="text-xs text-stone-500">/ year (11+1 mo)</span>
+            </div>
+            <div class="mt-2 text-xs font-bold text-emerald-700 tabular">
+              {{ "{:,}".format(m_cr) }} Credits / month <span class="text-stone-500 font-normal">({{ "{:,}".format(plan.credits|int) }} total/yr)</span>
+            </div>
+            <div class="mt-1 text-[11px] font-mono text-stone-600 tabular">
+              {{ plan.rate_limit }}{% if plan.burst_rps %} · {{ plan.burst_rps }}/s · {{ plan.pdf_rpm }} PDF/m{% endif %}
+            </div>
+            <div class="mt-3 p-2.5 rounded-lg bg-stone-50 border border-stone-200 grid grid-cols-2 gap-1.5 text-[10px] tabular">
+              <div><span class="text-stone-500">API / mo:</span> <strong class="text-sky-800">{{ "{:,}".format((mq.quota_api_credits or m_cr)|int) }} cr</strong></div>
+              <div><span class="text-stone-500">PDF / mo:</span> <strong class="text-purple-800">{{ "{:,}".format((mq.quota_pdf_credits or 0)|int) }} cr</strong></div>
+              <div><span class="text-stone-500">Chat Text/mo:</span> <strong class="text-amber-800">{{ "{:,}".format((mq.quota_chat_text_credits or 0)|int) }} cr</strong></div>
+              <div><span class="text-stone-500">Voice TTS/mo:</span> <strong class="text-emerald-800">{{ "{:,}".format((mq.quota_chat_voice_credits or 0)|int) }} cr</strong></div>
+            </div>
+            <ul class="mt-5 space-y-2.5 text-xs text-stone-600 flex-1">
+              {% for feat in plan.features %}
+                <li class="flex items-start gap-2">
+                  <i data-lucide="check" class="w-3.5 h-3.5 text-[#C2410C] shrink-0 mt-0.5"></i>
+                  <span>{{ feat }}</span>
+                </li>
+              {% endfor %}
+            </ul>
+            <a href="/checkout?plan_id={{ plan.id }}&amp;billing_mode=prepaid" class="mt-6 w-full text-center py-2.5 rounded-lg {% if plan.popular %}bg-[#C2410C] hover:bg-[#9A3412] text-white{% else %}bg-[#111827] hover:bg-stone-800 text-white{% endif %} text-xs font-semibold transition">
+              Buy Yearly Pass (365d) →
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP-UP PACKS (4 GROUPS, NO EXPIRY / PAUSE-SAFE) -->
+  <div class="space-y-8">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-900">No-Expiry Top-Up Recharges</h2>
+        <p class="text-xs text-stone-600 mt-1">Need dedicated API-only, PDF-only, 100% Uncapped Chat/Voice, or All-In-One extra credits? Stack top-ups anytime—never expire while active or parked in your Safe Vault.</p>
+      </div>
+      <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+        <button type="button" onclick="filterTopups('all', this)" class="topup-tab px-3 py-1.5 rounded-lg bg-[#111827] text-white transition">All ({{ packs|length }})</button>
+        <button type="button" onclick="filterTopups('combined', this)" class="topup-tab px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 transition">All-In-One</button>
+        <button type="button" onclick="filterTopups('api_only', this)" class="topup-tab px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 transition">Only Other API</button>
+        <button type="button" onclick="filterTopups('chat_only', this)" class="topup-tab px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 transition">Only Chat (100% Uncapped)</button>
+        <button type="button" onclick="filterTopups('pdf_only', this)" class="topup-tab px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 transition">Only PDF</button>
+      </div>
+    </div>
+
+    {% macro render_pack_group(title, subtitle, scope_key, badge_text, badge_cls, group_packs) %}
+      {% if group_packs %}
+        <div class="topup-group space-y-3" data-scope="{{ scope_key }}">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-stone-200">
+            <div>
+              <h3 class="text-base font-bold text-stone-900">{{ title }}</h3>
+              <p class="text-xs text-stone-500">{{ subtitle }}</p>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-md {{ badge_cls }}">{{ badge_text }}</span>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {% for pack in group_packs %}
+              {% set p_cr = pack.credits|int %}
+              {% set p_rate = pack.effective_per_credit_inr or (pack.amount_inr / p_cr if p_cr else 0) %}
+              <div class="paper-card rounded-xl p-5 flex flex-col justify-between hover:border-stone-400 transition">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-stone-800">{{ pack.label }}</span>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-stone-100 text-stone-600">₹{{ "%.3f"|format(p_rate) }}/cr</span>
+                  </div>
+                  <div class="mt-3 text-2xl font-extrabold text-stone-900 tabular">₹{{ "{:,}".format(pack.amount_inr|int) }}</div>
+                  <div class="mt-1 text-sm font-bold text-[#C2410C] tabular">+{{ "{:,}".format(p_cr) }} Credits</div>
+                  <div class="mt-1.5 text-[10px] font-mono text-stone-600">
+                    {{ pack.rate_limit or ((pack.rate_limit_rpm|string ~ ' req/min') if pack.rate_limit_rpm else 'Tier Limit') }}{% if pack.burst_rps %} · {{ pack.burst_rps }}/s burst{% endif %}{% if pack.pdf_rpm %} · {{ pack.pdf_rpm }} PDF/m{% endif %}
+                  </div>
+                  <div class="mt-2 text-[10px] text-stone-600 space-y-0.5 tabular">
+                    {% if pack.product_scope == 'chat_only' or pack.product_scope == 'chat' %}
+                      <div>Chat Text: <strong class="text-amber-800">{{ "{:,}".format((pack.quota_chat_text_credits or p_cr)|int) }} cr</strong> ({{ pack.max_calls.chat_text if pack.max_calls else (p_cr // 5) }} turns)</div>
+                      <div>Voice TTS: <strong class="text-emerald-800">{{ "{:,}".format((pack.quota_chat_voice_credits or p_cr)|int) }} cr</strong> (100% Uncapped)</div>
+                    {% elif pack.product_scope == 'api_only' or pack.product_scope == 'api' %}
+                      <div>Data API Quota: <strong class="text-sky-800">{{ "{:,}".format((pack.quota_api_credits or p_cr)|int) }} cr</strong> ({{ pack.max_calls.api_hits if pack.max_calls else (p_cr // 2) }} calls)</div>
+                    {% elif pack.product_scope == 'pdf_only' %}
+                      <div>PDF Quota: <strong class="text-purple-800">{{ "{:,}".format((pack.quota_pdf_credits or p_cr)|int) }} cr</strong> ({{ pack.max_calls.pdf_reports if pack.max_calls else (p_cr // 100) }} PDFs)</div>
+                    {% else %}
+                      <div>API: <strong>{{ "{:,}".format((pack.quota_api_credits or 0)|int) }}</strong> · PDF: <strong>{{ "{:,}".format((pack.quota_pdf_credits or 0)|int) }}</strong></div>
+                      <div>Chat Text: <strong class="text-amber-800">{{ "{:,}".format((pack.quota_chat_text_credits or 0)|int) }}</strong> · Voice TTS: <strong class="text-emerald-800">{{ "{:,}".format((pack.quota_chat_voice_credits or 0)|int) }}</strong></div>
+                    {% endif %}
+                  </div>
+                  <div class="mt-1.5 text-[11px] text-stone-500">No Validity · {{ pack.bonus or '50% Pause-Safe Rollover' }}</div>
+                </div>
+                <a href="/checkout?pack_id={{ pack.id }}" class="mt-5 w-full text-center py-2 rounded-lg bg-[#111827] hover:bg-stone-800 text-xs font-semibold text-white transition">
+                  Buy Top-Up →
+                </a>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    {% endmacro %}
+
+    {{ render_pack_group(
+      "1. All In One Top Up",
+      "Works across JSON Data APIs, PDF Reports & AI Chat/Voice with standard service caps.",
+      "combined",
+      "Unified Pool · 12% TTS Cap",
+      "bg-orange-50 text-[#C2410C] border border-orange-200",
+      aio_packs
+    ) }}
+
+    {{ render_pack_group(
+      "2. Only Other API Top Up",
+      "Ultra-low-cost credits exclusively for Data JSON Endpoints (2 cr/hit) — lowest ₹/call rate.",
+      "api_only",
+      "Data JSON APIs Only · From ₹0.017/cr",
+      "bg-sky-50 text-sky-800 border border-sky-200",
+      api_packs
+    ) }}
+
+    {{ render_pack_group(
+      "3. Only Chat API Top Up",
+      "Exclusively for AI Chat Text, Detailed Readings, Read-Aloud TTS & Full Voice — zero percentage cap on TTS!",
+      "chat_only",
+      "100% Uncapped Voice & TTS",
+      "bg-emerald-50 text-emerald-800 border border-emerald-200",
+      chat_packs
+    ) }}
+
+    {{ render_pack_group(
+      "4. Only PDF API Top Up",
+      "Dedicated credits for 100-credit white-label Kundali, Matching, Varshaphal & Palmistry PDFs.",
+      "pdf_only",
+      "White-Label PDFs Only · From ₹0.017/cr",
+      "bg-purple-50 text-purple-800 border border-purple-200",
+      pdf_packs
+    ) }}
+  </div>
+
+  <!-- PAUSE-SAFE ROLLOVER VAULT POLICY -->
+  <div class="paper-card rounded-xl p-6 bg-gradient-to-br from-emerald-50/70 via-white to-orange-50/50 border border-emerald-200">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div class="space-y-2 max-w-2xl">
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Customer-First Rollover Policy
+        </div>
+        <h3 class="text-lg font-bold text-stone-900">Pause-Safe Rollover Vault — Zero Unfair Forfeiture</h3>
+        <p class="text-xs text-stone-600 leading-relaxed">
+          At the end of an active paid cycle, <strong>{{ pv.rollover_balance_pct|int }}%</strong> of your remaining unused cycle credits move safely into your <strong>Rollover Vault</strong>.
+          {% if pv.pause_keeps_rollover_safe %}
+            If you take a break or pause recharging next month, your Rollover Vault stays <strong>100% safe and untouched</strong>—we never zero out paused customers.
+          {% endif %}
+          When you recharge next (or receive your next monthly installment on a Yearly plan), up to <strong>{{ pv.rollover_cap_new_pct|int }}%</strong> of your new allocation unlocks immediately and is <strong>consumed first</strong> before your new credits. <em>(Free Sandbox expires strictly at 30 days with 0 rollover.)</em>
+        </p>
+      </div>
+      <div class="shrink-0 rounded-xl bg-white border border-stone-200 p-4 text-xs space-y-1.5 max-w-sm shadow-sm">
+        <div class="font-bold text-stone-900">How Unlocking Works (Example)</div>
+        <div class="text-stone-600">• Paid cycle ends with <strong>200</strong> unused credits → <strong>100</strong> stored in Safe Vault.</div>
+        <div class="text-stone-600">• Pause 1–3 months → <strong>100 credits stay safe</strong> in Vault.</div>
+        <div class="text-stone-600">• Next <strong>100-credit</strong> month/pack → <strong>25 rollover credits</strong> unlock first (25% cap), then 100 new credits apply.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREDIT CONSUMPTION & USAGE CAP TABLE -->
+  <div class="paper-card rounded-xl overflow-hidden">
+    <div class="px-4 sm:px-6 py-4 border-b border-stone-200 bg-stone-50 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <h3 class="font-bold text-stone-900 text-sm">Credit Metering &amp; Usage Cap Matrix</h3>
+        <p class="text-[11px] text-stone-500">Live rate card enforced identically across API Gateway, White-Label PDFs &amp; AI Chat Studio</p>
+      </div>
+      <span class="font-mono text-[11px] text-stone-500">Admin Configurable · Per Request</span>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs">
+        <thead class="bg-white text-stone-500 uppercase tracking-wider border-b border-stone-200">
+          <tr>
+            <th class="py-3 px-4 sm:px-6">Product / Service</th>
+            <th class="py-3 px-4 sm:px-6">Scope / Examples</th>
+            <th class="py-3 px-4 sm:px-6">Credits / Hit</th>
+            <th class="py-3 px-4 sm:px-6">Plan &amp; All-In-One Cap</th>
+            <th class="py-3 px-4 sm:px-6">Dedicated Top-Up Cap</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-200 text-stone-700 bg-white tabular">
+          <tr>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold text-stone-900">All Other API (JSON)</td>
+            <td class="py-3.5 px-4 sm:px-6 font-mono text-stone-500">Planet Details, Panchang, Dashas, Matching, Western, Tarot, 16 Languages</td>
+            <td class="py-3.5 px-4 sm:px-6 font-bold text-emerald-700">{{ pv.credit_cost_other_api|int if pv.credit_cost_other_api == pv.credit_cost_other_api|int else pv.credit_cost_other_api }} Credits</td>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold">{{ pv.cap_pct_other_api|int }}%</td>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold text-sky-700">100% (Only Other API)</td>
+          </tr>
+          <tr>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold text-stone-900">PDF Reports</td>
+            <td class="py-3.5 px-4 sm:px-6 font-mono text-stone-500">/pdf/* (Kundli, Matching, Varshaphal, Palmistry, Numerology, AI 12M)</td>
+            <td class="py-3.5 px-4 sm:px-6 font-bold text-[#C2410C]">{{ pv.credit_cost_pdf|int }} Credits</td>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold">{{ pv.cap_pct_pdf|int }}%</td>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold text-purple-700">100% (Only PDF)</td>
+          </tr>
+          <tr>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold text-stone-900">Chat Text</td>
+            <td class="py-3.5 px-4 sm:px-6 text-stone-600">Standard astrological AI chat turn</td>
+            <td class="py-3.5 px-4 sm:px-6 font-bold text-stone-900">{{ pv.credit_cost_chat_text|int }} Credits</td>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold">{{ pv.cap_pct_chat_text|int }}%</td>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold text-emerald-700">100% (Only Chat)</td>
+          </tr>
+          <tr>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold text-stone-900">Chat Detail</td>
+            <td class="py-3.5 px-4 sm:px-6 text-stone-600">Deep-dive multi-chart analysis &amp; extended remedies</td>
+            <td class="py-3.5 px-4 sm:px-6 font-bold text-stone-900">{{ pv.credit_cost_chat_detail|int }} Credits</td>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold">{{ pv.cap_pct_chat_detail|int }}%</td>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold text-emerald-700">100% (Only Chat)</td>
+          </tr>
+          <tr>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold text-stone-900">Chat Read TTS</td>
+            <td class="py-3.5 px-4 sm:px-6 text-stone-600">Text-to-speech playback of a chat response (~{{ pv.avg_chars_read_tts|int }} chars)</td>
+            <td class="py-3.5 px-4 sm:px-6 font-bold text-stone-900">{{ pv.credit_cost_chat_read_tts|int }} Credits</td>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold text-amber-700" rowspan="2">{{ pv.cap_pct_chat_tts_combined|int }}% Combined TTS Cap</td>
+            <td class="py-3.5 px-4 sm:px-6 font-bold text-emerald-700" rowspan="2">100% Uncapped (Only Chat)</td>
+          </tr>
+          <tr>
+            <td class="py-3.5 px-4 sm:px-6 font-semibold text-stone-900">Chat Full TTS (Voice-to-Voice)</td>
+            <td class="py-3.5 px-4 sm:px-6 text-stone-600">Spoken query + Chirp3-HD voice reply (~{{ pv.avg_chars_full_tts|int }} chars)</td>
+            <td class="py-3.5 px-4 sm:px-6 font-bold text-stone-900">{{ pv.credit_cost_chat_full_tts|int }} Credits</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  function switchPlanCycle(mode) {
+    const monthly = document.getElementById('grid-plans-monthly');
+    const yearly = document.getElementById('grid-plans-yearly');
+    const bM = document.getElementById('btn-cycle-monthly');
+    const bY = document.getElementById('btn-cycle-yearly');
+    if (!monthly || !yearly) return;
+    if (mode === 'yearly') {
+      monthly.classList.add('hidden');
+      yearly.classList.remove('hidden');
+      if (bY) bY.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#111827] text-white transition';
+      if (bM) bM.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 transition';
+    } else {
+      yearly.classList.add('hidden');
+      monthly.classList.remove('hidden');
+      if (bM) bM.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-[#111827] text-white transition';
+      if (bY) bY.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 transition';
+    }
+  }
+
+  function filterTopups(scope, btn) {
+    document.querySelectorAll('.topup-tab').forEach(b => {
+      b.className = 'topup-tab px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 hover:bg-stone-200 transition';
+    });
+    if (btn) btn.className = 'topup-tab px-3 py-1.5 rounded-lg bg-[#111827] text-white transition';
+    document.querySelectorAll('.topup-group').forEach(g => {
+      g.classList.toggle('hidden', scope !== 'all' && g.dataset.scope !== scope);
+    });
+  }
+</script>

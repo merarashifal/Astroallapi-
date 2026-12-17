@@ -251,6 +251,86 @@ class UnifiedPackagesTest(unittest.TestCase):
                 pe.invalidate_pricing_cache()
                 self.assertEqual(pe.get_pricing_variables()["credit_cost_other_api"], 4.0)
 
+    def test_yearly_plan_monthly_tranche_release_and_rollover(self):
+        import core.pricing_engine as pe
+
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
+            tp = Path(td)
+            users_db = tp / "users.db"
+            chat_db = tp / "chat_saas.db"
+            with mock.patch.object(auth_db, "DB_PATH", str(users_db)), mock.patch.dict(
+                "os.environ", {"CHAT_DB_PATH": str(chat_db)}
+            ):
+                chat_db_mod = _load_chat_db_module()
+                chat_db_mod.init_db(str(chat_db))
+                auth_db.init_db()
+                with auth_db.get_conn() as conn:
+                    user = auth_db._create_user_record(
+                        conn,
+                        email="yearly@example.com",
+                        email_verified=1,
+                        is_active=1,
+                        name="Yearly Tester",
+                        auth_provider="email",
+                    )
+                    uid = user["id"]
+                    urow = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+                    # Grant starter_yearly: 399,600/yr must NOT be granted in one go -> Month 1 = 33,300 only
+                    gres = pe.grant_purchase_to_wallet_in_conn(
+                        conn,
+                        urow,
+                        product_scope="combined",
+                        credits_to_add=399600.0,
+                        new_plan_id="starter_yearly",
+                        new_plan_expires_at="2099-01-01",
+                        new_monthly_quota=33300,
+                        validity_days=365,
+                        is_plan=True,
+                        item_title="Starter Yearly (11+1)",
+                        ref_id="ORD-YEARLY-1",
+                    )
+                    conn.commit()
+                    self.assertTrue(gres["is_yearly"])
+                    self.assertEqual(gres["credited_now"], 33300.0)
+
+                    urow1 = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+                    snap1 = pe.wallet_snapshot(urow1)
+                    self.assertEqual(snap1["wallet_cycle"], 33300.0)
+                    tranche1 = pe.get_active_yearly_tranche(conn, uid)
+                    self.assertIsNotNone(tranche1)
+                    self.assertEqual(tranche1["months_granted"], 1)
+                    self.assertEqual(tranche1["months_total"], 12)
+                    self.assertEqual(tranche1["monthly_credits"], 33300.0)
+
+                # Spend 13,300 credits in Month 1 -> leaves 20,000 unused in wallet_cycle
+                ded = pe.deduct_user_service_credits(uid, "other_api", 13300.0)
+                self.assertTrue(ded["allowed"], ded)
+
+                # Expire Month 1 cycle yesterday and make Month 2 tranche due today (so only Month 2 drips)
+                from datetime import datetime, timedelta
+                yesterday = (datetime.now() - timedelta(days=1)).strftime("%Y-%m-%d")
+                with auth_db.get_conn() as conn:
+                    conn.execute(
+                        "UPDATE users SET plan_expires_at=?, cycle_settled_exp='' WHERE id=?",
+                        (yesterday, uid),
+                    )
+                    conn.execute(
+                        "UPDATE yearly_tranches SET next_release_at=? WHERE user_id=? AND status='ACTIVE'",
+                        (yesterday, uid),
+                    )
+                    conn.commit()
+                    urow_due = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+                    urow2 = pe.settle_expired_cycle_in_conn(conn, urow_due)
+                    conn.commit()
+                    snap2 = pe.wallet_snapshot(urow2)
+                    tranche2 = pe.get_active_yearly_tranche(conn, uid)
+
+                # Month 2 (33,300) released + 50% of 20,000 (=10,000) capped at 25% of 33,300 (=8,325) in wallet_rollover
+                self.assertEqual(snap2["wallet_cycle"], 33300.0)
+                self.assertEqual(snap2["wallet_rollover"], 8325.0)
+                self.assertIsNotNone(tranche2)
+                self.assertEqual(tranche2["months_granted"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

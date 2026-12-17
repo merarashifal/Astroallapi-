@@ -189,7 +189,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
             "1,000 req/min · Priority engineering support",
         ],
     },
-    # ─── Yearly Prepaid Packs (365 Days Validity, 11+1 Bonus Month Free) ─────
+    # ─── Yearly Prepaid Packs (365 Days Validity, 11+1 Bonus Month Free, Released Monthly) ──
     {
         "id": "starter_yearly",
         "kind": "plan",
@@ -198,20 +198,20 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "price_inr": 10989.0,
         "credits": 399600,
         "chat_credits": 0,
-        "monthly_quota": 399600,
+        "monthly_quota": 33300,
         "validity_days": 365,
         "rate_limit": "120 req/min",
         "rate_limit_rpm": 120,
         "burst_rps": 5,
         "pdf_rpm": 10,
-        "badge": "11+1 Free Month · ₹0.028 eff",
+        "badge": "33,300/mo × 12 · 11+1 Free",
         "popular": 0,
         "sort_order": 50,
         "features": [
-            "399,600 unified prepaid credits (12 months for 11 months fee)",
-            "Valid 365 days · 50% Pause-Safe Rollover Vault on renewal",
-            "Up to 199,800 Data API calls · 799 PDFs · 39,960 Chat",
-            "120 req/min · Custom white-label PDF branding",
+            "33,300 credits / month for 12 months (399,600/yr total)",
+            "Released monthly (1/12th every 30 days — not all at once)",
+            "50% Pause-Safe Rollover Vault month-to-month (max 25%)",
+            "Per month: 16,650 API · 66 PDF · 3,330 Chat Text · 79 Voice TTS",
         ],
     },
     {
@@ -222,20 +222,20 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "price_inr": 16489.0,
         "credits": 620276,
         "chat_credits": 0,
-        "monthly_quota": 620276,
+        "monthly_quota": 51690,
         "validity_days": 365,
         "rate_limit": "250 req/min",
         "rate_limit_rpm": 250,
         "burst_rps": 12,
         "pdf_rpm": 20,
-        "badge": "Best Yearly · 11+1 Free",
+        "badge": "51,690/mo × 12 · Best Yearly",
         "popular": 1,
         "sort_order": 60,
         "features": [
-            "620,276 unified prepaid credits (12 months for 11 months fee)",
-            "Valid 365 days · 50% Pause-Safe Rollover Vault on renewal",
-            "Up to 310,138 Data API calls · 1,240 PDFs · 62,027 Chat",
-            "250 req/min · Complete API + Chat + PDF access",
+            "51,690 credits / month for 12 months (620,276/yr total)",
+            "Released monthly (1/12th every 30 days — not all at once)",
+            "50% Pause-Safe Rollover Vault month-to-month (max 25%)",
+            "Per month: 25,845 API · 103 PDF · 5,169 Chat Text · 124 Voice TTS",
         ],
     },
     {
@@ -246,20 +246,20 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "price_inr": 27489.0,
         "credits": 1071000,
         "chat_credits": 0,
-        "monthly_quota": 1071000,
+        "monthly_quota": 89250,
         "validity_days": 365,
         "rate_limit": "500 req/min",
         "rate_limit_rpm": 500,
         "burst_rps": 20,
         "pdf_rpm": 35,
-        "badge": "11+1 Free Month · ₹0.026 eff",
+        "badge": "89,250/mo × 12 · 11+1 Free",
         "popular": 0,
         "sort_order": 70,
         "features": [
-            "1,071,000 unified prepaid credits (12 months for 11 months fee)",
-            "Valid 365 days · 50% Pause-Safe Rollover Vault on renewal",
-            "Up to 535,500 Data API calls · 2,142 PDFs · 107,100 Chat",
-            "500 req/min · Production multi-tenant scale",
+            "89,250 credits / month for 12 months (1,071,000/yr total)",
+            "Released monthly (1/12th every 30 days — not all at once)",
+            "50% Pause-Safe Rollover Vault month-to-month (max 25%)",
+            "Per month: 44,625 API · 178 PDF · 8,925 Chat Text · 214 Voice TTS",
         ],
     },
     {
@@ -270,20 +270,20 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "price_inr": 32989.0,
         "credits": 1332889,
         "chat_credits": 0,
-        "monthly_quota": 1332889,
+        "monthly_quota": 111074,
         "validity_days": 365,
         "rate_limit": "1,000 req/min",
         "rate_limit_rpm": 1000,
         "burst_rps": 40,
         "pdf_rpm": 60,
-        "badge": "11+1 Free Month · ₹0.025 eff",
+        "badge": "111,074/mo × 12 · 11+1 Free",
         "popular": 0,
         "sort_order": 80,
         "features": [
-            "1,332,889 unified prepaid credits (12 months for 11 months fee)",
-            "Valid 365 days · 50% Pause-Safe Rollover Vault on renewal",
-            "Up to 666,444 Data API calls · 2,665 PDFs · 133,288 Chat",
-            "1,000 req/min · High-concurrency enterprise burst",
+            "111,074 credits / month for 12 months (1,332,889/yr total)",
+            "Released monthly (1/12th every 30 days — not all at once)",
+            "50% Pause-Safe Rollover Vault month-to-month (max 25%)",
+            "Per month: 55,537 API · 222 PDF · 11,107 Chat Text · 266 Voice TTS",
         ],
     },
     # ─── Top-Up Group 1: All In One Top Up (No Validity, Capped 12% TTS) ──────
@@ -970,6 +970,10 @@ def _seed_limits_and_product_quotas_if_needed(conn: sqlite3.Connection) -> None:
         "INSERT INTO billing_settings (key, value, updated_at) VALUES ('free_plan_30d_v1_seeded', '1', ?) ON CONFLICT(key) DO UPDATE SET value='1', updated_at=excluded.updated_at",
         (now_iso,),
     )
+    conn.execute(
+        "INSERT INTO billing_settings (key, value, updated_at) VALUES ('yearly_tranche_v1_seeded', '1', ?) ON CONFLICT(key) DO UPDATE SET value='1', updated_at=excluded.updated_at",
+        (now_iso,),
+    )
 
 
 def _prune_hidden_catalog_plans_if_needed(conn: sqlite3.Connection) -> None:
@@ -1020,16 +1024,72 @@ def _seed_free_plan_30d_if_needed(conn: sqlite3.Connection) -> None:
         "INSERT INTO billing_settings (key, value, updated_at) VALUES ('free_plan_30d_v1_seeded', '1', ?) ON CONFLICT(key) DO UPDATE SET value='1', updated_at=excluded.updated_at",
         (now_iso,),
     )
+    conn.execute(
+        "INSERT INTO billing_settings (key, value, updated_at) VALUES ('yearly_tranche_v1_seeded', '1', ?) ON CONFLICT(key) DO UPDATE SET value='1', updated_at=excluded.updated_at",
+        (now_iso,),
+    )
+
+
+def ensure_yearly_tranches_table(conn: sqlite3.Connection) -> None:
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS yearly_tranches (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            plan_id TEXT NOT NULL,
+            order_ref TEXT DEFAULT '',
+            total_credits REAL NOT NULL,
+            monthly_credits REAL NOT NULL,
+            months_total INTEGER NOT NULL DEFAULT 12,
+            months_granted INTEGER NOT NULL DEFAULT 1,
+            credits_granted_so_far REAL NOT NULL DEFAULT 0.0,
+            next_release_at TEXT NOT NULL,
+            final_expires_at TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'ACTIVE',
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+        """
+    )
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_yt_user_status ON yearly_tranches(user_id, status, next_release_at)")
+
+
+def _seed_yearly_tranche_v1_if_needed(conn: sqlite3.Connection) -> None:
+    """One-time update setting Yearly plan `monthly_quota` to 1/12th monthly release and clear copy."""
+    ensure_yearly_tranches_table(conn)
+    done = conn.execute("SELECT value FROM billing_settings WHERE key='yearly_tranche_v1_seeded'").fetchone()
+    if done and str(done["value"]) == "1":
+        return
+
+    now_iso = datetime.now().isoformat()
+    for item in SHEET_CATALOG_ITEMS:
+        if int(item.get("validity_days") or 0) > 60:
+            conn.execute(
+                "UPDATE billing_catalog SET monthly_quota=?, badge=?, features_json=?, updated_at=? WHERE id=?",
+                (
+                    int(item["monthly_quota"]),
+                    item["badge"],
+                    json.dumps(item["features"]),
+                    now_iso,
+                    item["id"],
+                ),
+            )
+    conn.execute(
+        "INSERT INTO billing_settings (key, value, updated_at) VALUES ('yearly_tranche_v1_seeded', '1', ?) ON CONFLICT(key) DO UPDATE SET value='1', updated_at=excluded.updated_at",
+        (now_iso,),
+    )
 
 
 def seed_sheet_pricing_if_needed(conn: sqlite3.Connection) -> None:
     """One-time non-destructive migration to seed exact Sheet 1/2/3 pricing & remove legacy hidden plans."""
     _ensure_catalog_quota_columns(conn)
+    ensure_yearly_tranches_table(conn)
     done = conn.execute("SELECT value FROM billing_settings WHERE key='sheet_pricing_v2_seeded'").fetchone()
     if done and str(done["value"]) == "1":
         _prune_hidden_catalog_plans_if_needed(conn)
         _seed_limits_and_product_quotas_if_needed(conn)
         _seed_free_plan_30d_if_needed(conn)
+        _seed_yearly_tranche_v1_if_needed(conn)
         return
 
     now_iso = datetime.now().isoformat()
@@ -1138,6 +1198,10 @@ def seed_sheet_pricing_if_needed(conn: sqlite3.Connection) -> None:
     )
     conn.execute(
         "INSERT INTO billing_settings (key, value, updated_at) VALUES ('free_plan_30d_v1_seeded', '1', ?) ON CONFLICT(key) DO UPDATE SET value='1', updated_at=excluded.updated_at",
+        (now_iso,),
+    )
+    conn.execute(
+        "INSERT INTO billing_settings (key, value, updated_at) VALUES ('yearly_tranche_v1_seeded', '1', ?) ON CONFLICT(key) DO UPDATE SET value='1', updated_at=excluded.updated_at",
         (now_iso,),
     )
 
@@ -1325,65 +1389,20 @@ def _parse_exp_dt(exp_str: str) -> Optional[datetime]:
         return None
 
 
-def settle_expired_cycle_in_conn(conn: sqlite3.Connection, user_row: sqlite3.Row, vars_map: Optional[Dict[str, Any]] = None) -> sqlite3.Row:
-    """
-    1) Free Plan (`wallet_free`): strict 30-day expiry with ZERO rollover under all circumstances.
-    2) Paid Monthly/Yearly cycles (`wallet_rollover + wallet_cycle`): moves `rollover_balance_pct` (50%)
-       of unspent paid cycle credits into the Pause-Safe `rollover_vault` (never forfeited during pause!).
-       Top-Ups (No Validity) stay untouched.
-    """
-    now_iso = datetime.now().isoformat()
-    row_keys = user_row.keys()
+def get_active_yearly_tranche(conn: sqlite3.Connection, user_id: str) -> Optional[Dict[str, Any]]:
+    ensure_yearly_tranches_table(conn)
+    row = conn.execute(
+        "SELECT * FROM yearly_tranches WHERE user_id=? AND status='ACTIVE' ORDER BY created_at DESC LIMIT 1",
+        (user_id,),
+    ).fetchone()
+    if not row:
+        return None
+    d = dict(row)
+    d["remaining_credits"] = round(max(0.0, float(d["total_credits"]) - float(d["credits_granted_so_far"])), 2)
+    return d
 
-    # 1) Strict 30-day Free Plan expiration (ALWAYS 0% rollover)
-    f_exp = (user_row["free_plan_expires_at"] or "").strip() if "free_plan_expires_at" in row_keys else ""
-    f_settled = (user_row["free_settled_exp"] or "").strip() if "free_settled_exp" in row_keys else ""
-    if f_exp and f_settled != f_exp:
-        f_dt = _parse_exp_dt(f_exp)
-        if f_dt and f_dt < datetime.now():
-            w_free = max(0.0, float(user_row["wallet_free"] or 0.0)) if "wallet_free" in row_keys else 0.0
-            w_roll = max(0.0, float(user_row["wallet_rollover"] or 0.0))
-            w_cyc = max(0.0, float(user_row["wallet_cycle"] or 0.0))
-            w_aio = max(0.0, float(user_row["wallet_aio"] or 0.0))
-            w_api = max(0.0, float(user_row["wallet_api_only"] or 0.0))
-            w_pdf = max(0.0, float(user_row["wallet_pdf_only"] or 0.0))
-            w_chat = max(0.0, float(user_row["wallet_chat_only"] or 0.0))
-            new_gen = round(w_roll + w_cyc + w_aio, 2)
-            new_bal = round(new_gen + w_api + w_pdf + w_chat, 2)
-            if new_gen <= 0.01:
-                conn.execute(
-                    """
-                    UPDATE users
-                    SET wallet_free=0.0, free_settled_exp=?, credit_balance=?,
-                        cap_budget_base=0.0, cap_used_api=0.0, cap_used_pdf=0.0,
-                        cap_used_chat_text=0.0, cap_used_chat_detail=0.0, cap_used_chat_tts=0.0
-                    WHERE id=?
-                    """,
-                    (f_exp, new_bal, user_row["id"]),
-                )
-            else:
-                conn.execute(
-                    "UPDATE users SET wallet_free=0.0, free_settled_exp=?, credit_balance=?, cap_budget_base=? WHERE id=?",
-                    (f_exp, new_bal, new_gen, user_row["id"]),
-                )
-            if w_free > 0:
-                conn.execute(
-                    """
-                    INSERT INTO ledger_entries (user_id, entry_type, category, amount, balance_after, description, reference_id, created_at)
-                    VALUES (?, 'CYCLE_SETTLE', 'FREE_EXPIRED', ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        user_row["id"],
-                        -w_free,
-                        new_bal,
-                        f"Free Plan expired ({f_exp}): {int(w_free):,} unused credits expired (0 rollover allowed).",
-                        f"FREE-{f_exp}",
-                        now_iso,
-                    ),
-                )
-            user_row = conn.execute("SELECT * FROM users WHERE id=?", (user_row["id"],)).fetchone()
 
-    # 2) Paid cycle expiration
+def _settle_paid_cycle_once(conn: sqlite3.Connection, user_row: sqlite3.Row, vars_map: Dict[str, Any]) -> sqlite3.Row:
     exp_str = (user_row["plan_expires_at"] or "").strip()
     if not exp_str or (user_row["cycle_settled_exp"] or "").strip() == exp_str:
         return user_row
@@ -1391,9 +1410,10 @@ def settle_expired_cycle_in_conn(conn: sqlite3.Connection, user_row: sqlite3.Row
     if not exp_dt or exp_dt >= datetime.now():
         return user_row
 
-    v = vars_map or get_pricing_variables(conn, apply_due=False)
-    roll_pct = max(0.0, min(100.0, float(v.get("rollover_balance_pct", 50.0))))
-    keep_safe = bool(int(v.get("pause_keeps_rollover_safe", 1)))
+    row_keys = user_row.keys()
+    now_iso = datetime.now().isoformat()
+    roll_pct = max(0.0, min(100.0, float(vars_map.get("rollover_balance_pct", 50.0))))
+    keep_safe = bool(int(vars_map.get("pause_keeps_rollover_safe", 1)))
 
     w_free = max(0.0, float(user_row["wallet_free"] or 0.0)) if "wallet_free" in row_keys else 0.0
     w_roll = max(0.0, float(user_row["wallet_rollover"] or 0.0))
@@ -1446,6 +1466,180 @@ def settle_expired_cycle_in_conn(conn: sqlite3.Connection, user_row: sqlite3.Row
     return conn.execute("SELECT * FROM users WHERE id=?", (user_row["id"],)).fetchone()
 
 
+def settle_expired_cycle_in_conn(conn: sqlite3.Connection, user_row: sqlite3.Row, vars_map: Optional[Dict[str, Any]] = None) -> sqlite3.Row:
+    """
+    1) Free Plan (`wallet_free`): strict 30-day expiry with ZERO rollover under all circumstances.
+    2) Paid Monthly/Yearly cycles (`wallet_rollover + wallet_cycle`): moves `rollover_balance_pct` (50%)
+       of unspent paid cycle credits into the Pause-Safe `rollover_vault` (never forfeited during pause!).
+    3) Active Yearly Plans (`yearly_tranches`): drips due monthly credits (1/12th per 30 days) with 50%/25% rollover.
+    """
+    ensure_yearly_tranches_table(conn)
+    v = vars_map or get_pricing_variables(conn, apply_due=False)
+    now_dt = datetime.now()
+    now_iso = now_dt.isoformat()
+    row_keys = user_row.keys()
+
+    # 1) Strict 30-day Free Plan expiration (ALWAYS 0% rollover)
+    f_exp = (user_row["free_plan_expires_at"] or "").strip() if "free_plan_expires_at" in row_keys else ""
+    f_settled = (user_row["free_settled_exp"] or "").strip() if "free_settled_exp" in row_keys else ""
+    if f_exp and f_settled != f_exp:
+        f_dt = _parse_exp_dt(f_exp)
+        if f_dt and f_dt < now_dt:
+            w_free = max(0.0, float(user_row["wallet_free"] or 0.0)) if "wallet_free" in row_keys else 0.0
+            w_roll = max(0.0, float(user_row["wallet_rollover"] or 0.0))
+            w_cyc = max(0.0, float(user_row["wallet_cycle"] or 0.0))
+            w_aio = max(0.0, float(user_row["wallet_aio"] or 0.0))
+            w_api = max(0.0, float(user_row["wallet_api_only"] or 0.0))
+            w_pdf = max(0.0, float(user_row["wallet_pdf_only"] or 0.0))
+            w_chat = max(0.0, float(user_row["wallet_chat_only"] or 0.0))
+            new_gen = round(w_roll + w_cyc + w_aio, 2)
+            new_bal = round(new_gen + w_api + w_pdf + w_chat, 2)
+            if new_gen <= 0.01:
+                conn.execute(
+                    """
+                    UPDATE users
+                    SET wallet_free=0.0, free_settled_exp=?, credit_balance=?,
+                        cap_budget_base=0.0, cap_used_api=0.0, cap_used_pdf=0.0,
+                        cap_used_chat_text=0.0, cap_used_chat_detail=0.0, cap_used_chat_tts=0.0
+                    WHERE id=?
+                    """,
+                    (f_exp, new_bal, user_row["id"]),
+                )
+            else:
+                conn.execute(
+                    "UPDATE users SET wallet_free=0.0, free_settled_exp=?, credit_balance=?, cap_budget_base=? WHERE id=?",
+                    (f_exp, new_bal, new_gen, user_row["id"]),
+                )
+            if w_free > 0:
+                conn.execute(
+                    """
+                    INSERT INTO ledger_entries (user_id, entry_type, category, amount, balance_after, description, reference_id, created_at)
+                    VALUES (?, 'CYCLE_SETTLE', 'FREE_EXPIRED', ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        user_row["id"],
+                        -w_free,
+                        new_bal,
+                        f"Free Plan expired ({f_exp}): {int(w_free):,} unused credits expired (0 rollover allowed).",
+                        f"FREE-{f_exp}",
+                        now_iso,
+                    ),
+                )
+            user_row = conn.execute("SELECT * FROM users WHERE id=?", (user_row["id"],)).fetchone()
+
+    # 2) Settle expired current cycle first
+    user_row = _settle_paid_cycle_once(conn, user_row, v)
+
+    # 3) Drip any due monthly installments from active 12-month Yearly Plan
+    for _ in range(13):
+        tr = conn.execute(
+            "SELECT * FROM yearly_tranches WHERE user_id=? AND status='ACTIVE' ORDER BY created_at DESC LIMIT 1",
+            (user_row["id"],),
+        ).fetchone()
+        if not tr:
+            break
+        m_done = int(tr["months_granted"] or 0)
+        m_total = int(tr["months_total"] or 12)
+        if m_done >= m_total:
+            conn.execute("UPDATE yearly_tranches SET status='COMPLETED', updated_at=? WHERE id=?", (now_iso, tr["id"]))
+            break
+        rel_str = (tr["next_release_at"] or "").strip()
+        rel_dt = _parse_exp_dt(rel_str)
+        if not rel_dt or rel_dt > now_dt:
+            break
+
+        # Release Month (m_done + 1) of m_total
+        next_m = m_done + 1
+        rem_total = max(0.0, round(float(tr["total_credits"]) - float(tr["credits_granted_so_far"]), 2))
+        tranche_amt = rem_total if next_m >= m_total else min(rem_total, round(float(tr["monthly_credits"]), 2))
+
+        w_free = max(0.0, float(user_row["wallet_free"] or 0.0)) if "wallet_free" in user_row.keys() else 0.0
+        w_aio = max(0.0, float(user_row["wallet_aio"] or 0.0))
+        w_api = max(0.0, float(user_row["wallet_api_only"] or 0.0))
+        w_pdf = max(0.0, float(user_row["wallet_pdf_only"] or 0.0))
+        w_chat = max(0.0, float(user_row["wallet_chat_only"] or 0.0))
+        vault = max(0.0, float(user_row["rollover_vault"] or 0.0))
+
+        unlocked = 0.0
+        vault_settled = 0.0
+        if vault > 0 and tranche_amt > 0:
+            cap_pct = max(0.0, min(100.0, float(v.get("rollover_cap_new_pct", 25.0))))
+            max_unlock = round(tranche_amt * (cap_pct / 100.0), 0)
+            unlocked = min(vault, max_unlock)
+            vault_settled = max(0.0, round(vault - unlocked, 2))
+            vault = 0.0
+
+        cycle_days = 35 if next_m >= m_total else 30
+        base_dt = rel_dt.replace(hour=0, minute=0, second=0, microsecond=0)
+        next_cyc_exp_dt = base_dt + timedelta(days=cycle_days)
+        final_dt = _parse_exp_dt(tr["final_expires_at"])
+        if final_dt and (next_m >= m_total or next_cyc_exp_dt > final_dt):
+            cycle_exp = (tr["final_expires_at"] or "")[:10]
+        else:
+            cycle_exp = next_cyc_exp_dt.strftime("%Y-%m-%d")
+
+        new_roll = round(max(0.0, float(user_row["wallet_rollover"] or 0.0)) + unlocked, 2)
+        new_cyc = round(max(0.0, float(user_row["wallet_cycle"] or 0.0)) + tranche_amt, 2)
+        new_gen = round(w_free + new_roll + new_cyc + w_aio, 2)
+        new_bal = round(new_gen + w_api + w_pdf + w_chat, 2)
+
+        conn.execute(
+            """
+            UPDATE users
+            SET credit_balance=?, wallet_rollover=?, wallet_cycle=?, rollover_vault=?,
+                cap_budget_base=?, cap_used_api=0.0, cap_used_pdf=0.0,
+                cap_used_chat_text=0.0, cap_used_chat_detail=0.0, cap_used_chat_tts=0.0,
+                plan_id=?, plan_expires_at=?, monthly_quota=?, cycle_settled_exp=''
+            WHERE id=?
+            """,
+            (new_bal, new_roll, new_cyc, vault, new_gen, tr["plan_id"], cycle_exp, int(round(tranche_amt)), user_row["id"]),
+        )
+        new_granted_sum = round(float(tr["credits_granted_so_far"]) + tranche_amt, 2)
+        new_status = "COMPLETED" if next_m >= m_total else "ACTIVE"
+        conn.execute(
+            """
+            UPDATE yearly_tranches
+            SET months_granted=?, credits_granted_so_far=?, next_release_at=?, status=?, updated_at=?
+            WHERE id=?
+            """,
+            (next_m, new_granted_sum, cycle_exp, new_status, now_iso, tr["id"]),
+        )
+        conn.execute(
+            """
+            INSERT INTO ledger_entries (user_id, entry_type, category, amount, balance_after, description, reference_id, created_at)
+            VALUES (?, 'CREDIT', 'YEARLY_TRANCHE', ?, ?, ?, ?, ?)
+            """,
+            (
+                user_row["id"],
+                tranche_amt,
+                new_bal,
+                f"Yearly Plan Month {next_m}/{m_total} release (+{int(tranche_amt):,} cr; expires {cycle_exp})",
+                tr["order_ref"] or tr["id"],
+                now_iso,
+            ),
+        )
+        if unlocked > 0:
+            conn.execute(
+                """
+                INSERT INTO ledger_entries (user_id, entry_type, category, amount, balance_after, description, reference_id, created_at)
+                VALUES (?, 'CREDIT', 'ROLLOVER_UNLOCK', ?, ?, ?, ?, ?)
+                """,
+                (
+                    user_row["id"],
+                    unlocked,
+                    new_bal,
+                    f"Safe Rollover Vault unlocked (+{int(unlocked):,} consumed first; {int(vault_settled):,} settled above 25% cap)",
+                    tr["order_ref"] or tr["id"],
+                    now_iso,
+                ),
+            )
+        user_row = conn.execute("SELECT * FROM users WHERE id=?", (user_row["id"],)).fetchone()
+        # If that tranche's own cycle already expired (e.g. multiple elapsed months), settle before next loop
+        user_row = _settle_paid_cycle_once(conn, user_row, v)
+
+    return user_row
+
+
 def grant_purchase_to_wallet_in_conn(
     conn: sqlite3.Connection,
     user_row: sqlite3.Row,
@@ -1480,11 +1674,21 @@ def grant_purchase_to_wallet_in_conn(
     cap_base = max(0.0, float(user_row["cap_budget_base"] or 0.0))
 
     add_amt = max(0.0, round(float(credits_to_add or 0.0), 2))
+    is_yearly = bool(is_plan and validity_days > 60)
+    months_total = 12 if is_yearly else 1
+    monthly_tranche_amt = round(float(new_monthly_quota or round(add_amt / 12.0)), 2) if is_yearly else add_amt
+    if is_yearly and monthly_tranche_amt > add_amt:
+        monthly_tranche_amt = add_amt
+    credit_now = min(add_amt, monthly_tranche_amt) if is_yearly else add_amt
+    eff_plan_exp = new_plan_expires_at
+    if is_yearly:
+        eff_plan_exp = (datetime.now() + timedelta(days=30)).strftime("%Y-%m-%d")
+
     unlocked = 0.0
     vault_settled = 0.0
-    if vault > 0 and add_amt > 0:
+    if vault > 0 and credit_now > 0:
         cap_pct = max(0.0, min(100.0, float(v.get("rollover_cap_new_pct", 25.0))))
-        max_unlock = round(add_amt * (cap_pct / 100.0), 0)
+        max_unlock = round(credit_now * (cap_pct / 100.0), 0)
         unlocked = min(vault, max_unlock)
         vault_settled = max(0.0, round(vault - unlocked, 2))
         w_roll = round(w_roll + unlocked, 2)
@@ -1492,30 +1696,31 @@ def grant_purchase_to_wallet_in_conn(
 
     scope = (product_scope or "combined").strip().lower()
     if scope in ("api_only", "api"):
-        w_api = round(w_api + add_amt, 2)
+        w_api = round(w_api + credit_now, 2)
         if unlocked > 0:
             cap_base = round(cap_base + unlocked, 2)
     elif scope == "pdf_only":
-        w_pdf = round(w_pdf + add_amt, 2)
+        w_pdf = round(w_pdf + credit_now, 2)
         if unlocked > 0:
             cap_base = round(cap_base + unlocked, 2)
     elif scope in ("chat_only", "chat"):
-        w_chat = round(w_chat + add_amt, 2)
+        w_chat = round(w_chat + credit_now, 2)
         if unlocked > 0:
             cap_base = round(cap_base + unlocked, 2)
     elif is_plan and validity_days > 0:
-        w_cyc = round(w_cyc + add_amt, 2)
-        cap_base = round(cap_base + unlocked + add_amt, 2)
+        w_cyc = round(w_cyc + credit_now, 2)
+        cap_base = round(cap_base + unlocked + credit_now, 2)
     else:
-        w_aio = round(w_aio + add_amt, 2)
-        cap_base = round(cap_base + unlocked + add_amt, 2)
+        w_aio = round(w_aio + credit_now, 2)
+        cap_base = round(cap_base + unlocked + credit_now, 2)
 
     # Reset cycle cap counters cleanly if prior general pool was empty
     prior_general = w_free + max(0.0, float(user_row["wallet_rollover"] or 0.0)) + max(0.0, float(user_row["wallet_cycle"] or 0.0)) + max(0.0, float(user_row["wallet_aio"] or 0.0))
-    reset_caps = (prior_general <= 0.01)
+    reset_caps = (prior_general <= 0.01) or is_plan
 
     new_topup_id = (purchased_pack_id or "").strip() if not is_plan else (user_row["active_topup_pack_id"] or "" if "active_topup_pack_id" in user_row.keys() else "")
     new_total = round(w_free + w_roll + w_cyc + w_aio + w_api + w_pdf + w_chat, 2)
+    eff_monthly_quota = int(round(credit_now)) if is_yearly else int(new_monthly_quota)
     if reset_caps and scope not in ("api_only", "api", "pdf_only", "chat_only", "chat"):
         cap_base = round(w_free + w_roll + w_cyc + w_aio, 2)
         conn.execute(
@@ -1530,7 +1735,7 @@ def grant_purchase_to_wallet_in_conn(
             """,
             (
                 new_total, w_roll, w_cyc, w_aio, w_api, w_pdf, w_chat, vault, cap_base,
-                new_plan_id, new_plan_expires_at, new_monthly_quota, new_topup_id, user_row["id"],
+                new_plan_id, eff_plan_exp, eff_monthly_quota, new_topup_id, user_row["id"],
             ),
         )
     else:
@@ -1544,7 +1749,34 @@ def grant_purchase_to_wallet_in_conn(
             """,
             (
                 new_total, w_roll, w_cyc, w_aio, w_api, w_pdf, w_chat, vault, cap_base,
-                new_plan_id, new_plan_expires_at, new_monthly_quota, new_topup_id, user_row["id"],
+                new_plan_id, eff_plan_exp, eff_monthly_quota, new_topup_id, user_row["id"],
+            ),
+        )
+
+    if is_yearly:
+        ensure_yearly_tranches_table(conn)
+        conn.execute("UPDATE yearly_tranches SET status='SUPERSEDED', updated_at=? WHERE user_id=? AND status='ACTIVE'", (now_iso, user_row["id"]))
+        conn.execute(
+            """
+            INSERT INTO yearly_tranches (
+                id, user_id, plan_id, order_ref, total_credits, monthly_credits,
+                months_total, months_granted, credits_granted_so_far,
+                next_release_at, final_expires_at, status, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, 'ACTIVE', ?, ?)
+            """,
+            (
+                f"yt_{secrets.token_hex(6)}",
+                user_row["id"],
+                new_plan_id,
+                ref_id,
+                add_amt,
+                monthly_tranche_amt,
+                months_total,
+                credit_now,
+                eff_plan_exp,
+                new_plan_expires_at,
+                now_iso,
+                now_iso,
             ),
         )
 
@@ -1565,6 +1797,9 @@ def grant_purchase_to_wallet_in_conn(
         )
     return {
         "new_bal": new_total,
+        "credited_now": credit_now,
+        "is_yearly": is_yearly,
+        "monthly_credits": monthly_tranche_amt,
         "unlocked_rollover": unlocked,
         "vault_settled": vault_settled,
     }
@@ -2001,4 +2236,37 @@ def maybe_apply_due_schedules(force: bool = False) -> int:
             applied += 1
         except Exception:
             pass
+    try:
+        maybe_release_due_yearly_tranches()
+    except Exception:
+        pass
     return applied
+
+
+def maybe_release_due_yearly_tranches() -> int:
+    """Releases due monthly installments on active 12-month Yearly Plans across users."""
+    from core.auth_db import get_conn
+
+    released = 0
+    today_str = datetime.now().strftime("%Y-%m-%d")
+    try:
+        with get_conn() as conn:
+            ensure_yearly_tranches_table(conn)
+            uids = [
+                r["user_id"]
+                for r in conn.execute(
+                    "SELECT DISTINCT user_id FROM yearly_tranches WHERE status='ACTIVE' AND substr(next_release_at,1,10) <= ?",
+                    (today_str,),
+                ).fetchall()
+            ]
+            v = get_pricing_variables(conn, apply_due=False)
+            for uid in uids:
+                conn.execute("BEGIN IMMEDIATE")
+                u = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+                if u:
+                    settle_expired_cycle_in_conn(conn, u, v)
+                    released += 1
+                conn.commit()
+    except Exception:
+        pass
+    return released

@@ -230,44 +230,19 @@
   </div>
 </section>
 
-<!-- PRICING SNAPSHOT -->
+<!-- PRICING SNAPSHOT (IDENTICAL TO /pricing) -->
 <section class="border-t border-stone-200 bg-white py-16">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
       <div>
-        <div class="text-xs font-bold uppercase tracking-wider text-[#C2410C]">Transparent Unit Economics</div>
-        <h2 class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">Start Free, Scale Predictably</h2>
-        <p class="mt-2 text-sm text-stone-600">Every developer gets 100 free starter credits on email verification. Upgrade or buy stacked wallet packs anytime.</p>
+        <div class="text-xs font-bold uppercase tracking-wider text-[#C2410C]">One Unified Wallet · Data APIs + PDFs + AI Chat &amp; Voice</div>
+        <h2 class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">Prepaid Passes &amp; No-Expiry Top-Ups</h2>
+        <p class="mt-2 text-sm text-stone-600">Every developer gets 2,000 free unified credits once per User ID (strict 30-day validity, zero rollover). Upgrade to Monthly/Yearly passes or stack No-Expiry Top-Ups anytime.</p>
       </div>
-      <a href="/pricing" class="text-sm font-semibold text-[#C2410C] hover:text-[#9A3412]">Compare all plans &amp; wallet packs →</a>
+      <a href="/pricing" class="text-sm font-semibold text-[#C2410C] hover:text-[#9A3412] shrink-0">Open dedicated pricing page →</a>
     </div>
 
-    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      {% for plan in plans %}
-        <div class="paper-card rounded-xl p-6 flex flex-col {% if plan.popular %}border-2 border-[#C2410C]{% endif %}">
-          {% if plan.popular %}
-            <span class="self-start text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-orange-50 text-[#C2410C] border border-orange-200 mb-3">Most Popular</span>
-          {% endif %}
-          <h3 class="font-bold text-base text-stone-900">{{ plan.name }}</h3>
-          <div class="mt-3 flex items-baseline gap-1 tabular">
-            <span class="text-3xl font-extrabold text-stone-900">₹{{ "{:,}".format(plan.price_inr) }}</span>
-            <span class="text-xs text-stone-500">/ month</span>
-          </div>
-          <div class="mt-2 text-xs font-semibold text-emerald-700 tabular">{{ "{:,}".format(plan.credits) }} Credits · {{ plan.rate_limit }}</div>
-          <ul class="mt-5 space-y-2.5 text-xs text-stone-600 flex-1">
-            {% for feat in plan.features %}
-              <li class="flex items-start gap-2">
-                <i data-lucide="check" class="w-3.5 h-3.5 text-[#C2410C] shrink-0 mt-0.5"></i>
-                <span>{{ feat }}</span>
-              </li>
-            {% endfor %}
-          </ul>
-          <a href="{% if plan.price_inr == 0 %}/login{% else %}/checkout?plan_id={{ plan.id }}{% endif %}" class="mt-6 w-full text-center py-2.5 rounded-lg {% if plan.popular %}bg-[#C2410C] hover:bg-[#9A3412] text-white{% else %}bg-stone-100 hover:bg-stone-200 text-stone-900 border border-stone-200{% endif %} text-xs font-semibold transition">
-            {% if plan.price_inr == 0 %}Start Free Sandbox{% else %}Select Plan →{% endif %}
-          </a>
-        </div>
-      {% endfor %}
-    </div>
+    {% include "_pricing_catalog_section.html" %}
   </div>
 </section>
 

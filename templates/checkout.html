@@ -548,8 +548,12 @@
       'chat_only': '100% Uncapped Chat/Voice',
     };
     const scopeHint = scopeMap[q.product_scope] || q.scope_label || '';
-    if (Number(q.credits_to_grant || 0) > 0) crParts.push('+' + Number(q.credits_to_grant).toLocaleString() + ' cr' + (scopeHint ? ' (' + scopeHint + ')' : ''));
-    if (Number(q.chat_credits_to_grant || 0) > 0) crParts.push('+' + Number(q.chat_credits_to_grant).toLocaleString() + ' Chat cr');
+    if (q.is_yearly && Number(q.monthly_credits_to_grant || 0) > 0) {
+      crParts.push(`+${Number(q.monthly_credits_to_grant).toLocaleString()} cr/mo × 12 (${Number(q.credits_to_grant || 0).toLocaleString()}/yr · Month 1 credited now)`);
+    } else {
+      if (Number(q.credits_to_grant || 0) > 0) crParts.push('+' + Number(q.credits_to_grant).toLocaleString() + ' cr' + (scopeHint ? ' (' + scopeHint + ')' : ''));
+      if (Number(q.chat_credits_to_grant || 0) > 0) crParts.push('+' + Number(q.chat_credits_to_grant).toLocaleString() + ' Chat cr');
+    }
     if (Number(q.rollover_unlock_preview || 0) > 0) crParts.push('+' + Number(q.rollover_unlock_preview).toLocaleString() + ' Rollover Unlocked');
     document.getElementById('sum-credits').textContent = crParts.length ? crParts.join(' · ') : '+0 cr';
     document.getElementById('sum-orig').textContent = '₹' + Number(q.original_subtotal || 0).toFixed(2);
@@ -895,11 +899,12 @@
     }
     if (yearlyPlans.length) {
       const og = document.createElement('optgroup');
-      og.label = 'Yearly Prepaid Passes (11+1 · 365 Days)';
+      og.label = 'Yearly Prepaid Passes (11+1 · Monthly Tranche Release)';
       yearlyPlans.forEach(p => {
         const opt = document.createElement('option');
         opt.value = 'plan:' + p.id;
-        opt.textContent = `${p.name} — ₹${Number(p.price_inr).toLocaleString()} (+${Number(p.credits).toLocaleString()} cr · 365d)`;
+        const moCr = Number(p.monthly_credits || Math.round(Number(p.credits || 0) / 12));
+        opt.textContent = `${p.name} — ₹${Number(p.price_inr).toLocaleString()} (${moCr.toLocaleString()} cr/mo × 12 = ${Number(p.credits).toLocaleString()}/yr)`;
         og.appendChild(opt);
       });
       sel.appendChild(og);
