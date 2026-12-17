@@ -758,6 +758,15 @@
               <label class="flex items-center gap-2 cursor-pointer"><input id="pv-pause_keeps_rollover_safe" type="checkbox" class="accent-emerald-700"> Pause-Safe Rollover Vault ON (0 loss on paused months)</label>
               <label class="flex items-center gap-2 cursor-pointer"><input id="pv-subscriptions_enabled" type="checkbox" class="accent-[#C2410C]"> Enable Razorpay Auto-Pay Subscriptions</label>
             </div>
+            <div class="pt-2.5 border-t border-stone-200 space-y-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-[#C2410C]">Server-Wide Hard-Stop Guardrails (0 = Unlimited)</div>
+              <div class="grid grid-cols-2 gap-2">
+                <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Global API RPM</label><input id="pv-global_max_api_rpm" type="number" step="50" min="0" class="adm-input tabular-nums"></div>
+                <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Global Burst / sec</label><input id="pv-global_max_burst_rps" type="number" step="5" min="0" class="adm-input tabular-nums"></div>
+                <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Global PDF / min</label><input id="pv-global_max_pdf_rpm" type="number" step="1" min="0" class="adm-input tabular-nums"></div>
+                <div><label class="block text-[10px] text-stone-500 uppercase mb-1">Max PDF In-Flight</label><input id="pv-global_max_pdf_inflight" type="number" step="1" min="0" class="adm-input tabular-nums"></div>
+              </div>
+            </div>
           </div>
 
           <!-- Group C: FX, Fees & Unit Costs -->
@@ -1967,7 +1976,8 @@
     'free_signup_credits','custom_recharge_rate_per_inr','usd_to_inr','razorpay_fee_pct',
     'chirp3_hd_usd_per_1m','gemini_in_usd_per_1m','gemini_out_usd_per_1m',
     'avg_chars_read_tts','avg_chars_full_tts','gemini_audio_overhead_inr',
-    'usd_cost_other_api','usd_cost_pdf','usd_cost_chat_text','usd_cost_chat_detail'
+    'usd_cost_other_api','usd_cost_pdf','usd_cost_chat_text','usd_cost_chat_detail',
+    'global_max_api_rpm','global_max_burst_rps','global_max_pdf_rpm','global_max_pdf_inflight'
   ];
 
   async function loadPricingConfigAdmin() {

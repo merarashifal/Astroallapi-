@@ -231,8 +231,8 @@ def _maybe_sweep_old(conn: sqlite3.Connection, now_wall: float) -> None:
 
 def check_and_consume_rate_limit(api_key: str, user: Dict[str, Any], path: str) -> Dict[str, Any]:
     """
-    Cross-worker atomic sliding-window rate check (Burst RPS, API RPM, and PDF RPM).
-    Only inserts event timestamps when all applicable windows allow the request.
+    Cross-worker atomic sliding-window rate check (Per-Plan Burst/API/PDF + Server-Wide Global Stops).
+    Only inserts event timestamps when BOTH plan limits and global server ceilings allow the request.
     """
     cfg = resolve_user_rate_limits(user)
     rpm = cfg["rate_limit_rpm"]
@@ -240,6 +240,18 @@ def check_and_consume_rate_limit(api_key: str, user: Dict[str, Any], path: str) 
     pdf_rpm = cfg["pdf_rpm"]
     is_pdf = ("/pdf/" in path) or ("ai-12-month-prediction" in path)
     now = time.time()
+
+    g_rpm = 1500
+    g_rps = 50
+    g_pdf = 24
+    try:
+        from core.pricing_engine import get_pricing_variables
+        pv = get_pricing_variables(apply_due=False)
+        g_rpm = max(0, int(pv.get("global_max_api_rpm", 1500) or 0))
+        g_rps = max(0, int(pv.get("global_max_burst_rps", 50) or 0))
+        g_pdf = max(0, int(pv.get("global_max_pdf_rpm", 24) or 0))
+    except Exception:
+        pass
 
     conn = _rl_conn()
     try:
@@ -249,6 +261,11 @@ def check_and_consume_rate_limit(api_key: str, user: Dict[str, Any], path: str) 
         # Clean expired window events for this key
         conn.execute("DELETE FROM rl_events WHERE ident=? AND bucket='rps' AND ts <= ?", (api_key, now - 1.0))
         conn.execute("DELETE FROM rl_events WHERE ident=? AND bucket IN ('rpm','pdf') AND ts <= ?", (api_key, now - 60.0))
+
+        # Clean expired global server-wide events
+        if g_rps > 0 or g_rpm > 0 or (is_pdf and g_pdf > 0):
+            conn.execute("DELETE FROM rl_events WHERE ident='__GLOBAL__' AND bucket='g_rps' AND ts <= ?", (now - 1.0,))
+            conn.execute("DELETE FROM rl_events WHERE ident='__GLOBAL__' AND bucket IN ('g_rpm','g_pdf') AND ts <= ?", (now - 60.0,))
 
         rps_rows = conn.execute(
             "SELECT ts FROM rl_events WHERE bucket='rps' AND ident=? ORDER BY ts ASC", (api_key,)
@@ -325,13 +342,95 @@ def check_and_consume_rate_limit(api_key: str, user: Dict[str, Any], path: str) 
                 **cfg,
             }
 
-        # Record hits atomically across active windows
+        # Layer 2: Server-Wide Aggregate Capacity Guardrails (protects host from multi-tenant overload)
+        if g_rps > 0:
+            g_rps_rows = conn.execute(
+                "SELECT ts FROM rl_events WHERE bucket='g_rps' AND ident='__GLOBAL__' ORDER BY ts ASC"
+            ).fetchall()
+            if len(g_rps_rows) >= g_rps:
+                retry_sec = max(1, int(math.ceil(1.0 - (now - float(g_rps_rows[0][0])))))
+                rem_rpm = max(0, rpm - cnt_rpm) if rpm > 0 else "unlimited"
+                conn.execute("COMMIT")
+                return {
+                    "allowed": False,
+                    "global_stop": True,
+                    "limit_type": "global_burst_rps",
+                    "limit_value": g_rps,
+                    "retry_after": retry_sec,
+                    "headers": {
+                        "X-RateLimit-Plan": cfg["plan_id"],
+                        "X-RateLimit-Limit": str(rpm) if rpm > 0 else "unlimited",
+                        "X-RateLimit-Remaining": str(rem_rpm),
+                        "X-RateLimit-Reset": str(retry_sec),
+                        "X-Server-Capacity-Guard": "global_burst_rps",
+                        "Retry-After": str(retry_sec),
+                    },
+                    **cfg,
+                }
+
+        if g_rpm > 0:
+            g_rpm_rows = conn.execute(
+                "SELECT ts FROM rl_events WHERE bucket='g_rpm' AND ident='__GLOBAL__' ORDER BY ts ASC"
+            ).fetchall()
+            if len(g_rpm_rows) >= g_rpm:
+                retry_sec = max(1, int(math.ceil(60.0 - (now - float(g_rpm_rows[0][0])))))
+                rem_rpm = max(0, rpm - cnt_rpm) if rpm > 0 else "unlimited"
+                conn.execute("COMMIT")
+                return {
+                    "allowed": False,
+                    "global_stop": True,
+                    "limit_type": "global_api_rpm",
+                    "limit_value": g_rpm,
+                    "retry_after": retry_sec,
+                    "headers": {
+                        "X-RateLimit-Plan": cfg["plan_id"],
+                        "X-RateLimit-Limit": str(rpm) if rpm > 0 else "unlimited",
+                        "X-RateLimit-Remaining": str(rem_rpm),
+                        "X-RateLimit-Reset": str(retry_sec),
+                        "X-Server-Capacity-Guard": "global_api_rpm",
+                        "Retry-After": str(retry_sec),
+                    },
+                    **cfg,
+                }
+
+        if is_pdf and g_pdf > 0:
+            g_pdf_rows = conn.execute(
+                "SELECT ts FROM rl_events WHERE bucket='g_pdf' AND ident='__GLOBAL__' ORDER BY ts ASC"
+            ).fetchall()
+            if len(g_pdf_rows) >= g_pdf:
+                retry_sec = max(1, int(math.ceil(60.0 - (now - float(g_pdf_rows[0][0])))))
+                rem_rpm = max(0, rpm - cnt_rpm) if rpm > 0 else "unlimited"
+                conn.execute("COMMIT")
+                return {
+                    "allowed": False,
+                    "global_stop": True,
+                    "limit_type": "global_pdf_rpm",
+                    "limit_value": g_pdf,
+                    "retry_after": retry_sec,
+                    "headers": {
+                        "X-RateLimit-Plan": cfg["plan_id"],
+                        "X-RateLimit-Limit": str(rpm) if rpm > 0 else "unlimited",
+                        "X-RateLimit-Remaining": str(rem_rpm),
+                        "X-RateLimit-Reset": str(retry_sec),
+                        "X-Server-Capacity-Guard": "global_pdf_rpm",
+                        "Retry-After": str(retry_sec),
+                    },
+                    **cfg,
+                }
+
+        # Record hits atomically across active plan & global windows
         if burst_rps > 0:
             conn.execute("INSERT INTO rl_events(bucket, ident, ts) VALUES ('rps', ?, ?)", (api_key, now))
         if rpm > 0:
             conn.execute("INSERT INTO rl_events(bucket, ident, ts) VALUES ('rpm', ?, ?)", (api_key, now))
         if is_pdf and pdf_rpm > 0:
             conn.execute("INSERT INTO rl_events(bucket, ident, ts) VALUES ('pdf', ?, ?)", (api_key, now))
+        if g_rps > 0:
+            conn.execute("INSERT INTO rl_events(bucket, ident, ts) VALUES ('g_rps', '__GLOBAL__', ?)", (now,))
+        if g_rpm > 0:
+            conn.execute("INSERT INTO rl_events(bucket, ident, ts) VALUES ('g_rpm', '__GLOBAL__', ?)", (now,))
+        if is_pdf and g_pdf > 0:
+            conn.execute("INSERT INTO rl_events(bucket, ident, ts) VALUES ('g_pdf', '__GLOBAL__', ?)", (now,))
         conn.execute("COMMIT")
 
         new_rpm_cnt = cnt_rpm + (1 if rpm > 0 else 0)

@@ -114,18 +114,32 @@ def verify_api_key(
             ltype = rl["limit_type"]
             lval = rl["limit_value"]
             retry_s = rl["retry_after"]
-            if ltype == "burst_rps":
-                scope_msg = f"per-second burst limit ({lval} req/sec)"
-            elif ltype == "pdf_rpm":
-                scope_msg = f"PDF rendering limit ({lval} PDF/min)"
+            if rl.get("global_stop"):
+                err_code = "server_capacity_guard"
+                if ltype == "global_pdf_rpm":
+                    msg_txt = f"Server PDF capacity guard reached ({lval} PDF/min server-wide). Zero credits were deducted. Retry in {retry_s}s."
+                elif ltype == "global_burst_rps":
+                    msg_txt = f"Server burst capacity guard reached ({lval} req/sec server-wide). Zero credits were deducted. Retry in {retry_s}s."
+                else:
+                    msg_txt = f"Server throughput guard reached ({lval} req/min server-wide). Zero credits were deducted. Retry in {retry_s}s."
             else:
-                scope_msg = f"rate limit ({lval} req/min)"
+                err_code = "rate_limit_exceeded"
+                if ltype == "burst_rps":
+                    scope_msg = f"per-second burst limit ({lval} req/sec)"
+                elif ltype == "pdf_rpm":
+                    scope_msg = f"PDF rendering limit ({lval} PDF/min)"
+                else:
+                    scope_msg = f"rate limit ({lval} req/min)"
+                msg_txt = (
+                    f"Rate limit exceeded: {rl['plan_name']} allows {scope_msg}. "
+                    f"Zero credits were deducted. Retry in {retry_s}s or upgrade at https://astroallapi.com/pricing."
+                )
             raise HTTPException(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
                 headers=hdrs,
                 detail={
                     "status": 429,
-                    "error": "rate_limit_exceeded",
+                    "error": err_code,
                     "limit_type": ltype,
                     "plan": rl["plan_id"],
                     "plan_name": rl["plan_name"],
@@ -134,10 +148,7 @@ def verify_api_key(
                     "remaining": 0,
                     "retry_after_seconds": retry_s,
                     "upgrade_url": "https://astroallapi.com/pricing",
-                    "message": (
-                        f"Rate limit exceeded: {rl['plan_name']} allows {scope_msg}. "
-                        f"Zero credits were deducted. Retry in {retry_s}s or upgrade at https://astroallapi.com/pricing."
-                    ),
+                    "message": msg_txt,
                 },
             )
 

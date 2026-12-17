@@ -76,7 +76,7 @@ class UnifiedPackagesTest(unittest.TestCase):
                 self.assertEqual(by_id["starter_monthly"]["quota_chat_voice_credits"], 3996)
                 self.assertEqual(by_id["topup_aio_499"]["rate_limit_rpm"], 120)
                 self.assertEqual(by_id["topup_aio_499"]["burst_rps"], 5)
-                self.assertEqual(by_id["topup_aio_499"]["pdf_rpm"], 10)
+                self.assertEqual(by_id["topup_aio_499"]["pdf_rpm"], 6)
                 self.assertEqual(by_id["topup_aio_499"]["quota_chat_text_credits"], 8316)
                 self.assertEqual(by_id["topup_aio_499"]["quota_chat_voice_credits"], 1996)
                 self.assertEqual(by_id["topup_chat_499"]["quota_chat_text_credits"], 4990)
@@ -330,6 +330,94 @@ class UnifiedPackagesTest(unittest.TestCase):
                 self.assertEqual(snap2["wallet_rollover"], 8325.0)
                 self.assertIsNotNone(tranche2)
                 self.assertEqual(tranche2["months_granted"], 2)
+
+    def test_optimum_catalog_limits_and_global_capacity_guards(self):
+        import core.pricing_engine as pe
+        import core.rate_limiter as rl
+
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
+            tp = Path(td)
+            users_db = tp / "users.db"
+            rl_db = tp / "rate_limit_state.sqlite"
+            chat_db = tp / "chat_saas.db"
+            with mock.patch.object(auth_db, "DB_PATH", str(users_db)), \
+                 mock.patch.object(rl, "RL_DB_PATH", str(rl_db)), \
+                 mock.patch.object(rl, "_SCHEMA_READY", False), \
+                 mock.patch.dict("os.environ", {"CHAT_DB_PATH": str(chat_db)}):
+                chat_db_mod = _load_chat_db_module()
+                chat_db_mod.init_db(str(chat_db))
+                auth_db.init_db()
+                rl.invalidate_rate_limit_cache()
+
+                with auth_db.get_conn() as conn:
+                    rows = {
+                        r["id"]: dict(r)
+                        for r in conn.execute("SELECT id, rate_limit_rpm, pdf_rpm FROM billing_catalog").fetchall()
+                    }
+                self.assertEqual(rows["free"]["rate_limit_rpm"], 20)
+                self.assertEqual(rows["free"]["pdf_rpm"], 2)
+                self.assertEqual(rows["starter_monthly"]["pdf_rpm"], 6)
+                self.assertEqual(rows["growth_monthly"]["pdf_rpm"], 10)
+                self.assertEqual(rows["pro_monthly"]["pdf_rpm"], 15)
+                self.assertEqual(rows["scale_monthly"]["pdf_rpm"], 22)
+                self.assertEqual(rows["topup_pdf_1999"]["pdf_rpm"], 22)
+
+                # Configure tight global server guards across 2 separate Scale users:
+                # global_max_api_rpm=3, global_max_burst_rps=10, global_max_pdf_rpm=1
+                pe.save_pricing_variables(
+                    {
+                        "global_max_api_rpm": 3,
+                        "global_max_burst_rps": 10,
+                        "global_max_pdf_rpm": 1,
+                        "global_max_pdf_inflight": 2,
+                    }
+                )
+                u1 = {"id": "u1", "plan_id": "scale_monthly", "plan_expires_at": "2099-01-01"}
+                u2 = {"id": "u2", "plan_id": "scale_monthly", "plan_expires_at": "2099-01-01"}
+
+                # 1st PDF (key 1) allowed -> consumes global PDF slot 1/1 & global API 1/3
+                r1 = rl.check_and_consume_rate_limit("ask_k1", u1, "/v3-json/pdf/basic-horoscope")
+                self.assertTrue(r1["allowed"], r1)
+                # 2nd PDF (different key 2!) blocked by server-wide global_pdf_rpm=1 even though key 2's plan allows 22 PDF/min
+                r2 = rl.check_and_consume_rate_limit("ask_k2", u2, "/v3-json/pdf/basic-horoscope")
+                self.assertFalse(r2["allowed"])
+                self.assertTrue(r2.get("global_stop"))
+                self.assertEqual(r2["limit_type"], "global_pdf_rpm")
+
+                # JSON calls across both keys fill remaining global_max_api_rpm (slots 2 & 3 -> slot 4 blocks!)
+                j2 = rl.check_and_consume_rate_limit("ask_k1", u1, "/v3-json/panchang/panchang")
+                j3 = rl.check_and_consume_rate_limit("ask_k2", u2, "/v3-json/panchang/panchang")
+                j4 = rl.check_and_consume_rate_limit("ask_k2", u2, "/v3-json/panchang/panchang")
+                self.assertTrue(j2["allowed"])
+                self.assertTrue(j3["allowed"])
+                self.assertFalse(j4["allowed"])
+                self.assertTrue(j4.get("global_stop"))
+                self.assertEqual(j4["limit_type"], "global_api_rpm")
+
+                # Verify FastAPI exception handler turns PDFCapacityBusyError into HTTP 429 & deducts 0 credits
+                from fastapi.testclient import TestClient
+                import main
+                from core.mr_pdf_renderer import PDFCapacityBusyError
+
+                pe.save_pricing_variables({"global_max_api_rpm": 1500, "global_max_burst_rps": 50, "global_max_pdf_rpm": 24})
+                with auth_db.get_conn() as conn:
+                    u_pdf = auth_db._create_user_record(
+                        conn, email="pdfbusy@example.com", email_verified=1, is_active=1,
+                        name="PDF Busy Tester", auth_provider="email",
+                    )
+                    conn.execute("UPDATE users SET plan_id='starter_monthly', plan_expires_at='2099-01-01', wallet_aio=500, credit_balance=500 WHERE id=?", (u_pdf["id"],))
+                    conn.commit()
+                    bal_before = float(conn.execute("SELECT credit_balance FROM users WHERE id=?", (u_pdf["id"],)).fetchone()[0])
+
+                tc = TestClient(main.app, raise_server_exceptions=False)
+                with mock.patch("api.v1.router.generate_basic_horoscope_pdf", side_effect=PDFCapacityBusyError("PDF queue full")):
+                    resp = tc.get(f"/v3-json/pdf/basic-horoscope?api_key={u_pdf['api_key']}")
+                self.assertEqual(resp.status_code, 429)
+                self.assertEqual(resp.json().get("error"), "server_capacity_guard")
+                with auth_db.get_conn() as conn:
+                    bal_after = float(conn.execute("SELECT credit_balance FROM users WHERE id=?", (u_pdf["id"],)).fetchone()[0])
+                self.assertEqual(bal_before, bal_after)
+
 
 
 if __name__ == "__main__":

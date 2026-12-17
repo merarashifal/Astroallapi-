@@ -53,6 +53,11 @@ DEFAULT_PRICING_VARIABLES: Dict[str, Any] = {
     "usd_cost_pdf": 0.00060,
     "usd_cost_chat_text": 0.00018,
     "usd_cost_chat_detail": 0.00028,
+    # Server-Wide Aggregate Capacity Hard-Stops (0 = unlimited)
+    "global_max_api_rpm": 1500,
+    "global_max_burst_rps": 50,
+    "global_max_pdf_rpm": 24,
+    "global_max_pdf_inflight": 6,
 }
 
 INT_VAR_KEYS = {
@@ -61,6 +66,10 @@ INT_VAR_KEYS = {
     "pause_keeps_rollover_safe",
     "subscriptions_enabled",
     "free_signup_credits",
+    "global_max_api_rpm",
+    "global_max_burst_rps",
+    "global_max_pdf_rpm",
+    "global_max_pdf_inflight",
 }
 
 FLOAT_VAR_KEYS = set(DEFAULT_PRICING_VARIABLES.keys()) - INT_VAR_KEYS
@@ -78,10 +87,10 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "chat_credits": 0,
         "monthly_quota": 2000,
         "validity_days": 30,
-        "rate_limit": "30 req/min",
-        "rate_limit_rpm": 30,
+        "rate_limit": "20 req/min",
+        "rate_limit_rpm": 20,
         "burst_rps": 2,
-        "pdf_rpm": 3,
+        "pdf_rpm": 2,
         "badge": "Free Tier · 30d · No Rollover",
         "popular": 0,
         "sort_order": 5,
@@ -89,7 +98,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
             "2,000 free unified credits once per User ID",
             "Strict 30-day validity · Zero rollover on expiry",
             "Usage caps: 100% API, 20% PDF, 50% Text/Detail, 12% TTS",
-            "30 req/min interactive test suite",
+            "20 req/min interactive test suite",
         ],
     },
     # ─── Monthly Prepaid Packs (30 Days Validity, Pause-Safe Rollover) ───────
@@ -106,7 +115,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "120 req/min",
         "rate_limit_rpm": 120,
         "burst_rps": 5,
-        "pdf_rpm": 10,
+        "pdf_rpm": 6,
         "badge": "₹0.030/cr · 30d Prepaid",
         "popular": 0,
         "sort_order": 10,
@@ -130,7 +139,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "250 req/min",
         "rate_limit_rpm": 250,
         "burst_rps": 12,
-        "pdf_rpm": 20,
+        "pdf_rpm": 10,
         "badge": "Most Popular · ₹0.029/cr",
         "popular": 1,
         "sort_order": 20,
@@ -154,7 +163,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "500 req/min",
         "rate_limit_rpm": 500,
         "burst_rps": 20,
-        "pdf_rpm": 35,
+        "pdf_rpm": 15,
         "badge": "₹0.028/cr · 30d Prepaid",
         "popular": 0,
         "sort_order": 30,
@@ -178,7 +187,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "1,000 req/min",
         "rate_limit_rpm": 1000,
         "burst_rps": 40,
-        "pdf_rpm": 60,
+        "pdf_rpm": 22,
         "badge": "₹0.027/cr · 30d Prepaid",
         "popular": 0,
         "sort_order": 40,
@@ -203,7 +212,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "120 req/min",
         "rate_limit_rpm": 120,
         "burst_rps": 5,
-        "pdf_rpm": 10,
+        "pdf_rpm": 6,
         "badge": "33,300/mo × 12 · 11+1 Free",
         "popular": 0,
         "sort_order": 50,
@@ -227,7 +236,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "250 req/min",
         "rate_limit_rpm": 250,
         "burst_rps": 12,
-        "pdf_rpm": 20,
+        "pdf_rpm": 10,
         "badge": "51,690/mo × 12 · Best Yearly",
         "popular": 1,
         "sort_order": 60,
@@ -251,7 +260,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "500 req/min",
         "rate_limit_rpm": 500,
         "burst_rps": 20,
-        "pdf_rpm": 35,
+        "pdf_rpm": 15,
         "badge": "89,250/mo × 12 · 11+1 Free",
         "popular": 0,
         "sort_order": 70,
@@ -275,7 +284,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "1,000 req/min",
         "rate_limit_rpm": 1000,
         "burst_rps": 40,
-        "pdf_rpm": 60,
+        "pdf_rpm": 22,
         "badge": "111,074/mo × 12 · 11+1 Free",
         "popular": 0,
         "sort_order": 80,
@@ -300,7 +309,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "120 req/min",
         "rate_limit_rpm": 120,
         "burst_rps": 5,
-        "pdf_rpm": 10,
+        "pdf_rpm": 6,
         "badge": "₹0.030/cr · No Validity",
         "popular": 0,
         "sort_order": 110,
@@ -319,7 +328,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "250 req/min",
         "rate_limit_rpm": 250,
         "burst_rps": 12,
-        "pdf_rpm": 20,
+        "pdf_rpm": 10,
         "badge": "₹0.029/cr · No Validity",
         "popular": 1,
         "sort_order": 120,
@@ -338,7 +347,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "350 req/min",
         "rate_limit_rpm": 350,
         "burst_rps": 15,
-        "pdf_rpm": 25,
+        "pdf_rpm": 14,
         "badge": "₹0.028/cr · No Validity",
         "popular": 0,
         "sort_order": 130,
@@ -357,7 +366,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "500 req/min",
         "rate_limit_rpm": 500,
         "burst_rps": 20,
-        "pdf_rpm": 35,
+        "pdf_rpm": 18,
         "badge": "₹0.027/cr · No Validity",
         "popular": 0,
         "sort_order": 140,
@@ -531,7 +540,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "60 req/min",
         "rate_limit_rpm": 60,
         "burst_rps": 4,
-        "pdf_rpm": 15,
+        "pdf_rpm": 8,
         "badge": "₹0.020/cr · ₹2.00/PDF",
         "popular": 0,
         "sort_order": 410,
@@ -550,7 +559,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "120 req/min",
         "rate_limit_rpm": 120,
         "burst_rps": 6,
-        "pdf_rpm": 25,
+        "pdf_rpm": 12,
         "badge": "₹0.019/cr · ₹1.90/PDF",
         "popular": 1,
         "sort_order": 420,
@@ -569,7 +578,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "200 req/min",
         "rate_limit_rpm": 200,
         "burst_rps": 10,
-        "pdf_rpm": 40,
+        "pdf_rpm": 16,
         "badge": "₹0.018/cr · ₹1.80/PDF",
         "popular": 0,
         "sort_order": 430,
@@ -588,7 +597,7 @@ SHEET_CATALOG_ITEMS: List[Dict[str, Any]] = [
         "rate_limit": "300 req/min",
         "rate_limit_rpm": 300,
         "burst_rps": 15,
-        "pdf_rpm": 60,
+        "pdf_rpm": 22,
         "badge": "₹0.017/cr · ₹1.70/PDF",
         "popular": 0,
         "sort_order": 440,
@@ -1080,6 +1089,44 @@ def _seed_yearly_tranche_v1_if_needed(conn: sqlite3.Connection) -> None:
     )
 
 
+def _seed_optimum_limits_v1_if_needed(conn: sqlite3.Connection) -> None:
+    """One-time calibration of pdf_rpm & global hardware guardrails matching measured 4-vCPU limits."""
+    done = conn.execute("SELECT value FROM billing_settings WHERE key='optimum_limits_v1_seeded'").fetchone()
+    if done and str(done["value"]) == "1":
+        return
+
+    now_iso = datetime.now().isoformat()
+    for item in SHEET_CATALOG_ITEMS:
+        if item["id"] == "free":
+            conn.execute(
+                "UPDATE billing_catalog SET rate_limit=?, rate_limit_rpm=?, burst_rps=?, pdf_rpm=?, features_json=?, updated_at=? WHERE id=?",
+                (
+                    item["rate_limit"],
+                    int(item["rate_limit_rpm"]),
+                    int(item["burst_rps"]),
+                    int(item["pdf_rpm"]),
+                    json.dumps(item["features"]),
+                    now_iso,
+                    "free",
+                ),
+            )
+        else:
+            conn.execute(
+                "UPDATE billing_catalog SET pdf_rpm=?, updated_at=? WHERE id=?",
+                (int(item["pdf_rpm"]), now_iso, item["id"]),
+            )
+
+    for gkey in ("global_max_api_rpm", "global_max_burst_rps", "global_max_pdf_rpm", "global_max_pdf_inflight"):
+        conn.execute(
+            "INSERT OR IGNORE INTO billing_settings (key, value, updated_at) VALUES (?, ?, ?)",
+            (gkey, str(int(DEFAULT_PRICING_VARIABLES[gkey])), now_iso),
+        )
+    conn.execute(
+        "INSERT INTO billing_settings (key, value, updated_at) VALUES ('optimum_limits_v1_seeded', '1', ?) ON CONFLICT(key) DO UPDATE SET value='1', updated_at=excluded.updated_at",
+        (now_iso,),
+    )
+
+
 def seed_sheet_pricing_if_needed(conn: sqlite3.Connection) -> None:
     """One-time non-destructive migration to seed exact Sheet 1/2/3 pricing & remove legacy hidden plans."""
     _ensure_catalog_quota_columns(conn)
@@ -1090,6 +1137,7 @@ def seed_sheet_pricing_if_needed(conn: sqlite3.Connection) -> None:
         _seed_limits_and_product_quotas_if_needed(conn)
         _seed_free_plan_30d_if_needed(conn)
         _seed_yearly_tranche_v1_if_needed(conn)
+        _seed_optimum_limits_v1_if_needed(conn)
         return
 
     now_iso = datetime.now().isoformat()

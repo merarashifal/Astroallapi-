@@ -53,6 +53,7 @@ from core.auth_db import (
     get_ga_measurement_id,
 )
 from core.credit_pricing import get_credit_defaults, get_endpoint_credit_cost
+from core.mr_pdf_renderer import PDFCapacityBusyError
 from core.pricing_engine import compute_model_economics, get_pricing_variables, maybe_apply_due_schedules
 
 # Initialize database schema on startup
@@ -103,6 +104,22 @@ app = FastAPI(
     redoc_url="/redoc",
     lifespan=_app_lifespan,
 )
+
+
+@app.exception_handler(PDFCapacityBusyError)
+async def _pdf_capacity_busy_handler(request: Request, exc: PDFCapacityBusyError):
+    from fastapi.responses import JSONResponse
+    return JSONResponse(
+        status_code=429,
+        headers={"Retry-After": "10", "X-Server-Capacity-Guard": "global_pdf_inflight"},
+        content={
+            "status": 429,
+            "error": "server_capacity_guard",
+            "limit_type": "global_pdf_inflight",
+            "retry_after_seconds": 10,
+            "message": str(exc),
+        },
+    )
 
 # Enable CORS across astroallapi.com, api.astroallapi.com, and external client apps
 app.add_middleware(
