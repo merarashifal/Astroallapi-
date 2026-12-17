@@ -39,7 +39,9 @@ _BUILTIN_FALLBACK_PLANS: Dict[str, Dict[str, Any]] = {
 
 def _rl_conn() -> sqlite3.Connection:
     global _SCHEMA_READY
-    conn = sqlite3.connect(RL_DB_PATH, timeout=5.0, isolation_level=None, check_same_thread=False)
+    conn = sqlite3.connect(RL_DB_PATH, timeout=15.0, isolation_level=None, check_same_thread=False)
+    conn.execute("PRAGMA busy_timeout=15000")
+    conn.execute("PRAGMA temp_store=MEMORY")
     if not _SCHEMA_READY:
         with _LOCAL_LOCK:
             if not _SCHEMA_READY:

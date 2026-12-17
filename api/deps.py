@@ -2,7 +2,7 @@ import hmac
 import os
 from fastapi import Header, Query, HTTPException, Request, status
 from typing import Optional
-from core.auth_db import get_user_by_key, increment_request_count, is_admin_user
+from core.auth_db import get_user_by_key, is_admin_user
 from core.credit_pricing import get_endpoint_credit_cost
 from core.pricing_engine import check_user_service_balance, classify_api_path_service
 from core.rate_limiter import check_and_consume_rate_limit
@@ -141,8 +141,7 @@ def verify_api_key(
                 },
             )
 
-    # 6. Track request count and attach user metadata for usage metering middleware
-    increment_request_count(key)
+    # 6. Attach user metadata for single-transaction post-request metering & request_count
     request.state.api_user_id = user["id"]
     request.state.api_key = key
     request.state.api_is_admin = is_unlimited_admin

@@ -1900,24 +1900,61 @@ def classify_api_path_service(raw_path: str) -> str:
     return "pdf" if is_pdf_or_heavy_path(norm) else "other_api"
 
 
+def _user_needs_cycle_settlement(conn: sqlite3.Connection, user_row: sqlite3.Row) -> bool:
+    """Fast read-only check so active non-expired requests never acquire BEGIN IMMEDIATE locks."""
+    now_dt = datetime.now()
+    row_keys = user_row.keys()
+
+    f_exp = (user_row["free_plan_expires_at"] or "").strip() if "free_plan_expires_at" in row_keys else ""
+    f_settled = (user_row["free_settled_exp"] or "").strip() if "free_settled_exp" in row_keys else ""
+    if f_exp and f_settled != f_exp:
+        f_dt = _parse_exp_dt(f_exp)
+        if f_dt and f_dt < now_dt:
+            return True
+
+    exp_str = (user_row["plan_expires_at"] or "").strip()
+    cyc_settled = (user_row["cycle_settled_exp"] or "").strip() if "cycle_settled_exp" in row_keys else ""
+    if exp_str and cyc_settled != exp_str:
+        exp_dt = _parse_exp_dt(exp_str)
+        if exp_dt and exp_dt < now_dt:
+            return True
+
+    try:
+        today_str = now_dt.strftime("%Y-%m-%d")
+        due_yt = conn.execute(
+            "SELECT 1 FROM yearly_tranches WHERE user_id=? AND status='ACTIVE' AND substr(next_release_at,1,10) <= ? LIMIT 1",
+            (user_row["id"], today_str),
+        ).fetchone()
+        if due_yt:
+            return True
+    except sqlite3.OperationalError:
+        return True
+    return False
+
+
 def check_user_service_balance(user_id: str, service_key: str, cost: float) -> Dict[str, Any]:
-    """Checks balance + active cap headroom after settling any expired cycle."""
+    """Checks balance + active cap headroom with lock-free reads unless settlement is due."""
     from core.auth_db import get_conn, is_admin_user
 
     maybe_apply_due_schedules()
+    v = get_pricing_variables(apply_due=False)
     conn = get_conn()
     try:
-        conn.execute("BEGIN IMMEDIATE")
         row = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
         if not row:
-            conn.commit()
             return {"allowed": False, "reason": "NOT_FOUND", "error": "Account not found."}
         if is_admin_user(dict(row)):
-            conn.commit()
             return {"allowed": True, "is_admin": True, "balance": float(row["credit_balance"] or 0.0)}
-        v = get_pricing_variables(conn, apply_due=False)
-        row = settle_expired_cycle_in_conn(conn, row, v)
-        conn.commit()
+
+        if _user_needs_cycle_settlement(conn, row):
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
+            if not row:
+                conn.commit()
+                return {"allowed": False, "reason": "NOT_FOUND", "error": "Account not found."}
+            row = settle_expired_cycle_in_conn(conn, row, v)
+            conn.commit()
+
         res = _evaluate_deduction_plan(row, service_key, cost, v, conn=conn)
         res["balance"] = round(float(row["credit_balance"] or 0.0), 2)
         return res
@@ -1956,8 +1993,9 @@ def deduct_user_service_credits(
                 c.commit()
             return {"allowed": True, "deducted": 0.0, "balance_after": round(float(row["credit_balance"] or 0.0), 2)}
 
-        v = get_pricing_variables(c, apply_due=False)
-        row = settle_expired_cycle_in_conn(c, row, v)
+        v = get_pricing_variables(apply_due=False)
+        if _user_needs_cycle_settlement(c, row):
+            row = settle_expired_cycle_in_conn(c, row, v)
         plan = _evaluate_deduction_plan(row, service_key, cost, v, conn=c)
         if not plan["allowed"]:
             if own:

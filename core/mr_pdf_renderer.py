@@ -4,16 +4,58 @@ print-grade A4 engine (`printBackground`, `@page { size: A4 portrait; margin: 0 
 """
 from __future__ import annotations
 
+import contextlib
 import os
 import pathlib
+import random
 import shutil
 import subprocess
 import sys
 import tempfile
 import threading
+import time
 from typing import Optional
 
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
+
 _CHROME_SEMAPHORE = threading.BoundedSemaphore(3)
+_CHROME_GLOBAL_SLOTS = 3
+
+
+@contextlib.contextmanager
+def _acquire_global_chrome_slot():
+    """Caps total concurrent Chromium spawns across all Gunicorn workers (prevents OOM/swap)."""
+    if fcntl is None:
+        with _CHROME_SEMAPHORE:
+            yield
+        return
+
+    with _CHROME_SEMAPHORE:
+        indices = list(range(_CHROME_GLOBAL_SLOTS))
+        lock_fh = None
+        while lock_fh is None:
+            random.shuffle(indices)
+            for idx in indices:
+                path = f"/tmp/astro_chrome_slot_{idx}.lock"
+                fh = open(path, "w")
+                try:
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    lock_fh = fh
+                    break
+                except OSError:
+                    fh.close()
+            if lock_fh is None:
+                time.sleep(0.05)
+        try:
+            yield
+        finally:
+            try:
+                fcntl.flock(lock_fh.fileno(), fcntl.LOCK_UN)
+            finally:
+                lock_fh.close()
 
 
 def find_browser_executable() -> Optional[str]:
@@ -64,7 +106,7 @@ def render_html_to_pdf_bytes(html_content: str, timeout_sec: int = 60) -> bytes:
     if not browser:
         raise RuntimeError("No Chromium/Chrome executable found on host")
 
-    with _CHROME_SEMAPHORE:
+    with _acquire_global_chrome_slot():
         with tempfile.TemporaryDirectory(prefix="astro_pdf_") as tmpdir:
             html_path = os.path.join(tmpdir, "report.html")
             pdf_path = os.path.join(tmpdir, "report.pdf")

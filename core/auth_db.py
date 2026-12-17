@@ -10,6 +10,7 @@ import json
 import hashlib
 import hmac
 import secrets
+import threading
 from datetime import datetime, timedelta
 from typing import Optional, Dict, List, Any, Tuple
 
@@ -138,9 +139,25 @@ RECHARGE_PACKS: List[Dict[str, Any]] = [
 ]
 
 
+_WAL_DB_PATHS: set = set()
+_WAL_INIT_LOCK = threading.Lock()
+
+
 def get_conn():
-    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    db_key = str(DB_PATH)
+    conn = sqlite3.connect(db_key, timeout=30.0, check_same_thread=False)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA busy_timeout=30000")
+    conn.execute("PRAGMA synchronous=NORMAL")
+    conn.execute("PRAGMA temp_store=MEMORY")
+    if db_key not in _WAL_DB_PATHS:
+        with _WAL_INIT_LOCK:
+            if db_key not in _WAL_DB_PATHS:
+                try:
+                    conn.execute("PRAGMA journal_mode=WAL")
+                except Exception:
+                    pass
+                _WAL_DB_PATHS.add(db_key)
     return conn
 
 
@@ -1499,10 +1516,17 @@ def log_api_usage_and_deduct(
                 (user_id, api_key, endpoint, method, status_code, latency_ms, effective_credits, lang, ip_address, now),
             )
             if admin_exempt or effective_credits <= 0:
-                conn.execute("UPDATE users SET last_seen = ? WHERE id = ?", (now, user_id))
+                conn.execute(
+                    "UPDATE users SET request_count = COALESCE(request_count, 0) + 1, last_seen = ? WHERE id = ?",
+                    (now, user_id),
+                )
             else:
                 svc_key = classify_api_path_service(endpoint)
                 deduct_user_service_credits(user_id, svc_key, effective_credits, conn=conn)
+                conn.execute(
+                    "UPDATE users SET request_count = COALESCE(request_count, 0) + 1, last_seen = ? WHERE id = ?",
+                    (now, user_id),
+                )
             conn.commit()
         except Exception:
             conn.rollback()
