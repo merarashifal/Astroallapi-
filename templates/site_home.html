@@ -1,89 +1,268 @@
 {% extends "base.html" %}
-{% block title %}AstroAllAPI — Complete Vedic, Western &amp; Tarot Astrology API Platform{% endblock %}
+{% block title %}AstroAllAPI — Complete Vedic, Western, PDF &amp; AI Voice Astrology API Platform{% endblock %}
+
+{% block extra_head %}
+<style>
+  @keyframes spinSlow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  .astrolabe-spin {
+    animation: spinSlow 95s linear infinite;
+  }
+  @keyframes eqBounce {
+    0%, 100% { transform: scaleY(0.28); opacity: 0.45; }
+    50% { transform: scaleY(1); opacity: 1; }
+  }
+  .voice-wave-bar {
+    transform-origin: bottom;
+    transform: scaleY(0.3);
+    opacity: 0.45;
+  }
+  .is-playing .voice-wave-bar {
+    animation: eqBounce 0.72s ease-in-out infinite;
+  }
+</style>
+{% endblock %}
 
 {% block content %}
-<!-- HERO SECTION -->
+<!-- 1. DYNAMIC HERO SECTION WITH LIVE 3-SURFACE INSPECTOR -->
 <section class="relative overflow-hidden border-b border-stone-200 bg-white/85">
-  <img src="/static/img/celestial-astrolabe.svg" alt="" aria-hidden="true" class="pointer-events-none select-none absolute -right-24 -top-20 w-[560px] h-[560px] opacity-80 hidden md:block">
-  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-20 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+  <img src="/static/img/celestial-astrolabe.svg" alt="" aria-hidden="true" class="astrolabe-spin pointer-events-none select-none absolute -right-24 -top-20 w-[560px] h-[560px] opacity-75 hidden md:block">
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16 grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
     <div class="lg:col-span-6 pt-1 sm:pt-2 min-w-0">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-stone-100 border border-stone-200 text-stone-700 text-xs font-semibold mb-5">
-        <i data-lucide="compass" class="w-3.5 h-3.5 text-[#C2410C]"></i>
-        <span>High-Precision Astronomical &amp; Jyotish Engine</span>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-stone-100 border border-stone-200 text-stone-700 text-xs font-semibold mb-5">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>One Wallet · Data APIs + White-Label PDFs + AI Voice SaaS</span>
       </div>
 
-      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-stone-900 leading-[1.12]">
-        Production Astrology, Kundli &amp; Tarot APIs Built for Scale.
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-stone-900 leading-[1.1]">
+        One Astrology Backend. Every Revenue Surface.
       </h1>
 
       <p class="mt-5 text-base sm:text-lg text-stone-600 leading-relaxed max-w-xl">
-        130+ deterministic REST endpoints covering Vedic divisional charts, 36-point Ashtakoot matchmaking, Panchang, Dashas, Western synastry, 1909 Tarot, and publication PDFs—translated natively into 16 languages with drop-in <code class="text-xs px-1.5 py-0.5 rounded bg-stone-100 text-stone-800 border border-stone-200">/v3-json</code> parity.
+        130+ high-speed endpoints across Vedic D1–D60 charts, 36-point Kundli Milan, Panchang, Western synastry, 1909 Tarot, 13+ branded PDFs, and AI Voice Astrologer Avatars—in 16 languages under a single <code class="text-xs px-1.5 py-0.5 rounded bg-stone-100 text-stone-800 border border-stone-200">/v3-json</code> key starting at <strong>₹999/mo</strong>.
       </p>
 
       <div class="mt-7 flex flex-wrap items-center gap-3">
-        <a href="/login" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-sm font-semibold text-white transition">
-          <span>Start Free (100 Credits)</span>
+        <a href="/login" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-sm font-semibold text-white shadow-sm transition">
+          <span>Start Free (2,000 Credits)</span>
           <i data-lucide="arrow-right" class="w-4 h-4"></i>
         </a>
         <a href="https://api.astroallapi.com" class="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-white hover:bg-stone-50 border border-stone-300 text-sm font-semibold text-stone-800 transition">
           <i data-lucide="terminal" class="w-4 h-4 text-stone-500"></i>
           <span>Open API Explorer</span>
         </a>
-        <a href="/api-explorer" class="text-xs font-semibold text-stone-600 hover:text-[#C2410C] px-2 py-1 underline underline-offset-4">
-          Local Preview
+        <a href="#usecase-calculator" class="text-xs font-semibold text-[#3730A3] hover:text-[#312E81] px-2 py-1 underline underline-offset-4">
+          Estimate Monthly Cost ↓
         </a>
       </div>
 
-      <!-- Engineering Proof Strip -->
-      <div class="mt-8 sm:mt-10 pt-6 sm:pt-7 border-t border-stone-200 grid grid-cols-3 gap-3 sm:gap-6">
+      <!-- Engineering & Commercial Proof Strip -->
+      <div class="mt-8 sm:mt-10 pt-6 border-t border-stone-200 grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div>
           <div class="text-xl sm:text-2xl font-extrabold text-stone-900 tabular">130+</div>
-          <div class="text-[11px] sm:text-xs text-stone-500 mt-1">REST &amp; PDF Endpoints</div>
+          <div class="text-[11px] text-stone-500 mt-0.5">REST &amp; PDF Endpoints</div>
         </div>
         <div>
           <div class="text-xl sm:text-2xl font-extrabold text-[#C2410C] tabular">16</div>
-          <div class="text-[11px] sm:text-xs text-stone-500 mt-1">Native Languages</div>
+          <div class="text-[11px] text-stone-500 mt-0.5">Languages @ ₹0 Extra</div>
         </div>
         <div>
-          <div class="text-xl sm:text-2xl font-extrabold text-emerald-700 tabular">0.0001°</div>
-          <div class="text-[11px] sm:text-xs text-stone-500 mt-1">Arc-Second Ephemeris</div>
+          <div class="text-xl sm:text-2xl font-extrabold text-emerald-700 tabular">1,000 RPM</div>
+          <div class="text-[11px] text-stone-500 mt-0.5">Peak Speed · 40/s Burst</div>
+        </div>
+        <div>
+          <div class="text-xl sm:text-2xl font-extrabold text-[#3730A3] tabular">₹999/mo</div>
+          <div class="text-[11px] text-stone-500 mt-0.5">33,300 Unified Credits</div>
         </div>
       </div>
     </div>
 
-    <!-- RIGHT: INTERACTIVE OUTPUT & VISUAL PROOF INSPECTOR -->
-    <div class="lg:col-span-6 min-w-0 code-panel rounded-xl overflow-hidden shadow-sm">
-      <div class="px-3 sm:px-4 py-3 bg-[#0B1120] border-b border-slate-800 flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap text-xs font-medium" id="sample-tabs">
-          <button onclick="showSample('ashtakoot', this)" class="sample-tab shrink-0 px-3 py-1.5 rounded-md bg-[#C2410C] text-white transition">Ashtakoot</button>
-          <button onclick="showSample('kundli_chart', this)" class="sample-tab shrink-0 px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Kundli SVG</button>
-          <button onclick="showSample('panchang', this)" class="sample-tab shrink-0 px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Panchang</button>
-          <button onclick="showSample('tarot', this)" class="sample-tab shrink-0 px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition">Tarot 1909</button>
+    <!-- RIGHT: INTERACTIVE 3-SURFACE LIVE SHOWCASE (JSON / VOICE AVATAR / WHITE-LABEL PDF) -->
+    <div class="lg:col-span-6 min-w-0 code-panel rounded-2xl overflow-hidden shadow-lg border border-slate-800">
+      <!-- Top Surface Mode Tabs -->
+      <div class="px-3 sm:px-4 py-2.5 bg-[#070B14] border-b border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-1.5 text-xs font-semibold">
+          <button type="button" onclick="switchHeroSurface('json', this)" class="surface-tab px-3 py-1.5 rounded-lg bg-[#C2410C] text-white transition">1. JSON API</button>
+          <button type="button" onclick="switchHeroSurface('voice', this)" class="surface-tab px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">2. Voice Avatars</button>
+          <button type="button" onclick="switchHeroSurface('pdf', this)" class="surface-tab px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition">3. Branded PDF</button>
         </div>
-        <span class="text-[11px] font-mono text-emerald-400 shrink-0">200 OK · JSON</span>
+        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Live Interactive</span>
       </div>
 
-      <div class="px-4 py-2 bg-[#070B14] border-b border-slate-800 text-[11px] font-mono text-slate-400 truncate" id="sample-url"></div>
+      <!-- SURFACE 1: JSON APIs -->
+      <div id="hero-surface-json">
+        <div class="px-3 sm:px-4 py-2.5 bg-[#0B1120] border-b border-slate-800 flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-1 overflow-x-auto whitespace-nowrap text-xs font-medium" id="sample-tabs">
+            <button onclick="showSample('ashtakoot', this)" class="sample-tab shrink-0 px-2.5 py-1 rounded bg-slate-800 text-white transition">Ashtakoot</button>
+            <button onclick="showSample('kundli_chart', this)" class="sample-tab shrink-0 px-2.5 py-1 rounded text-slate-400 hover:text-white transition">Kundli SVG</button>
+            <button onclick="showSample('panchang', this)" class="sample-tab shrink-0 px-2.5 py-1 rounded text-slate-400 hover:text-white transition">Panchang</button>
+            <button onclick="showSample('tarot', this)" class="sample-tab shrink-0 px-2.5 py-1 rounded text-slate-400 hover:text-white transition">Tarot 1909</button>
+          </div>
+          <span class="text-[11px] font-mono text-emerald-400 shrink-0">200 OK · 2 Credits</span>
+        </div>
 
-      <!-- Visual Preview Area for SVG Chart / Tarot Card when selected -->
-      <div id="sample-visual" class="hidden border-b border-slate-800 bg-slate-950 p-4 flex flex-col sm:flex-row sm:items-center gap-4"></div>
+        <div class="px-4 py-2 bg-[#070B14] border-b border-slate-800 text-[11px] font-mono text-slate-400 truncate" id="sample-url"></div>
+        <div id="sample-visual" class="hidden border-b border-slate-800 bg-slate-950 p-4 flex flex-col sm:flex-row sm:items-center gap-4"></div>
+        <pre class="p-4 sm:p-5 text-[11px] sm:text-xs font-mono text-slate-200 overflow-x-auto max-h-[310px] leading-relaxed bg-[#0F172A]" id="sample-json"></pre>
+        <div class="px-4 py-2.5 bg-[#0B1120] border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-400">Drop-in <code class="text-orange-300">/v3-json</code> schema compatibility</span>
+          <a href="https://api.astroallapi.com" class="text-orange-400 hover:text-orange-300 font-semibold">Test Static Previews (0 cr) →</a>
+        </div>
+      </div>
 
-      <pre class="p-4 sm:p-5 text-[11px] sm:text-xs font-mono text-slate-200 overflow-x-auto max-h-[360px] leading-relaxed bg-[#0F172A]" id="sample-json"></pre>
+      <!-- SURFACE 2: PLAYABLE AI VOICE AVATARS -->
+      <div id="hero-surface-voice" class="hidden p-5 space-y-4 bg-[#0F172A]">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-white">Listen to Live Astrologer Avatars</div>
+            <div class="text-[11px] text-slate-400">Natural voice replies grounded strictly on the user's computed Kundli &amp; Dasha</div>
+          </div>
+          <div class="inline-flex p-0.5 rounded-lg bg-slate-800 text-[11px] font-semibold">
+            <button type="button" onclick="setVoiceLang('en')" id="vlang-en" class="px-2.5 py-1 rounded-md bg-[#C2410C] text-white">English</button>
+            <button type="button" onclick="setVoiceLang('hi')" id="vlang-hi" class="px-2.5 py-1 rounded-md text-slate-300 hover:text-white">हिन्दी</button>
+          </div>
+        </div>
 
-      <div class="px-4 py-2.5 bg-[#0B1120] border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span class="text-slate-400">Schema parity with legacy v3-json responses</span>
-        <a href="https://api.astroallapi.com" class="text-orange-400 hover:text-orange-300 font-semibold">Test Live in Explorer →</a>
+        <div class="grid sm:grid-cols-2 gap-3 text-xs">
+          <button type="button" onclick="selectHeroAvatar('niyati')" id="av-card-niyati" class="text-left p-3.5 rounded-xl bg-slate-800/90 border border-orange-500/60 transition">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white">🪷 Maa Niyati</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">4.9 ★</span>
+            </div>
+            <div class="text-[11px] text-slate-300 mt-1">Relationships, Mangal Dosha &amp; Sattvic remedies</div>
+          </button>
+          <button type="button" onclick="selectHeroAvatar('rudra')" id="av-card-rudra" class="text-left p-3.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 transition">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white">🔱 Acharya Rudra</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">4.8 ★</span>
+            </div>
+            <div class="text-[11px] text-slate-400 mt-1">Career timing, Business, Finance &amp; Sade Sati</div>
+          </button>
+        </div>
+
+        <!-- Audio Waveform Demo Card -->
+        <div id="voice-demo-box" class="p-4 rounded-xl bg-[#070B14] border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-[11px] font-mono text-orange-300" id="voice-demo-prompt">"When will my career &amp; income stabilize this year?"</div>
+              <div class="text-xs text-slate-200 mt-1 leading-relaxed" id="voice-demo-caption">
+                Your 10th house Jupiter transit aligns with your Mercury Antardasha between March and July—ideal for growth with steady consistency.
+              </div>
+            </div>
+            <button type="button" onclick="toggleHeroAudio()" id="btn-play-voice" class="shrink-0 w-11 h-11 rounded-full bg-[#C2410C] hover:bg-[#EA580C] text-white flex items-center justify-center shadow-md transition" title="Play Voice Sample">
+              <span id="voice-play-icon" class="text-sm font-bold">▶</span>
+            </button>
+          </div>
+          <div class="flex items-end gap-1 h-8 pt-1" aria-hidden="true">
+            {% for h in [35,65,45,90,55,80,40,95,60,75,50,88,42,72,64,92,48,70,55,84,44,68,52,78] %}
+              <span class="voice-wave-bar flex-1 rounded-full bg-gradient-to-t from-[#C2410C] to-amber-400" style="height: {{ h }}%; animation-delay: {{ (loop.index0 * 0.06)|round(2) }}s;"></span>
+            {% endfor %}
+          </div>
+          <audio id="hero-voice-audio" preload="none"></audio>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
+          <span class="text-slate-400">Create unlimited custom avatars on <strong class="text-white">chat.astroallapi.com</strong></span>
+          <a href="https://chat.astroallapi.com" class="text-orange-400 hover:text-orange-300 font-semibold">Launch Voice Studio →</a>
+        </div>
+      </div>
+
+      <!-- SURFACE 3: LIVE WHITE-LABEL PDF BRANDING CUSTOMIZER -->
+      <div id="hero-surface-pdf" class="hidden p-5 space-y-4 bg-[#0F172A]">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold text-white">White-Label PDF Customizer Preview</div>
+            <div class="text-[11px] text-slate-400">13+ automated reports (Kundli, Matching, Varshaphal, Palmistry &amp; Numerology)</div>
+          </div>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">100 Credits / PDF</span>
+        </div>
+
+        <div class="grid sm:grid-cols-12 gap-4 items-center">
+          <div class="sm:col-span-6 space-y-3 text-xs">
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Your Brand Name</label>
+              <input id="pdf-brand-input" type="text" value="Aarav Jyotish Studio" maxlength="32" oninput="updatePdfPreview()" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-xs focus:outline-none focus:border-orange-500">
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1.5">Report Accent Theme</label>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="setPdfAccent('#C2410C', '#FFF7ED')" class="w-7 h-7 rounded-full bg-[#C2410C] ring-2 ring-white/80" title="Saffron"></button>
+                <button type="button" onclick="setPdfAccent('#3730A3', '#EEF2FF')" class="w-7 h-7 rounded-full bg-[#3730A3] ring-1 ring-slate-600" title="Royal Indigo"></button>
+                <button type="button" onclick="setPdfAccent('#0F766E', '#F0FDFA')" class="w-7 h-7 rounded-full bg-[#0F766E] ring-1 ring-slate-600" title="Emerald"></button>
+                <button type="button" onclick="setPdfAccent('#9F1239', '#FFF1F2')" class="w-7 h-7 rounded-full bg-[#9F1239] ring-1 ring-slate-600" title="Crimson"></button>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-400 leading-relaxed">
+              Save your logo, footer &amp; fonts once in Console—every API call streams a publication-grade PDF or JSON URL.
+            </div>
+          </div>
+
+          <!-- Live Mini A4 Cover Mockup -->
+          <div class="sm:col-span-6">
+            <div id="pdf-cover-card" class="rounded-xl p-4 text-stone-900 bg-[#FFF7ED] border-2 border-[#C2410C] shadow-md space-y-2.5">
+              <div class="flex items-center justify-between border-b pb-2" id="pdf-cover-header" style="border-color: #C2410C;">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider" id="pdf-cover-brand" style="color: #C2410C;">Aarav Jyotish Studio</span>
+                <span class="text-[9px] font-mono text-stone-500">A4 · 12 PAGES</span>
+              </div>
+              <div class="text-xs font-extrabold text-stone-900 leading-snug">Comprehensive Janma Kundali &amp; Destiny Dossier</div>
+              <div class="flex items-center gap-3">
+                <svg viewBox="0 0 80 80" class="w-12 h-12 shrink-0 bg-white rounded p-1 border border-stone-300" id="pdf-cover-svg" stroke="#C2410C" stroke-width="1.5" fill="none">
+                  <rect x="3" y="3" width="74" height="74" rx="2"/>
+                  <line x1="3" y1="3" x2="77" y2="77"/>
+                  <line x1="77" y1="3" x2="3" y2="77"/>
+                  <polygon points="40,3 77,40 40,77 3,40"/>
+                </svg>
+                <div class="text-[10px] text-stone-600 space-y-0.5">
+                  <div><strong class="text-stone-900">Native:</strong> Aarav Sharma</div>
+                  <div><strong>Dasha:</strong> 120-Yr Vimshottari</div>
+                  <div><strong>Includes:</strong> D1–D60, Dosha &amp; Remedies</div>
+                </div>
+              </div>
+              <div class="pt-1.5 border-t border-stone-300/80 text-[9px] font-mono text-stone-500 flex justify-between">
+                <span>100% White-Label Footer</span>
+                <span>URL / Base64</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1 border-t border-slate-800">
+          <span class="text-slate-400">Dedicated PDF Top-Ups as low as <strong class="text-emerald-300">₹1.70 / PDF</strong></span>
+          <a href="/pricing#topup-pdf" class="text-orange-400 hover:text-orange-300 font-semibold">View PDF Plans →</a>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ARCHITECTURE & INTEGRATION QUICKSTART -->
+<!-- 2. 30-SECOND COPY-PASTE DEVELOPER QUICKSTART BAR -->
+<section class="bg-[#111827] border-b border-slate-800 text-slate-200">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div class="flex items-center gap-2 text-xs font-semibold shrink-0">
+      <span class="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-mono text-[10px]">QUICKSTART</span>
+      <span>Integrate in 30 Seconds:</span>
+      <div class="inline-flex bg-slate-900 rounded-lg p-0.5 border border-slate-700 text-[11px]">
+        <button type="button" onclick="setQuickLang('curl', this)" class="qs-tab px-2.5 py-1 rounded bg-[#C2410C] text-white">cURL</button>
+        <button type="button" onclick="setQuickLang('python', this)" class="qs-tab px-2.5 py-1 rounded text-slate-400 hover:text-white">Python</button>
+        <button type="button" onclick="setQuickLang('js', this)" class="qs-tab px-2.5 py-1 rounded text-slate-400 hover:text-white">Node.js</button>
+        <button type="button" onclick="setQuickLang('widget', this)" class="qs-tab px-2.5 py-1 rounded text-slate-400 hover:text-white">Voice Chat</button>
+      </div>
+    </div>
+    <div class="flex-1 min-w-0 flex items-center gap-2 bg-[#070B14] border border-slate-800 rounded-lg px-3 py-2">
+      <code id="qs-code" class="text-[11px] font-mono text-emerald-300 truncate flex-1"></code>
+      <button type="button" onclick="copyQuickSnippet(this)" class="shrink-0 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-white transition">Copy</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. ARCHITECTURE & ENDPOINT FAMILIES BENTO -->
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
   <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
     <div>
       <div class="text-xs font-bold uppercase tracking-wider text-[#C2410C]">Zero Third-Party Dependencies</div>
-      <h2 class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">Integrate in 30 Seconds Across Any Stack</h2>
+      <h2 class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">Every Astrology &amp; Divination Engine Under One Roof</h2>
     </div>
     <a href="/products" class="inline-flex items-center gap-1.5 text-sm font-semibold text-[#C2410C] hover:text-[#9A3412]">
       <span>Browse all 9 endpoint families</span>
@@ -91,10 +270,9 @@
     </a>
   </div>
 
-  <!-- Asymmetric Product Proof Bento -->
   <div class="grid lg:grid-cols-12 gap-5">
     <!-- Large Featured Card: Vedic Charts & Matchmaking -->
-    <div class="lg:col-span-7 min-w-0 paper-card rounded-xl p-5 sm:p-7 flex flex-col justify-between">
+    <div class="lg:col-span-7 min-w-0 paper-card rounded-xl p-5 sm:p-7 flex flex-col justify-between hover:border-[#C2410C]/50 hover:shadow-md transition-all">
       <div>
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <span class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded bg-orange-50 text-[#C2410C] border border-orange-200 break-all">/v3-json/horoscope/* &amp; /matching/*</span>
@@ -126,7 +304,7 @@
     </div>
 
     <!-- Right Feature Card: 1909 Tarot Assets Showcase -->
-    <div class="lg:col-span-5 min-w-0 paper-card rounded-xl p-5 sm:p-7 flex flex-col justify-between">
+    <div class="lg:col-span-5 min-w-0 paper-card rounded-xl p-5 sm:p-7 flex flex-col justify-between hover:border-[#C2410C]/50 hover:shadow-md transition-all">
       <div>
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <span class="font-mono text-[11px] font-semibold px-2.5 py-1 rounded bg-stone-100 text-stone-700 border border-stone-200">/v3-json/tarot/*</span>
@@ -146,7 +324,7 @@
     </div>
 
     <!-- Bottom Row: 3 Structured Engine Pillars -->
-    <div class="lg:col-span-4 paper-card rounded-xl p-6">
+    <div class="lg:col-span-4 paper-card rounded-xl p-6 hover:border-[#C2410C]/50 transition-all">
       <div class="w-9 h-9 rounded-lg bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-800 mb-4">
         <i data-lucide="calendar-clock" class="w-4 h-4 text-[#C2410C]"></i>
       </div>
@@ -154,74 +332,96 @@
       <p class="mt-2 text-xs text-stone-600 leading-relaxed">Daily &amp; Monthly Panchang, Choghadiya, Hora, Rahukaal, Abhijit Muhurat, Tithi, Nakshatra, sunrise/sunset, and festival calendars.</p>
     </div>
 
-    <div class="lg:col-span-4 paper-card rounded-xl p-6">
+    <div class="lg:col-span-4 paper-card rounded-xl p-6 hover:border-[#C2410C]/50 transition-all">
       <div class="w-9 h-9 rounded-lg bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-800 mb-4">
         <i data-lucide="file-text" class="w-4 h-4 text-[#C2410C]"></i>
       </div>
-      <h3 class="font-bold text-stone-900 text-base">Vector PDF Reports ({{ get_credit_defaults().default_pdf_credits }} cr)</h3>
-      <p class="mt-2 text-xs text-stone-600 leading-relaxed">Generate multi-page printable Kundli, Matchmaking, Varshapal, Western, and Tarot PDF reports delivered as direct URLs or Base64.</p>
+      <h3 class="font-bold text-stone-900 text-base">13+ Branded PDFs (Incl. Palmistry)</h3>
+      <p class="mt-2 text-xs text-stone-600 leading-relaxed">Generate printable Kundli, Matchmaking, Varshapal, Western, Tarot, Numerology, and Palmistry PDFs with your own logo, fonts &amp; colors.</p>
     </div>
 
-    <div class="lg:col-span-4 paper-card rounded-xl p-6">
+    <div class="lg:col-span-4 paper-card rounded-xl p-6 hover:border-[#C2410C]/50 transition-all">
       <div class="w-9 h-9 rounded-lg bg-stone-100 border border-stone-200 flex items-center justify-center text-stone-800 mb-4">
         <i data-lucide="globe" class="w-4 h-4 text-[#C2410C]"></i>
       </div>
-      <h3 class="font-bold text-stone-900 text-base">Western &amp; Numerology</h3>
-      <p class="mt-2 text-xs text-stone-600 leading-relaxed">Tropical Western natal &amp; Placidus houses, Major/Minor aspects, Synastry, Solar Return, plus Chaldean &amp; Vedic Numerology.</p>
+      <h3 class="font-bold text-stone-900 text-base">Western, Numerology &amp; Palmistry</h3>
+      <p class="mt-2 text-xs text-stone-600 leading-relaxed">Tropical Western natal &amp; Placidus houses, Major/Minor aspects, Synastry, Solar Return, Chaldean/Vedic Numerology &amp; Palm line reading.</p>
     </div>
   </div>
 </section>
 
-<!-- UNIFIED API + AI CHAT & VOICE ECOSYSTEM -->
-<section class="border-y border-stone-200 bg-white py-14">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-8 items-center">
-    <div class="lg:col-span-7">
-      <span class="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold px-2.5 py-1 rounded bg-indigo-50 text-[#3730A3] border border-indigo-200">
-        UNIFIED SSO &amp; SECRET KEY (ask_...)
-      </span>
-      <h2 class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">
-        Need AI Astrologer Chat &amp; Google Voice Consultations Too?
-      </h2>
-      <p class="mt-3 text-sm sm:text-base text-stone-600 leading-relaxed">
-        Use the exact same developer account and unified API key on <strong class="text-[#3730A3]">chat.astroallapi.com</strong> to embed multi-astrologer text &amp; natural multi-language voice consultations across WordPress, React, Flutter, or custom apps—powered strictly by your live Kundli charts.
-      </p>
-      <div class="mt-6 flex flex-wrap gap-3">
-        <a href="https://chat.astroallapi.com" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#3730A3] hover:bg-[#312E81] text-xs sm:text-sm font-semibold text-white transition">
-          <span>Explore AI Chat &amp; Voice SaaS</span>
-          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-        </a>
-        <a href="/pricing" class="inline-flex items-center px-5 py-2.5 rounded-lg bg-white hover:bg-stone-50 border border-stone-300 text-xs sm:text-sm font-semibold text-stone-800 transition">
-          View Combined API + Chat Bundles
-        </a>
+<!-- 4. OBSIDIAN SHOWCASE BAND: ONE CHART -> 3 REVENUE SURFACES -->
+<section class="bg-[#0B1120] border-y border-slate-800 text-slate-100 py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-10">
+      <div class="max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold px-2.5 py-1 rounded bg-orange-500/15 text-orange-300 border border-orange-500/30">
+          UNIFIED SSO &amp; SECRET KEY (ask_...)
+        </span>
+        <h2 class="mt-3 text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+          Same Kundli Math. Three Ways to Monetize.
+        </h2>
+        <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+          Send birth details once. Deliver clean JSON inside your app, host live Voice Astrologer consultations on <strong class="text-white">chat.astroallapi.com</strong>, or sell white-label PDF reports—all billed from one wallet.
+        </p>
       </div>
+      <a href="https://chat.astroallapi.com" class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-xs sm:text-sm font-semibold text-white transition">
+        <span>Explore AI Chat &amp; Voice Studio</span>
+        <i data-lucide="external-link" class="w-4 h-4"></i>
+      </a>
     </div>
 
-    <div class="lg:col-span-5 min-w-0 paper-card rounded-xl p-5 bg-[#FAF9F6] space-y-3 text-xs">
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-stone-200">
-        <span class="font-bold text-stone-900">Single Developer Credentials</span>
-        <span class="font-mono text-emerald-700 font-semibold">Active 24/7</span>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div class="rounded-2xl p-6 bg-[#111827] border border-slate-800 hover:border-orange-500/50 transition space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono font-bold text-orange-300">01 · STRUCTURED JSON</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">2 Credits / hit</span>
+        </div>
+        <h3 class="text-lg font-bold text-white">Deterministic API Data</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Power your charts, daily horoscopes, Shubh Muhurat, and matchmaking screens up to <strong>1,000 RPM</strong> with zero 2× language surcharge across 16 languages.
+        </p>
+        <div class="pt-3 border-t border-slate-800 font-mono text-[11px] text-slate-300">
+          Lowest cost: <strong class="text-emerald-300">₹0.034 / API call</strong> (Only Other API)
+        </div>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 py-1">
-        <span class="text-stone-600">Authentication Key</span>
-        <code class="px-2 py-0.5 rounded bg-white border border-stone-200 text-stone-900">ask_live_••••••••••</code>
+
+      <div class="rounded-2xl p-6 bg-gradient-to-b from-[#1E1B4B]/80 to-[#111827] border border-indigo-500/40 hover:border-indigo-400 transition space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono font-bold text-indigo-300">02 · AI TEXT &amp; VOICE</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-200">5 – 70 Credits</span>
+        </div>
+        <h3 class="text-lg font-bold text-white">Maa Niyati &amp; Custom Avatars</h3>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Embed 2-line AI Astrologer text &amp; spoken Hindi/English voice consultations grounded directly on planetary Dashas—zero robotic hallucinations.
+        </p>
+        <div class="pt-3 border-t border-indigo-500/20 font-mono text-[11px] text-indigo-200">
+          100% Uncapped TTS top-ups from <strong class="text-white">₹499</strong>
+        </div>
       </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 py-1">
-        <span class="text-stone-600">Billing Entity &amp; Invoicing</span>
-        <span class="font-semibold text-stone-900">MeraRashifal Technologies</span>
-      </div>
-      <div class="flex flex-wrap items-center justify-between gap-2 py-1">
-        <span class="text-stone-600">API Logout Behavior</span>
-        <span class="font-semibold text-emerald-700">Live keys stay active 24/7</span>
+
+      <div class="rounded-2xl p-6 bg-[#111827] border border-slate-800 hover:border-purple-500/50 transition space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-mono font-bold text-purple-300">03 · BRANDED PDFS</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-200">100 Credits / PDF</span>
+        </div>
+        <h3 class="text-lg font-bold text-white">White-Label Dossiers</h3>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Instant multi-page Kundli, Marriage Milan, Varshaphal, Palmistry, and Numerology reports stamped with your brand logo, colors, and typography.
+        </p>
+        <div class="pt-3 border-t border-slate-800 font-mono text-[11px] text-slate-300">
+          Lowest cost: <strong class="text-purple-300">₹1.70 / Branded PDF</strong> (Only PDF)
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 16 LANGUAGES STRIP -->
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
+<!-- 5. 16 LANGUAGES STRIP -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
   <h3 class="text-xl font-bold text-stone-900 tracking-tight">16 Indian &amp; Global Languages at Zero Extra Credit Cost</h3>
-  <p class="text-xs sm:text-sm text-stone-600 mt-1.5">Pass <code class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 text-[#C2410C]">&amp;lang=code</code> on any request. Astronomical coordinates, degrees, and ISO dates remain untouched.</p>
-  <div class="mt-6 flex flex-wrap justify-center gap-2 text-xs font-medium">
+  <p class="text-xs sm:text-sm text-stone-600 mt-1.5">Pass <code class="px-1.5 py-0.5 rounded bg-stone-100 border border-stone-200 text-[#C2410C]">&amp;lang=code</code> on any request. No 2× regional language surcharge.</p>
+  <div class="mt-5 flex flex-wrap justify-center gap-2 text-xs font-medium">
     {% for code, name in [('en','English'),('hi','हिन्दी Hindi'),('ta','தமிழ் Tamil'),('te','తెలుగు Telugu'),('ml','മലയാളം Malayalam'),('mr','मराठी Marathi'),('gu','ગુજરાતી Gujarati'),('kn','ಕನ್ನಡ Kannada'),('bn','বাংলা Bengali'),('pa','ਪੰਜਾਬੀ Punjabi'),('fr','Français'),('de','Deutsch'),('es','Español'),('ru','Русский'),('it','Italiano'),('ja','日本語')] %}
       <span class="px-3 py-1.5 rounded-lg bg-white border border-stone-200 text-stone-700">
         <span class="text-[#C2410C] font-mono font-semibold">{{ code }}</span> · {{ name }}
@@ -230,23 +430,103 @@
   </div>
 </section>
 
-<!-- PRICING SNAPSHOT (IDENTICAL TO /pricing) -->
-<section class="border-t border-stone-200 bg-white py-16">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-      <div>
-        <div class="text-xs font-bold uppercase tracking-wider text-[#C2410C]">One Unified Wallet · Data APIs + PDFs + AI Chat &amp; Voice</div>
-        <h2 class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">Prepaid Passes &amp; No-Expiry Top-Ups</h2>
-        <p class="mt-2 text-sm text-stone-600">Every developer gets 2,000 free unified credits once per User ID (strict 30-day validity, zero rollover). Upgrade to Monthly/Yearly passes or stack No-Expiry Top-Ups anytime.</p>
-      </div>
-      <a href="/pricing" class="text-sm font-semibold text-[#C2410C] hover:text-[#9A3412] shrink-0">Open dedicated pricing page →</a>
-    </div>
+<!-- 6. INTERACTIVE "WHAT ARE YOU BUILDING?" WORKLOAD & PLAN RECOMMENDER -->
+<section id="usecase-calculator" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+  <div class="paper-card rounded-2xl p-6 sm:p-8 bg-white shadow-sm">
+    <div class="grid lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-7 space-y-5">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#C2410C]">Interactive Plan Finder</div>
+          <h2 class="mt-1 text-2xl font-bold text-stone-900 tracking-tight">What Are You Building?</h2>
+          <p class="text-xs text-stone-600 mt-1">Select your primary product workload and expected monthly volume to find the lowest-cost AstroAllAPI plan.</p>
+        </div>
 
-    {% include "_pricing_catalog_section.html" %}
+        <div class="grid sm:grid-cols-2 gap-2.5 text-xs">
+          <button type="button" onclick="selectUseCase('api', this)" class="uc-btn text-left p-3.5 rounded-xl border-2 border-[#C2410C] bg-orange-50/70 transition">
+            <div class="font-bold text-stone-900">Kundli &amp; Matchmaking App</div>
+            <div class="text-[11px] text-stone-600 mt-0.5">High-volume JSON APIs (2 cr/call)</div>
+          </button>
+          <button type="button" onclick="selectUseCase('voice', this)" class="uc-btn text-left p-3.5 rounded-xl border border-stone-200 bg-stone-50 hover:border-stone-400 transition">
+            <div class="font-bold text-stone-900">AI Chat &amp; Voice Astrologer</div>
+            <div class="text-[11px] text-stone-600 mt-0.5">Maa Niyati / Custom Voice Avatars</div>
+          </button>
+          <button type="button" onclick="selectUseCase('pdf', this)" class="uc-btn text-left p-3.5 rounded-xl border border-stone-200 bg-stone-50 hover:border-stone-400 transition">
+            <div class="font-bold text-stone-900">White-Label PDF Report Store</div>
+            <div class="text-[11px] text-stone-600 mt-0.5">Kundli, Palmistry &amp; Varshaphal PDFs</div>
+          </button>
+          <button type="button" onclick="selectUseCase('all', this)" class="uc-btn text-left p-3.5 rounded-xl border border-stone-200 bg-stone-50 hover:border-stone-400 transition">
+            <div class="font-bold text-stone-900">Full All-In-One Portal</div>
+            <div class="text-[11px] text-stone-600 mt-0.5">JSON + Branded PDFs + AI Voice</div>
+          </button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-stone-700" id="uc-vol-label">Monthly Volume:</span>
+            <span class="font-mono font-bold text-[#C2410C] tabular" id="uc-vol-val">15,000 calls / month</span>
+          </div>
+          <input type="range" id="uc-vol-slider" min="1" max="4" step="1" value="2" oninput="renderUseCaseRecommendation()" class="w-full accent-[#C2410C] cursor-pointer">
+          <div class="flex justify-between text-[10px] font-mono text-stone-400">
+            <span>Starter</span><span>Growth</span><span>Pro</span><span>Scale</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5">
+        <div class="rounded-2xl p-6 bg-[#111827] text-white space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/30">Best Match</span>
+            <span class="text-xs font-mono text-emerald-300" id="uc-rec-speed">150 req/min</span>
+          </div>
+          <div>
+            <div class="text-lg font-extrabold" id="uc-rec-name">Only Other API Top Up — ₹499</div>
+            <div class="text-xs text-slate-300 mt-1" id="uc-rec-desc">26,263 credits · No expiry · Ideal for pure Data JSON workloads</div>
+          </div>
+          <div class="grid grid-cols-2 gap-3 pt-3 border-t border-slate-800 text-xs tabular">
+            <div>
+              <div class="text-slate-400 text-[11px]">Pack Price</div>
+              <div class="text-xl font-extrabold text-white" id="uc-rec-price">₹499</div>
+            </div>
+            <div>
+              <div class="text-slate-400 text-[11px]">Effective Unit Cost</div>
+              <div class="text-xl font-extrabold text-emerald-400" id="uc-rec-unit">₹0.038 / call</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="jumpToRecommendedAccordion()" class="flex-1 py-2.5 px-4 rounded-lg bg-[#C2410C] hover:bg-[#9A3412] text-xs font-semibold text-white transition">
+              Inspect in Pricing Accordion ↓
+            </button>
+            <a id="uc-rec-buy" href="/checkout?pack_id=topup_api_499" class="py-2.5 px-4 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition">
+              Buy →
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
-<!-- ENGINEERING BLOG & CREDIBILITY INSIGHTS -->
+<!-- 7. PRICING SECTION (COMPARISON HOOK + 8-SECTION ACCORDION IDENTICAL TO /pricing) -->
+<section id="pricing-section" class="border-t border-stone-200 bg-white py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+    <div>
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[#C2410C]">One Unified Wallet · Data APIs + PDFs + AI Chat &amp; Voice</div>
+          <h2 class="mt-1 text-2xl sm:text-3xl font-bold tracking-tight text-stone-900">Prepaid Passes &amp; No-Expiry Top-Ups</h2>
+          <p class="mt-2 text-sm text-stone-600">Every developer gets 2,000 free unified credits once per User ID (strict 30-day validity, zero rollover). Select any section below to inspect plans.</p>
+        </div>
+        <a href="/pricing" class="text-sm font-semibold text-[#C2410C] hover:text-[#9A3412] shrink-0">Open dedicated pricing page →</a>
+      </div>
+
+      {% include "_pricing_catalog_section.html" %}
+    </div>
+
+    {% include "_pricing_comparison_hook.html" %}
+  </div>
+</section>
+
+<!-- 8. ENGINEERING BLOG & CREDIBILITY INSIGHTS -->
 {% if blog_posts %}
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-4">
   <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
@@ -280,19 +560,24 @@
 </section>
 {% endif %}
 
-<!-- TECHNICAL & DEVELOPER FAQ (Synced with Schema.org FAQPage) -->
+<!-- 9. INTERACTIVE DEVELOPER FAQ ACCORDION -->
 {% if seo and seo.home_faqs %}
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-  <div class="paper-card rounded-xl p-6 sm:p-8">
-    <div class="max-w-2xl mb-7">
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 pt-10">
+  <div class="paper-card rounded-2xl p-6 sm:p-8 bg-white">
+    <div class="max-w-2xl mb-6">
       <div class="text-xs font-bold uppercase tracking-wider text-[#C2410C]">Developer &amp; Technical FAQ</div>
       <h2 class="mt-1 text-2xl font-bold text-stone-900 tracking-tight">Frequently Asked Engineering Questions</h2>
     </div>
-    <div class="grid md:grid-cols-2 gap-5">
+    <div class="space-y-2.5" id="home-faq-acc">
       {% for q, a in seo.home_faqs %}
-      <div class="p-4 rounded-lg bg-[#FAF9F6] border border-stone-200">
-        <h3 class="text-sm font-bold text-stone-900">{{ q }}</h3>
-        <p class="mt-1.5 text-xs text-stone-600 leading-relaxed">{{ a }}</p>
+      <div class="faq-item rounded-xl border border-stone-200 bg-[#FAF9F6] overflow-hidden">
+        <button type="button" onclick="toggleHomeFaq({{ loop.index0 }})" class="w-full px-4 py-3.5 flex items-center justify-between gap-4 text-left hover:bg-stone-100/70 transition">
+          <span class="text-xs sm:text-sm font-bold text-stone-900">{{ q }}</span>
+          <svg class="faq-chev w-4 h-4 text-stone-500 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </button>
+        <div class="faq-body hidden px-4 pb-4 text-xs text-stone-600 leading-relaxed border-t border-stone-200/70 pt-3 bg-white">
+          {{ a }}
+        </div>
       </div>
       {% endfor %}
     </div>
@@ -305,7 +590,7 @@
 <script>
 const KUNDLI_SVG_PREVIEW = `
   <div class="flex items-center gap-4 w-full">
-    <svg viewBox="0 0 180 180" class="w-28 h-28 shrink-0 bg-white rounded-lg p-1.5 border border-slate-700" stroke="#1e293b" stroke-width="1.5" fill="none">
+    <svg viewBox="0 0 180 180" class="w-24 h-24 shrink-0 bg-white rounded-lg p-1.5 border border-slate-700" stroke="#1e293b" stroke-width="1.5" fill="none">
       <rect x="4" y="4" width="172" height="172" rx="4"/>
       <line x1="4" y1="4" x2="176" y2="176"/>
       <line x1="176" y1="4" x2="4" y2="176"/>
@@ -402,9 +687,9 @@ const SAMPLES = {
 
 function showSample(key, btn) {
   document.querySelectorAll('.sample-tab').forEach(b => {
-    b.className = 'sample-tab px-3 py-1.5 rounded-md text-slate-400 hover:text-white transition';
+    b.className = 'sample-tab shrink-0 px-2.5 py-1 rounded text-slate-400 hover:text-white transition';
   });
-  if (btn) btn.className = 'sample-tab px-3 py-1.5 rounded-md bg-[#C2410C] text-white transition';
+  if (btn) btn.className = 'sample-tab shrink-0 px-2.5 py-1 rounded bg-slate-800 text-white transition';
   const s = SAMPLES[key];
   document.getElementById('sample-url').textContent = s.url;
   const vis = document.getElementById('sample-visual');
@@ -417,7 +702,199 @@ function showSample(key, btn) {
   }
   document.getElementById('sample-json').textContent = JSON.stringify(s.data, null, 2);
 }
-
 showSample('ashtakoot', document.querySelector('.sample-tab'));
+
+function switchHeroSurface(surface, btn) {
+  document.querySelectorAll('.surface-tab').forEach(b => {
+    b.className = 'surface-tab px-3 py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition';
+  });
+  if (btn) btn.className = 'surface-tab px-3 py-1.5 rounded-lg bg-[#C2410C] text-white transition';
+  ['json', 'voice', 'pdf'].forEach(k => {
+    const el = document.getElementById('hero-surface-' + k);
+    if (el) el.classList.toggle('hidden', k !== surface);
+  });
+}
+
+// Voice Avatar Player
+let HERO_VOICE_LANG = 'en';
+let HERO_AVATAR = 'niyati';
+const VOICE_COPY = {
+  niyati: {
+    en: { prompt: '"Is our Kundli compatible for marriage this year?"', caption: 'With 25/36 Gunas, Bhakoot & Gana harmony are strong. Venus Antardasha supports peaceful family alignment.' },
+    hi: { prompt: '"क्या इस वर्ष विवाह और परिवार के लिए समय शुभ है?"', caption: 'आपकी कुंडली में भकूट और गण मैत्री उत्तम है। शुक्र की अंतर्दशा से सुखद वैवाहिक योग बन रहे हैं।' }
+  },
+  rudra: {
+    en: { prompt: '"When will my career and income stabilize this year?"', caption: 'Your 10th house Jupiter transit aligns with Mercury Antardasha between March and July for strong career growth.' },
+    hi: { prompt: '"इस वर्ष करियर और आय में स्थिरता कब आएगी?"', caption: 'दशम भाव में गुरु का गोचर और बुध की अंतर्दशा मार्च से जुलाई के बीच करियर में बड़ी प्रगति दिखा रही है।' }
+  }
+};
+
+function _refreshVoiceDemoCopy() {
+  const c = VOICE_COPY[HERO_AVATAR][HERO_VOICE_LANG];
+  document.getElementById('voice-demo-prompt').textContent = c.prompt;
+  document.getElementById('voice-demo-caption').textContent = c.caption;
+}
+
+function setVoiceLang(l) {
+  HERO_VOICE_LANG = l;
+  document.getElementById('vlang-en').className = l === 'en' ? 'px-2.5 py-1 rounded-md bg-[#C2410C] text-white' : 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white';
+  document.getElementById('vlang-hi').className = l === 'hi' ? 'px-2.5 py-1 rounded-md bg-[#C2410C] text-white' : 'px-2.5 py-1 rounded-md text-slate-300 hover:text-white';
+  const audio = document.getElementById('hero-voice-audio');
+  if (audio && !audio.paused) { audio.pause(); _setVoicePlaying(false); }
+  _refreshVoiceDemoCopy();
+}
+
+function selectHeroAvatar(av) {
+  HERO_AVATAR = av;
+  document.getElementById('av-card-niyati').className = av === 'niyati'
+    ? 'text-left p-3.5 rounded-xl bg-slate-800/90 border border-orange-500/60 transition'
+    : 'text-left p-3.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 transition';
+  document.getElementById('av-card-rudra').className = av === 'rudra'
+    ? 'text-left p-3.5 rounded-xl bg-slate-800/90 border border-indigo-400/70 transition'
+    : 'text-left p-3.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 transition';
+  _refreshVoiceDemoCopy();
+}
+
+function _setVoicePlaying(playing) {
+  const box = document.getElementById('voice-demo-box');
+  const ico = document.getElementById('voice-play-icon');
+  if (box) box.classList.toggle('is-playing', playing);
+  if (ico) ico.textContent = playing ? '❚❚' : '▶';
+}
+
+function toggleHeroAudio() {
+  const audio = document.getElementById('hero-voice-audio');
+  if (!audio) return;
+  const targetSrc = HERO_VOICE_LANG === 'hi' ? '/static/audio/sample-hi.mp3' : '/static/audio/sample-en.mp3';
+  if (!audio.src || !audio.src.endsWith(targetSrc)) {
+    audio.src = targetSrc;
+  }
+  if (audio.paused) {
+    audio.play().then(() => _setVoicePlaying(true)).catch(() => _setVoicePlaying(false));
+  } else {
+    audio.pause();
+    _setVoicePlaying(false);
+  }
+  audio.onended = () => _setVoicePlaying(false);
+}
+
+// White-Label PDF Customizer
+function updatePdfPreview() {
+  const val = (document.getElementById('pdf-brand-input').value || '').trim() || 'Your Brand Name';
+  document.getElementById('pdf-cover-brand').textContent = val;
+}
+function setPdfAccent(accentHex, bgHex) {
+  const card = document.getElementById('pdf-cover-card');
+  const hdr = document.getElementById('pdf-cover-header');
+  const brd = document.getElementById('pdf-cover-brand');
+  const svg = document.getElementById('pdf-cover-svg');
+  if (card) { card.style.backgroundColor = bgHex; card.style.borderColor = accentHex; }
+  if (hdr) hdr.style.borderColor = accentHex;
+  if (brd) brd.style.color = accentHex;
+  if (svg) svg.setAttribute('stroke', accentHex);
+}
+
+// Quickstart Copy Strip
+const QS_SNIPPETS = {
+  curl: `curl -s "https://api.astroallapi.com/v3-json/horoscope/planet-details?dob=25/12/1995&tob=12:00&lat=28.61&lon=77.20&tz=5.5&lang=hi&api_key=ask_YOUR_KEY"`,
+  python: `import requests; r = requests.get("https://api.astroallapi.com/v3-json/panchang/panchang", params={"dob":"25/12/1995","lang":"en"}, headers={"x-api-key":"ask_YOUR_KEY"}).json()`,
+  js: `const data = await fetch("https://api.astroallapi.com/v3-json/matching/ashtakoot?boy_dob=14/07/1992&girl_dob=14/09/1994", { headers: {"x-api-key":"ask_YOUR_KEY"} }).then(r=>r.json());`,
+  widget: `<script src="https://chat.astroallapi.com/sdk/astro-chat.js" data-astro-key="ask_YOUR_KEY" data-avatar="maa-niyati" async><\/script>`
+};
+let CUR_QS = 'curl';
+function setQuickLang(k, btn) {
+  CUR_QS = k;
+  document.querySelectorAll('.qs-tab').forEach(b => {
+    b.className = 'qs-tab px-2.5 py-1 rounded text-slate-400 hover:text-white';
+  });
+  if (btn) btn.className = 'qs-tab px-2.5 py-1 rounded bg-[#C2410C] text-white';
+  document.getElementById('qs-code').textContent = QS_SNIPPETS[k];
+}
+setQuickLang('curl', document.querySelector('.qs-tab'));
+function copyQuickSnippet(btn) {
+  if (!navigator.clipboard) return;
+  navigator.clipboard.writeText(QS_SNIPPETS[CUR_QS]).then(() => {
+    const old = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = old; }, 1400);
+  });
+}
+
+// Interactive Use-Case & Plan Recommender
+let ACTIVE_USE_CASE = 'api';
+const USECASE_TIERS = {
+  api: [
+    { vol: "7,475 API calls/mo", name: "Only Other API Top Up — ₹299", desc: "14,950 credits · No expiry · Lowest ₹299 entry", price: "₹299", unit: "₹0.040 / call", speed: "90 req/min", acc: "topup-api", buy: "/checkout?pack_id=topup_api_299" },
+    { vol: "13,131 API calls/mo", name: "Only Other API Top Up — ₹499", desc: "26,263 credits · No expiry · Pure JSON speed", price: "₹499", unit: "₹0.038 / call", speed: "150 req/min", acc: "topup-api", buy: "/checkout?pack_id=topup_api_499" },
+    { vol: "27,750 API calls/mo", name: "Only Other API Top Up — ₹999", desc: "55,500 credits · No expiry · High-volume portals", price: "₹999", unit: "₹0.036 / call", speed: "300 req/min", acc: "topup-api", buy: "/checkout?pack_id=topup_api_999" },
+    { vol: "44,088 API calls/mo", name: "Only Other API Top Up — ₹1,499", desc: "88,176 credits · No expiry · Ultra-low ₹0.034/call", price: "₹1,499", unit: "₹0.034 / call", speed: "500 req/min", acc: "topup-api", buy: "/checkout?pack_id=topup_api_1499" },
+  ],
+  voice: [
+    { vol: "Up to 998 chats / 71 full voice", name: "Only Chat API Top Up — ₹499", desc: "4,990 credits · 100% Uncapped Voice & TTS · No expiry", price: "₹499", unit: "₹0.50 / chat", speed: "120 req/min", acc: "topup-chat", buy: "/checkout?pack_id=topup_chat_499" },
+    { vol: "Up to 2,018 chats / 144 voice", name: "Only Chat API Top Up — ₹999", desc: "10,091 credits · 100% Uncapped Voice & TTS · No expiry", price: "₹999", unit: "₹0.49 / chat", speed: "250 req/min", acc: "topup-chat", buy: "/checkout?pack_id=topup_chat_999" },
+    { vol: "Up to 3,368 chats / 240 voice", name: "Only Chat API Top Up — ₹1,499", desc: "16,843 credits · 100% Uncapped Voice & TTS · No expiry", price: "₹1,499", unit: "₹0.45 / chat", speed: "350 req/min", acc: "topup-chat", buy: "/checkout?pack_id=topup_chat_1499" },
+    { vol: "Up to 5,060 chats / 361 voice", name: "Only Chat API Top Up — ₹1,999", desc: "25,304 credits · 100% Uncapped Voice & TTS · No expiry", price: "₹1,999", unit: "₹0.39 / chat", speed: "500 req/min", acc: "topup-chat", buy: "/checkout?pack_id=topup_chat_1999" },
+  ],
+  pdf: [
+    { vol: "249 Branded PDFs", name: "Only PDF API Top Up — ₹499", desc: "24,950 PDF credits · Custom logos & fonts · No expiry", price: "₹499", unit: "₹2.00 / PDF", speed: "8 PDF/min", acc: "topup-pdf", buy: "/checkout?pack_id=topup_pdf_499" },
+    { vol: "525 Branded PDFs", name: "Only PDF API Top Up — ₹999", desc: "52,579 PDF credits · Kundli, Palmistry & Numerology", price: "₹999", unit: "₹1.90 / PDF", speed: "12 PDF/min", acc: "topup-pdf", buy: "/checkout?pack_id=topup_pdf_999" },
+    { vol: "832 Branded PDFs", name: "Only PDF API Top Up — ₹1,499", desc: "83,278 PDF credits · Commercial store scale · No expiry", price: "₹1,499", unit: "₹1.80 / PDF", speed: "16 PDF/min", acc: "topup-pdf", buy: "/checkout?pack_id=topup_pdf_1499" },
+    { vol: "1,175 Branded PDFs", name: "Only PDF API Top Up — ₹1,999", desc: "117,588 PDF credits · Lowest PDF rate on platform", price: "₹1,999", unit: "₹1.70 / PDF", speed: "22 PDF/min", acc: "topup-pdf", buy: "/checkout?pack_id=topup_pdf_1999" },
+  ],
+  all: [
+    { vol: "33,300 Unified Credits/mo", name: "Starter Monthly (30d Prepaid)", desc: "Data APIs + PDFs + Chat & Voice + 50% Rollover Vault", price: "₹999/mo", unit: "₹0.030 / cr", speed: "120 req/min", acc: "monthly", buy: "/checkout?plan_id=starter_monthly&billing_mode=prepaid" },
+    { vol: "51,690 Unified Credits/mo", name: "Growth Monthly (Best Value)", desc: "Data APIs + PDFs + Chat & Voice + 50% Rollover Vault", price: "₹1,499/mo", unit: "₹0.029 / cr", speed: "250 req/min", acc: "monthly", buy: "/checkout?plan_id=growth_monthly&billing_mode=prepaid" },
+    { vol: "89,250 Unified Credits/mo", name: "Pro Monthly (30d Prepaid)", desc: "Full commercial scale + 15 PDF/min + 50% Rollover Vault", price: "₹2,499/mo", unit: "₹0.028 / cr", speed: "500 req/min", acc: "monthly", buy: "/checkout?plan_id=pro_monthly&billing_mode=prepaid" },
+    { vol: "111,074 Unified Credits/mo", name: "Scale Monthly (30d Prepaid)", desc: "Peak 1,000 RPM · 40/s burst · 22 PDF/min + Rollover Vault", price: "₹2,999/mo", unit: "₹0.027 / cr", speed: "1,000 req/min", acc: "monthly", buy: "/checkout?plan_id=scale_monthly&billing_mode=prepaid" },
+  ]
+};
+let CURRENT_TARGET_ACC = 'topup-api';
+
+function selectUseCase(uc, btn) {
+  ACTIVE_USE_CASE = uc;
+  document.querySelectorAll('.uc-btn').forEach(b => {
+    b.className = 'uc-btn text-left p-3.5 rounded-xl border border-stone-200 bg-stone-50 hover:border-stone-400 transition';
+  });
+  if (btn) btn.className = 'uc-btn text-left p-3.5 rounded-xl border-2 border-[#C2410C] bg-orange-50/70 transition';
+  renderUseCaseRecommendation();
+}
+
+function renderUseCaseRecommendation() {
+  const idx = Math.max(0, Math.min(3, Number(document.getElementById('uc-vol-slider').value || 2) - 1));
+  const rec = USECASE_TIERS[ACTIVE_USE_CASE][idx];
+  CURRENT_TARGET_ACC = rec.acc;
+  document.getElementById('uc-vol-val').textContent = rec.vol;
+  document.getElementById('uc-rec-name').textContent = rec.name;
+  document.getElementById('uc-rec-desc').textContent = rec.desc;
+  document.getElementById('uc-rec-price').textContent = rec.price;
+  document.getElementById('uc-rec-unit').textContent = rec.unit;
+  document.getElementById('uc-rec-speed').textContent = rec.speed;
+  document.getElementById('uc-rec-buy').setAttribute('href', rec.buy);
+}
+renderUseCaseRecommendation();
+
+function jumpToRecommendedAccordion() {
+  const target = document.querySelector(`#pricing-accordion .acc-item[data-acc="${CURRENT_TARGET_ACC}"]`);
+  if (typeof togglePricingAccordion === 'function') {
+    const body = target ? target.querySelector('.acc-body') : null;
+    if (!body || body.classList.contains('hidden')) {
+      togglePricingAccordion(CURRENT_TARGET_ACC);
+    }
+  }
+  const scrollTarget = target || document.getElementById('pricing-section');
+  if (scrollTarget) scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// FAQ Accordion
+function toggleHomeFaq(idx) {
+  const items = document.querySelectorAll('#home-faq-acc .faq-item');
+  items.forEach((it, i) => {
+    const body = it.querySelector('.faq-body');
+    const chev = it.querySelector('.faq-chev');
+    const willOpen = (i === idx) && body && body.classList.contains('hidden');
+    if (body) body.classList.toggle('hidden', !willOpen);
+    if (chev) chev.classList.toggle('rotate-180', willOpen);
+  });
+}
 </script>
 {% endblock %}
