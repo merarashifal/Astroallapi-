@@ -688,6 +688,15 @@
       return;
     }
 
+    const _readJsonSafe = async (res) => {
+      const txt = await res.text();
+      try {
+        return JSON.parse(txt || '{}');
+      } catch (_) {
+        return { detail: { error: `Checkout server returned ${res.status}. Please try again or contact support@astroallapi.com.` } };
+      }
+    };
+
     const btn = document.getElementById('btn-pay-now');
     const idleBtnTxt = BILLING_MODE === 'autopay' ? 'Authorize Monthly Auto-Pay →' : 'Proceed to Pay →';
     btn.disabled = true;
@@ -707,7 +716,7 @@
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify({ plan_id: payload.plan_id, billing_details, return_to: RETURN_TO }),
         });
-        const subJson = await subRes.json();
+        const subJson = await _readJsonSafe(subRes);
         if (!subRes.ok) {
           showErr(subJson.detail?.error || 'Could not initiate Razorpay monthly subscription.');
           return;
@@ -733,7 +742,7 @@
                 razorpay_signature: response.razorpay_signature,
               }),
             });
-            const verJson = await verRes.json();
+            const verJson = await _readJsonSafe(verRes);
             if (verRes.ok) {
               showSuccessCard(verJson.response);
               if (verJson.response.return_to) {
@@ -767,7 +776,7 @@
           headers: {'Content-Type': 'application/json'},
           body: JSON.stringify(payload),
         });
-        const d = await res.json();
+        const d = await _readJsonSafe(res);
         if (!res.ok) { showErr(d.detail?.error || 'Checkout failed.'); return; }
         showSuccessCard(d.response);
         return;
@@ -783,7 +792,7 @@
         headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({ ...payload, return_to: RETURN_TO }),
       });
-      const ordJson = await ordRes.json();
+      const ordJson = await _readJsonSafe(ordRes);
       if (!ordRes.ok) {
         showErr(ordJson.detail?.error || 'Could not initiate Razorpay order.');
         return;
@@ -812,7 +821,7 @@
               razorpay_signature: response.razorpay_signature,
             }),
           });
-          const verJson = await verRes.json();
+          const verJson = await _readJsonSafe(verRes);
           if (verRes.ok) {
             showSuccessCard(verJson.response);
             if (verJson.response.return_to) {

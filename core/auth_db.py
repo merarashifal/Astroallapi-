@@ -174,6 +174,47 @@ def _ensure_column(conn: sqlite3.Connection, table: str, col_def: str) -> bool:
     return False
 
 
+def _drop_legacy_unique_mobile_if_needed(conn: sqlite3.Connection) -> None:
+    """Removes legacy SQLite UNIQUE constraint on users.mobile so multiple billing accounts can share a contact number."""
+    idx_rows = conn.execute("PRAGMA index_list(users)").fetchall()
+    has_mobile_unique = False
+    for idx in idx_rows:
+        if int(idx["unique"] or 0) != 1:
+            continue
+        cols = [r["name"] for r in conn.execute(f'PRAGMA index_info("{idx["name"]}")').fetchall()]
+        if cols == ["mobile"]:
+            has_mobile_unique = True
+            break
+    if not has_mobile_unique:
+        return
+
+    tinfo = conn.execute("PRAGMA table_info(users)").fetchall()
+    col_names = [r["name"] for r in tinfo]
+    col_defs = []
+    for r in tinfo:
+        cname = r["name"]
+        ctype = (r["type"] or "TEXT").strip() or "TEXT"
+        if cname == "id":
+            col_defs.append("id TEXT PRIMARY KEY")
+        elif cname == "api_key":
+            col_defs.append("api_key TEXT UNIQUE NOT NULL")
+        elif cname == "mobile":
+            col_defs.append("mobile TEXT DEFAULT ''")
+        else:
+            dflt = f" DEFAULT {r['dflt_value']}" if r["dflt_value"] is not None else ""
+            nn = " NOT NULL" if int(r["notnull"] or 0) else ""
+            col_defs.append(f"{cname} {ctype}{nn}{dflt}")
+
+    cols_csv = ", ".join(col_names)
+    conn.execute("PRAGMA foreign_keys=OFF")
+    conn.execute("ALTER TABLE users RENAME TO users__legacy_mobile_mig")
+    conn.execute(f"CREATE TABLE users ({', '.join(col_defs)})")
+    conn.execute(f"INSERT INTO users ({cols_csv}) SELECT {cols_csv} FROM users__legacy_mobile_mig")
+    conn.execute("DROP TABLE users__legacy_mobile_mig")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_users_canonical_email ON users(canonical_email)")
+    conn.execute("PRAGMA foreign_keys=ON")
+
+
 def init_db():
     """Create and migrate all tables cleanly."""
     with get_conn() as conn:
@@ -246,6 +287,7 @@ def init_db():
                         pass
 
         conn.execute("CREATE INDEX IF NOT EXISTS idx_users_canonical_email ON users(canonical_email)")
+        _drop_legacy_unique_mobile_if_needed(conn)
 
         conn.execute("""
             CREATE TABLE IF NOT EXISTS otp_sessions (
@@ -1443,30 +1485,58 @@ def update_user_profile(
             else (b_city_in if b_city_in else (current["billing_city"] or ""))
         )
 
-        conn.execute(
-            """
-            UPDATE users
-            SET name=?, email=?, canonical_email=?, email_verified=?, mobile=?,
-                company_name=?, gstin=?, billing_address=?,
-                billing_country=?, billing_state=?, billing_postal_code=?, billing_city=?
-            WHERE id=?
-            """,
-            (
-                name.strip(),
-                final_email,
-                final_canon,
-                new_verified,
-                final_mobile,
-                company_name.strip(),
-                gstin.strip().upper(),
-                billing_address.strip(),
-                final_b_country,
-                final_b_state,
-                final_b_postal,
-                final_b_city,
-                user_id,
-            ),
-        )
+        try:
+            conn.execute(
+                """
+                UPDATE users
+                SET name=?, email=?, canonical_email=?, email_verified=?, mobile=?,
+                    company_name=?, gstin=?, billing_address=?,
+                    billing_country=?, billing_state=?, billing_postal_code=?, billing_city=?
+                WHERE id=?
+                """,
+                (
+                    name.strip(),
+                    final_email,
+                    final_canon,
+                    new_verified,
+                    final_mobile,
+                    company_name.strip(),
+                    gstin.strip().upper(),
+                    billing_address.strip(),
+                    final_b_country,
+                    final_b_state,
+                    final_b_postal,
+                    final_b_city,
+                    user_id,
+                ),
+            )
+        except sqlite3.IntegrityError as exc:
+            if "mobile" not in str(exc).lower():
+                raise
+            # Fallback if a legacy UNIQUE constraint on users.mobile still exists: keep billing flow unblocked
+            conn.execute(
+                """
+                UPDATE users
+                SET name=?, email=?, canonical_email=?, email_verified=?,
+                    company_name=?, gstin=?, billing_address=?,
+                    billing_country=?, billing_state=?, billing_postal_code=?, billing_city=?
+                WHERE id=?
+                """,
+                (
+                    name.strip(),
+                    final_email,
+                    final_canon,
+                    new_verified,
+                    company_name.strip(),
+                    gstin.strip().upper(),
+                    billing_address.strip(),
+                    final_b_country,
+                    final_b_state,
+                    final_b_postal,
+                    final_b_city,
+                    user_id,
+                ),
+            )
         conn.commit()
         row = conn.execute("SELECT * FROM users WHERE id=?", (user_id,)).fetchone()
         return dict(row) if row else None

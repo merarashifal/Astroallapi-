@@ -418,6 +418,62 @@ class UnifiedPackagesTest(unittest.TestCase):
                     bal_after = float(conn.execute("SELECT credit_balance FROM users WHERE id=?", (u_pdf["id"],)).fetchone()[0])
                 self.assertEqual(bal_before, bal_after)
 
+    def test_legacy_unique_mobile_migration_and_shared_billing_phone(self):
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as td:
+            users_db = Path(td) / "legacy_users.db"
+            # Simulate legacy SQLite schema with UNIQUE NOT NULL on users.mobile
+            c = sqlite3.connect(str(users_db))
+            c.execute(
+                """
+                CREATE TABLE users (
+                    id TEXT PRIMARY KEY,
+                    mobile TEXT UNIQUE NOT NULL,
+                    name TEXT DEFAULT '',
+                    email TEXT DEFAULT '',
+                    api_key TEXT UNIQUE NOT NULL,
+                    created_at TEXT NOT NULL,
+                    is_active INTEGER DEFAULT 1,
+                    request_count INTEGER DEFAULT 0,
+                    last_seen TEXT
+                )
+                """
+            )
+            c.execute(
+                "INSERT INTO users (id, mobile, name, email, api_key, created_at) VALUES ('u1', '+919354406907', 'Owner', 'owner@example.com', 'ask_test1', '2026-01-01')"
+            )
+            c.execute(
+                "INSERT INTO users (id, mobile, name, email, api_key, created_at) VALUES ('u2', '', 'Second', 'second@example.com', 'ask_test2', '2026-01-02')"
+            )
+            c.commit()
+            c.close()
+
+            chat_db = Path(td) / "chat_saas.db"
+            with mock.patch.object(auth_db, "DB_PATH", str(users_db)), mock.patch.dict(
+                "os.environ", {"CHAT_DB_PATH": str(chat_db)}
+            ):
+                chat_db_mod = _load_chat_db_module()
+                chat_db_mod.init_db(str(chat_db))
+                auth_db.init_db()
+
+                # Second user updates billing profile with the EXACT same phone number -> must succeed!
+                updated = auth_db.update_user_profile(
+                    "u2",
+                    name="Second Billing",
+                    email="second@example.com",
+                    company_name="",
+                    gstin="",
+                    mobile="9354406907",
+                    country_iso="IN",
+                    billing_country="IN",
+                    billing_state="Uttar Pradesh",
+                    billing_postal_code="201214",
+                    billing_city="Ghaziabad",
+                    billing_address="Indirapuram",
+                    update_login_email=False,
+                )
+                self.assertEqual(updated["mobile"], "+919354406907")
+                self.assertEqual(updated["billing_postal_code"], "201214")
+
 
 
 if __name__ == "__main__":
