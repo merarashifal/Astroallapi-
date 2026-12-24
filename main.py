@@ -34,8 +34,10 @@ from core.seo import (
     get_page_seo,
     is_api_host,
 )
+from pydantic import BaseModel
 from core.portal_catalog import PORTAL_DATA
 from core.portal_builder import build_full_portal_catalog
+from core.universe_kb import answer_universe_query, get_universe_bootstrap
 from core.translator import translate_payload
 from core.payments import generate_invoice_pdf_bytes
 from core.auth_db import (
@@ -603,6 +605,22 @@ def get_portal_catalog():
     if _CACHED_CATALOG is None:
         _CACHED_CATALOG = build_full_portal_catalog(app, PORTAL_DATA)
     return _CACHED_CATALOG
+
+
+# ─── Universe Local Assistant Endpoints (100% Local KB, Zero External LLM) ──
+class _UniverseAskRequest(BaseModel):
+    query: str = ""
+    node_id: str = ""
+
+
+@app.get("/api/universe/tree", tags=["Documentation"])
+def get_universe_tree():
+    return get_universe_bootstrap()
+
+
+@app.post("/api/universe/ask", tags=["Documentation"])
+def post_universe_ask(payload: _UniverseAskRequest):
+    return answer_universe_query(query=payload.query, node_id=payload.node_id)
 
 
 # ─── Core Astrology API Routers ──────────────────────────────────────────────

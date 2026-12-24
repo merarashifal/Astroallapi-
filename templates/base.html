@@ -164,7 +164,7 @@
   {% include "_site_footer.html" %}
 
   <!-- Essential Cookie & DPDP Act 2023 Banner -->
-  <div id="dpdp-notice-banner" class="hidden fixed bottom-4 inset-x-4 sm:left-auto sm:right-5 sm:max-w-md z-50 bg-white border border-stone-300 rounded-xl shadow-lg p-4 text-xs text-stone-700 space-y-2.5">
+  <div id="dpdp-notice-banner" class="hidden fixed bottom-20 inset-x-4 sm:left-auto sm:right-5 sm:max-w-md z-50 bg-white border border-stone-300 rounded-xl shadow-lg p-4 text-xs text-stone-700 space-y-2.5">
     <div class="font-bold text-stone-900">Essential Cookies &amp; DPDP Act 2023 Notice</div>
     <p class="leading-relaxed text-stone-600">
       We use only strictly essential <code class="font-mono text-[11px] bg-stone-100 px-1 rounded">HttpOnly</code> session cookies for authentication—zero ad or cross-site trackers. Review our itemised <a href="/privacy" class="text-[#C2410C] font-semibold underline">DPDP Privacy Notice</a>.
@@ -189,6 +189,7 @@
       } catch (_) {}
     })();
   </script>
+  {% include "_universe_bot.html" %}
   {% block extra_scripts %}{% endblock %}
 </body>
 </html>

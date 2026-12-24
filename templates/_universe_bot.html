@@ -1,0 +1,258 @@
+<!-- UNIVERSE: LOCAL NESTED SITE ASSISTANT (Persists across reloads & navigation via sessionStorage) -->
+<style>
+  #universe-panel .uni-msg a {
+    color: #C2410C;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  #universe-panel .uni-msg a:hover { color: #9A3412; }
+  #universe-panel .uni-msg code {
+    background: #F5F5F4;
+    border: 1px solid #E7E5E4;
+    border-radius: 4px;
+    padding: 1px 4px;
+    font-size: 11px;
+    color: #111827;
+  }
+</style>
+
+<!-- Floating Launcher Button -->
+<button type="button" id="universe-launcher" onclick="UniverseBot.toggle(true)"
+        class="fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#111827] hover:bg-[#C2410C] text-white text-xs sm:text-sm font-semibold shadow-lg border border-slate-700/80 transition-all cursor-pointer">
+  <span class="w-5 h-5 rounded-full bg-gradient-to-tr from-[#C2410C] to-amber-400 flex items-center justify-center text-[11px] font-bold shadow-inner" aria-hidden="true">✦</span>
+  <span>Ask The Universe</span>
+</button>
+
+<!-- Chat Drawer -->
+<section id="universe-panel" aria-label="Universe Assistant"
+         class="hidden fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-50 w-[calc(100vw-2rem)] sm:w-[400px] max-h-[82vh] h-[560px] flex flex-col rounded-2xl bg-white border border-stone-300 shadow-2xl overflow-hidden">
+  <!-- Header -->
+  <div class="px-4 py-3 bg-[#111827] text-white flex items-center justify-between gap-2 shrink-0 border-b border-slate-800">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#C2410C] to-amber-400 flex items-center justify-center text-sm font-bold shrink-0">✦</div>
+      <div class="min-w-0">
+        <div class="text-sm font-bold tracking-tight flex items-center gap-1.5">
+          <span>Universe</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        </div>
+        <div class="text-[10px] text-slate-300 truncate">Local Product, Pricing &amp; Docs Assistant</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0 text-[11px]">
+      <button type="button" onclick="UniverseBot.pickNode('root', 'Main Topics')" title="Show Main Topics"
+              class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">Topics</button>
+      <button type="button" onclick="UniverseBot.resetChat()" title="Clear Session Chat"
+              class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">Clear</button>
+      <button type="button" onclick="UniverseBot.toggle(false)" title="Minimize"
+              class="w-7 h-7 rounded-md hover:bg-slate-800 text-slate-300 hover:text-white font-bold flex items-center justify-center transition">✕</button>
+    </div>
+  </div>
+
+  <!-- Messages Container -->
+  <div id="universe-messages" class="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#FAF9F6] text-xs"></div>
+
+  <!-- Input Footer -->
+  <form onsubmit="return UniverseBot.submitInput(event)" class="p-3 bg-white border-t border-stone-200 flex items-center gap-2 shrink-0">
+    <input type="text" id="universe-input" autocomplete="off"
+           placeholder="Ask about pricing, signup, rollover, coupons, PDFs..."
+           class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-stone-50 border border-stone-300 text-xs text-stone-900 focus:outline-none focus:border-[#C2410C]">
+    <button type="submit" id="universe-send"
+            class="shrink-0 px-3.5 py-2 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white text-xs font-semibold transition">
+      Ask
+    </button>
+  </form>
+</section>
+
+<script>
+window.UniverseBot = (function () {
+  const STORE_KEY = 'astro_universe_session_v1';
+  let state = { open: false, messages: [] };
+  let busy = false;
+
+  function _save() {
+    try {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify({
+        open: !!state.open,
+        messages: state.messages.slice(-40),
+      }));
+    } catch (_) {}
+  }
+
+  function _load() {
+    try {
+      const raw = sessionStorage.getItem(STORE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.messages)) {
+          state.open = !!parsed.open;
+          state.messages = parsed.messages;
+          return true;
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function _esc(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function _render() {
+    const panel = document.getElementById('universe-panel');
+    const launcher = document.getElementById('universe-launcher');
+    const box = document.getElementById('universe-messages');
+    if (!panel || !launcher || !box) return;
+
+    panel.classList.toggle('hidden', !state.open);
+    launcher.classList.toggle('hidden', state.open);
+
+    box.innerHTML = state.messages.map((m, idx) => {
+      if (m.role === 'user') {
+        return `<div class="flex justify-end"><div class="max-w-[85%] px-3.5 py-2 rounded-2xl rounded-br-sm bg-[#111827] text-white text-xs shadow-sm">${_esc(m.text)}</div></div>`;
+      }
+      const linksHtml = (m.links && m.links.length)
+        ? `<div class="flex flex-wrap gap-1.5 pt-2">${m.links.map(lk => `<a href="${_esc(lk.url)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-orange-50 hover:bg-orange-100 border border-orange-200 text-[#C2410C] text-[11px] font-semibold !no-underline">${_esc(lk.label)} →</a>`).join('')}</div>`
+        : '';
+
+      const isLastBot = (idx === state.messages.length - 1);
+      const backBtn = (isLastBot && m.parent)
+        ? `<button type="button" onclick="UniverseBot.pickNode('${_esc(m.parent.id)}', '${_esc(m.parent.title)}')" class="px-2.5 py-1 rounded-lg bg-stone-200/80 hover:bg-stone-300 text-stone-800 text-[11px] font-semibold transition">← ${_esc(m.parent.title)}</button>`
+        : '';
+      const chipsHtml = (isLastBot && ((m.suggestions && m.suggestions.length) || backBtn))
+        ? `<div class="flex flex-wrap gap-1.5 pt-2.5 border-t border-stone-100 mt-2.5">${backBtn}${(m.suggestions || []).map(sg => `<button type="button" onclick="UniverseBot.pickNode('${_esc(sg.id)}', '${_esc(sg.title)}')" class="text-left px-2.5 py-1 rounded-lg bg-stone-50 hover:bg-orange-50 border border-stone-200 hover:border-orange-300 text-stone-800 hover:text-[#C2410C] text-[11px] font-medium transition">${_esc(sg.title)}</button>`).join('')}</div>`
+        : '';
+
+      return `
+        <div class="flex justify-start">
+          <div class="uni-msg max-w-[94%] p-3.5 rounded-2xl rounded-tl-sm bg-white border border-stone-200 text-stone-700 text-xs leading-relaxed shadow-sm">
+            ${m.answer_html || _esc(m.text || '')}
+            ${linksHtml}
+            ${chipsHtml}
+          </div>
+        </div>`;
+    }).join('');
+
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function _ensureWelcome() {
+    if (state.messages.length > 0) { _render(); return; }
+    try {
+      const res = await fetch('/api/universe/tree');
+      const d = await res.json();
+      const w = d.welcome || {};
+      state.messages.push({
+        role: 'bot',
+        node_id: 'root',
+        answer_html: w.answer || 'Ask me anything about AstroAllAPI!',
+        links: w.links || [],
+        suggestions: d.categories || [],
+        parent: null,
+      });
+      _save();
+      _render();
+    } catch (_) {
+      state.messages.push({
+        role: 'bot',
+        node_id: 'root',
+        answer_html: 'Welcome to <strong>Universe</strong>! Browse <a href="/docs">/docs</a> or <a href="/pricing">/pricing</a> anytime.',
+        links: [{ label: 'Platform Docs', url: '/docs' }, { label: 'Pricing', url: '/pricing' }],
+        suggestions: [],
+        parent: null,
+      });
+      _render();
+    }
+  }
+
+  async function _askPayload(payload, userEchoText) {
+    if (busy) return;
+    busy = true;
+    if (userEchoText) {
+      state.messages.push({ role: 'user', text: userEchoText });
+      _save();
+      _render();
+    }
+    try {
+      const res = await fetch('/api/universe/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const d = await res.json();
+      state.messages.push({
+        role: 'bot',
+        node_id: d.node_id || '',
+        answer_html: d.answer_html || '',
+        links: d.links || [],
+        suggestions: d.suggestions || [],
+        parent: d.parent || null,
+      });
+      _save();
+      _render();
+    } catch (_) {
+      state.messages.push({
+        role: 'bot',
+        answer_html: 'Temporary connection issue. Please check <a href="/docs">Docs</a> or refresh.',
+        links: [{ label: 'Platform Docs', url: '/docs' }],
+        suggestions: [],
+        parent: { id: 'root', title: 'Main Topics' },
+      });
+      _save();
+      _render();
+    } finally {
+      busy = false;
+    }
+  }
+
+  function toggle(openState) {
+    state.open = (typeof openState === 'boolean') ? openState : !state.open;
+    _save();
+    if (state.open && state.messages.length === 0) {
+      _ensureWelcome();
+    } else {
+      _render();
+    }
+    if (state.open) {
+      setTimeout(() => {
+        const inp = document.getElementById('universe-input');
+        if (inp) inp.focus();
+      }, 60);
+    }
+  }
+
+  function pickNode(nodeId, label) {
+    return _askPayload({ node_id: nodeId }, label || '');
+  }
+
+  function submitInput(ev) {
+    if (ev) ev.preventDefault();
+    const inp = document.getElementById('universe-input');
+    const q = (inp ? inp.value : '').trim();
+    if (!q) return false;
+    if (inp) inp.value = '';
+    _askPayload({ query: q }, q);
+    return false;
+  }
+
+  function resetChat() {
+    state.messages = [];
+    _save();
+    _ensureWelcome();
+  }
+
+  // Hydrate immediately on every page load so active session survives navigation/reloads
+  const hadSession = _load();
+  if (hadSession && state.messages.length > 0) {
+    _render();
+  } else if (state.open) {
+    _ensureWelcome();
+  }
+
+  return { toggle, pickNode, submitInput, resetChat };
+})();
+</script>

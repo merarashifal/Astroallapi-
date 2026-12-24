@@ -474,6 +474,92 @@ class UnifiedPackagesTest(unittest.TestCase):
                 self.assertEqual(updated["mobile"], "+919354406907")
                 self.assertEqual(updated["billing_postal_code"], "201214")
 
+    def test_universe_local_chatbot_routes_and_templates(self):
+        from fastapi.testclient import TestClient
+        import core.universe_kb as ukb
+        import main as app_main
+
+        # 1. Inspect entire KB tree strictly for compliance rules
+        ctx = ukb._live_ctx()
+        nodes = ukb._build_nodes(ctx)
+        self.assertGreaterEqual(len(nodes), 40)
+        for nid, node in nodes.items():
+            blob = f"{node['title']} {node['answer']}"
+            self.assertNotIn("TEST", blob, f"Forbidden coupon code leaked in node {nid}")
+            low = blob.lower()
+            for forbidden in ("swiss ephemeris", "gemini", "chirp3"):
+                self.assertNotIn(forbidden, low, f"Forbidden engine name '{forbidden}' in node {nid}")
+
+        client = TestClient(app_main.app)
+
+        # 2. Bootstrap /api/universe/tree
+        r_tree = client.get("/api/universe/tree")
+        self.assertEqual(r_tree.status_code, 200)
+        tree = r_tree.json()
+        self.assertEqual(tree["bot_name"], "Universe")
+        self.assertEqual(tree["button_label"], "Ask The Universe")
+        self.assertEqual(len(tree["categories"]), 9)
+        self.assertGreaterEqual(len(tree["welcome"]["links"]), 2)
+        self.assertTrue(any(l["url"] == "/docs" for l in tree["welcome"]["links"]))
+
+        # 3. Nested node drill-down: root -> cat_credits -> q_rollover_vault
+        r_cat = client.post("/api/universe/ask", json={"node_id": "cat_credits"})
+        self.assertEqual(r_cat.status_code, 200)
+        d_cat = r_cat.json()
+        self.assertEqual(d_cat["node_id"], "cat_credits")
+        self.assertEqual(d_cat["parent"]["id"], "root")
+        child_ids = {s["id"] for s in d_cat["suggestions"]}
+        self.assertIn("q_rollover_vault", child_ids)
+        self.assertIn("q_wallet_order", child_ids)
+
+        r_leaf = client.post("/api/universe/ask", json={"node_id": "q_rollover_vault"})
+        self.assertEqual(r_leaf.status_code, 200)
+        d_leaf = r_leaf.json()
+        self.assertEqual(d_leaf["parent"]["id"], "cat_credits")
+        self.assertTrue(any(l["url"].startswith("/pricing") or l["url"].startswith("/accounts") for l in d_leaf["links"]))
+
+        # 4. Free-text queries
+        cases = [
+            ("rollover", ("/pricing", "/accounts", "/docs")),
+            ("rollover vault", ("/pricing", "/accounts")),
+            ("yearly", ("/pricing",)),
+            ("coupon", ("/checkout",)),
+            ("pdf branding", ("/docs", "/api-explorer")),
+            ("voice avatar", ("/chat", "/pricing")),
+            ("429", ("/docs", "/accounts")),
+        ]
+        for q, expected_prefixes in cases:
+            resp = client.post("/api/universe/ask", json={"query": q})
+            self.assertEqual(resp.status_code, 200)
+            body = resp.json()
+            self.assertTrue(body["matched"], f"Query '{q}' did not match locally")
+            urls = [l["url"] for l in body.get("links", [])]
+            self.assertTrue(
+                any(any(u.startswith(p) for p in expected_prefixes) for u in urls) or "href='" in body["answer_html"],
+                f"Expected hyperlinked navigation for '{q}', got {urls}",
+            )
+
+        # 5. Fallback response on unknown query
+        r_fb = client.post("/api/universe/ask", json={"query": "zzzznonexistentxyz"})
+        self.assertEqual(r_fb.status_code, 200)
+        d_fb = r_fb.json()
+        self.assertFalse(d_fb["matched"])
+        self.assertEqual(d_fb["node_id"], "fallback")
+        self.assertIn("/docs", d_fb["answer_html"])
+
+        # 6. Widget renders across public + authenticated pages with sessionStorage persistence
+        for pub_path in ("/", "/pricing", "/docs", "/login", "/reset-password"):
+            html = client.get(pub_path).text
+            self.assertIn("Ask The Universe", html, f"Missing launcher on {pub_path}")
+            self.assertIn('id="universe-panel"', html, f"Missing drawer on {pub_path}")
+            self.assertIn("astro_universe_session_v1", html, f"Missing sessionStorage persistence on {pub_path}")
+
+        with mock.patch.object(app_main, "_current_session_user", return_value={"id": "u_test", "email": "t@example.com"}):
+            for auth_path in ("/checkout", "/accounts"):
+                html = client.get(auth_path).text
+                self.assertIn("Ask The Universe", html, f"Missing launcher on {auth_path}")
+                self.assertIn('id="universe-panel"', html, f"Missing drawer on {auth_path}")
+                self.assertIn("astro_universe_session_v1", html, f"Missing sessionStorage persistence on {auth_path}")
 
 
 if __name__ == "__main__":
