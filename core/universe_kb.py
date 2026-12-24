@@ -84,8 +84,56 @@ def _build_nodes(ctx: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                 "cat_pdf",
                 "cat_chat",
                 "cat_support",
+                "cat_company",
             ],
             "keywords": ["menu", "help", "start", "home", "universe", "options"],
+        },
+        # Conversational guardrails (not pinned in main menu pills, matched on free text)
+        "q_greeting": {
+            "id": "q_greeting",
+            "parent": "root",
+            "title": "Hello from Universe",
+            "answer": (
+                "Namaste! Welcome to <strong>AstroAllAPI</strong> by <strong>MeraRashifal Technologies</strong>.<br>"
+                "Ask me anything about plans, rollover credits, white-label PDFs, AI Chat &amp; Voice, support, or pick any topic below:"
+            ),
+            "links": [
+                {"label": "View Pricing", "url": "/pricing"},
+                {"label": "Platform Docs", "url": "/docs"},
+                {"label": "Developer Console", "url": "/accounts"},
+            ],
+            "children": ["cat_pricing", "cat_api", "cat_support", "cat_company"],
+            "keywords": ["hi", "hello", "hey", "namaste", "good morning", "good afternoon", "good evening", "hola"],
+        },
+        "q_thanks_bye": {
+            "id": "q_thanks_bye",
+            "parent": "root",
+            "title": "You're Welcome!",
+            "answer": (
+                "You're welcome! This chat stays saved in your browser tab session across page reloads and navigation. "
+                "Explore <a href='/docs'>Platform Docs</a>, <a href='/pricing'>Pricing</a>, or <a href='/contact'>Contact Us</a> anytime."
+            ),
+            "links": [
+                {"label": "Platform Docs", "url": "/docs"},
+                {"label": "Contact Us", "url": "/contact"},
+            ],
+            "children": ["cat_pricing", "cat_support"],
+            "keywords": ["thanks", "thank you", "thx", "ty", "bye", "goodbye", "okay", "ok", "awesome", "great"],
+        },
+        "q_personal_kundli": {
+            "id": "q_personal_kundli",
+            "parent": "root",
+            "title": "Can Universe read my personal Kundli or predict my future?",
+            "answer": (
+                "I'm your <strong>developer portal &amp; billing guide</strong>, not a personal horoscope reader—so I don't generate personal predictions inside this widget.<br>"
+                "Developers can test live Kundli, Panchang, Tarot &amp; PDF reports in <a href='https://api.astroallapi.com' target='_blank' rel='noopener'>API Explorer</a> or try our <a href='/products#chat'>AI Chat &amp; Voice Studio</a>."
+            ),
+            "links": [
+                {"label": "Open API Explorer", "url": "https://api.astroallapi.com"},
+                {"label": "AI Chat & Voice Studio", "url": "/products#chat"},
+            ],
+            "children": ["q_who_are_you", "cat_api", "cat_chat"],
+            "keywords": ["my kundli", "my horoscope", "my future", "tell my future", "predict my life", "marriage prediction", "love life", "job prediction", "when will i"],
         },
 
         # ── 1. ACCOUNT CREATION & LOGIN ───────────────────────────────────────
@@ -748,13 +796,22 @@ def _build_nodes(ctx: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
             "parent": "root",
             "title": "Rate Limits, Errors, DPDP & Support",
             "answer": (
-                "Understand tier RPM/burst/PDF speed limits, handle HTTP 401/402/429 responses cleanly (0 credits lost!), manage DPDP rights, or reach MeraRashifal Technologies Support."
+                "Understand tier RPM/burst/PDF speed limits, handle HTTP 401/402/429 responses cleanly (0 credits lost!), manage DPDP rights, or reach MeraRashifal Technologies Support (Mon–Sat, 10 AM – 7 PM IST)."
             ),
             "links": [
                 {"label": "Error Code Reference", "url": "/docs#doc-errors"},
                 {"label": "Contact Support", "url": "/contact"},
             ],
-            "children": ["q_rate_limits", "q_error_codes", "q_dpdp_rights", "q_contact_support"],
+            "children": [
+                "q_contact_support",
+                "q_phone_whatsapp",
+                "q_payment_missing",
+                "q_rate_limits",
+                "q_error_codes",
+                "q_downtime_bug",
+                "q_dpdp_rights",
+                "q_security_disclosure",
+            ],
             "keywords": ["support", "error", "401", "402", "429", "rate limit", "rpm", "burst", "dpdp", "privacy", "grievance"],
         },
         "q_rate_limits": {
@@ -803,22 +860,238 @@ def _build_nodes(ctx: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
                 {"label": "DPDP Console Tab", "url": "/accounts?tab=dpdp"},
                 {"label": "Grievance Form", "url": "/privacy#grievance"},
             ],
-            "children": ["q_contact_support"],
+            "children": ["q_data_privacy_charts", "q_contact_support"],
             "keywords": ["dpdp", "nominee", "delete account", "erasure", "export data", "grievance", "privacy"],
         },
         "q_contact_support": {
             "id": "q_contact_support",
             "parent": "cat_support",
-            "title": "How do I contact Technical or Enterprise Support?",
+            "title": "How do I contact support & what are your hours?",
             "answer": (
-                "Email MeraRashifal Technologies anytime at <a href='mailto:support@astroallapi.com'>support@astroallapi.com</a> or send a message via <a href='/contact'>/contact</a> (with automated confirmation from <code>noreply@astroallapi.com</code>)."
+                "You have two direct channels:<br>"
+                "1. Submit the form on <a href='/contact'>Contact Us</a> to get an instant <strong>Ticket ID</strong>.<br>"
+                "2. Email <a href='mailto:support@astroallapi.com'>support@astroallapi.com</a> (automated confirmation arrives from <code>noreply@astroallapi.com</code>).<br>"
+                "Operating hours: <strong>Monday–Saturday, 10:00 AM – 7:00 PM IST</strong>."
             ),
             "links": [
                 {"label": "Contact Form", "url": "/contact"},
                 {"label": "DPDP Grievance", "url": "/privacy#grievance"},
             ],
-            "children": ["q_email_verify"],
-            "keywords": ["support", "email", "helpdesk", "contact", "enterprise", "custom plan", "phone"],
+            "children": ["q_phone_whatsapp", "q_payment_missing", "q_office_location"],
+            "keywords": ["support", "email", "helpdesk", "contact", "customer care", "working hours", "response time", "sla", "ticket"],
+        },
+        "q_phone_whatsapp": {
+            "id": "q_phone_whatsapp",
+            "parent": "cat_support",
+            "title": "Do you have a phone number or WhatsApp support?",
+            "answer": (
+                "Technical and billing support runs via ticketed email (<a href='mailto:support@astroallapi.com'>support@astroallapi.com</a>) and <a href='/contact'>Contact Us</a> so every request gets a tracked Ticket ID. "
+                "Leave your Phone / WhatsApp number in the <a href='/contact'>Contact Form</a> if you'd like our team to call or message you back."
+            ),
+            "links": [{"label": "Request Callback via Contact", "url": "/contact"}],
+            "children": ["q_contact_support", "q_visit_demo"],
+            "keywords": ["phone", "phone number", "whatsapp", "call", "mobile number", "helpline", "toll free", "talk to human"],
+        },
+        "q_payment_missing": {
+            "id": "q_payment_missing",
+            "parent": "cat_support",
+            "title": "Payment deducted but credits didn't show up — what should I do?",
+            "answer": (
+                "First refresh <a href='/accounts?tab=billing'>Console → Billing &amp; Invoices</a> to see if the order settled. "
+                "If it is still missing, email <a href='mailto:support@astroallapi.com'>support@astroallapi.com</a> or message <a href='/contact'>Contact Us</a> with your <strong>registered email</strong> and <strong>Razorpay Payment ID</strong> (<code>pay_...</code>) for prompt reconciliation."
+            ),
+            "links": [
+                {"label": "Check Billing & Invoices", "url": "/accounts?tab=billing"},
+                {"label": "Contact Billing Support", "url": "/contact"},
+            ],
+            "children": ["q_where_invoices", "q_refund_policy"],
+            "keywords": ["payment deducted", "credits missing", "money debited", "payment failed", "razorpay issue", "billing issue", "not credited"],
+        },
+        "q_downtime_bug": {
+            "id": "q_downtime_bug",
+            "parent": "cat_support",
+            "title": "Is the API down? How do I report a bug?",
+            "answer": (
+                "Test endpoint responses directly inside <a href='https://api.astroallapi.com' target='_blank' rel='noopener'>API Explorer</a>. "
+                "If you observe unexpected <code>5xx</code> errors or latency spikes, share the endpoint path, timestamp, and sample payload on <a href='/contact'>Contact Us</a> or <a href='mailto:support@astroallapi.com'>support@astroallapi.com</a> for priority engineering review."
+            ),
+            "links": [
+                {"label": "Open API Explorer", "url": "https://api.astroallapi.com"},
+                {"label": "Report Issue", "url": "/contact"},
+            ],
+            "children": ["q_error_codes", "q_contact_support"],
+            "keywords": ["down", "downtime", "outage", "bug", "not working", "server error", "broken", "status"],
+        },
+        "q_security_disclosure": {
+            "id": "q_security_disclosure",
+            "parent": "cat_support",
+            "title": "How do I report a security vulnerability?",
+            "answer": (
+                "Please report security findings responsibly by emailing <a href='mailto:support@astroallapi.com'>support@astroallapi.com</a> or submitting via <a href='/contact'>Contact Us</a> with subject <strong>\"Security Disclosure\"</strong> before any public disclosure."
+            ),
+            "links": [{"label": "Contact Security Team", "url": "/contact"}],
+            "children": ["q_data_privacy_charts", "q_dpdp_rights"],
+            "keywords": ["security", "vulnerability", "bug bounty", "hack", "exploit", "responsible disclosure", "ssl", "https"],
+        },
+
+        # ── 10. COMPANY, OFFICE, IDENTITY & TRUST ─────────────────────────────
+        "cat_company": {
+            "id": "cat_company",
+            "parent": "root",
+            "title": "Company, Office & Trust",
+            "answer": (
+                "Learn who built <strong>Universe</strong>, where <strong>AstroAllAPI</strong> is headquartered, how we protect user privacy, and how to collaborate or request enterprise SLAs."
+            ),
+            "links": [
+                {"label": "About Us", "url": "/about"},
+                {"label": "Contact Us", "url": "/contact"},
+            ],
+            "children": [
+                "q_who_are_you",
+                "q_office_location",
+                "q_who_owns",
+                "q_legitimate_trust",
+                "q_merarashifal_link",
+                "q_visit_demo",
+                "q_enterprise_custom",
+                "q_calc_accuracy",
+                "q_data_privacy_charts",
+                "q_partnerships_jobs",
+            ],
+            "keywords": ["company", "about", "office", "headquarters", "founder", "owner", "who", "where", "trust", "legitimate"],
+        },
+        "q_who_are_you": {
+            "id": "q_who_are_you",
+            "parent": "cat_company",
+            "title": "Who are you? Are you human or an AI?",
+            "answer": (
+                "I am <strong>Universe</strong>, the 100% local deterministic assistant for <strong>AstroAllAPI</strong> by <strong>MeraRashifal Technologies</strong>. "
+                "I'm neither a human agent nor an external third-party chatbot—every answer runs locally inside our own portal without logging queries to external AI vendors. Learn more on <a href='/about'>About Us</a> or reach our team on <a href='/contact'>Contact Us</a>."
+            ),
+            "links": [
+                {"label": "About Us", "url": "/about"},
+                {"label": "Contact Human Team", "url": "/contact"},
+            ],
+            "children": ["q_office_location", "q_personal_kundli"],
+            "keywords": ["who are you", "what are you", "are you human", "are you ai", "are you a bot", "chatgpt", "real person", "chatbot", "what is universe"],
+        },
+        "q_office_location": {
+            "id": "q_office_location",
+            "parent": "cat_company",
+            "title": "Where is your office located? / Physical address?",
+            "answer": (
+                "We are headquartered at <strong>New Delhi</strong>. Reach us online via <a href='/contact'>Contact Us</a> or <a href='mailto:support@astroallapi.com'>support@astroallapi.com</a>."
+            ),
+            "links": [{"label": "Contact Us", "url": "/contact"}],
+            "children": ["q_visit_demo", "q_legitimate_trust"],
+            "keywords": ["where are you", "office", "headquarters", "headquartered", "location", "address", "physical address", "city", "new delhi", "delhi"],
+        },
+        "q_who_owns": {
+            "id": "q_who_owns",
+            "parent": "cat_company",
+            "title": "Who owns or founded AstroAllAPI?",
+            "answer": (
+                "Reach us online via <a href='/contact'>Contact Us</a> or <a href='mailto:support@astroallapi.com'>support@astroallapi.com</a> to know more."
+            ),
+            "links": [
+                {"label": "Contact Us", "url": "/contact"},
+                {"label": "Team Page", "url": "/team"},
+            ],
+            "children": ["q_legitimate_trust", "q_merarashifal_link"],
+            "keywords": ["who owns", "owner", "founder", "founded", "ceo", "director", "behind", "management", "leadership"],
+        },
+        "q_legitimate_trust": {
+            "id": "q_legitimate_trust",
+            "parent": "cat_company",
+            "title": "Is AstroAllAPI legitimate, trustworthy, or registered in India?",
+            "answer": (
+                "Yes. AstroAllAPI is operated by <strong>MeraRashifal Technologies</strong> (New Delhi, India), processes payments securely through <strong>Razorpay</strong>, issues official invoices, and enforces <strong>DPDP Act 2023</strong> consent, erasure, and Section 13 Grievance Redressal rights. (<a href='/terms'>Terms</a> · <a href='/privacy'>Privacy &amp; DPDP</a>)"
+            ),
+            "links": [
+                {"label": "Terms & Conditions", "url": "/terms"},
+                {"label": "Privacy & DPDP", "url": "/privacy"},
+            ],
+            "children": ["q_office_location", "q_dpdp_rights"],
+            "keywords": ["legit", "legitimate", "trust", "trustworthy", "scam", "fake", "safe", "registered", "legal", "jurisdiction", "real company"],
+        },
+        "q_merarashifal_link": {
+            "id": "q_merarashifal_link",
+            "parent": "cat_company",
+            "title": "How are AstroAllAPI and MeraRashifal.com connected?",
+            "answer": (
+                "Both <strong>MeraRashifal.com</strong> and <strong>AstroAllAPI.com</strong> operate under <strong>MeraRashifal Technologies</strong>. "
+                "Billing and downloadable PDF invoices are unified under MeraRashifal Technologies while keeping separate developer consoles and API wallets. Explore our engineering story on <a href='/about'>About Us</a>."
+            ),
+            "links": [
+                {"label": "About Us", "url": "/about"},
+                {"label": "Billing & Invoices", "url": "/accounts?tab=billing"},
+            ],
+            "children": ["q_legitimate_trust", "q_where_invoices"],
+            "keywords": ["merarashifal", "mera rashifal", "parent company", "sister concern", "relation", "connected"],
+        },
+        "q_visit_demo": {
+            "id": "q_visit_demo",
+            "parent": "cat_company",
+            "title": "Can I visit your office or book a live demo call?",
+            "answer": (
+                "Office meetings are strictly by prior appointment. For enterprise onboarding, custom volume packs, or a walkthrough call, submit your details on <a href='/contact'>Contact Us</a> or email <a href='mailto:support@astroallapi.com'>support@astroallapi.com</a> (Mon–Sat, 10:00 AM – 7:00 PM IST)."
+            ),
+            "links": [{"label": "Book Demo via Contact Us", "url": "/contact"}],
+            "children": ["q_enterprise_custom", "q_contact_support"],
+            "keywords": ["visit", "meeting", "demo", "walkthrough", "appointment", "book a call", "schedule call", "onboarding call"],
+        },
+        "q_enterprise_custom": {
+            "id": "q_enterprise_custom",
+            "parent": "cat_company",
+            "title": "Do you offer custom Enterprise plans, SLAs, or reselling?",
+            "answer": (
+                "Yes! Beyond our self-serve plans on <a href='/pricing'>Pricing</a>, we configure custom high-volume rate limits, branded PDF templates, and dedicated onboarding for enterprise teams. Send your expected monthly call &amp; PDF volume via <a href='/contact'>Contact Us</a>."
+            ),
+            "links": [
+                {"label": "Request Enterprise Quote", "url": "/contact"},
+                {"label": "Compare Standard Tiers", "url": "/pricing"},
+            ],
+            "children": ["q_visit_demo", "q_why_astroallapi"],
+            "keywords": ["enterprise", "custom plan", "sla", "resell", "reseller", "agency", "white label reseller", "high volume", "bulk"],
+        },
+        "q_calc_accuracy": {
+            "id": "q_calc_accuracy",
+            "parent": "cat_company",
+            "title": "How accurate are your planetary calculations?",
+            "answer": (
+                "Our deterministic in-house pipeline computes Vedic &amp; Western planetary positions with <strong>arc-second precision</strong>, consistent 4-decimal rounding, verified combustion orbs, Parashari, KP, Jaimini, and 36-point Ashtakoot cancellation rules across <strong>16 languages</strong>. Test live outputs in <a href='https://api.astroallapi.com' target='_blank' rel='noopener'>API Explorer</a>."
+            ),
+            "links": [
+                {"label": "Architecture & About", "url": "/about"},
+                {"label": "API Explorer", "url": "https://api.astroallapi.com"},
+            ],
+            "children": ["q_api_endpoints", "q_16_langs"],
+            "keywords": ["accurate", "accuracy", "precision", "ayanamsa", "lahiri", "kp", "jaimini", "reliable", "calculation"],
+        },
+        "q_data_privacy_charts": {
+            "id": "q_data_privacy_charts",
+            "parent": "cat_company",
+            "title": "Do you store my users' birth charts or sell data?",
+            "answer": (
+                "No—we never sell personal data or train external models on your end-users' private chart inputs. Account holders also have full <strong>DPDP Act 2023</strong> controls (Data Export, Consent toggles, Erasure, Nominee &amp; Grievances) inside <a href='/accounts?tab=dpdp'>Console → DPDP</a> and <a href='/privacy'>Privacy Policy</a>."
+            ),
+            "links": [
+                {"label": "Privacy Policy", "url": "/privacy"},
+                {"label": "DPDP Console", "url": "/accounts?tab=dpdp"},
+            ],
+            "children": ["q_dpdp_rights", "q_legitimate_trust"],
+            "keywords": ["sell data", "store chart", "birth data", "confidential", "nda", "data protection", "training"],
+        },
+        "q_partnerships_jobs": {
+            "id": "q_partnerships_jobs",
+            "parent": "cat_company",
+            "title": "Are you hiring or open to affiliate partnerships?",
+            "answer": (
+                "Interested in partnering, integrating, or working with <strong>MeraRashifal Technologies</strong>? Send your profile, website, or proposal on <a href='/contact'>Contact Us</a> or email <a href='mailto:support@astroallapi.com'>support@astroallapi.com</a>."
+            ),
+            "links": [{"label": "Send Proposal / Profile", "url": "/contact"}],
+            "children": ["q_enterprise_custom", "q_contact_support"],
+            "keywords": ["job", "jobs", "hiring", "career", "careers", "internship", "affiliate", "partner", "partnership", "collaborate"],
         },
     }
     return nodes
@@ -897,10 +1170,17 @@ def answer_universe_query(query: str = "", node_id: str = "") -> Dict[str, Any]:
             score += 50.0
         for kw in nd.get("keywords", []):
             kw_l = kw.lower()
-            if kw_l in q_raw:
-                score += 6.0 + (2.0 if " " in kw_l else 0.0)
-            elif kw_l in q_tokens:
-                score += 4.5
+            if " " in kw_l:
+                if kw_l in q_raw:
+                    score += 8.0
+            elif len(kw_l) <= 3:
+                if kw_l in q_tokens:
+                    score += 6.0
+            else:
+                if kw_l in q_tokens:
+                    score += 6.5
+                elif kw_l in q_raw:
+                    score += 4.5
         for tok in q_tokens:
             if tok in title_l:
                 score += 2.2

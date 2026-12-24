@@ -479,16 +479,16 @@ class UnifiedPackagesTest(unittest.TestCase):
         import core.universe_kb as ukb
         import main as app_main
 
-        # 1. Inspect entire KB tree strictly for compliance rules
+        # 1. Inspect entire KB tree strictly for compliance & sanitization rules
         ctx = ukb._live_ctx()
         nodes = ukb._build_nodes(ctx)
-        self.assertGreaterEqual(len(nodes), 40)
+        self.assertGreaterEqual(len(nodes), 55)
         for nid, node in nodes.items():
             blob = f"{node['title']} {node['answer']}"
             self.assertNotIn("TEST", blob, f"Forbidden coupon code leaked in node {nid}")
             low = blob.lower()
-            for forbidden in ("swiss ephemeris", "gemini", "chirp3"):
-                self.assertNotIn(forbidden, low, f"Forbidden engine name '{forbidden}' in node {nid}")
+            for forbidden in ("swiss ephemeris", "gemini", "chirp3", "indirapuram", "ghaziabad", "ashinsa", "ahinsa", "tushar"):
+                self.assertNotIn(forbidden, low, f"Forbidden/unsanitized string '{forbidden}' in node {nid}")
 
         client = TestClient(app_main.app)
 
@@ -498,7 +498,7 @@ class UnifiedPackagesTest(unittest.TestCase):
         tree = r_tree.json()
         self.assertEqual(tree["bot_name"], "Universe")
         self.assertEqual(tree["button_label"], "Ask The Universe")
-        self.assertEqual(len(tree["categories"]), 9)
+        self.assertEqual(len(tree["categories"]), 10)
         self.assertGreaterEqual(len(tree["welcome"]["links"]), 2)
         self.assertTrue(any(l["url"] == "/docs" for l in tree["welcome"]["links"]))
 
@@ -518,7 +518,7 @@ class UnifiedPackagesTest(unittest.TestCase):
         self.assertEqual(d_leaf["parent"]["id"], "cat_credits")
         self.assertTrue(any(l["url"].startswith("/pricing") or l["url"].startswith("/accounts") for l in d_leaf["links"]))
 
-        # 4. Free-text queries
+        # 4. Free-text queries (product + unconventional/company queries)
         cases = [
             ("rollover", ("/pricing", "/accounts", "/docs")),
             ("rollover vault", ("/pricing", "/accounts")),
@@ -527,6 +527,13 @@ class UnifiedPackagesTest(unittest.TestCase):
             ("pdf branding", ("/docs", "/api-explorer")),
             ("voice avatar", ("/chat", "/pricing")),
             ("429", ("/docs", "/accounts")),
+            ("who are you", ("/about", "/contact")),
+            ("where is your office", ("/contact",)),
+            ("who owns astroallapi", ("/contact", "/team")),
+            ("is astroallapi legitimate", ("/terms", "/privacy")),
+            ("how to contact support", ("/contact",)),
+            ("payment deducted", ("/accounts", "/contact")),
+            ("hi", ("/pricing", "/docs", "/accounts")),
         ]
         for q, expected_prefixes in cases:
             resp = client.post("/api/universe/ask", json={"query": q})
@@ -538,6 +545,23 @@ class UnifiedPackagesTest(unittest.TestCase):
                 any(any(u.startswith(p) for p in expected_prefixes) for u in urls) or "href='" in body["answer_html"],
                 f"Expected hyperlinked navigation for '{q}', got {urls}",
             )
+
+        # Verify exact sanitized answers requested by user
+        off = client.post("/api/universe/ask", json={"query": "where is your office"}).json()
+        self.assertEqual(off["node_id"], "q_office_location")
+        self.assertIn("New Delhi", off["answer_html"])
+        self.assertIn("support@astroallapi.com", off["answer_html"])
+
+        own = client.post("/api/universe/ask", json={"query": "who owns or founded AstroAllAPI?"}).json()
+        self.assertEqual(own["node_id"], "q_who_owns")
+        self.assertIn("Contact Us", own["answer_html"])
+        self.assertIn("support@astroallapi.com", own["answer_html"])
+
+        leg = client.post("/api/universe/ask", json={"query": "is astroallapi legitimate and registered in india"}).json()
+        self.assertEqual(leg["node_id"], "q_legitimate_trust")
+        self.assertIn("<strong>MeraRashifal Technologies</strong> (New Delhi, India)", leg["answer_html"])
+        self.assertIn("Razorpay", leg["answer_html"])
+        self.assertIn("DPDP Act 2023", leg["answer_html"])
 
         # 5. Fallback response on unknown query
         r_fb = client.post("/api/universe/ask", json={"query": "zzzznonexistentxyz"})
