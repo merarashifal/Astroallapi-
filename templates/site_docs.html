@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+{% block title %}Platform Documentation &amp; User Guide — AstroAllAPI{% endblock %}
+
+{% block extra_head %}
+<style>
+  @media print {
+    header, footer, #dpdp-notice-banner, #docs-sidebar, #docs-toolbar, .docs-copy-btn {
+      display: none !important;
+    }
+    body { background: #fff !important; }
+    main { max-width: 100% !important; }
+  }
+  .doc-section { scroll-margin-top: 84px; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set pv = pricing_variables or get_pricing_variables() %}
+
+<!-- HERO HEADER -->
+<section class="relative overflow-hidden border-b border-stone-200 bg-white/90">
+  <img src="/static/img/celestial-astrolabe.svg" alt="" aria-hidden="true" class="pointer-events-none select-none absolute -right-20 -top-28 w-[440px] h-[440px] opacity-65 hidden md:block">
+  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
+    <div class="max-w-3xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-[#C2410C] text-[11px] font-bold uppercase tracking-wider mb-3">
+        Complete Platform User Guide &amp; Docs
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-extrabold text-stone-900 tracking-tight leading-tight">
+        AstroAllAPI User Manual &amp; Integration Docs
+      </h1>
+      <p class="mt-4 text-sm sm:text-base text-stone-600 leading-relaxed">
+        Everything you need to create your account, navigate all three portals, claim your 2,000-credit sandbox, apply promo coupons, manage unified wallets and rollover credits, customize white-label PDFs, configure Voice Avatars, and handle rate limits.
+      </p>
+
+      <!-- Live Search + Quick Action Bar -->
+      <div id="docs-toolbar" class="mt-6 flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="docs-search" oninput="filterDocs(this.value)"
+                 placeholder="Search docs (e.g. signup, coupon CODE, rollover, yearly, PDF branding, 429, SSO)..."
+                 class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-stone-300 text-xs sm:text-sm text-stone-900 focus:outline-none focus:border-[#C2410C] shadow-sm">
+          <button type="button" id="docs-search-clear" onclick="clearDocsSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs text-stone-400 hover:text-stone-700 font-bold">✕</button>
+        </div>
+        <button type="button" onclick="window.print()" class="shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#111827] hover:bg-stone-800 text-white text-xs font-semibold transition">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>Print / Save PDF Guide</span>
+        </button>
+      </div>
+      <div id="docs-search-status" class="hidden mt-2 text-xs text-stone-500 font-medium"></div>
+    </div>
+  </div>
+</section>
+
+<!-- MAIN LAYOUT: STICKY TOC + 10 CHAPTERS -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+  <div class="grid lg:grid-cols-12 gap-8 items-start">
+
+    <!-- STICKY LEFT NAVIGATION -->
+    <aside id="docs-sidebar" class="lg:col-span-3 lg:sticky lg:top-20 paper-card rounded-2xl p-3 bg-white">
+      <div class="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-stone-400 border-b border-stone-100 mb-2">
+        Documentation Chapters
+      </div>
+      <nav class="flex lg:flex-col gap-1 overflow-x-auto whitespace-nowrap lg:whitespace-normal text-xs font-medium text-stone-600" id="docs-toc">
+        <a href="#doc-navigation" class="toc-link px-3 py-2 rounded-lg hover:bg-orange-50 hover:text-[#C2410C] transition">1. Platform Navigation</a>
+        <a href="#doc-account" class="toc-link px-3 py-2 rounded-lg hover:bg-orange-50 hover:text-[#C2410C] transition">2. Account Creation &amp; Login</a>
+        <a href="#doc-apikey" class="toc-link px-3 py-2 rounded-lg hover:bg-orange-50 hover:text-[#C2410C] transition">3. API Key &amp; Explorer</a>
+        <a href="#doc-console" class="toc-link px-3 py-2 rounded-lg hover:bg-orange-50 hover:text-[#C2410C] transition">4. Developer Console Guide</a>
+        <a href="#doc-credits" class="toc-link px-3 py-2 rounded-lg hover:bg-orange-50 hover:text-[#C2410C] transition">5. Wallets, Quotas &amp; Rollover</a>
+        <a href="#doc-purchase" class="toc-link px-3 py-2 rounded-lg hover:bg-orange-50 hover:text-[#C2410C] transition">6. Purchase, Coupons &amp; Invoices</a>
+        <a href="#doc-pdf" class="toc-link px-3 py-2 rounded-lg hover:bg-orange-50 hover:text-[#C2410C] transition">7. White-Label PDF Branding</a>
+        <a href="#doc-chat" class="toc-link px-3 py-2 rounded-lg hover:bg-orange-50 hover:text-[#C2410C] transition">8. AI Chat &amp; Voice Studio</a>
+        <a href="#doc-errors" class="toc-link px-3 py-2 rounded-lg hover:bg-orange-50 hover:text-[#C2410C] transition">9. Rate Limits &amp; Errors</a>
+        <a href="#doc-dpdp" class="toc-link px-3 py-2 rounded-lg hover:bg-orange-50 hover:text-[#C2410C] transition">10. DPDP Privacy &amp; Support</a>
+      </nav>
+    </aside>
+
+    <!-- CHAPTER CONTENT -->
+    <div class="lg:col-span-9 space-y-8 min-w-0" id="docs-content">
+
+      <!-- CHAPTER 1: PLATFORM NAVIGATION -->
+      <article id="doc-navigation" class="doc-section paper-card rounded-2xl p-6 sm:p-7 bg-white space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs font-bold text-[#C2410C]">CHAPTER 01</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-stone-100 text-stone-600">Ecosystem Map</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-900">Platform Architecture &amp; Navigation Map</h2>
+        <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+          AstroAllAPI operates as three connected web portals sharing a single account, single unified wallet, and single <code class="px-1.5 py-0.5 rounded bg-stone-100 text-[#C2410C] text-xs">ask_...</code> API key. Use the dark <strong>Ecosystem Bar</strong> at the very top of every page to jump between portals seamlessly.
+        </p>
+        <div class="grid sm:grid-cols-3 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-[#FAF9F6] border border-stone-200 space-y-1.5">
+            <div class="font-bold text-stone-900">1. Data APIs &amp; Console</div>
+            <div class="font-mono text-[11px] text-[#C2410C]">astroallapi.com</div>
+            <p class="text-stone-600 leading-relaxed">Product overview, Pricing Accordion (<a href="/pricing" class="underline">/pricing</a>), Checkout (<a href="/checkout" class="underline">/checkout</a>), Developer Console (<a href="/accounts" class="underline">/accounts</a>), Blog, and this Docs portal.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[#FAF9F6] border border-stone-200 space-y-1.5">
+            <div class="font-bold text-stone-900">2. Interactive API Explorer</div>
+            <div class="font-mono text-[11px] text-emerald-700">api.astroallapi.com</div>
+            <p class="text-stone-600 leading-relaxed">Interactive 130+ endpoint catalog with code snippets (cURL, PHP, Python, JS, Node), <strong>0-credit Static Output Previews</strong>, and Live Request tester.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-[#FAF9F6] border border-stone-200 space-y-1.5">
+            <div class="font-bold text-stone-900">3. AI Chat &amp; Voice Studio</div>
+            <div class="font-mono text-[11px] text-[#3730A3]">chat.astroallapi.com</div>
+            <p class="text-stone-600 leading-relaxed">Single Sign-On (SSO) dashboard to configure Astrologer Avatars, spoken Voice-to-Voice consultations, and your 2-line website widget.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 2: ACCOUNT CREATION & SIGN-IN -->
+      <article id="doc-account" class="doc-section paper-card rounded-2xl p-6 sm:p-7 bg-white space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs font-bold text-[#C2410C]">CHAPTER 02</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">2,000 Free Sandbox Credits</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-900">Account Creation, Login &amp; Free Sandbox Rules</h2>
+        <ol class="space-y-3 text-xs sm:text-sm text-stone-700 list-decimal pl-5">
+          <li>Visit <a href="/login" class="text-[#C2410C] font-semibold underline">astroallapi.com/login</a> (or click <strong>Get API Key</strong> in the top header).</li>
+          <li>Tick the mandatory <strong>Privacy Policy, Terms &amp; Conditions &amp; DPDP Consent</strong> checkbox (required across all signup and login methods). Optionally tick marketing updates if desired.</li>
+          <li>Choose any supported authentication method:
+            <ul class="list-disc pl-5 mt-1.5 space-y-1 text-xs text-stone-600">
+              <li><strong>Email + Password:</strong> Create an account with your work or personal email (min. 6-character password) and confirm via the verification link sent from <code class="bg-stone-100 px-1 rounded">noreply@astroallapi.com</code>.</li>
+              <li><strong>Passwordless Magic Link:</strong> Receive a one-click login link directly in your inbox.</li>
+              <li><strong>Google / GitHub OAuth:</strong> One-click verified sign-in.</li>
+            </ul>
+          </li>
+          <li><strong>Forgot Password:</strong> Click <em>Forgot Password</em> on <a href="/login" class="text-[#C2410C] underline">/login</a> to receive a secure reset link leading to <code class="bg-stone-100 px-1 rounded">/reset-password</code>.</li>
+        </ol>
+        <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950 space-y-1">
+          <div class="font-bold">Free Developer Sandbox Rules (One-Time Per User ID)</div>
+          <p>Every newly verified user receives <strong>2,000 Free Unified Credits</strong> once per User ID (usable across Data APIs, PDFs, Chat Text, and Voice TTS under standard quotas). The Free Sandbox expires strictly <strong>30 days</strong> after signup and carries <strong>zero rollover</strong>.</p>
+        </div>
+      </article>
+
+      <!-- CHAPTER 3: API KEY & EXPLORER -->
+      <article id="doc-apikey" class="doc-section paper-card rounded-2xl p-6 sm:p-7 bg-white space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs font-bold text-[#C2410C]">CHAPTER 03</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-stone-100 text-stone-600">24/7 Active Credentials</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-900">Your API Key (<code class="text-[#C2410C]">ask_...</code>), Languages &amp; Explorer</h2>
+        <div class="space-y-3 text-xs sm:text-sm text-stone-600 leading-relaxed">
+          <p>Your secret API key (<code class="bg-stone-100 px-1.5 py-0.5 rounded text-stone-900">ask_...</code>) is available immediately in <a href="/accounts" class="text-[#C2410C] font-semibold underline">Console → Overview &amp; Key</a>. <strong>Signing out of the website browser console never disables your API key</strong>—backend servers keep running 24/7.</p>
+          <p>You can pass your key either as a header (recommended for server apps) or query parameter:</p>
+        </div>
+
+        <div class="rounded-xl bg-[#0F172A] border border-slate-800 p-4 text-xs font-mono text-slate-200 space-y-2">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2 text-[11px] text-slate-400">
+            <span>Authenticated Request Example (Header + Multi-Language)</span>
+            <button type="button" onclick="copyDocCode(this, 'doc-curl-auth')" class="docs-copy-btn px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white text-[10px] font-semibold">Copy</button>
+          </div>
+          <pre id="doc-curl-auth" class="overflow-x-auto text-emerald-300 leading-relaxed">curl -s "https://api.astroallapi.com/v3-json/horoscope/planet-details?dob=25/12/1995&amp;tob=12:00&amp;lat=28.6139&amp;lon=77.2090&amp;tz=5.5&amp;lang=hi" \
+  -H "x-api-key: ask_YOUR_SECRET_KEY"</pre>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+            <div class="font-bold text-stone-900">0-Credit Static Output Previews</div>
+            <p class="text-stone-600">On <a href="https://api.astroallapi.com" class="text-[#C2410C] underline">api.astroallapi.com</a>, every JSON endpoint displays a complete static sample response (with a full-screen <strong>Expand</strong> modal) so you can inspect response schemas without spending credits. Click <strong>Send Live Request</strong> only when testing real parameters.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+            <div class="font-bold text-stone-900">16 Languages &amp; Drop-In Parity</div>
+            <p class="text-stone-600">Pass <code class="text-[#C2410C]">&amp;lang=en|hi|ta|te|ml|mr|gu|kn|bn|pa|fr|de|es|ru|it|ja</code> on any call at <strong>₹0 extra surcharge</strong>. Routes mounted cleanly under <code class="bg-white px-1 rounded border">/v3-json/*</code> and <code class="bg-white px-1 rounded border">/v1/*</code>. Use <strong>Regenerate Key</strong> in Console if a key is ever exposed (syncs automatically with Chat SaaS).</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 4: DEVELOPER CONSOLE NAVIGATION -->
+      <article id="doc-console" class="doc-section paper-card rounded-2xl p-6 sm:p-7 bg-white space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs font-bold text-[#C2410C]">CHAPTER 04</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-stone-100 text-stone-600">9 Workspace Tabs</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-900">Navigating the Developer Console (<code class="text-[#C2410C]">/accounts</code>)</h2>
+        <p class="text-xs sm:text-sm text-stone-600">
+          Your top KPI cards always display live <strong>Credit Balance</strong>, <strong>Active Plan &amp; Expiry</strong>, <strong>API Calls (Today / Total &amp; Rate Limits)</strong>, and <strong>Secret Key Status</strong>. Below that sits the <strong>Unified Wallet Breakdown Bar</strong> and 9 sidebar tabs:
+        </p>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          {% set console_tabs = [
+            ("1. Overview & Key", "Reveal, copy, or rotate your ask_... key, view quick cURL commands, and launch Explorer or Chat Studio."),
+            ("2. API Usage & Logs", "Inspect top endpoints called and your last 50 requests with status codes, latency (ms), language, and exact credits charged."),
+            ("3. Recharge & Plans", "Apply promo coupons, filter All-In-One / Only-API / Only-Chat / Only-PDF top-ups, and buy or renew Monthly & Yearly passes."),
+            ("4. Account Ledger", "Full credit-by-credit audit history showing purchases, Rollover Vault locks/unlocks, Monthly Tranche releases, and cycle settlements."),
+            ("5. Invoices & PDFs", "Download official MeraRashifal Technologies GST-ready PDF receipts for every completed payment."),
+            ("6. Live API Tester", "Run quick test requests directly inside your Console without leaving your dashboard."),
+            ("7. Billing Profile", "Maintain Full Name, Company, optional 15-char GSTIN, Mobile (+country), and validated Country/State/PIN billing address."),
+            ("8. PDF Branding", "Upload your brand logo and customize cover theme colors, typography, and custom report disclaimers."),
+            ("9. DPDP Privacy & Rights", "Manage marketing consent, export your data JSON summary, nominate an account successor, or raise DPDP requests.")
+          ] %}
+          {% for tname, tdesc in console_tabs %}
+            <div class="p-3.5 rounded-xl bg-[#FAF9F6] border border-stone-200">
+              <div class="font-bold text-stone-900">{{ tname }}</div>
+              <p class="text-stone-600 mt-1 leading-relaxed">{{ tdesc }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      </article>
+
+      <!-- CHAPTER 5: CREDIT MANAGEMENT, WALLETS & ROLLOVER -->
+      <article id="doc-credits" class="doc-section paper-card rounded-2xl p-6 sm:p-7 bg-white space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs font-bold text-[#C2410C]">CHAPTER 05</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">50% Pause-Safe Rollover</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-900">Credit Management, Wallets, Yearly Drops &amp; Rollover Vault</h2>
+
+        <div class="space-y-3 text-xs sm:text-sm text-stone-600 leading-relaxed">
+          <p><strong>1. Strict Consumption Order:</strong> Every API, PDF, or Chat/Voice deduction automatically pulls from your buckets in this exact order so expiring/rollover credits are always used before permanent credits:</p>
+          <div class="p-3.5 rounded-xl bg-[#0F172A] text-slate-200 font-mono text-xs overflow-x-auto whitespace-nowrap">
+            Free Sandbox (30d) → Rollover Active (Used First) → Cycle Pool → All-In-One Top-Up → Scoped Top-Up (API / PDF / Chat Only)
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200 space-y-1.5">
+            <div class="font-bold text-emerald-950">Pause-Safe Rollover Vault (Zero Forfeiture)</div>
+            <p class="text-stone-700 leading-relaxed">
+              When a paid Monthly or Yearly cycle ends, <strong>{{ pv.rollover_balance_pct|int }}%</strong> of your remaining unused cycle credits move safely into your <strong>Safe Vault</strong>. If you take a break for 1 or more months, your Vault credits stay <strong>100% safe</strong>. On your next recharge or monthly Yearly drop, up to <strong>{{ pv.rollover_cap_new_pct|int }}%</strong> of the new credit allocation unlocks into <strong>Rollover Active</strong> and is consumed first.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-indigo-50/60 border border-indigo-200 space-y-1.5">
+            <div class="font-bold text-indigo-950">Yearly (11+1) Monthly Tranche Schedule</div>
+            <p class="text-stone-700 leading-relaxed">
+              Yearly plans do <strong>not</strong> credit all 12 months in one lump sum. Instead, <strong>1/12th</strong> of your annual credits is released every 30 days across 12 months with fresh monthly quotas and 50%/25% monthly rollover. Track your active month &amp; next drop date in Console's Wallet Bar.
+            </p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-stone-200">
+          <table class="w-full text-left text-xs tabular">
+            <thead class="bg-stone-50 text-stone-600 uppercase border-b border-stone-200">
+              <tr>
+                <th class="py-2.5 px-4">Service Type</th>
+                <th class="py-2.5 px-4">Credits / Hit</th>
+                <th class="py-2.5 px-4">Plan &amp; AIO Quota Cap</th>
+                <th class="py-2.5 px-4">Dedicated Scoped Top-Up</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200 bg-white">
+              <tr><td class="py-2.5 px-4 font-semibold">All Other Data APIs (JSON)</td><td class="py-2.5 px-4 font-bold text-emerald-700">{{ pv.credit_cost_other_api|int }} cr</td><td class="py-2.5 px-4">{{ pv.cap_pct_other_api|int }}%</td><td class="py-2.5 px-4 text-sky-700 font-semibold">Only Other API (100%)</td></tr>
+              <tr><td class="py-2.5 px-4 font-semibold">White-Label PDF Reports</td><td class="py-2.5 px-4 font-bold text-[#C2410C]">{{ pv.credit_cost_pdf|int }} cr</td><td class="py-2.5 px-4">{{ pv.cap_pct_pdf|int }}%</td><td class="py-2.5 px-4 text-purple-700 font-semibold">Only PDF (100%)</td></tr>
+              <tr><td class="py-2.5 px-4 font-semibold">AI Chat Text / Detail</td><td class="py-2.5 px-4 font-bold">{{ pv.credit_cost_chat_text|int }} / {{ pv.credit_cost_chat_detail|int }} cr</td><td class="py-2.5 px-4">{{ pv.cap_pct_chat_text|int }}% each</td><td class="py-2.5 px-4 text-emerald-700 font-semibold">Only Chat (100% Uncapped)</td></tr>
+              <tr><td class="py-2.5 px-4 font-semibold">AI Read TTS / Full Voice</td><td class="py-2.5 px-4 font-bold">{{ pv.credit_cost_chat_read_tts|int }} / {{ pv.credit_cost_chat_full_tts|int }} cr</td><td class="py-2.5 px-4">{{ pv.cap_pct_chat_tts_combined|int }}% combined</td><td class="py-2.5 px-4 text-emerald-700 font-semibold">Only Chat (100% Uncapped)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- CHAPTER 6: PURCHASING PLANS, COUPONS & INVOICES -->
+      <article id="doc-purchase" class="doc-section paper-card rounded-2xl p-6 sm:p-7 bg-white space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs font-bold text-[#C2410C]">CHAPTER 06</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-stone-100 text-stone-600">Razorpay · GST Invoices</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-900">How to Purchase Plans, Apply Coupons &amp; Download Invoices</h2>
+        <ol class="space-y-2.5 text-xs sm:text-sm text-stone-700 list-decimal pl-5">
+          <li><strong>Pick Your Package:</strong> Use the interactive <strong>Plan Finder</strong> on <a href="/" class="text-[#C2410C] underline">Home</a> or open any section in the <a href="/pricing" class="text-[#C2410C] underline">Pricing Accordion</a> (Monthly Passes, Yearly 11+1 Passes, or No-Expiry Top-Ups), then click <strong>Buy</strong>. You can also switch items anytime on <a href="/checkout" class="text-[#C2410C] underline">/checkout</a> or Console's <em>Recharge &amp; Plans</em> tab.</li>
+          <li><strong>Apply a Promo Coupon (Optional):</strong> On Checkout's Order Summary panel, type your promo code (e.g. <code class="bg-stone-100 px-1.5 py-0.5 rounded font-bold text-stone-900">CODE</code>) and click <strong>Apply</strong> to verify the instant INR discount before paying.</li>
+          <li><strong>Complete Billing Details:</strong> Fill Full Name, Billing Email, Country-validated Mobile Number, Street Address, State, City, and PIN/ZIP (optional Company Name &amp; 15-character GSTIN for B2B billing).</li>
+          <li><strong>Pay &amp; Verify:</strong> Click <strong>Proceed to Pay →</strong> and complete payment via UPI, Cards, or NetBanking on Razorpay. Your wallet balance and active quotas update automatically within seconds.</li>
+          <li><strong>Access PDF Invoices:</strong> Your receipt is emailed automatically from <code class="bg-stone-100 px-1 rounded">noreply@astroallapi.com</code> and archived permanently under <strong>Console → Invoices &amp; PDFs</strong> (issued under MeraRashifal Technologies).</li>
+        </ol>
+      </article>
+
+      <!-- CHAPTER 7: WHITE-LABEL PDF BRANDING -->
+      <article id="doc-pdf" class="doc-section paper-card rounded-2xl p-6 sm:p-7 bg-white space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs font-bold text-[#C2410C]">CHAPTER 07</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-purple-50 text-purple-800 border border-purple-200">13+ Report Templates</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-900">White-Label PDF Report Customization &amp; API Usage</h2>
+        <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+          All PDF endpoints (<code class="text-[#C2410C]">/v3-json/pdf/basic-horoscope</code>, <code class="text-[#C2410C]">medium-horoscope</code>, <code class="text-[#C2410C]">large-horoscope</code>, <code class="text-[#C2410C]">matching</code>, <code class="text-[#C2410C]">varshapal</code>, <code class="text-[#C2410C]">western-horoscope</code>, <code class="text-[#C2410C]">tarot-reading</code>, <code class="text-[#C2410C]">panchang</code>, <code class="text-[#C2410C]">palmistry</code>, <code class="text-[#C2410C]">numerology</code>, <code class="text-[#C2410C]">dasha-report</code>, <code class="text-[#C2410C]">dosha-report</code>, <code class="text-[#C2410C]">monthly-horoscope</code>) automatically stamp your saved branding onto every generated PDF:
+        </p>
+        <div class="grid sm:grid-cols-2 gap-4 text-xs">
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+            <div class="font-bold text-stone-900">1. Set Your Default Brand Profile</div>
+            <p class="text-stone-600">Open <strong>Console → PDF Branding</strong>, upload your brand logo PNG/JPG, set Brand Name, Header/Accent Color, Background Tint, Typography, and custom Footer Disclaimer, then click Save.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-stone-50 border border-stone-200 space-y-1.5">
+            <div class="font-bold text-stone-900">2. Choose Stream vs JSON Delivery</div>
+            <p class="text-stone-600">Pass <code class="text-[#C2410C]">output_type=pdf</code> to download binary <code class="bg-white px-1 rounded border">application/pdf</code> directly, or <code class="text-[#C2410C]">output_type=json</code> to receive both a hosted <code class="bg-white px-1 rounded border">pdf_url</code> and <code class="bg-white px-1 rounded border">base64</code> string.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- CHAPTER 8: AI CHAT & VOICE STUDIO -->
+      <article id="doc-chat" class="doc-section paper-card rounded-2xl p-6 sm:p-7 bg-white space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs font-bold text-[#3730A3]">CHAPTER 08</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 border border-indigo-200">chat.astroallapi.com</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-900">AI Astrologer Chat &amp; Voice Studio (SSO)</h2>
+        <p class="text-xs sm:text-sm text-stone-600 leading-relaxed">
+          Log in on <a href="https://chat.astroallapi.com" class="text-[#3730A3] font-semibold underline">chat.astroallapi.com</a> using the same AstroAllAPI account (single-click SSO). Your unified wallet powers every text and spoken consultation automatically.
+        </p>
+        <ul class="space-y-2 text-xs text-stone-700 list-disc pl-5">
+          <li><strong>Built-In &amp; Custom Astrologer Avatars:</strong> Launch immediately with <strong>Maa Niyati</strong> (Love, Marriage &amp; Remedies) or <strong>Acharya Rudra</strong> (Career, Finance &amp; Dashas), or create your own custom Astrologer Personas with tailored voice tone, specialty, speaking speed, and end-user credit rates.</li>
+          <li><strong>2-Line Website Embed:</strong> Copy your embed snippet from the Chat Studio Dashboard to mount the floating widget on WordPress, React, or static HTML pages:</li>
+        </ul>
+        <div class="rounded-xl bg-[#0F172A] border border-slate-800 p-4 text-xs font-mono text-indigo-300 flex items-center justify-between gap-3">
+          <code id="doc-chat-embed" class="overflow-x-auto">&lt;script src="https://chat.astroallapi.com/sdk/astro-chat.js" data-astro-key="ask_YOUR_KEY" async&gt;&lt;/script&gt;</code>
+          <button type="button" onclick="copyDocCode(this, 'doc-chat-embed')" class="docs-copy-btn shrink-0 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-white text-[10px] font-semibold">Copy</button>
+        </div>
+      </article>
+
+      <!-- CHAPTER 9: RATE LIMITS & ERROR CODES -->
+      <article id="doc-errors" class="doc-section paper-card rounded-2xl p-6 sm:p-7 bg-white space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs font-bold text-[#C2410C]">CHAPTER 09</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-stone-100 text-stone-600">HTTP Status &amp; Headers</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-900">Speed Limits, Rate Headers &amp; Error Handling</h2>
+        <p class="text-xs sm:text-sm text-stone-600">
+          Every API response returns live rate-limit headers: <code class="bg-stone-100 px-1 rounded text-xs">X-RateLimit-Plan</code>, <code class="bg-stone-100 px-1 rounded text-xs">X-RateLimit-Limit</code>, <code class="bg-stone-100 px-1 rounded text-xs">X-RateLimit-Remaining</code>, <code class="bg-stone-100 px-1 rounded text-xs">X-RateLimit-Reset</code>, and <code class="bg-stone-100 px-1 rounded text-xs">X-Credits-Cost</code>.
+        </p>
+        <div class="overflow-x-auto rounded-xl border border-stone-200">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-stone-50 text-stone-600 uppercase border-b border-stone-200">
+              <tr>
+                <th class="py-2.5 px-4">HTTP Status</th>
+                <th class="py-2.5 px-4">Meaning</th>
+                <th class="py-2.5 px-4">Credits Deducted?</th>
+                <th class="py-2.5 px-4">Recommended Fix</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-stone-200 bg-white">
+              <tr><td class="py-2.5 px-4 font-mono font-bold text-emerald-700">200 OK</td><td class="py-2.5 px-4">Request succeeded</td><td class="py-2.5 px-4">Yes (per endpoint rate)</td><td class="py-2.5 px-4">Parse JSON <code class="bg-stone-100 px-1 rounded">response</code> object or PDF bytes.</td></tr>
+              <tr><td class="py-2.5 px-4 font-mono font-bold text-amber-700">401</td><td class="py-2.5 px-4">Missing, invalid, or unverified key</td><td class="py-2.5 px-4 font-bold text-emerald-700">0 Credits</td><td class="py-2.5 px-4">Check exact <code class="bg-stone-100 px-1 rounded">ask_...</code> key in Console &amp; email verification.</td></tr>
+              <tr><td class="py-2.5 px-4 font-mono font-bold text-rose-700">402</td><td class="py-2.5 px-4">Insufficient balance or service quota cap reached</td><td class="py-2.5 px-4 font-bold text-emerald-700">0 Credits</td><td class="py-2.5 px-4">Recharge via Top-Up (or switch to Only-Chat/Only-PDF 100% uncapped packs).</td></tr>
+              <tr><td class="py-2.5 px-4 font-mono font-bold text-[#C2410C]">429</td><td class="py-2.5 px-4">Plan burst/RPM/PDF limit or temporary capacity guard</td><td class="py-2.5 px-4 font-bold text-emerald-700">0 Credits</td><td class="py-2.5 px-4">Wait for <code class="bg-stone-100 px-1 rounded">Retry-After</code> seconds before retrying, or upgrade plan RPM tier.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- CHAPTER 10: DPDP PRIVACY & SUPPORT -->
+      <article id="doc-dpdp" class="doc-section paper-card rounded-2xl p-6 sm:p-7 bg-white space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs font-bold text-[#C2410C]">CHAPTER 10</span>
+          <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">DPDP Act 2023 Compliant</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-stone-900">DPDP Privacy Rights, Account Nominee &amp; Support</h2>
+        <ul class="space-y-2 text-xs sm:text-sm text-stone-600 list-disc pl-5">
+          <li><strong>Zero Persistent AI Chat Storage:</strong> End-user AI chat conversation transcripts are not stored persistently as raw personal chat histories; only API telemetry &amp; legally required billing/GST records are retained.</li>
+          <li><strong>Self-Service Data Rights (<a href="/accounts?tab=dpdp" class="text-[#C2410C] underline">Console → DPDP Privacy &amp; Rights</a>):</strong> Toggle marketing consent, export your complete personal data summary, register a <strong>Nominee</strong> (per DPDP Act Section 14), or initiate account erasure.</li>
+          <li><strong>Grievance Redressal (<a href="/privacy#grievance" class="text-[#C2410C] underline">/privacy#grievance</a>):</strong> Submit any formal privacy grievance to Grievance Officer <strong>Tushar Singhal</strong> — automated acknowledgment within <strong>48 hours</strong> and statutory resolution within <strong>90 days</strong>.</li>
+          <li><strong>Technical &amp; Billing Support:</strong> Reach MeraRashifal Technologies anytime at <a href="mailto:support@astroallapi.com" class="text-[#C2410C] font-semibold underline">support@astroallapi.com</a> or via <a href="/contact" class="text-[#C2410C] underline">/contact</a>.</li>
+        </ul>
+      </article>
+
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function copyDocCode(btn, elId) {
+  const el = document.getElementById(elId);
+  if (!el || !navigator.clipboard) return;
+  navigator.clipboard.writeText(el.textContent.trim()).then(() => {
+    const old = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = old; }, 1400);
+  });
+}
+
+function filterDocs(q) {
+  const term = (q || '').trim().toLowerCase();
+  const clearBtn = document.getElementById('docs-search-clear');
+  const status = document.getElementById('docs-search-status');
+  const cards = document.querySelectorAll('#docs-content .doc-section');
+  if (clearBtn) clearBtn.classList.toggle('hidden', !term);
+
+  if (!term) {
+    cards.forEach(c => c.classList.remove('hidden'));
+    if (status) status.classList.add('hidden');
+    return;
+  }
+
+  let shown = 0;
+  cards.forEach(c => {
+    const hit = (c.textContent || '').toLowerCase().includes(term);
+    c.classList.toggle('hidden', !hit);
+    if (hit) shown++;
+  });
+  if (status) {
+    status.classList.remove('hidden');
+    status.textContent = shown
+      ? `Showing ${shown} matching chapter${shown === 1 ? '' : 's'} for "${q.trim()}"`
+      : `No chapters matched "${q.trim()}". Try searching: login, coupon CODE, rollover, yearly, pdf, or 429.`;
+  }
+}
+
+function clearDocsSearch() {
+  const inp = document.getElementById('docs-search');
+  if (inp) { inp.value = ''; filterDocs(''); inp.focus(); }
+}
+</script>
+{% endblock %}

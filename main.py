@@ -7,6 +7,7 @@ import uvicorn
 from typing import Optional
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response, RedirectResponse
 from fastapi.templating import Jinja2Templates
@@ -100,7 +101,7 @@ app = FastAPI(
     title="AstroAllAPI — Universal Vedic, Western & Tarot Astrology API",
     description="High-performance, standalone astronomical & astrological calculation engine across 16 supported languages.",
     version="1.0.0",
-    docs_url="/docs",
+    docs_url=None,
     redoc_url="/redoc",
     lifespan=_app_lifespan,
 )
@@ -458,6 +459,19 @@ def privacy_page(request: Request):
         request,
         "site_legal.html",
         _page_ctx(request, "privacy", page_title="Privacy Policy", legal_type="privacy"),
+    )
+
+
+@app.get("/docs", response_class=HTMLResponse, tags=["Documentation"])
+@app.get("/guide", response_class=HTMLResponse, include_in_schema=False)
+def docs_or_swagger_page(request: Request):
+    host = (request.headers.get("host") or "").split(":")[0].lower()
+    if host.startswith("api."):
+        return get_swagger_ui_html(openapi_url="/openapi.json", title="AstroAllAPI — OpenAPI Reference")
+    return templates.TemplateResponse(
+        request,
+        "site_docs.html",
+        _page_ctx(request, "docs", pricing_variables=get_pricing_variables()),
     )
 
 
